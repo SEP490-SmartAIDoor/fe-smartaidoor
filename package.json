@@ -52,8 +52,6 @@
     "@tailwindcss/forms": "^0.5.2",
     "@tailwindcss/typography": "^0.5.4",
     "angular-svg-icon": "^13.0.0",
-    "apexcharts": "^3.35.3",
-    "ng-apexcharts": "^1.7.1",
     "ngx-sonner": "^2.0.1",
     "rxjs": "~7.4.0",
     "taiga-ui": "^4.20.0",

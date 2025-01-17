@@ -1,115 +1,67 @@
 import { Component, OnDestroy, OnInit, effect } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { CommonModule } from '@angular/common';
 import { ThemeService } from 'src/app/core/services/theme.service';
-import { ChartOptions } from '../../../../../shared/models/chart-options';
-import { NgApexchartsModule } from 'ng-apexcharts';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { TuiAxes, TuiLineChart, TuiLineChartHint } from '@taiga-ui/addon-charts';
+import { TuiAppearance, TuiOption, TuiPoint } from '@taiga-ui/core';
+import { TuiContext } from '@taiga-ui/cdk/types';
+
+type TimePeriod = '1d' | '5d' | '1m' | '6m' | '1y';
 
 @Component({
   selector: '[nft-chart-card]',
   templateUrl: './nft-chart-card.component.html',
   standalone: true,
-  imports: [AngularSvgIconModule, NgApexchartsModule],
+  imports: [CommonModule, AngularSvgIconModule, TuiLineChart, TuiAxes, TuiLineChartHint, TuiAppearance],
+  styleUrls: ['./nft-chart-card.component.scss'],
 })
 export class NftChartCardComponent implements OnInit, OnDestroy {
-  public chartOptions: Partial<ChartOptions>;
+  selectedPeriod: TimePeriod = '1d';
+  primaryColor = '';
+
+  protected readonly value: readonly TuiPoint[] = [
+    [50, 50],
+    [100, 75],
+    [150, 50],
+    [200, 150],
+    [250, 155],
+    [300, 190],
+    [350, 90],
+  ];
+
+  protected readonly stringify = String;
+
+  protected readonly hintContent = ({ $implicit }: TuiContext<readonly TuiPoint[]>): number => $implicit[0]?.[1] ?? 0;
+
+  readonly periods: TimePeriod[] = ['1d', '5d', '1m', '6m', '1y'];
+
+  readonly yValues = [2100, 3200, 3200, 2400, 2400, 1800, 1800, 2400, 2400, 3200, 3200, 3000, 3000, 3250, 3250];
+
+  readonly tableData = [
+    { time: '2:30 PM', price: 2756.26, change: -139.34 },
+    { time: '3:10 PM', price: 3207.03, change: 576.24 },
+    { time: '3:55 PM', price: 3274.94, change: 124.03 },
+  ];
 
   constructor(private themeService: ThemeService) {
-    let baseColor = '#FFFFFF';
-    const data = [2100, 3200, 3200, 2400, 2400, 1800, 1800, 2400, 2400, 3200, 3200, 3000, 3000, 3250, 3250];
-    const categories = [
-      '10AM',
-      '10.30AM',
-      '11AM',
-      '11.15AM',
-      '11.30AM',
-      '12PM',
-      '1PM',
-      '2PM',
-      '3PM',
-      '4PM',
-      '5PM',
-      '6PM',
-      '7PM',
-      '8PM',
-      '9PM',
-    ];
-
-    this.chartOptions = {
-      series: [
-        {
-          name: 'Etherium',
-          data: data,
-        },
-      ],
-      chart: {
-        fontFamily: 'inherit',
-        type: 'area',
-        height: 150,
-        toolbar: {
-          show: false,
-        },
-        sparkline: {
-          enabled: true,
-        },
-      },
-      dataLabels: {
-        enabled: false,
-      },
-      fill: {
-        type: 'gradient',
-        gradient: {
-          shadeIntensity: 1,
-          opacityFrom: 0.4,
-          opacityTo: 0.2,
-          stops: [15, 120, 100],
-        },
-      },
-      stroke: {
-        curve: 'smooth',
-        show: true,
-        width: 3,
-        colors: [baseColor], // line color
-      },
-      xaxis: {
-        categories: categories,
-        labels: {
-          show: false,
-        },
-        crosshairs: {
-          position: 'front',
-          stroke: {
-            color: baseColor,
-            width: 1,
-            dashArray: 4,
-          },
-        },
-        tooltip: {
-          enabled: true,
-        },
-      },
-      tooltip: {
-        theme: 'light',
-        y: {
-          formatter: function (val) {
-            return val + '$';
-          },
-        },
-      },
-      colors: [baseColor], //line colors
-    };
+    this.initializeChartData();
 
     effect(() => {
-      /** change chart theme */
-      let primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
-      primaryColor = this.HSLToHex(primaryColor);
-      this.chartOptions.tooltip = {
-        theme: this.themeService.theme().mode,
-      };
-      this.chartOptions.colors = [primaryColor];
-      this.chartOptions.stroke!.colors = [primaryColor];
-      this.chartOptions.xaxis!.crosshairs!.stroke!.color = primaryColor;
+      this.primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
+      this.primaryColor = this.HSLToHex(this.primaryColor);
     });
+  }
+
+  private initializeChartData(): void {
+    // Normalize the values for better visualization
+    const minValue = Math.min(...this.yValues);
+    const maxValue = Math.max(...this.yValues);
+  }
+
+  selectPeriod(period: TimePeriod): void {
+    this.selectedPeriod = period;
+    // Here you would fetch new data based on the period
+    this.initializeChartData();
   }
 
   private HSLToHex(color: string): string {
@@ -128,13 +80,18 @@ export class NftChartCardComponent implements OnInit, OnDestroy {
     const f = (n: number) => {
       const k = (n + h / 30) % 12;
       const color = hDecimal - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-
-      // Convert to Hex and prefix with "0" if required
       return Math.round(255 * color)
         .toString(16)
         .padStart(2, '0');
     };
     return `#${f(0)}${f(8)}${f(4)}`;
+  }
+
+  formatCurrency(value: number): string {
+    return value.toLocaleString('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    });
   }
 
   ngOnInit(): void {}
