@@ -1,1 +1,19 @@
-<router-outlet></router-outlet>
+<div class="flex h-screen w-full overflow-hidden">
+  <div class="flex grow flex-col content-start overflow-hidden bg-card">
+    <!-- Header -->
+    <app-home-header></app-home-header>
+    <!-- main content -->
+    <div
+      id="main-content"
+      class="grow overflow-auto scrollbar-thin scrollbar-thumb-rounded scrollbar-track-rounded scrollbar-track-transparent scrollbar-thumb-muted">
+      <div class="mx-auto px-4 py-4 lg:container sm:px-8">
+        <router-outlet></router-outlet>
+      </div>
+      <!-- footer -->
+      <app-home-footer></app-home-footer>
+    </div>
+
+    <!-- Bottom bar -->
+    <!-- <app-bottom-navbar></app-bottom-navbar> -->
+  </div>
+</div>
