@@ -82,4 +82,8 @@ export class HomeComponent {
       buttonText: 'Get started today',
     },
   ];
+
+  onTypingComplete(): void {
+    console.log('c');
+  }
 }
