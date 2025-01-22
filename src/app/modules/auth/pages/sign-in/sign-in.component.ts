@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -19,7 +19,7 @@ export class SignInComponent implements OnInit {
 
   constructor(private readonly _formBuilder: FormBuilder, private readonly _router: Router) {}
 
-  onClick() {
+  onClick(): void {
     console.log('Button clicked');
   }
 
@@ -30,17 +30,18 @@ export class SignInComponent implements OnInit {
     });
   }
 
-  get f() {
+  get f(): { [key: string]: any } {
     return this.form.controls;
   }
 
-  togglePasswordTextType() {
+  togglePasswordTextType(): void {
     this.passwordTextType = !this.passwordTextType;
   }
 
-  onSubmit() {
+  onSubmit(): void {
     this.submitted = true;
     const { email, password } = this.form.value;
+    console.log('Form submitted with email:', email, 'and password:', password);
 
     // stop here if form is invalid
     if (this.form.invalid) {
