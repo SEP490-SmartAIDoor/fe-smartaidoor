@@ -7,6 +7,7 @@ const routes: Routes = [
   {
     path: '',
     component: DashboardComponent,
+    data: { role: 'ADMIN' },
     children: [
       { path: '', redirectTo: 'nfts', pathMatch: 'full' },
       { path: 'nfts', component: NftComponent },

@@ -1,0 +1,32 @@
+<div class="p-6">
+  <h1 class="mb-6 text-2xl font-bold">Technical Staff Dashboard</h1>
+
+  <!-- Overview Cards -->
+  <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+    <div class="rounded-lg bg-white p-6 shadow">
+      <h3 class="mb-2 text-lg font-semibold">Active Devices</h3>
+      <p class="text-3xl font-bold text-blue-600">{{ activeDevices }}</p>
+    </div>
+
+    <div class="rounded-lg bg-white p-6 shadow">
+      <h3 class="mb-2 text-lg font-semibold">Pending Maintenance</h3>
+      <p class="text-3xl font-bold text-yellow-600">{{ pendingMaintenance }}</p>
+    </div>
+
+    <div class="rounded-lg bg-white p-6 shadow">
+      <h3 class="mb-2 text-lg font-semibold">Alerts</h3>
+      <p class="text-3xl font-bold text-red-600">{{ alerts }}</p>
+    </div>
+  </div>
+
+  <!-- Recent Activities -->
+  <div class="rounded-lg bg-white p-6 shadow">
+    <h2 class="mb-4 text-xl font-semibold">Recent Activities</h2>
+    <div class="space-y-4">
+      <div *ngFor="let activity of recentActivities" class="border-b pb-4">
+        <p class="font-medium">{{ activity.description }}</p>
+        <p class="text-sm text-gray-600">{{ activity.timestamp }}</p>
+      </div>
+    </div>
+  </div>
+</div>

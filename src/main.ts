@@ -6,7 +6,8 @@ import { AppComponent } from './app/app.component';
 import { AppRoutingModule } from './app/app-routing.module';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import {NG_EVENT_PLUGINS} from '@taiga-ui/event-plugins';
+import { NG_EVENT_PLUGINS } from '@taiga-ui/event-plugins';
+import { AppModule } from './app/app.module';
 
 if (environment.production) {
   enableProdMode();
@@ -15,6 +16,10 @@ if (environment.production) {
     selfXSSWarning();
   }
 }
+
+platformBrowserDynamic()
+  .bootstrapModule(AppModule)
+  .catch((err) => console.error(err));
 
 bootstrapApplication(AppComponent, {
   providers: [importProvidersFrom(BrowserModule, AppRoutingModule), provideAnimations(), NG_EVENT_PLUGINS],

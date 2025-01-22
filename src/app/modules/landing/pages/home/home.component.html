@@ -1,4 +1,4 @@
-<nav class="relative  bg-background">
+<nav class="relative bg-background">
   <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
     <div class="relative flex h-16 items-center justify-between">
       <div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
@@ -16,7 +16,7 @@
               Menu open: "hidden", Menu closed: "block"
             -->
           <svg
-            class="size-6 block"
+            class="block size-6"
             fill="none"
             viewBox="0 0 24 24"
             stroke-width="1.5"
@@ -31,7 +31,7 @@
               Menu open: "block", Menu closed: "hidden"
             -->
           <svg
-            class="size-6 hidden"
+            class="hidden size-6"
             fill="none"
             viewBox="0 0 24 24"
             stroke-width="1.5"
@@ -52,7 +52,10 @@
         <div class="hidden sm:ml-6 sm:block">
           <div class="flex space-x-4">
             <!-- Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-gray-700 hover:text-white" -->
-            <a href="/dashboard" class="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white" aria-current="page"
+            <a
+              href="/dashboard"
+              class="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white"
+              aria-current="page"
               >Dashboard</a
             >
             <a
@@ -122,7 +125,8 @@
             tabindex="-1">
             <ng-container *ngFor="let route of routes; let i = index">
               <a
-                [href]="route.path"
+                href="javascript:void(0)"
+                (click)="handleMenuItemClick(route)"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                 role="menuitem"
                 [attr.tabindex]="-1"

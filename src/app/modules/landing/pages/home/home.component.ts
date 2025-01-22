@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { trigger, transition, style, animate } from '@angular/animations';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { Router } from '@angular/router';
 
 interface Route {
   path: string;
   label: string;
+  action?: () => void;
 }
 
 @Component({
@@ -14,36 +17,65 @@ interface Route {
   animations: [
     trigger('dropdownAnimation', [
       transition(':enter', [
-        style({ 
+        style({
           opacity: 0,
-          transform: 'scale(0.95)'
+          transform: 'scale(0.95)',
         }),
-        animate('100ms ease-out', style({ 
-          opacity: 1,
-          transform: 'scale(1)'
-        }))
+        animate(
+          '100ms ease-out',
+          style({
+            opacity: 1,
+            transform: 'scale(1)',
+          }),
+        ),
       ]),
       transition(':leave', [
-        style({ 
+        style({
           opacity: 1,
-          transform: 'scale(1)'
+          transform: 'scale(1)',
         }),
-        animate('75ms ease-in', style({ 
-          opacity: 0,
-          transform: 'scale(0.95)'
-        }))
-      ])
-    ])
-  ]
+        animate(
+          '75ms ease-in',
+          style({
+            opacity: 0,
+            transform: 'scale(0.95)',
+          }),
+        ),
+      ]),
+    ]),
+  ],
 })
 export class HomeComponent {
   isDropdownOpen = false;
-  
-  protected readonly routes: Route[] = [
-    { path: '/profile', label: 'Your Profile' },
-    { path: '/settings', label: 'Settings' },
-    { path: '/signout', label: 'Sign out' }
-  ];
+
+  get routes(): Route[] {
+    const baseItems = [
+      { path: '/profile', label: 'Your Profile' },
+      { path: '/settings', label: 'Settings' },
+    ];
+
+    if (this.authService.isAuthenticated) {
+      return [
+        ...baseItems,
+        {
+          path: '#',
+          label: 'Sign out',
+          action: () => this.authService.logOut(),
+        },
+      ];
+    } else {
+      return [
+        ...baseItems,
+        {
+          path: '/auth/sign-in',
+          label: 'Sign in',
+          action: () => void this.router.navigate(['/auth/sign-in']),
+        },
+      ];
+    }
+  }
+
+  constructor(public authService: AuthenticationService, private router: Router) {}
 
   toggleDropdown(): void {
     this.isDropdownOpen = !this.isDropdownOpen;
@@ -58,5 +90,14 @@ export class HomeComponent {
     if (!target.closest('.dropdown-container')) {
       this.closeDropdown();
     }
+  }
+
+  handleMenuItemClick(item: Route): void {
+    if (item.action) {
+      item.action();
+    } else {
+      void this.router.navigate([item.path]);
+    }
+    this.closeDropdown();
   }
 }
