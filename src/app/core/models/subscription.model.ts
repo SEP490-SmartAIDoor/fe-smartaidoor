@@ -1,4 +1,5 @@
 import { Guid } from 'guid-typescript';
+import { CompanyType } from './company-type.model';
 
 export interface Subscription {
     companyTypeId?: string;
@@ -20,4 +21,6 @@ export interface Subscription {
     subscriptionType: string;
     description?: string;
     code?: string;
+    level: number;
+    companyType?: CompanyType;
 }

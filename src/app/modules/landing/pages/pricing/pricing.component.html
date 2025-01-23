@@ -1,137 +1,156 @@
 <!-- Pricing -->
 <div class="animate-fade-in-up pt-16">
-  <div class="mx-auto max-w-4xl text-center">
-    <h2 class="text-base/7 font-semibold text-rose-500">Pricing</h2>
-    <p class="mt-2 text-balance text-5xl font-semibold tracking-tight text-gray-100 sm:text-6xl">
-      Choose the right plan for you
-    </p>
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="text-center py-8">
+    <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-rose-500 border-r-transparent"></div>
   </div>
-  <p class="mx-auto mt-6 max-w-2xl text-pretty text-center text-lg font-medium text-gray-400 sm:text-xl/8">
-    Choose an affordable plan that’s packed with the best features for engaging your audience, creating customer
-    loyalty, and driving sales.
-  </p>
-  <div class="relative isolate px-6 py-6 sm:py-16 lg:px-4">
-    <div class="absolute inset-x-0 -top-3 -z-10 transform-gpu overflow-hidden px-24 blur-3xl" aria-hidden="true">
-      <div
-        class="mx-auto aspect-[1155/678] w-[72.1875rem]"
-        style="
-          clip-path: polygon(
-            74.1% 44.1%,
-            100% 61.6%,
-            97.5% 26.9%,
-            85.5% 0.1%,
-            80.7% 2%,
-            72.5% 32.5%,
-            60.2% 62.4%,
-            52.4% 68.1%,
-            47.5% 58.3%,
-            45.2% 34.5%,
-            27.5% 76.7%,
-            0.1% 64.9%,
-            17.9% 100%,
-            27.6% 76.8%,
-            76.1% 97.7%,
-            74.1% 44.1%
-          );
-        "></div>
-    </div>
-    <div class="mt-16 grid max-w-lg grid-cols-1 items-center gap-y-8 sm:mt-20 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3">
-      <ng-container *ngFor="let plan of plans; let i = index">
-        <div
-          [class]="
-            'rounded-3xl p-8 sm:p-10 ' +
-            (plan.isPopular ? 'bg-rose-900/25 text-white shadow-2xl' : 'bg-white ring-1 ring-gray-900/10')
-          ">
-          <h3
-            [id]="'tier-' + plan.tier.toLowerCase()"
-            [class]="'text-base/7 font-semibold ' + (plan.isPopular ? 'text-rose-400' : 'text-rose-600')">
-            {{ plan.tier }}
-          </h3>
-          <p class="mt-4 flex items-baseline gap-x-2">
-            <span
-              [class]="'text-4xl font-semibold tracking-tight ' + (plan.isPopular ? 'text-white' : 'text-gray-900')">
-              {{ plan.price }}
-            </span>
-            <span [class]="'text-base ' + (plan.isPopular ? 'text-gray-400' : 'text-gray-500')"
-              >/{{ plan.period }}</span
-            >
-          </p>
-          <p [class]="'mt-6 text-base/7 ' + (plan.isPopular ? 'text-gray-300' : 'text-gray-600')">
-            {{ plan.description }}
-          </p>
-          <ul role="list" class="mt-8 space-y-3 text-sm/6 sm:mt-10">
-            <li *ngFor="let feature of plan.features" class="flex gap-x-3">
-              <svg
-                class="h-6 w-5 flex-none"
-                [class]="plan.isPopular ? 'text-rose-400' : 'text-rose-600'"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-                data-slot="icon">
-                <path
-                  fill-rule="evenodd"
-                  d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
-                  clip-rule="evenodd" />
-              </svg>
-              <span [class]="plan.isPopular ? 'text-gray-300' : 'text-gray-600'">{{ feature.text }}</span>
-            </li>
-          </ul>
-          <a
-            [href]="'#'"
-            [attr.aria-describedby]="'tier-' + plan.tier.toLowerCase()"
-            [class]="
-              'mt-8 block rounded-md px-3.5 py-2.5 text-center text-sm font-semibold sm:mt-10 ' +
-              (plan.isPopular
-                ? 'bg-rose-500 text-white hover:bg-rose-400'
-                : 'text-rose-600 ring-1 ring-inset ring-rose-200 hover:ring-rose-300')
-            ">
-            {{ plan.buttonText }}
-          </a>
-        </div>
-      </ng-container>
-    </div>
+
+  <!-- Error state -->
+  <div *ngIf="error" class="text-center text-rose-500 py-4">
+    {{ error }}
   </div>
-</div>
-<div class="animate-fade-in-up p-4">
+
+  <!-- Content when data is loaded -->
+  <ng-container *ngIf="!isLoading && !error && plans.length > 0">
     <div class="mx-auto max-w-4xl text-center">
-      <h2 class="text-xl font-semibold text-rose-500">Plan Comparison</h2>
+      <h2 class="text-base/7 font-semibold text-rose-500">{{ pricing.subtitle }}</h2>
+      <p class="mt-2 text-balance text-5xl font-semibold tracking-tight text-gray-100 sm:text-6xl">
+        {{ pricing.title }}
+      </p>
     </div>
-  
-    <table class="mt-4 w-full rounded-lg overflow-hidden bg-transparent">
-      <thead>
-        <tr>
-          <th 
-            *ngFor="let column of columns"
-            class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider bg-transparent">
-            {{column}}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr 
-          *ngFor="let item of tableData"
-          class="border-t border-gray-700 hover:bg-white/5 transition-colors">
-          <!-- Tier Cell -->
-          <td class="px-6 py-4 text-gray-300">
-            {{item.tier}}
-          </td>
-          <!-- Price Cell -->
-          <td class="px-6 py-4 text-gray-300">
-            {{item.price}}
-          </td>
-          <!-- Period Cell -->
-          <td class="px-6 py-4 text-gray-300">
-            {{item.period}}
-          </td>
-          <!-- Features Cell -->
-          <td class="px-6 py-4">
-            <ul class="list-disc pl-5 space-y-1">
-              <li *ngFor="let feature of item.features" class="text-sm text-gray-300">
-                {{feature}}
+    <p class="mx-auto mt-6 max-w-2xl text-pretty text-center text-lg font-medium text-gray-400 sm:text-xl/8">
+      {{ pricing.description }}
+    </p>
+    <div class="relative isolate px-6 py-6 sm:py-16 lg:px-4">
+      <div class="absolute inset-x-0 -top-3 -z-10 transform-gpu overflow-hidden px-24 blur-3xl" aria-hidden="true">
+        <div
+          class="mx-auto aspect-[1155/678] w-[72.1875rem]"
+          style="
+            clip-path: polygon(
+              74.1% 44.1%,
+              100% 61.6%,
+              97.5% 26.9%,
+              85.5% 0.1%,
+              80.7% 2%,
+              72.5% 32.5%,
+              60.2% 62.4%,
+              52.4% 68.1%,
+              47.5% 58.3%,
+              45.2% 34.5%,
+              27.5% 76.7%,
+              0.1% 64.9%,
+              17.9% 100%,
+              27.6% 76.8%,
+              76.1% 97.7%,
+              74.1% 44.1%
+            );
+          ">
+        </div>
+      </div>
+
+      <!-- Dynamic grid container based on number of plans -->
+      <div [class]="gridContainerClasses">
+        <ng-container *ngFor="let plan of plans; let i = index">
+          <div
+            [class]="
+              'rounded-3xl p-8 sm:p-10 ' +
+              (plan.isPopular ? 'bg-rose-900/25 text-white shadow-2xl' : 'bg-white ring-1 ring-gray-900/10')
+            ">
+            <h3
+              [id]="'tier-' + plan.tier.toLowerCase()"
+              [class]="'text-base/7 font-semibold ' + (plan.isPopular ? 'text-rose-400' : 'text-rose-600')">
+              {{ plan.tier }}
+            </h3>
+            <p class="mt-4 flex items-baseline gap-x-2">
+              <span
+                [class]="'text-4xl font-semibold tracking-tight ' + (plan.isPopular ? 'text-white' : 'text-gray-900')">
+                {{ plan.price }}
+              </span>
+              <span [class]="'text-base ' + (plan.isPopular ? 'text-gray-400' : 'text-gray-500')"
+                >/{{ plan.period }}</span>
+            </p>
+            <p [class]="'mt-6 text-base/7 ' + (plan.isPopular ? 'text-gray-300' : 'text-gray-600')">
+              {{ plan.description }}
+            </p>
+            <ul role="list" class="mt-8 space-y-3 text-sm/6 sm:mt-10">
+              <li *ngFor="let feature of plan.features" class="flex gap-x-3">
+                <svg
+                  class="h-6 w-5 flex-none"
+                  [class]="plan.isPopular ? 'text-rose-400' : 'text-rose-600'"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  data-slot="icon">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                    clip-rule="evenodd" />
+                </svg>
+                <span [class]="plan.isPopular ? 'text-gray-300' : 'text-gray-600'">{{ feature.text }}</span>
               </li>
             </ul>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+              <a
+              [href]="'#'"
+              [attr.aria-describedby]="'tier-' + plan.tier.toLowerCase()"
+              [class]="
+                'mt-8 block rounded-md px-3.5 py-2.5 text-center text-sm font-semibold sm:mt-10 ' +
+                (plan.isPopular
+                  ? 'bg-rose-500 text-white hover:bg-rose-400'
+                  : 'text-rose-600 ring-1 ring-inset ring-rose-200 hover:ring-rose-300')
+              ">
+              {{ plan.buttonText }}
+            </a>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="animate-fade-in-up p-4">
+      <div class="mx-auto" [class.max-w-lg]="plans.length === 1" [class.max-w-3xl]="plans.length === 2" [class.max-w-4xl]="plans.length >= 3">
+        <div class="text-center">
+          <h2 class="text-xl font-semibold text-rose-500">Plan Comparison</h2>
+        </div>
+        
+        <table class="mt-4 w-full rounded-lg overflow-hidden bg-transparent">
+          <thead>
+            <tr>
+              <th 
+                *ngFor="let column of columns"
+                class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider bg-transparent">
+                {{column}}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr 
+              *ngFor="let item of tableData"
+              class="border-t border-gray-700 hover:bg-white/5 transition-colors">
+              <td class="px-6 py-4 text-gray-300">
+                {{item.tier}}
+              </td>
+              <td class="px-6 py-4 text-gray-300">
+                {{item.price}}
+              </td>
+              <td class="px-6 py-4 text-gray-300">
+                {{item.period}}
+              </td>
+              <td class="px-6 py-4">
+                <ul class="list-disc pl-5 space-y-1">
+                  <li *ngFor="let feature of item.features" class="text-sm text-gray-300">
+                    {{feature}}
+                  </li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- No data state -->
+  <div *ngIf="!isLoading && !error && plans.length === 0" class="text-center text-gray-400 py-8">
+    No subscription plans available.
   </div>
+</div>

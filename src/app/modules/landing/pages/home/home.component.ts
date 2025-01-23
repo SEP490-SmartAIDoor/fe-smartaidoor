@@ -1,19 +1,5 @@
-export interface Feature {
-  text: string;
-}
-
-export interface PricingPlan {
-  tier: string;
-  price: string;
-  period: string;
-  description: string;
-  features: Feature[];
-  buttonText: string;
-  isPopular?: boolean;
-}
-
-// home.component.ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { PricingPlan } from 'src/app/core/models/pricing-plan.model';
 
 @Component({
   selector: 'app-home',

@@ -1,25 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-
-export interface Feature {
-  text: string;
-}
-
-export interface PricingPlan {
-  tier: string;
-  price: string;
-  period: string;
-  description: string;
-  features: Feature[];
-  buttonText: string;
-  isPopular?: boolean;
-}
-
-export interface PricingTableData {
-  tier: string;
-  price: string;
-  period: string;
-  features: string[];
-}
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { PricingPlan, PricingTableData } from 'src/app/core/models/pricing-plan.model';
+import { SubscriptionService } from 'src/app/core/services/subscription.service';
 
 @Component({
   selector: 'app-pricing',
@@ -27,16 +9,7 @@ export interface PricingTableData {
   styleUrl: './pricing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PricingComponent {
-  hero = {
-    title: 'The quick, brown fox jumps over a lazy dog.',
-    description:
-      'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam.',
-    buttonText: 'Get started',
-    imageUrl: 'assets/images/facial-recognition-hero.png',
-    imageAlt: 'Walnut card tray with white powder coated steel divider and 3 punchout holes.',
-  };
-
+export class PricingComponent implements OnInit {
   pricing = {
     subtitle: 'Pricing',
     title: 'Choose the right plan for you',
@@ -44,88 +17,62 @@ export class PricingComponent {
       "Choose an affordable plan that's packed with the best features for engaging your audience, creating customer loyalty, and driving sales.",
   };
 
-  plans: PricingPlan[] = [
-    {
-      tier: 'Small',
-      price: '4,025,000₫',
-      period: 'month',
-      description: "The perfect plan if you're just getting started with our product.",
-      features: [
-        { text: '25 products' },
-        { text: 'Up to 10,000 subscribers' },
-        { text: 'Advanced analytics' },
-        { text: '24-hour support response time' },
-      ],
-      buttonText: 'Get started today',
-    },
-    {
-      tier: 'Large',
-      price: '30,600,000₫',
-      period: 'month',
-      description: 'Dedicated support and infrastructure for your company.',
-      features: [
-        { text: 'Unlimited products' },
-        { text: 'Unlimited subscribers' },
-        { text: 'Advanced analytics' },
-        { text: 'Dedicated support representative' },
-        { text: 'Marketing automations' },
-        { text: 'Custom integrations' },
-      ],
-      buttonText: 'Get started today',
-      isPopular: true,
-    },
-    {
-      tier: 'Medium',
-      price: '16.700.000₫',
-      period: 'month',
-      description: "The perfect plan if you're just getting started with our product.",
-      features: [
-        { text: '25 products' },
-        { text: 'Up to 10,000 subscribers' },
-        { text: 'Advanced analytics' },
-        { text: '24-hour support response time' },
-      ],
-      buttonText: 'Get started today',
-    },
-  ];
-
-  protected readonly tableData: PricingTableData[] = [
-    {
-      tier: 'Small',
-      price: '4,025,000₫',
-      period: 'month',
-      features: [
-        '25 products',
-        'Up to 10,000 subscribers',
-        'Advanced analytics',
-        '24-hour support response time'
-      ]
-    },
-    {
-      tier: 'Medium',
-      price: '16,700,000₫',
-      period: 'month',
-      features: [
-        '25 products',
-        'Up to 10,000 subscribers',
-        'Advanced analytics',
-        '24-hour support response time'
-      ]
-    },
-    {
-      tier: 'Large',
-      price: '30,600,000₫',
-      period: 'month',
-      features: [
-        'Unlimited products',
-        'Unlimited subscribers',
-        'Advanced analytics',
-        'Dedicated support representative',
-        'Marketing automations',
-        'Custom integrations'
-      ]
-    }
-  ];
-
+  plans: PricingPlan[] = [];
+  tableData: PricingTableData[] = [];
   protected readonly columns = ['tier', 'price', 'period', 'features'];
+
+  isLoading = false;
+  error: string | null = null;
+
+  constructor(private subscriptionService: SubscriptionService, private cdr: ChangeDetectorRef) {}
+
+  ngOnInit(): void {
+    this.loadSubscriptions();
+  }
+
+  private loadSubscriptions(): void {
+    this.isLoading = true;
+    this.error = null;
+    this.cdr.markForCheck();
+
+    this.subscriptionService
+      .getSubscriptions()
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (subscriptions) => {
+          this.plans = this.subscriptionService.mapToPricingPlans(subscriptions);
+          this.tableData = this.subscriptionService.mapToPricingTableData(subscriptions);
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          console.error('Error loading subscriptions:', error);
+          this.error = 'Failed to load subscription plans. Please try again later.';
+          this.plans = [];
+          this.tableData = [];
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  get gridContainerClasses(): string {
+    const baseClasses = 'mt-16 grid items-center gap-y-8 sm:mt-20';
+
+    // If 1 plan: center single column
+    if (this.plans.length === 1) {
+      return `${baseClasses} max-w-lg mx-auto`;
+    }
+
+    // If 2 plans: center two columns
+    if (this.plans.length === 2) {
+      return `${baseClasses} md:max-w-3xl lg:max-w-4xl grid-cols-1 lg:grid-cols-2 gap-x-8 mx-auto`;
+    }
+
+    // If 3 or more plans: default layout
+    return `${baseClasses} max-w-lg grid-cols-1 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3`;
+  }
 }

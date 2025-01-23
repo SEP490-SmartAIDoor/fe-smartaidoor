@@ -10,9 +10,12 @@ import { HomeHeaderComponent } from './components/home-header/home-header.compon
 import { PricingComponent } from './pages/pricing/pricing.component';
 import { TypewriterDirective } from './directive/typewriter.directive';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
+import { SubscriptionService } from 'src/app/core/services/subscription.service';
+import { provideHttpClient } from '@angular/common/http';
 
 @NgModule({
   declarations: [HomeComponent, LandingComponent, HomeFooterComponent, HomeHeaderComponent, PricingComponent, TypewriterDirective, HomeHeroComponent],
   imports: [CommonModule, RouterOutlet, RouterLink, TuiButton, TuiLink, LandingRoutingModule, AsyncPipe, NgForOf],
+  providers: [SubscriptionService, provideHttpClient()]
 })
 export class LandingModule {}
