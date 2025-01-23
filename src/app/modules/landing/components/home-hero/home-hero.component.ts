@@ -29,8 +29,8 @@ export class HomeHeroComponent implements OnInit, OnDestroy {
 
   heroTexts = [
     'Building the Future',
-    'Creating Experiences',
-    'Transforming Ideas'
+    'Artifacial Intelligence Service',
+    'Modernize Your Offices'
   ];
 
   constructor() {}
