@@ -76,22 +76,24 @@ export class SignInComponent implements OnInit {
             const userRole = this._authService.getRoleFromToken();
             void this.handleRedirection(userRole);
           } else {
-            // Xử lý 2 trường hợp lỗi từ backend
-            let vietnameseMessage: string;
+            let errorMessage: string;
 
             switch (response.message) {
               case 'Invalid credentials, please check your email or password!':
-                vietnameseMessage = 'Email hoặc mật khẩu không chính xác';
+                errorMessage = 'Email hoặc mật khẩu không chính xác';
+                break;
+              case 'Account does not exist. Please register an account!':
+                errorMessage = 'Tài khoản không tồn tại trong hệ thống. Vui lòng đăng ký tài khoản';
                 break;
               case 'Account not verified!':
-                vietnameseMessage = 'Tài khoản chưa được xác thực';
+                errorMessage = 'Tài khoản chưa được xác thực';
                 break;
               default:
-                vietnameseMessage = 'Đăng nhập thất bại';
+                errorMessage = 'Đăng nhập thất bại';
             }
 
-            toast.error(vietnameseMessage);
-            this.errorMessage = vietnameseMessage;
+            toast.error(errorMessage);
+            this.errorMessage = errorMessage;
           }
         },
         error: (error: Error) => {
