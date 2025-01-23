@@ -96,7 +96,9 @@ export class SignUpComponent implements OnInit {
       next: (res) => {
         console.log('Registered successfully:', res);
         // Tuỳ ý, điều hướng sang Dashboard
-        this.router.navigate(['/dashboard']);
+        this.router.navigate(['/auth/two-steps'], {
+          queryParams: { email: this.form.value.email },
+        });
       },
       error: (err) => {
         // Xử lý lỗi (hiển thị thông báo, v.v.)
