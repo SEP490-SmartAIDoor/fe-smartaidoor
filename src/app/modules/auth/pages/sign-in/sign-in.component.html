@@ -24,7 +24,7 @@
           type="text"
           id="email"
           [ngClass]="{ 'is__invalid-input': submitted && f['email'].errors }"
-          class="peer block w-full rounded-lg border border-muted bg-transparent px-4 py-2.5 text-foreground [-webkit-text-fill-color:var(--foreground)] placeholder:text-transparent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary [&:-webkit-autofill]:[-webkit-box-shadow:0_0_0_30px_var(--background)_inset]"
+          class="peer block w-full rounded-lg border border-muted bg-transparent px-4 py-2.5 text-foreground placeholder:text-transparent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:[&:-webkit-autofill]:!text-white dark:[&:-webkit-autofill]:!shadow-[inset_0_0_0_9999px_rgb(23,23,23)] light:[&:-webkit-autofill]:!text-black light:[&:-webkit-autofill]:!shadow-[inset_0_0_0_9999px_white]"
           placeholder=" "
           formControlName="email" />
         <label
@@ -34,8 +34,8 @@
         </label>
       </div>
       <div *ngIf="submitted && f['email'].errors" class="is__invalid-error">
-        <div *ngIf="f['email'].errors['required']">Vui lòng điền địa chỉ email</div>
-        <div *ngIf="f['email'].errors['email']">Địa chỉ email phải hợp lệ</div>
+        <div *ngIf="f['email'].errors?.['required']">Vui lòng điền địa chỉ email</div>
+        <div *ngIf="f['email'].errors?.['email'] || f['email'].errors?.['pattern']">Địa chỉ email không hợp lệ</div>
       </div>
     </div>
 
@@ -45,7 +45,7 @@
           [type]="passwordTextType ? 'text' : 'password'"
           id="password"
           [ngClass]="{ 'is__invalid-input': submitted && f['email'].errors }"
-          class="peer block w-full rounded-lg border border-muted bg-transparent px-4 py-2.5 text-foreground [-webkit-text-fill-color:var(--foreground)] placeholder:text-transparent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary [&:-webkit-autofill]:[-webkit-box-shadow:0_0_0_30px_var(--background)_inset]"
+          class="peer block w-full rounded-lg border border-muted bg-transparent px-4 py-2.5 text-foreground placeholder:text-transparent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:[&:-webkit-autofill]:!text-white dark:[&:-webkit-autofill]:!shadow-[inset_0_0_0_9999px_rgb(23,23,23)] light:[&:-webkit-autofill]:!text-black light:[&:-webkit-autofill]:!shadow-[inset_0_0_0_9999px_white]"
           placeholder=" "
           formControlName="password" />
         <label

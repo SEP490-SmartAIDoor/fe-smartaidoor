@@ -71,7 +71,7 @@ export class HomeHeaderComponent {
       return [
         ...baseItems,
         {
-          path: '#',
+          path: '/auth/sign-in',
           label: 'Sign out',
           action: () => this.authService.logOut(),
         },

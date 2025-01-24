@@ -56,6 +56,7 @@ export class SignInComponent implements OnInit {
   }
 
   onSubmit(): void {
+    this.submitted = true;
     this.errorMessage = '';
 
     if (this.form.invalid || this.loading) {
@@ -63,8 +64,6 @@ export class SignInComponent implements OnInit {
       toast.success(this.errorMessage);
       return;
     }
-
-    this.submitted = true;
 
     const { email, password } = this.form.value;
     this.loading = true;
