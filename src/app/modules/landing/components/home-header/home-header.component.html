@@ -91,6 +91,7 @@
             <a
               *ngFor="let route of routes"
               [href]="route.path"
+              (click)="handleMenuItemClick(route)"
               class="block px-4 py-2 text-sm text-foreground transition-colors hover:text-primary">
               {{ route.label }}
             </a>

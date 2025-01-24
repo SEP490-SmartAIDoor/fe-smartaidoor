@@ -1,8 +1,16 @@
 import { NgModule } from '@angular/core';
-
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AuthRoutingModule } from './auth-routing.module';
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
-@NgModule({ imports: [AuthRoutingModule, AngularSvgIconModule.forRoot()], providers: [provideHttpClient(withInterceptorsFromDi())] })
+@NgModule({
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    AuthRoutingModule,
+    AngularSvgIconModule.forRoot(),
+  ]
+})
 export class AuthModule {}

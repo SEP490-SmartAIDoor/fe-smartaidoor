@@ -4,6 +4,7 @@ import { NgClass } from '@angular/common';
 import { ClickOutsideDirective } from '../../../../../shared/directives/click-outside.directive';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ThemeService } from '../../../../../core/services/theme.service';
+import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 
 @Component({
@@ -88,9 +89,11 @@ export class ProfileMenuComponent implements OnInit {
 
   public themeMode = ['light', 'dark'];
 
-  constructor(public themeService: ThemeService) {}
+  constructor(public themeService: ThemeService, private authService: AuthenticationService) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    console.log('ProfileMenuComponent initialized');
+  }
 
   public toggleMenu(): void {
     this.isOpen = !this.isOpen;
@@ -107,5 +110,11 @@ export class ProfileMenuComponent implements OnInit {
     this.themeService.theme.update((theme) => {
       return { ...theme, color: color };
     });
+  }
+
+  handleMenuItemClick(title: string): void {
+    if (title === 'Log out') {
+      this.authService.logOut();
+    }
   }
 }

@@ -1,10 +1,18 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { Component, HostListener } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthenticationService } from 'src/app/core/services/authentication.service';
+
+interface Route {
+  path: string;
+  label: string;
+  action?: () => void;
+}
 
 @Component({
   selector: 'app-home-header',
   templateUrl: './home-header.component.html',
-  styleUrl: './home-header.component.scss',
+  styleUrls: ['./home-header.component.scss'],
   animations: [
     trigger('headerAnimation', [
       state(
@@ -53,11 +61,37 @@ export class HomeHeaderComponent {
     { label: 'About Us', path: '#', active: false },
   ];
 
-  routes = [
-    { label: 'Your Profile', path: '#' },
-    { label: 'Settings', path: '#' },
-    { label: 'Sign out', path: '#' },
-  ];
+  get routes(): Route[] {
+    const baseItems: Route[] = [
+      { path: '/profile', label: 'Your Profile' },
+      { path: '/settings', label: 'Settings' },
+    ];
+
+    if (this.authService.isAuthenticated) {
+      return [
+        ...baseItems,
+        {
+          path: '/auth/sign-in',
+          label: 'Sign out',
+          action: () => this.authService.logOut(),
+        },
+      ];
+    } else {
+      return [
+        ...baseItems,
+        {
+          path: '/auth/sign-in',
+          label: 'Sign in',
+          action: () => void this.router.navigate(['/auth/sign-in']),
+        },
+      ];
+    }
+  }
+
+  constructor(
+    private authService: AuthenticationService,
+    private router: Router
+  ) {}
 
   @HostListener('window:scroll', ['$event'])
   onWindowScroll(): void {
@@ -79,5 +113,14 @@ export class HomeHeaderComponent {
 
   toggleDropdown(): void {
     this.isDropdownOpen = !this.isDropdownOpen;
+  }
+
+  handleMenuItemClick(route: Route): void {
+    if (route.action) {
+      route.action();
+    } else {
+      void this.router.navigate([route.path]);
+    }
+    this.isDropdownOpen = false;
   }
 }
