@@ -56,6 +56,10 @@ export class SignInComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.form.invalid || this.loading) {
+      return;
+    }
+
     this.submitted = true;
     this.errorMessage = '';
 
