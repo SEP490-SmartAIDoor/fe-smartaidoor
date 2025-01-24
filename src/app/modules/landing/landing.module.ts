@@ -12,10 +12,33 @@ import { TypewriterDirective } from './directive/typewriter.directive';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { provideHttpClient } from '@angular/common/http';
+import { HomeSolutionsComponent } from './components/home-solutions/home-solutions.component';
+import { Activity, Brain, Building, Calendar, Headphones, LucideAngularModule, ScanFace } from 'lucide-angular';
+import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.component';
 
 @NgModule({
-  declarations: [HomeComponent, LandingComponent, HomeFooterComponent, HomeHeaderComponent, PricingComponent, TypewriterDirective, HomeHeroComponent],
-  imports: [CommonModule, RouterOutlet, RouterLink, TuiButton, TuiLink, LandingRoutingModule, AsyncPipe, NgForOf],
-  providers: [SubscriptionService, provideHttpClient()]
+  declarations: [
+    HomeComponent,
+    LandingComponent,
+    HomeFooterComponent,
+    HomeHeaderComponent,
+    PricingComponent,
+    TypewriterDirective,
+    HomeHeroComponent,
+    HomeSolutionsComponent,
+    HomeAboutUsComponent
+  ],
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    RouterLink,
+    TuiButton,
+    TuiLink,
+    LandingRoutingModule,
+    AsyncPipe,
+    NgForOf,
+    LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones }),
+  ],
+  providers: [SubscriptionService, provideHttpClient()],
 })
 export class LandingModule {}

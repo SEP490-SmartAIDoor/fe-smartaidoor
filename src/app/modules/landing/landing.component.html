@@ -23,9 +23,9 @@
 
   <!-- Main Content -->
   <div class="relative flex w-full grow flex-col content-start overflow-hidden bg-card/80 backdrop-blur-sm">
-    <!-- Header -->
-    <app-home-header></app-home-header>
-
+    <!-- Header placeholder for spacing -->
+    <div class="h-24"></div>
+    
     <!-- Main Content -->
     <div
       id="main-content"
@@ -37,4 +37,7 @@
       <app-home-footer></app-home-footer>
     </div>
   </div>
+
+  <!-- Header (moved outside the main content for proper layering) -->
+  <app-home-header class="absolute left-0 right-0 top-0 z-[100]"></app-home-header>
 </div>
