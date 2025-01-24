@@ -1,0 +1,78 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { PricingPlan, PricingTableData } from 'src/app/core/models/pricing-plan.model';
+import { SubscriptionService } from 'src/app/core/services/subscription.service';
+
+@Component({
+  selector: 'app-pricing',
+  templateUrl: './pricing.component.html',
+  styleUrl: './pricing.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PricingComponent implements OnInit {
+  pricing = {
+    subtitle: 'Pricing',
+    title: 'Choose the right plan for you',
+    description:
+      "Choose an affordable plan that's packed with the best features for engaging your audience, creating customer loyalty, and driving sales.",
+  };
+
+  plans: PricingPlan[] = [];
+  tableData: PricingTableData[] = [];
+  protected readonly columns = ['tier', 'price', 'period', 'features'];
+
+  isLoading = false;
+  error: string | null = null;
+
+  constructor(private subscriptionService: SubscriptionService, private cdr: ChangeDetectorRef) {}
+
+  ngOnInit(): void {
+    this.loadSubscriptions();
+  }
+
+  private loadSubscriptions(): void {
+    this.isLoading = true;
+    this.error = null;
+    this.cdr.markForCheck();
+
+    this.subscriptionService
+      .getSubscriptions()
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (subscriptions) => {
+          this.plans = this.subscriptionService.mapToPricingPlans(subscriptions);
+          this.tableData = this.subscriptionService.mapToPricingTableData(subscriptions);
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          console.error('Error loading subscriptions:', error);
+          this.error = 'Failed to load subscription plans. Please try again later.';
+          this.plans = [];
+          this.tableData = [];
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  get gridContainerClasses(): string {
+    const baseClasses = 'mt-16 grid items-center gap-y-8 sm:mt-20';
+
+    // If 1 plan: center single column
+    if (this.plans.length === 1) {
+      return `${baseClasses} max-w-lg mx-auto`;
+    }
+
+    // If 2 plans: center two columns
+    if (this.plans.length === 2) {
+      return `${baseClasses} md:max-w-3xl lg:max-w-4xl grid-cols-1 lg:grid-cols-2 gap-x-8 mx-auto`;
+    }
+
+    // If 3 or more plans: default layout
+    return `${baseClasses} max-w-lg grid-cols-1 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3`;
+  }
+}

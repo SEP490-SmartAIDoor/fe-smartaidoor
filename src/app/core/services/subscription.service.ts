@@ -1,0 +1,100 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
+import { Subscription } from '../models/subscription.model';
+import { BaseResponse } from '../models/base-response.model';
+import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class SubscriptionService {
+  private apiUrl = `${environment.BACKEND_API_URL}/api/Subscription`;
+
+  constructor(private http: HttpClient) {}
+
+  getSubscriptions(): Observable<Subscription[]> {
+    return this.http
+      .get<BaseResponse<Subscription[]>>(this.apiUrl)
+      .pipe(map(response => response.data));
+  }
+
+  mapToPricingPlans(subscriptions: Subscription[]): PricingPlan[] {
+    return subscriptions
+      .filter(sub => !sub.isDeleted)
+      .sort((a, b) => a.level - b.level)
+      .map(sub => ({
+        tier: sub.subscriptionName,
+        price: this.formatPrice(sub.totalPrice),
+        period: this.formatPeriod(sub.durationMonths),
+        description: sub.description || '',
+        features: this.getFeatures(sub),
+        buttonText: 'Get started today',
+        isPopular: sub.packageType === 'PREMIUM',
+        code: sub.code,
+      }));
+  }
+
+  mapToPricingTableData(subscriptions: Subscription[]): PricingTableData[] {
+    return subscriptions
+      .filter(sub => !sub.isDeleted)
+      .sort((a, b) => a.level - b.level)
+      .map(sub => ({
+        tier: sub.subscriptionName,
+        price: this.formatPrice(sub.totalPrice),
+        period: this.formatPeriod(sub.durationMonths),
+        features: this.getFeaturesList(sub)
+      }));
+  }
+
+  private formatPrice(price: number): string {
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(price);
+  }
+
+  private formatPeriod(months: number): string {
+    return months === 1 ? 'month' : `${months} months`;
+  }
+
+  private getFeatures(subscription: Subscription): { text: string }[] {
+    const features = [
+      { text: `Up to ${subscription.faceCount.toLocaleString()} faces` },
+      { text: `${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}` },
+      { text: `${subscription.minEmployees}-${subscription.maxEmployees} employees` }
+    ];
+
+    if (subscription.description) {
+      features.push({ text: subscription.description });
+    }
+
+    if (subscription.companyType) {
+      features.push({ text: `Suitable for ${subscription.companyType.typeName} companies` });
+    }
+
+    return features;
+  }
+
+  private getFeaturesList(subscription: Subscription): string[] {
+    const features = [
+      `Up to ${subscription.faceCount.toLocaleString()} faces`,
+      `${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}`,
+      `${subscription.minEmployees}-${subscription.maxEmployees} employees`
+    ];
+
+    if (subscription.description) {
+      features.push(subscription.description);
+    }
+
+    if (subscription.companyType) {
+      features.push(`Suitable for ${subscription.companyType.typeName} companies`);
+    }
+
+    return features;
+  }
+}
