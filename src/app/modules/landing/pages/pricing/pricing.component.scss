@@ -1,0 +1,19 @@
+:host {
+    display: block;
+    
+    ::ng-deep {
+      // Override any Taiga UI default background colors
+      .t-table {
+        background: transparent !important;
+      }
+      
+      .t-row {
+        background: transparent !important;
+      }
+      
+      // Optional: Add custom hover effect
+      .t-row:hover {
+        background: rgba(255, 255, 255, 0.05) !important;
+      }
+    }
+  }

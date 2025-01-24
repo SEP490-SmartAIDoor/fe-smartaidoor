@@ -24,7 +24,7 @@
           type="text"
           id="email"
           [ngClass]="{ 'is__invalid-input': submitted && f['email'].errors }"
-          class="peer block"
+          class="peer block w-full rounded-lg border border-muted bg-transparent px-4 py-2.5 text-foreground [-webkit-text-fill-color:var(--foreground)] placeholder:text-transparent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary [&:-webkit-autofill]:[-webkit-box-shadow:0_0_0_30px_var(--background)_inset]"
           placeholder=" "
           formControlName="email" />
         <label
@@ -45,7 +45,7 @@
           [type]="passwordTextType ? 'text' : 'password'"
           id="password"
           [ngClass]="{ 'is__invalid-input': submitted && f['email'].errors }"
-          class="peer block"
+          class="peer block w-full rounded-lg border border-muted bg-transparent px-4 py-2.5 text-foreground [-webkit-text-fill-color:var(--foreground)] placeholder:text-transparent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary [&:-webkit-autofill]:[-webkit-box-shadow:0_0_0_30px_var(--background)_inset]"
           placeholder=" "
           formControlName="password" />
         <label

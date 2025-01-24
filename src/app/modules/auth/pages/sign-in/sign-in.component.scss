@@ -1,8 +1,24 @@
-.is__invalid-input {
-  border-color: #e11d48;
+.form__group {
+  .is__invalid-input {
+    border-color: var(--destructive);
+    
+    &:focus {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 1px var(--destructive);
+    }
+  }
+  
+  .is__invalid-error {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--destructive);
+  }
 }
 
-.is__invalid-error {
-  color: #e11d48;
-  @apply px-1 pt-1 text-xs;
+// Handle autofill styles
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  transition: background-color 5000s ease-in-out 0s;
+  -webkit-text-fill-color: currentColor;
 }

@@ -4,8 +4,8 @@ import { NgClass } from '@angular/common';
 import { ClickOutsideDirective } from '../../../../../shared/directives/click-outside.directive';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ThemeService } from '../../../../../core/services/theme.service';
-import { trigger, state, style, animate, transition } from '@angular/animations';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { animate, state, style, transition, trigger } from '@angular/animations';
 
 @Component({
   selector: 'app-profile-menu',
@@ -91,20 +91,22 @@ export class ProfileMenuComponent implements OnInit {
 
   constructor(public themeService: ThemeService, private authService: AuthenticationService) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    console.log('ProfileMenuComponent initialized');
+  }
 
   public toggleMenu(): void {
     this.isOpen = !this.isOpen;
   }
 
-  toggleThemeMode() {
+  toggleThemeMode(): any {
     this.themeService.theme.update((theme) => {
       const mode = !this.themeService.isDark ? 'dark' : 'light';
       return { ...theme, mode: mode };
     });
   }
 
-  toggleThemeColor(color: string) {
+  toggleThemeColor(color: string): any {
     this.themeService.theme.update((theme) => {
       return { ...theme, color: color };
     });

@@ -1,0 +1,72 @@
+<div class="relative min-h-screen w-full overflow-hidden pt-16"> <!-- Added pt-16 for header height -->
+    <!-- Main Content Grid -->
+    <div class="grid h-full w-full grid-cols-1 lg:grid-cols-2">
+      <!-- Left Content -->
+      <div class="relative z-10 flex items-center px-4 py-16 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <!-- Animated Badge -->
+          <div class="mb-8 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary backdrop-blur-sm" @fadeIn>
+            <span class="mr-2 h-2 w-2 rounded-full bg-primary"></span>
+            Welcome to the Smart Door with Artifacial Intelligence
+          </div>
+  
+          <!-- Main Title with Animation -->
+          <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <span class="block" @fadeInUp>
+              {{ heroTexts[currentTextIndex] }}
+            </span>
+          </h1>
+  
+          <!-- Description -->
+          <p class="mb-8 max-w-2xl text-xl text-muted-foreground" @fadeInUp>
+            Transform your digital experience with our cutting-edge solutions. 
+            Upgrade your current services by using Smart AI Door for your offices.
+          </p>
+  
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap gap-4" @fadeInUp>
+            <button class="rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90">
+              Get Started
+            </button>
+            <button class="rounded-lg border border-border bg-background/10 px-6 py-3 text-base font-semibold text-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary">
+              Learn More
+            </button>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Right Video/GIF Section -->
+      <div class="relative hidden lg:block">
+        <!-- Video/GIF Container -->
+        <div class="absolute inset-0 overflow-hidden">
+          <div class="relative h-full w-full">
+            <img
+              #gifElement
+              [src]="gifUrl"
+              (load)="onGifLoad()"
+              [ngClass]="{'opacity-60': isGifLoaded, 'opacity-0': !isGifLoaded}"
+              class="h-full w-full object-cover mix-blend-screen transition-all duration-1000"
+              alt="Animated background"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Floating Elements -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute right-1/4 top-1/4 -z-10 h-72 w-72 animate-float rounded-full bg-primary/20 blur-3xl"></div>
+      <div class="absolute bottom-1/4 right-1/4 -z-10 h-48 w-48 animate-float-delayed rounded-full bg-primary/20 blur-3xl"></div>
+    </div>
+  
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-0 left-0 right-0 z-10 flex justify-center pb-8">
+        <div class="flex flex-col items-center">
+          <span class="mb-2 text-sm text-muted-foreground">Scroll to explore</span>
+          <div class="relative h-6 w-4">
+            <div class="absolute inset-0 rounded-full border-2 border-muted"></div>
+            <div class="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 animate-scroll-down rounded-full bg-muted"></div>
+          </div>
+        </div>
+      </div>
+  </div>

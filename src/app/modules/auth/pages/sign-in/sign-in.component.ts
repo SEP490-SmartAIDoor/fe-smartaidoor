@@ -56,12 +56,15 @@ export class SignInComponent implements OnInit {
   }
 
   onSubmit(): void {
+    this.errorMessage = '';
+
     if (this.form.invalid || this.loading) {
+      this.errorMessage = 'Đăng nhập không hợp lệ';
+      toast.success(this.errorMessage);
       return;
     }
 
     this.submitted = true;
-    this.errorMessage = '';
 
     const { email, password } = this.form.value;
     this.loading = true;
