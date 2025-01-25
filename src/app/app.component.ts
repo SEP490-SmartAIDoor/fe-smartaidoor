@@ -1,3 +1,4 @@
+import { TuiRoot } from "@taiga-ui/core";
 import { Component } from '@angular/core';
 import { ThemeService } from './core/services/theme.service';
 import { RouterOutlet } from '@angular/router';
@@ -9,7 +10,7 @@ import { NgxSonnerToaster } from 'ngx-sonner';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
-  imports: [NgClass, RouterOutlet, ResponsiveHelperComponent, NgxSonnerToaster],
+  imports: [NgClass, RouterOutlet, ResponsiveHelperComponent, NgxSonnerToaster, TuiRoot, TuiRoot],
 })
 export class AppComponent {
   title = 'Angular Tailwind';
