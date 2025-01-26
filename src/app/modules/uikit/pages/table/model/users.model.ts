@@ -4,11 +4,11 @@ export interface Users {
   personName?: string;
   email: string;
   password?: string;
-  dateOfBirth?: Date | null;
+  dob?: Date | null;
   gender?: string;
   phoneNumber?: string;
   role?: string;
-  createdDate?: Date;
+  reatedDate?: Date;
   createdBy?: string;
   lastUpdatedBy?: string;
   lastUpdatedDate?: Date;

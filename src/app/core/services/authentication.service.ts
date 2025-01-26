@@ -1,20 +1,232 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
 import { RegisterRequest } from 'src/app/modules/uikit/pages/table/model/request/register-request';
 import { RegisterResponse } from 'src/app/modules/uikit/pages/table/model/responses/register-response';
 import { VerifyOtpRequest } from 'src/app/modules/uikit/pages/table/model/request/verify-otp-request';
 import { VerifyOtpResponse } from 'src/app/modules/uikit/pages/table/model/responses/verify-otp-response';
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
+import { catchError, delay, map, retryWhen, switchMap, take } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
+import { jwtDecode } from 'jwt-decode';
+import { LoginResponse } from 'src/app/modules/uikit/pages/table/model/responses/login-response';
+import { Users } from 'src/app/modules/uikit/pages/table/model/users.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthenticationService {
-  constructor(private http: HttpClient) {}
-
   // Khai báo rõ ràng kiểu trả về: Observable<RegisterResponse>
+
+  private userSubject: BehaviorSubject<Users | null>;
+  public user: Observable<Users | null>;
+  private refreshTokenTimeout: any;
+  private refreshingInProgress: boolean = false;
+  private refreshTokenSubject: Subject<any> = new Subject<any>();
+
+  constructor(private http: HttpClient, private router: Router) {
+    this.userSubject = new BehaviorSubject<Users | null>(this.getUserFromStorage());
+    this.user = this.userSubject.asObservable();
+  }
+
+  public get currentUserValue(): Users | null {
+    return this.userSubject.value;
+  }
+
+  public get isAuthenticated(): boolean {
+    const user = this.currentUserValue;
+    if (!user) return false;
+
+    // Check if token is expired
+    const decodedToken: any = jwtDecode(user.token);
+    const tokenExp = decodedToken.exp * 1000;
+    return Date.now() < tokenExp;
+  }
+
+  login(email: string, password: string): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${environment.BACKEND_API_URL}/api/auth/login`, {
+        email,
+        password,
+      })
+      .pipe(
+        map((response) => {
+          if (response.isSucceed) {
+            const user: Users = {
+              email: response.email,
+              userId: response.userId,
+              token: response.token,
+              refreshToken: response.refreshToken,
+              role: response.role,
+              isActived: true,
+              expiration: response.expiration,
+            };
+
+            this.storeUserData(user);
+            this.startRefreshTokenTimer();
+          }
+          return response;
+        }),
+        catchError((error) => {
+          console.error('Login error:', error);
+          return throwError(() => new Error(error.error?.message || 'Login failed'));
+        }),
+      );
+  }
+
+  refreshToken(): Observable<LoginResponse> {
+    if (this.refreshingInProgress) {
+      return new Observable((observer) => {
+        this.refreshTokenSubject.subscribe((token) => {
+          observer.next(token);
+          observer.complete();
+        });
+      });
+    }
+
+    this.refreshingInProgress = true;
+    const user = this.currentUserValue;
+
+    if (!user?.refreshToken) {
+      console.error('No refresh token found');
+      return throwError(() => new Error('No refresh token found'));
+    }
+
+    return this.http
+      .post<LoginResponse>(`${environment.BACKEND_API_URL}/api/auth/token`, {
+        accessToken: user.token,
+        refreshToken: user.refreshToken,
+      })
+      .pipe(
+        switchMap((response) => {
+          this.refreshingInProgress = false;
+          if (response.isSucceed) {
+            const updatedUser = {
+              ...user,
+              token: response.token,
+              refreshToken: response.refreshToken,
+              expiration: response.expiration,
+            };
+            this.storeUserData(updatedUser);
+            this.refreshTokenSubject.next(response);
+            this.startRefreshTokenTimer();
+            return of(response);
+          }
+          return throwError(() => new Error('Token refresh failed'));
+        }),
+        retryWhen((errors) => errors.pipe(delay(1000), take(3))),
+        catchError((error) => {
+          this.refreshingInProgress = false;
+          this.logOut();
+          return throwError(() => error);
+        }),
+      );
+  }
+
+  private startRefreshTokenTimer(): void {
+    const user = this.currentUserValue;
+    if (!user?.token) return;
+
+    try {
+      const jwtToken: any = jwtDecode(user.token);
+      const expires = new Date(jwtToken.exp * 1000);
+      const timeout = expires.getTime() - Date.now() - 60 * 1000; // 1 minute before expiry
+
+      if (timeout <= 0) {
+        this.refreshToken().subscribe();
+        return;
+      }
+
+      this.stopRefreshTokenTimer();
+      this.refreshTokenTimeout = setTimeout(() => {
+        this.refreshToken().subscribe({
+          error: (error) => {
+            console.error('Token refresh failed:', error);
+            this.logOut();
+          },
+        });
+      }, timeout);
+    } catch (error) {
+      console.error('Error starting refresh timer:', error);
+      this.logOut();
+    }
+  }
+
+  private stopRefreshTokenTimer(): void {
+    if (this.refreshTokenTimeout) {
+      clearTimeout(this.refreshTokenTimeout);
+    }
+  }
+
+  private getUserFromStorage(): Users | null {
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) return null;
+
+    try {
+      const user: Users = JSON.parse(storedUser);
+      if (!user.token) return null;
+
+      // Check token expiration
+      const decodedToken: any = jwtDecode(user.token);
+      const tokenExp = decodedToken.exp * 1000;
+      if (Date.now() >= tokenExp) {
+        this.logOut();
+        return null;
+      }
+
+      return user;
+    } catch {
+      localStorage.removeItem('user');
+      return null;
+    }
+  }
+
+  private getClaimFromToken(token: string, claimKey: string): string {
+    try {
+      const decodedToken: any = jwtDecode(token);
+      switch (claimKey) {
+        case 'role':
+          return decodedToken.r || '';
+        case 'userId':
+          return decodedToken.uid || '';
+        default:
+          return decodedToken[claimKey] || '';
+      }
+    } catch {
+      return '';
+    }
+  }
+
+  private storeUserData(user: Users): void {
+    localStorage.setItem('user', JSON.stringify(user));
+    this.userSubject.next(user);
+  }
+
+  logOut(): void {
+    this.stopRefreshTokenTimer();
+    localStorage.removeItem('user');
+    this.userSubject.next(null);
+    this.router.navigate(['/auth/sign-in']);
+  }
+
+  public getEmailFromToken(): string | null {
+    const user = this.currentUserValue;
+    if (!user?.token) return null;
+    return this.getClaimFromToken(user.token, 'email');
+  }
+
+  public getRoleFromToken(): string | null {
+    const user = this.currentUserValue;
+    if (!user?.token) return null;
+    try {
+      const decodedToken: any = jwtDecode(user.token);
+      const role = (decodedToken.r || decodedToken.role || '').toUpperCase();
+      return role;
+    } catch (error) {
+      console.error('Error decoding token:', error);
+      return null;
+    }
+  }
   register(model: RegisterRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(`${environment.BACKEND_API_URL}/api/auth/register`, model).pipe(
       map((response) => {

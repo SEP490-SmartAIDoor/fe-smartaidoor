@@ -26,6 +26,7 @@ export class ButtonComponent implements OnInit {
   full = input(false, {
     transform: (value: boolean | string) => (typeof value === 'string' ? value === '' : value),
   });
+  disabled = input<boolean>(false);
 
   @Output() buttonClick = new EventEmitter<void>();
 
@@ -96,10 +97,13 @@ export class ButtonComponent implements OnInit {
       this.shapeClasses[this.shape()],
       this.shadowClasses[this.shadow()],
       this.full() ? 'w-full' : '',
+      this.disabled() ? 'opacity-50 cursor-not-allowed' : '',
     );
   }
 
   onButtonClick() {
-    this.buttonClick.emit();
+    if (!this.disabled()) {
+      this.buttonClick.emit();
+    }
   }
 }

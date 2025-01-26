@@ -1,0 +1,73 @@
+<footer class="bg-background py-12">
+  <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
+    <!-- Top section with logo and main content -->
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-12 lg:gap-12">
+      <!-- Logo and company info -->
+      <div class="md:col-span-4">
+        <img
+            class="h-8 w-auto mb-4"
+            src="https://tailwindui.com/plus/img/logos/mark.svg?color=indigo&shade=500"
+            alt="Your Company" />
+        <p class="text-gray-500 text-sm">Your company description goes here. Make it brief but meaningful to engage visitors.</p>
+      </div>
+
+      <!-- Footer columns -->
+      <div class="md:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-8">
+        <!-- Column 1 -->
+        <div>
+          <h3 class="text-sm font-semibold text-foreground mb-3">Products</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">Features</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">Solutions</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">Pricing</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2 -->
+        <div>
+          <h3 class="text-sm font-semibold text-foreground mb-3">Company</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">About</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">Careers</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">Blog</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3 -->
+        <div>
+          <h3 class="text-sm font-semibold text-foreground mb-3">Support</h3>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">Help Center</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">Contact</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-foreground text-sm">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Newsletter signup -->
+      <div class="md:col-span-2">
+        <h3 class="text-sm font-semibold text-foreground mb-3">Stay Updated</h3>
+        <form class="space-y-2">
+          <input 
+            type="email" 
+            placeholder="Enter your email" 
+            class="w-full px-3 py-2 text-sm bg-background border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <button 
+            type="submit" 
+            class="w-full px-3 py-2 text-sm text-white bg-primary hover:bg-primary/90 rounded-md transition-colors"
+          >
+            Subscribe
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom section with reserved rights -->
+    <div class="mt-12 pt-8 border-t border-gray-200">
+      <p class="text-center text-gray-500 text-sm">
+        © {{getCurrentYear()}} Your Company. All rights reserved.
+      </p>
+    </div>
+  </div>
+</footer>
