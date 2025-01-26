@@ -7,17 +7,30 @@ import { ButtonComponent } from '../../../../shared/components/button/button.com
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { finalize } from 'rxjs';
 import { toast } from 'ngx-sonner';
+import { AuthService } from 'src/app/core/services/auth.service';
+import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
+import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
+import { environment } from 'src/environments/environment';
+
+declare let google: any;
 
 @Component({
   selector: 'app-sign-in',
   templateUrl: './sign-in.component.html',
   styleUrls: ['./sign-in.component.scss'],
+  standalone: true,
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
 })
 export class SignInComponent implements OnInit {
   form!: FormGroup;
   submitted = false;
   passwordTextType!: boolean;
+  newPassword: string = '';
+  userEmail: string = '';
   loading = false;
+  showPasswordDialog: boolean = false;
+  showSuccessNotification = false;
+  open: boolean = false;
   errorMessage: string = '';
   returnUrl: string = '/';
 
@@ -26,6 +39,7 @@ export class SignInComponent implements OnInit {
     private readonly _router: Router,
     private readonly _route: ActivatedRoute,
     private readonly _authService: AuthenticationService,
+    private readonly authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -42,8 +56,8 @@ export class SignInComponent implements OnInit {
         [Validators.required, Validators.email, Validators.pattern('^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,4}$')],
       ],
       password: ['', [Validators.required, Validators.minLength(8)]],
+      newPassword: [''],
     });
-
     this.initGoogleLogin();
   }
 

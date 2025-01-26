@@ -4,11 +4,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AuthRoutingModule } from './auth-routing.module';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SignInComponent } from './pages/sign-in/sign-in.component';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { SignUpComponent } from './pages/sign-up/sign-up.component';
+import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 
 @NgModule({
   imports: [
@@ -17,10 +14,8 @@ import { SignUpComponent } from './pages/sign-up/sign-up.component';
     ReactiveFormsModule,
     AuthRoutingModule,
     AngularSvgIconModule.forRoot(),
-  ]
-})
-@NgModule({
-    imports: [AuthRoutingModule, AngularSvgIconModule.forRoot(), CommonModule, ReactiveFormsModule, ButtonComponent, FormsModule],
-    declarations: [SignInComponent, SignUpComponent],
-    providers: [provideHttpClient(withInterceptorsFromDi())] })
+    ButtonComponent
+  ],
+  declarations: [SignUpComponent],
+  providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class AuthModule {}
