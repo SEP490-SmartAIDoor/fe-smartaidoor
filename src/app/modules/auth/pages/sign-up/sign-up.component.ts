@@ -69,6 +69,9 @@ export class SignUpComponent implements OnInit {
           if (response.requiresPasswordSetup === true) {
             this.newPassword = '';
             this.userEmail = response.email || '';
+            if(response.token) {
+              localStorage.setItem('tempToken', response.token);
+            }
             this.openPasswordDialog();
           } else {
             // Nếu đã có tài khoản thì lưu token, role => chuyển dashboard
@@ -105,6 +108,7 @@ export class SignUpComponent implements OnInit {
       () => {
         this.showSuccessNotification = true;
         this.closePasswordDialog();
+        localStorage.removeItem('tempToken');
         setTimeout(() => {
           this.showSuccessNotification = false;
           this.router.navigate(['/dashboard']);

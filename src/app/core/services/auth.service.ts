@@ -18,6 +18,10 @@ export class AuthService {
       return this.http.post<ExternalAuthResponse>(`${environment.BACKEND_API_URL}/auth/google`, authRequest);
     }
     setPassword(request: SetPasswordRequest): Observable<any> {
-      return this.http.post<any>(`${environment.BACKEND_API_URL}/auth/set-password`, request);
+      const tempToken = localStorage.getItem('tempToken');
+      const headers = tempToken
+        ? { Authorization: `Bearer ${tempToken}` }
+        : undefined;
+      return this.http.post<any>(`${environment.BACKEND_API_URL}/auth/set-password`, request, { headers });
     }
   }

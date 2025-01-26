@@ -92,8 +92,10 @@ export class SignInComponent implements OnInit {
           if (response.requiresPasswordSetup === true) {
             this.newPassword = '';
             this.userEmail = response.email || '';
+            if(response.token) {
+              localStorage.setItem('tempToken', response.token);
+            }
             this.openPasswordDialog();
-            this.open = true;
           } else {
             localStorage.setItem('token', response.token || '');
             localStorage.setItem('role', response.role || '');
@@ -119,6 +121,7 @@ export class SignInComponent implements OnInit {
       () => {
         this.showSuccessNotification = true;
         this.closePasswordDialog();
+        localStorage.removeItem('tempToken');
         setTimeout(() => {
           this.showSuccessNotification = false;
           this._router.navigate(['/dashboard']);
