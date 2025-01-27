@@ -39,7 +39,6 @@ export class SignUpComponent implements OnInit {
 
   goToStep2(): void {
     this.submitted = true;
-    // Chỉ kiểm tra các trường trong bước 1
     if (
       this.f['email'].invalid ||
       this.f['password'].invalid ||
@@ -50,16 +49,14 @@ export class SignUpComponent implements OnInit {
       return;
     }
 
-    // Kiểm tra mật khẩu khớp
     if (this.f['password'].value !== this.f['confirmPassword'].value) {
       this.f['confirmPassword'].setErrors({ notMatch: true });
       toast.error('Mật khẩu không khớp!');
       return;
     }
 
-    // Chuyển sang bước 2
     this.step = 2;
-    this.submitted = false; // Reset trạng thái submitted cho bước 2
+    this.submitted = false;
   }
 
   backToStep1(): void {
@@ -69,7 +66,6 @@ export class SignUpComponent implements OnInit {
   onSubmit(): void {
     this.submitted = true;
 
-    // Kiểm tra toàn bộ form ở bước cuối cùng
     if (this.form.invalid) {
       if (this.f['phoneNumber'].errors?.['pattern']) {
         toast.error('Số điện thoại phải bắt đầu bằng 0 và dài 10 ký tự');
