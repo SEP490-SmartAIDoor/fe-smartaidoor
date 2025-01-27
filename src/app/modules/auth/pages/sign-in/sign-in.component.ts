@@ -29,7 +29,6 @@ export class SignInComponent implements OnInit {
   userEmail: string = '';
   loading = false;
   showPasswordDialog: boolean = false;
-  showSuccessNotification = false;
   open: boolean = false;
   errorMessage: string = '';
   returnUrl: string = '/';
@@ -56,7 +55,7 @@ export class SignInComponent implements OnInit {
         [Validators.required, Validators.email, Validators.pattern('^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,4}$')],
       ],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      newPassword: [''],
+      newPassword: ['', [Validators.required, Validators.minLength(8)]],
     });
     this.initGoogleLogin();
   }
@@ -159,10 +158,7 @@ export class SignInComponent implements OnInit {
       },
     });
 
-    google.accounts.id.renderButton(
-      document.getElementById('google-login-btn'),
-      { theme: 'outline', size: 'large' }
-    );
+    google.accounts.id.renderButton(document.getElementById('google-login-btn'), { theme: 'outline', size: 'large' });
 
     google.accounts.id.prompt();
   }
@@ -180,22 +176,25 @@ export class SignInComponent implements OnInit {
           if (response.requiresPasswordSetup === true) {
             this.newPassword = '';
             this.userEmail = response.email || '';
-            if(response.token) {
+            if (response.token) {
               localStorage.setItem('tempToken', response.token);
             }
             this.openPasswordDialog();
           } else {
             localStorage.setItem('token', response.token || '');
             localStorage.setItem('role', response.role || '');
-            this._router.navigate(['/dashboard']);
+            toast.success('Google login successful!');
+            const role = this._authService.getRoleFromToken();
+            this.handleRedirection(role);
           }
         } else {
-          console.error('Login Failed:', response.errorMessage);
+          toast.error(response.errorMessage || 'Google login failed');
         }
       },
       (error: any) => {
+        toast.error('Error during Google login. Please try again.');
         console.error('Error during Google login:', error);
-      }
+      },
     );
   }
 
@@ -207,17 +206,17 @@ export class SignInComponent implements OnInit {
     };
     this.authService.setPassword(authRequest).subscribe(
       () => {
-        this.showSuccessNotification = true;
+        toast.success('Password set successfully!');
         this.closePasswordDialog();
-        localStorage.removeItem('tempToken');
         setTimeout(() => {
-          this.showSuccessNotification = false;
-          this._router.navigate(['/dashboard']);
+          const role = this._authService.getRoleFromToken();
+          this.handleRedirection(role);
         }, 3000);
       },
       (error) => {
+        toast.error('Failed to set password. Please try again.');
         console.error('Failed to set password:', error);
-      }
+      },
     );
   }
   openPasswordDialog(): void {

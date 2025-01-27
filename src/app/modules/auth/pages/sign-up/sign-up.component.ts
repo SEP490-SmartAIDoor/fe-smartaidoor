@@ -1,10 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { environment } from 'src/environments/environment';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toast } from 'ngx-sonner';
+import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { NgClass, NgIf } from '@angular/common';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 
 declare let google: any;
 
@@ -12,24 +17,25 @@ declare let google: any;
   selector: 'app-sign-up',
   templateUrl: './sign-up.component.html',
   styleUrls: ['./sign-up.component.scss'],
-  //standalone: true,
+  standalone: true,
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
 })
 export class SignUpComponent implements OnInit {
   form!: FormGroup;
   newPassword: string = '';
   userEmail: string = '';
   open: boolean = false;
-  showSuccessNotification = false;
 
   constructor(
     private readonly _formBuilder: FormBuilder,
     private readonly router: Router,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    private readonly _authService: AuthenticationService
   ) {}
 
   ngOnInit(): void {
     this.form = this._formBuilder.group({
-      newPassword: [''],
+      newPassword: ['', [Validators.required, Validators.minLength(8)]],
     });
     this.initGoogleLogin();
   }
@@ -65,7 +71,6 @@ export class SignUpComponent implements OnInit {
       (response: ExternalAuthResponse) => {
         console.log('Google login response (SignUp):', response);
         if (response.isSucceed) {
-          // Nếu là user Google mới => cần set password
           if (response.requiresPasswordSetup === true) {
             this.newPassword = '';
             this.userEmail = response.email || '';
@@ -74,16 +79,18 @@ export class SignUpComponent implements OnInit {
             }
             this.openPasswordDialog();
           } else {
-            // Nếu đã có tài khoản thì lưu token, role => chuyển dashboard
             localStorage.setItem('token', response.token || '');
             localStorage.setItem('role', response.role || '');
-            this.router.navigate(['/dashboard']);
+            toast.success('Google login successful!');
+            const role = this._authService.getRoleFromToken();
+            this.handleRedirection(role);
           }
         } else {
-          console.error('Login Failed:', response.errorMessage);
+          toast.error(response.errorMessage || 'Google login failed');
         }
       },
       (error: any) => {
+        toast.error('Error during Google login. Please try again.');
         console.error('Error during Google login (SignUp):', error);
       }
     );
@@ -106,17 +113,39 @@ export class SignUpComponent implements OnInit {
 
     this.authService.setPassword(authRequest).subscribe(
       () => {
-        this.showSuccessNotification = true;
+        toast.success('Password set successfully!');
         this.closePasswordDialog();
-        localStorage.removeItem('tempToken');
         setTimeout(() => {
-          this.showSuccessNotification = false;
-          this.router.navigate(['/dashboard']);
+          const role = this._authService.getRoleFromToken();
+          this.handleRedirection(role);
         }, 3000);
       },
       (error) => {
+        toast.error('Failed to set password. Please try again.');
         console.error('Failed to set password:', error);
       }
     );
+  }
+
+  private handleRedirection(userRole: string | null | undefined): void {
+    const role = userRole?.toUpperCase();
+    switch (role) {
+      case 'ADMIN':
+        console.log('Navigating to dashboard');
+        void this.router.navigate(['/dashboard']);
+        break;
+      case 'TECHNICALSTAFF':
+        console.log('Navigating to technical');
+        void this.router.navigate(['/technical']);
+        break;
+      case 'MANAGER':
+        console.log('Navigating to manager');
+        void this.router.navigate(['/manager']);
+        break;
+      default:
+        console.log('Navigating to home');
+        void this.router.navigate(['/']);
+        break;
+    }
   }
 }

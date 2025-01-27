@@ -22,3 +22,4 @@ export function jwtInterceptor(request: HttpRequest<unknown>, next: HttpHandlerF
 
   return next(request);
 }
+
