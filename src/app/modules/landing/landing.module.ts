@@ -26,7 +26,7 @@ import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.c
     TypewriterDirective,
     HomeHeroComponent,
     HomeSolutionsComponent,
-    HomeAboutUsComponent
+    HomeAboutUsComponent,
   ],
   imports: [
     CommonModule,
