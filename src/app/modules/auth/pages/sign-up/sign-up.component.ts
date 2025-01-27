@@ -1,16 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { toast } from 'ngx-sonner';
-import { Router, RouterLink } from '@angular/router';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { environment } from 'src/environments/environment';
-import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { toast } from 'ngx-sonner';
-import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
@@ -33,26 +29,32 @@ export class SignUpComponent implements OnInit {
   loading = false;
   showPassword = false;
   confirmPasswordTextType = false;
-
-  constructor(private fb: FormBuilder, private router: Router, private authService: AuthenticationService) {}
-  form!: FormGroup;
   setPasswordForm!: FormGroup;
-  submitted = false;
   newPassword: string = '';
   userEmail: string = '';
   open: boolean = false;
   errorMessage: string = '';
-  loading = false;
 
   constructor(
+    private fb: FormBuilder,
     private readonly _formBuilder: FormBuilder,
     private readonly router: Router,
-    private readonly authService: AuthService,
-    private readonly _authService: AuthenticationService,
+    private readonly authGoogleService: AuthService,
+    private readonly authService: AuthenticationService,
   ) {}
 
   ngOnInit(): void {
-    this.form = this._formBuilder.group({});
+    this.form = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required]],
+      confirmPassword: ['', [Validators.required]],
+      acceptTerm: [false, Validators.requiredTrue],
+      personName: ['', [Validators.required]],
+      phoneNumber: ['', [Validators.required, Validators.pattern(/^0[0-9]{9}$/)]],
+      address: ['', [Validators.required]],
+      gender: ['', [Validators.required]],
+      dateOfBirth: ['', [Validators.required]],
+    });
     this.setPasswordForm = this._formBuilder.group(
       {
         newPassword: ['', [Validators.required, Validators.minLength(6)]],
@@ -99,7 +101,7 @@ export class SignUpComponent implements OnInit {
       idToken: idToken,
     };
 
-    this.authService.googleLogin(authRequest).subscribe(
+    this.authGoogleService.googleLogin(authRequest).subscribe(
       (response: ExternalAuthResponse) => {
         console.log('Google login response (SignUp):', response);
         if (response.isSucceed) {
@@ -114,7 +116,7 @@ export class SignUpComponent implements OnInit {
             localStorage.setItem('token', response.token || '');
             localStorage.setItem('role', response.role || '');
             toast.success('Google login successful!');
-            const role = this._authService.getRoleFromToken();
+            const role = this.authService.getRoleFromToken();
             this.handleRedirection(role);
           }
         } else {
@@ -153,7 +155,7 @@ export class SignUpComponent implements OnInit {
       email: email,
     };
     this.loading = true;
-    this.authService
+    this.authGoogleService
       .setPassword(authRequest)
       .pipe(
         finalize(() => {
@@ -165,7 +167,7 @@ export class SignUpComponent implements OnInit {
           toast.success('Password set successfully!');
           this.closePasswordDialog();
           setTimeout(() => {
-            const role = this._authService.getRoleFromToken();
+            const role = this.authService.getRoleFromToken();
             this.handleRedirection(role);
           }, 3000);
         },
@@ -197,19 +199,19 @@ export class SignUpComponent implements OnInit {
         break;
     }
   }
-  ngOnInit(): void {
-    this.form = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]],
-      confirmPassword: ['', [Validators.required]],
-      acceptTerm: [false, Validators.requiredTrue],
-      personName: ['', [Validators.required]],
-      phoneNumber: ['', [Validators.required, Validators.pattern(/^0[0-9]{9}$/)]],
-      address: ['', [Validators.required]],
-      gender: ['', [Validators.required]],
-      dateOfBirth: ['', [Validators.required]],
-    });
-  }
+  // ngOnInit(): void {
+  //   this.form = this.fb.group({
+  //     email: ['', [Validators.required, Validators.email]],
+  //     password: ['', [Validators.required]],
+  //     confirmPassword: ['', [Validators.required]],
+  //     acceptTerm: [false, Validators.requiredTrue],
+  //     personName: ['', [Validators.required]],
+  //     phoneNumber: ['', [Validators.required, Validators.pattern(/^0[0-9]{9}$/)]],
+  //     address: ['', [Validators.required]],
+  //     gender: ['', [Validators.required]],
+  //     dateOfBirth: ['', [Validators.required]],
+  //   });
+  // }
 
   get f(): { [key: string]: any } {
     return this.form.controls;
