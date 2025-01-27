@@ -1,4 +1,3 @@
-import { NG_EVENT_PLUGINS } from '@taiga-ui/event-plugins';
 import { TuiRoot } from '@taiga-ui/core';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
@@ -38,7 +37,6 @@ import { jwtGoogleInterceptor } from './core/interceptor/jwt-google.interceptor'
     provideHttpClient(
       withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])
     ),
-      NG_EVENT_PLUGINS
 ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
