@@ -78,22 +78,23 @@
       Sign in
     </app-button>
   </div>
+</form>
 
-  <!-- Password Set Dialog (Tailwind CSS) -->
-  <div class="relative z-10" aria-labelledby="modal-title" role="dialog" aria-modal="true" *ngIf="open">
-    <div class="fixed inset-0 bg-black/50 transition-opacity" aria-hidden="true"></div>
+<!-- Password Set Dialog (Tailwind CSS) -->
+<div class="relative z-10" aria-labelledby="modal-title" role="dialog" aria-modal="true" *ngIf="open">
+  <div class="fixed inset-0 bg-black/50 transition-opacity" aria-hidden="true"></div>
 
-    <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-      <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-        <div
-          class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-lg transition-all sm:w-full sm:max-w-md">
-          <!-- Header -->
-          <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-6 py-4">
-            <h3 class="text-lg font-medium text-white" id="modal-title">Set Your Password</h3>
-          </div>
+  <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+    <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+      <div
+        class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-lg transition-all sm:w-full sm:max-w-md">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-6 py-4">
+          <h3 class="text-lg font-medium text-white" id="modal-title">Set Your Password</h3>
+        </div>
 
-          <!-- Body -->
-        <form [formGroup]="form" class="px-6 py-5">
+        <!-- Body -->
+        <form [formGroup]="setPasswordForm" class="px-6 py-5">
           <div class="flex items-center space-x-4">
             <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-600">
               <svg
@@ -118,34 +119,70 @@
             <label for="newPassword" class="block text-sm font-medium text-gray-700">New Password</label>
             <input
               type="password"
+              id="newPassword"
               formControlName="newPassword"
               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
               placeholder="Enter your new password" />
-            <div *ngIf="form.controls['newPassword'].invalid && (form.controls['newPassword'].dirty || form.controls['newPassword'].touched)" class="text-red-500 text-sm mt-1">
-              <div *ngIf="form.controls['newPassword'].errors?.['required']">
-                Password is required.
+            <!-- Hiển thị lỗi nếu có -->
+            <div
+              *ngIf="
+                setPasswordForm.controls['newPassword'].invalid &&
+                (setPasswordForm.controls['newPassword'].dirty || setPasswordForm.controls['newPassword'].touched)
+              "
+              class="mt-1 text-sm text-red-500">
+              <div *ngIf="setPasswordForm.controls['newPassword'].errors?.['required']">Password is required.</div>
+              <div *ngIf="setPasswordForm.controls['newPassword'].errors?.['minlength']">
+                Password must be at least 6 characters long.
               </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label for="confirmPassword" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              formControlName="confirmPassword"
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              placeholder="Confirm your new password" />
+            <!-- Hiển thị lỗi nếu có -->
+            <div
+              *ngIf="
+                setPasswordForm.controls['confirmPassword'].invalid &&
+                (setPasswordForm.controls['confirmPassword'].dirty ||
+                  setPasswordForm.controls['confirmPassword'].touched)
+              "
+              class="mt-1 text-sm text-red-500">
+              <div *ngIf="setPasswordForm.controls['confirmPassword'].errors?.['required']">
+                Confirm Password is required.
+              </div>
+            </div>
+            <!-- Hiển thị lỗi mismatch -->
+            <div
+              *ngIf="setPasswordForm.errors?.['passwordMismatch'] && (setPasswordForm.controls['confirmPassword'].dirty || setPasswordForm.controls['confirmPassword'].touched)"
+              class="mt-1 text-sm text-red-500">
+              <div>Passwords do not match.</div>
             </div>
           </div>
         </form>
 
-          <!-- Footer -->
-          <div class="flex justify-end space-x-3 bg-gray-100 px-6 py-4">
-            <button
-              type="button"
-              class="inline-flex justify-center rounded-lg bg-gray-300 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 hover:bg-gray-400"
-              (click)="closePasswordDialog()">
-              Cancel
-            </button>
-            <button
-              type="button"
-              class="inline-flex justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 hover:bg-indigo-700"
-              (click)="setPassword()">
-              Set Password
-            </button>
-          </div>
+        <!-- Footer -->
+        <div class="flex justify-end space-x-3 bg-gray-100 px-6 py-4">
+          <button
+            type="button"
+            class="inline-flex justify-center rounded-lg bg-gray-300 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 hover:bg-gray-400"
+            (click)="closePasswordDialog()">
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="inline-flex justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 hover:bg-indigo-700"
+            (click)="setPassword()"
+            [disabled]="setPasswordForm.invalid || loading">
+            Set Password
+          </button>
         </div>
       </div>
     </div>
   </div>
-</form>
+</div>

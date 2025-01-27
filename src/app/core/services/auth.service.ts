@@ -17,7 +17,7 @@ export class AuthService {
     googleLogin(authRequest: ExternalAuthRequest): Observable<ExternalAuthResponse> {
       return this.http.post<ExternalAuthResponse>(`${environment.BACKEND_API_URL}/api/auth/google`, authRequest);
     }
-    setPassword(request: SetPasswordRequest): Observable<any> {
-      return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/set-password`, request);
+    setPassword(authRequest: SetPasswordRequest): Observable<any> {
+      return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/set-password`, authRequest);
     }
   }

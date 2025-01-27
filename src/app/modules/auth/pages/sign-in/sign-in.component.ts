@@ -5,12 +5,14 @@ import { NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
-import { finalize } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { toast } from 'ngx-sonner';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { environment } from 'src/environments/environment';
+import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
+import { forkJoin, timer } from 'rxjs';
 
 declare let google: any;
 
@@ -23,11 +25,13 @@ declare let google: any;
 })
 export class SignInComponent implements OnInit {
   form!: FormGroup;
+  setPasswordForm!: FormGroup;
   submitted = false;
   passwordTextType!: boolean;
   newPassword: string = '';
   userEmail: string = '';
   loading = false;
+  googleLoading = false;
   showPasswordDialog: boolean = false;
   open: boolean = false;
   errorMessage: string = '';
@@ -55,13 +59,30 @@ export class SignInComponent implements OnInit {
         [Validators.required, Validators.email, Validators.pattern('^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,4}$')],
       ],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      newPassword: ['', [Validators.required, Validators.minLength(8)]],
     });
+    this.setPasswordForm = this._formBuilder.group(
+      {
+        newPassword: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', [Validators.required]],
+      },
+      {
+        validators: this.passwordMatchValidator,
+      },
+    );
     this.initGoogleLogin();
+  }
+  passwordMatchValidator(form: FormGroup): { [key: string]: boolean } | null {
+    const newPassword = form.get('newPassword')?.value;
+    const confirmPassword = form.get('confirmPassword')?.value;
+    return newPassword === confirmPassword ? null : { passwordMismatch: true };
   }
 
   get f(): { [key: string]: AbstractControl } {
     return this.form.controls;
+  }
+
+  get sf(): { [key: string]: AbstractControl } {
+    return this.setPasswordForm.controls;
   }
 
   togglePasswordTextType(): void {
@@ -168,9 +189,18 @@ export class SignInComponent implements OnInit {
       provider: 'Google',
       idToken: idToken,
     };
+    this.googleLoading = true;
 
-    this.authService.googleLogin(authRequest).subscribe(
-      (response: ExternalAuthResponse) => {
+    forkJoin([
+      this.authService.googleLogin(authRequest),
+      timer(2000)
+    ])
+    .pipe(
+      finalize(() => {
+        this.googleLoading = false;
+      }),
+    ).subscribe(
+      ([response]: [ExternalAuthResponse, number]) => {
         console.log('Google login response:', response);
         if (response.isSucceed) {
           if (response.requiresPasswordSetup === true) {
@@ -199,25 +229,42 @@ export class SignInComponent implements OnInit {
   }
 
   setPassword(): void {
-    const passwordFromForm = this.form.value.newPassword;
-    const authRequest = {
-      newPassword: passwordFromForm,
-      email: this.userEmail,
+    this.submitted = true;
+    this.errorMessage = '';
+    if (this.setPasswordForm.invalid || this.loading) {
+      this.errorMessage = 'Invalid password set! Please try again.';
+      toast.error(this.errorMessage);
+      return;
+    }
+    const newPassword = this.setPasswordForm.value.newPassword;
+    const email = this.userEmail;
+
+    const authRequest: SetPasswordRequest = {
+      newPassword: newPassword,
+      email: email,
     };
-    this.authService.setPassword(authRequest).subscribe(
-      () => {
-        toast.success('Password set successfully!');
-        this.closePasswordDialog();
-        setTimeout(() => {
-          const role = this._authService.getRoleFromToken();
-          this.handleRedirection(role);
-        }, 3000);
-      },
-      (error) => {
-        toast.error('Failed to set password. Please try again.');
-        console.error('Failed to set password:', error);
-      },
-    );
+    this.loading = true;
+    this.authService
+      .setPassword(authRequest)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
+      .subscribe(
+        () => {
+          toast.success('Password set successfully!');
+          this.closePasswordDialog();
+          setTimeout(() => {
+            const role = this._authService.getRoleFromToken();
+            this.handleRedirection(role);
+          }, 3000);
+        },
+        (error) => {
+          toast.error('Failed to set password. Please try again.');
+          console.error('Failed to set password:', error);
+        },
+      );
   }
   openPasswordDialog(): void {
     this.open = true;
@@ -225,5 +272,8 @@ export class SignInComponent implements OnInit {
 
   closePasswordDialog(): void {
     this.open = false;
+    this.setPasswordForm.reset();
+    this.submitted = false;
   }
 }
+
