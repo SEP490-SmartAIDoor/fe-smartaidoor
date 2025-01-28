@@ -11,7 +11,6 @@ import { ButtonComponent } from 'src/app/shared/components/button/button.compone
 import { AuthRoutingModule } from './auth-routing.module';
 import { TwoStepsComponent } from './pages/two-steps/two-steps.component';
 
-
 @NgModule({
   declarations: [TwoStepsComponent],
   imports: [

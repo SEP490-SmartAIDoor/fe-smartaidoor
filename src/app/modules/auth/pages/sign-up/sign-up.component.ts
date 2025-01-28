@@ -5,7 +5,6 @@ import { AuthenticationService } from 'src/app/core/services/authentication.serv
 import { toast } from 'ngx-sonner';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
-import { AuthService } from 'src/app/core/services/auth.service';
 import { environment } from 'src/environments/environment';
 import { NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -39,7 +38,6 @@ export class SignUpComponent implements OnInit {
     private fb: FormBuilder,
     private readonly _formBuilder: FormBuilder,
     private readonly router: Router,
-    private readonly authGoogleService: AuthService,
     private readonly authService: AuthenticationService,
   ) {}
 
@@ -101,7 +99,7 @@ export class SignUpComponent implements OnInit {
       idToken: idToken,
     };
 
-    this.authGoogleService.googleLogin(authRequest).subscribe(
+    this.authService.googleLogin(authRequest).subscribe(
       (response: ExternalAuthResponse) => {
         console.log('Google login response (SignUp):', response);
         if (response.isSucceed) {
@@ -155,7 +153,7 @@ export class SignUpComponent implements OnInit {
       email: email,
     };
     this.loading = true;
-    this.authGoogleService
+    this.authService
       .setPassword(authRequest)
       .pipe(
         finalize(() => {

@@ -29,16 +29,16 @@ import { jwtGoogleInterceptor } from './core/interceptor/jwt-google.interceptor'
     ResponsiveHelperComponent,
     NgxSonnerToaster,
     RouterOutlet,
-      TuiRoot
-],
+    TuiRoot
+  ],
   providers: [
     ThemeService,
     AuthenticationService,
     provideHttpClient(
       withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])
     ),
-],
+  ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppModule {}
+export class AppModule { }

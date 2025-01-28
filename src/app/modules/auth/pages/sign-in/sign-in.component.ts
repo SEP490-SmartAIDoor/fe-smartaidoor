@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgClass, NgIf } from '@angular/common';
@@ -7,7 +7,6 @@ import { ButtonComponent } from '../../../../shared/components/button/button.com
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { finalize } from 'rxjs/operators';
 import { toast } from 'ngx-sonner';
-import { AuthService } from 'src/app/core/services/auth.service';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { environment } from 'src/environments/environment';
@@ -42,7 +41,7 @@ export class SignInComponent implements OnInit {
     private readonly _router: Router,
     private readonly _route: ActivatedRoute,
     private readonly _authService: AuthenticationService,
-    private readonly authService: AuthService,
+    private readonly _cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -192,7 +191,7 @@ export class SignInComponent implements OnInit {
     this.googleLoading = true;
 
     forkJoin([
-      this.authService.googleLogin(authRequest),
+      this._authService.googleLogin(authRequest),
       timer(2000)
     ])
     .pipe(
@@ -200,30 +199,33 @@ export class SignInComponent implements OnInit {
         this.googleLoading = false;
       }),
     ).subscribe(
-      ([response]: [ExternalAuthResponse, number]) => {
-        console.log('Google login response:', response);
+      ([response, ]: [ExternalAuthResponse, number]) => {
         if (response.isSucceed) {
           if (response.requiresPasswordSetup === true) {
+            toast.success('Đăng nhập Google thành công, vui lòng đặt mật khẩu cho tài khoản của bạn');
             this.newPassword = '';
             this.userEmail = response.email || '';
             if (response.token) {
               localStorage.setItem('tempToken', response.token);
             }
             this.openPasswordDialog();
+            this._cdr.detectChanges();
           } else {
             localStorage.setItem('token', response.token || '');
             localStorage.setItem('role', response.role || '');
-            toast.success('Google login successful!');
+            toast.success('Đăng nhập Google thành công, chào mừng bạn quay trở lại');
             const role = this._authService.getRoleFromToken();
             this.handleRedirection(role);
+            this._cdr.detectChanges();
           }
         } else {
-          toast.error(response.errorMessage || 'Google login failed');
+          toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
         }
       },
       (error: any) => {
-        toast.error('Error during Google login. Please try again.');
+        toast.error('Có lỗi xảy ra khi đăng nhập Google, vui lòng thử lại');
         console.error('Error during Google login:', error);
+        this._cdr.detectChanges();
       },
     );
   }
@@ -232,7 +234,7 @@ export class SignInComponent implements OnInit {
     this.submitted = true;
     this.errorMessage = '';
     if (this.setPasswordForm.invalid || this.loading) {
-      this.errorMessage = 'Invalid password set! Please try again.';
+      this.errorMessage = 'Đặt mật khẩu không hợp lệ! Vui lòng thử lại.';
       toast.error(this.errorMessage);
       return;
     }
@@ -244,7 +246,7 @@ export class SignInComponent implements OnInit {
       email: email,
     };
     this.loading = true;
-    this.authService
+    this._authService
       .setPassword(authRequest)
       .pipe(
         finalize(() => {
@@ -253,7 +255,7 @@ export class SignInComponent implements OnInit {
       )
       .subscribe(
         () => {
-          toast.success('Password set successfully!');
+            toast.success('Đặt mật khẩu thành công!');
           this.closePasswordDialog();
           setTimeout(() => {
             const role = this._authService.getRoleFromToken();
@@ -261,7 +263,7 @@ export class SignInComponent implements OnInit {
           }, 3000);
         },
         (error) => {
-          toast.error('Failed to set password. Please try again.');
+            toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
           console.error('Failed to set password:', error);
         },
       );
