@@ -190,44 +190,42 @@ export class SignInComponent implements OnInit {
     };
     this.googleLoading = true;
 
-    forkJoin([
-      this._authService.googleLogin(authRequest),
-      timer(2000)
-    ])
-    .pipe(
-      finalize(() => {
-        this.googleLoading = false;
-      }),
-    ).subscribe(
-      ([response, ]: [ExternalAuthResponse, number]) => {
-        if (response.isSucceed) {
-          if (response.requiresPasswordSetup === true) {
-            toast.success('Đăng nhập Google thành công, vui lòng đặt mật khẩu cho tài khoản của bạn');
-            this.newPassword = '';
-            this.userEmail = response.email || '';
-            if (response.token) {
-              localStorage.setItem('tempToken', response.token);
+    forkJoin([this._authService.googleLogin(authRequest), timer(2000)])
+      .pipe(
+        finalize(() => {
+          this.googleLoading = false;
+        }),
+      )
+      .subscribe(
+        ([response]: [ExternalAuthResponse, number]) => {
+          if (response.isSucceed) {
+            if (response.requiresPasswordSetup === true) {
+              toast.success('Đăng nhập Google thành công, vui lòng đặt mật khẩu cho tài khoản của bạn');
+              this.newPassword = '';
+              this.userEmail = response.email || '';
+              if (response.token) {
+                localStorage.setItem('tempToken', response.token);
+              }
+              this.openPasswordDialog();
+              this._cdr.detectChanges();
+            } else {
+              localStorage.setItem('token', response.token || '');
+              localStorage.setItem('role', response.role || '');
+              toast.success('Đăng nhập Google thành công, chào mừng bạn quay trở lại');
+              const role = this._authService.getRoleFromToken();
+              this.handleRedirection(role);
+              this._cdr.detectChanges();
             }
-            this.openPasswordDialog();
-            this._cdr.detectChanges();
           } else {
-            localStorage.setItem('token', response.token || '');
-            localStorage.setItem('role', response.role || '');
-            toast.success('Đăng nhập Google thành công, chào mừng bạn quay trở lại');
-            const role = this._authService.getRoleFromToken();
-            this.handleRedirection(role);
-            this._cdr.detectChanges();
+            toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
           }
-        } else {
-          toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
-        }
-      },
-      (error: any) => {
-        toast.error('Có lỗi xảy ra khi đăng nhập Google, vui lòng thử lại');
-        console.error('Error during Google login:', error);
-        this._cdr.detectChanges();
-      },
-    );
+        },
+        (error: any) => {
+          toast.error('Lỗi trong quá trình đăng nhập Google. Vui lòng thử lại.');
+          console.error('Error during Google login:', error);
+          this._cdr.detectChanges();
+        },
+      );
   }
 
   setPassword(): void {
@@ -255,7 +253,7 @@ export class SignInComponent implements OnInit {
       )
       .subscribe(
         () => {
-            toast.success('Đặt mật khẩu thành công!');
+          toast.success('Đặt mật khẩu thành công!');
           this.closePasswordDialog();
           setTimeout(() => {
             const role = this._authService.getRoleFromToken();
@@ -263,7 +261,7 @@ export class SignInComponent implements OnInit {
           }, 3000);
         },
         (error) => {
-            toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
+          toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
           console.error('Failed to set password:', error);
         },
       );
@@ -278,4 +276,3 @@ export class SignInComponent implements OnInit {
     this.submitted = false;
   }
 }
-

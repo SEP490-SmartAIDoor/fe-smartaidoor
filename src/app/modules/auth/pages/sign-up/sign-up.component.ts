@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
@@ -39,6 +39,7 @@ export class SignUpComponent implements OnInit {
     private readonly _formBuilder: FormBuilder,
     private readonly router: Router,
     private readonly authService: AuthenticationService,
+    private readonly _cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -101,7 +102,6 @@ export class SignUpComponent implements OnInit {
 
     this.authService.googleLogin(authRequest).subscribe(
       (response: ExternalAuthResponse) => {
-        console.log('Google login response (SignUp):', response);
         if (response.isSucceed) {
           if (response.requiresPasswordSetup === true) {
             this.newPassword = '';
@@ -110,20 +110,23 @@ export class SignUpComponent implements OnInit {
               localStorage.setItem('tempToken', response.token);
             }
             this.openPasswordDialog();
+            this._cdr.detectChanges();
           } else {
             localStorage.setItem('token', response.token || '');
             localStorage.setItem('role', response.role || '');
-            toast.success('Google login successful!');
+            toast.success('Đăng nhập Google thành công!');
             const role = this.authService.getRoleFromToken();
             this.handleRedirection(role);
+            this._cdr.detectChanges();
           }
         } else {
-          toast.error(response.errorMessage || 'Google login failed');
+            toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
         }
       },
       (error: any) => {
-        toast.error('Error during Google login. Please try again.');
+        toast.error('Lỗi trong quá trình đăng nhập Google. Vui lòng thử lại.');
         console.error('Error during Google login (SignUp):', error);
+        this._cdr.detectChanges();
       },
     );
   }
@@ -142,7 +145,7 @@ export class SignUpComponent implements OnInit {
     this.submitted = true;
     this.errorMessage = '';
     if (this.setPasswordForm.invalid || this.loading) {
-      this.errorMessage = 'Invalid password set! Please try again.';
+      this.errorMessage = 'Mật khẩu không hợp lệ! Vui lòng thử lại.';
       toast.error(this.errorMessage);
       return;
     }
@@ -162,7 +165,7 @@ export class SignUpComponent implements OnInit {
       )
       .subscribe(
         () => {
-          toast.success('Password set successfully!');
+          toast.success('Đăt mật khẩu thành công!');
           this.closePasswordDialog();
           setTimeout(() => {
             const role = this.authService.getRoleFromToken();
@@ -170,7 +173,7 @@ export class SignUpComponent implements OnInit {
           }, 3000);
         },
         (error) => {
-          toast.error('Failed to set password. Please try again.');
+            toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
           console.error('Failed to set password:', error);
         },
       );
