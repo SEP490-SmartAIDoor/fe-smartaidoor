@@ -11,6 +11,9 @@ import { environment } from 'src/environments/environment';
 import { jwtDecode } from 'jwt-decode';
 import { LoginResponse } from 'src/app/modules/uikit/pages/table/model/responses/login-response';
 import { Users } from 'src/app/modules/uikit/pages/table/model/users.model';
+import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
+import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
+import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
 
 @Injectable({
   providedIn: 'root',
@@ -253,5 +256,34 @@ export class AuthenticationService {
         return throwError(() => new Error(error.error?.message || 'Verify OTP failed'));
       }),
     );
+  }
+
+  googleLogin(authRequest: ExternalAuthRequest): Observable<ExternalAuthResponse> {
+    return this.http.post<ExternalAuthResponse>(`${environment.BACKEND_API_URL}/api/auth/google`, authRequest).pipe(
+      map((response) => {
+        if (response.isSucceed) {
+          const user: Users = {
+            email: response.email || '',
+            userId: response.userId,
+            token: response.token || '',
+            role: response.role,
+            refreshToken: '',
+            expiration: new Date(),
+          };
+
+          this.storeUserData(user);
+          this.startRefreshTokenTimer();
+        }
+        return response;
+      }),
+      catchError((error) => {
+        console.error('Google login error:', error);
+        return throwError(() => new Error(error.error?.message || 'Google login failed'));
+      }),
+    );
+  }
+
+  setPassword(authRequest: SetPasswordRequest): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/password`, authRequest);
   }
 }

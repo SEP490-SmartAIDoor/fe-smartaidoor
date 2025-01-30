@@ -1,7 +1,8 @@
+import { TuiRoot } from '@taiga-ui/core';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import {provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { jwtInterceptor } from './core/interceptor/jwt.interceptor';
@@ -13,7 +14,7 @@ import { ResponsiveHelperComponent } from './shared/components/responsive-helper
 import { NgxSonnerToaster } from 'ngx-sonner';
 import { ThemeService } from './core/services/theme.service';
 import { RouterOutlet } from '@angular/router';
-
+import { jwtGoogleInterceptor } from './core/interceptor/jwt-google.interceptor';
 @NgModule({
   declarations: [
     AppComponent,
@@ -28,15 +29,16 @@ import { RouterOutlet } from '@angular/router';
     ResponsiveHelperComponent,
     NgxSonnerToaster,
     RouterOutlet,
+    TuiRoot
   ],
   providers: [
     ThemeService,
     AuthenticationService,
     provideHttpClient(
-      withInterceptors([jwtInterceptor, errorInterceptor])
+      withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])
     ),
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppModule {}
+export class AppModule { }

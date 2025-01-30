@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
-import { toast } from 'ngx-sonner'; // Thêm toast để hiển thị thông báo
+import { toast } from 'ngx-sonner';
 
 @Component({
   selector: 'app-two-steps',

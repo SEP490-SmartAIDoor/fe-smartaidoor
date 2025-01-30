@@ -1,12 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
-import { finalize } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { toast } from 'ngx-sonner';
+import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
+import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
+import { environment } from 'src/environments/environment';
+import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
+import { forkJoin, timer } from 'rxjs';
+
+declare let google: any;
 
 @Component({
   selector: 'app-sign-in',
@@ -17,9 +24,15 @@ import { toast } from 'ngx-sonner';
 })
 export class SignInComponent implements OnInit {
   form!: FormGroup;
+  setPasswordForm!: FormGroup;
   submitted = false;
   passwordTextType!: boolean;
+  newPassword: string = '';
+  userEmail: string = '';
   loading = false;
+  googleLoading = false;
+  showPasswordDialog: boolean = false;
+  open: boolean = false;
   errorMessage: string = '';
   returnUrl: string = '/';
 
@@ -28,6 +41,7 @@ export class SignInComponent implements OnInit {
     private readonly _router: Router,
     private readonly _route: ActivatedRoute,
     private readonly _authService: AuthenticationService,
+    private readonly _cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -45,10 +59,29 @@ export class SignInComponent implements OnInit {
       ],
       password: ['', [Validators.required, Validators.minLength(8)]],
     });
+    this.setPasswordForm = this._formBuilder.group(
+      {
+        newPassword: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', [Validators.required]],
+      },
+      {
+        validators: this.passwordMatchValidator,
+      },
+    );
+    this.initGoogleLogin();
+  }
+  passwordMatchValidator(form: FormGroup): { [key: string]: boolean } | null {
+    const newPassword = form.get('newPassword')?.value;
+    const confirmPassword = form.get('confirmPassword')?.value;
+    return newPassword === confirmPassword ? null : { passwordMismatch: true };
   }
 
   get f(): { [key: string]: AbstractControl } {
     return this.form.controls;
+  }
+
+  get sf(): { [key: string]: AbstractControl } {
+    return this.setPasswordForm.controls;
   }
 
   togglePasswordTextType(): void {
@@ -130,5 +163,116 @@ export class SignInComponent implements OnInit {
         void this._router.navigate(['/']);
         break;
     }
+  }
+
+  googleLogin(event: Event): void {
+    event.preventDefault();
+    this.initGoogleLogin();
+  }
+
+  initGoogleLogin(): void {
+    google.accounts.id.initialize({
+      client_id: environment.googleClientId,
+      callback: (response: any) => {
+        this.handleGoogleLogin(response.credential);
+      },
+    });
+
+    google.accounts.id.renderButton(document.getElementById('google-login-btn'), { theme: 'outline', size: 'large' });
+
+    google.accounts.id.prompt();
+  }
+
+  handleGoogleLogin(idToken: string): void {
+    const authRequest: ExternalAuthRequest = {
+      provider: 'Google',
+      idToken: idToken,
+    };
+    this.googleLoading = true;
+
+    forkJoin([this._authService.googleLogin(authRequest), timer(2000)])
+      .pipe(
+        finalize(() => {
+          this.googleLoading = false;
+        }),
+      )
+      .subscribe(
+        ([response]: [ExternalAuthResponse, number]) => {
+          if (response.isSucceed) {
+            if (response.requiresPasswordSetup === true) {
+              toast.success('Đăng nhập Google thành công, vui lòng đặt mật khẩu cho tài khoản của bạn');
+              this.newPassword = '';
+              this.userEmail = response.email || '';
+              if (response.token) {
+                localStorage.setItem('tempToken', response.token);
+              }
+              this.openPasswordDialog();
+              this._cdr.detectChanges();
+            } else {
+              localStorage.setItem('token', response.token || '');
+              localStorage.setItem('role', response.role || '');
+              toast.success('Đăng nhập Google thành công, chào mừng bạn quay trở lại');
+              const role = this._authService.getRoleFromToken();
+              this.handleRedirection(role);
+              this._cdr.detectChanges();
+            }
+          } else {
+            toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
+          }
+        },
+        (error: any) => {
+          toast.error('Lỗi trong quá trình đăng nhập Google. Vui lòng thử lại.');
+          console.error('Error during Google login:', error);
+          this._cdr.detectChanges();
+        },
+      );
+  }
+
+  setPassword(): void {
+    this.submitted = true;
+    this.errorMessage = '';
+    if (this.setPasswordForm.invalid || this.loading) {
+      this.errorMessage = 'Đặt mật khẩu không hợp lệ! Vui lòng thử lại.';
+      toast.error(this.errorMessage);
+      return;
+    }
+    const newPassword = this.setPasswordForm.value.newPassword;
+    const email = this.userEmail;
+
+    const authRequest: SetPasswordRequest = {
+      newPassword: newPassword,
+      email: email,
+    };
+    this.loading = true;
+    this._authService
+      .setPassword(authRequest)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
+      .subscribe(
+        () => {
+          toast.success('Đặt mật khẩu thành công!');
+          this.closePasswordDialog();
+          setTimeout(() => {
+            const role = this._authService.getRoleFromToken();
+            this.handleRedirection(role);
+          }, 3000);
+        },
+        (error) => {
+          toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
+          console.error('Failed to set password:', error);
+        },
+      );
+  }
+  openPasswordDialog(): void {
+    this.open = true;
+  }
+
+  closePasswordDialog(): void {
+    this.open = false;
+    this.setPasswordForm.reset();
+    this.submitted = false;
   }
 }

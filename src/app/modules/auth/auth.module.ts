@@ -1,19 +1,18 @@
 import { NgModule } from '@angular/core';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { AuthComponent } from './auth.component';
+import { SignInComponent } from './pages/sign-in/sign-in.component';
+import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
+import { NewPasswordComponent } from './pages/new-password/new-password.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-
-import { AuthRoutingModule } from './auth-routing.module';
-import { AuthComponent } from './auth.component';
-import { SignInComponent } from './pages/sign-in/sign-in.component';
-import { SignUpComponent } from './pages/sign-up/sign-up.component';
-import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
-import { NewPasswordComponent } from './pages/new-password/new-password.component';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
+import { AuthRoutingModule } from './auth-routing.module';
 import { TwoStepsComponent } from './pages/two-steps/two-steps.component';
 
 @NgModule({
-  declarations: [SignUpComponent, TwoStepsComponent],
+  declarations: [TwoStepsComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -26,5 +25,6 @@ import { TwoStepsComponent } from './pages/two-steps/two-steps.component';
     NewPasswordComponent,
     ButtonComponent,
   ],
+  providers: [provideHttpClient(withInterceptorsFromDi())]
 })
 export class AuthModule {}
