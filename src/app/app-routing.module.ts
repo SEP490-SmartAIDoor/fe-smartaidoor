@@ -1,5 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from './core/guards/auth.guard';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 const routes: Routes = [
   {
@@ -14,6 +16,20 @@ const routes: Routes = [
   {
     path: 'dashboard',
     loadChildren: () => import('./modules/layout/layout.module').then((m) => m.LayoutModule),
+    canActivate: [AuthGuard],
+    data: { role: 'ADMIN' },
+  },
+  {
+    path: 'technical',
+    loadChildren: () => import('./modules/technical-staff/technical-staff.module').then((m) => m.TechnicalModule),
+    canActivate: [AuthGuard],
+    data: { role: 'TECHNICALSTAFF' },
+  },
+  {
+    path: 'manager',
+    loadChildren: () => import('./modules/manager/manager.module').then((m) => m.ManagerModule),
+    canActivate: [AuthGuard],
+    data: { role: 'MANAGER' },
   },
   {
     path: 'auth',
@@ -28,6 +44,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

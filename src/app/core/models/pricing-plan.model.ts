@@ -1,0 +1,18 @@
+import { Feature } from './feature.model';
+
+export interface PricingPlan {
+  tier: string;
+  price: string;
+  period: string;
+  description: string;
+  features: Feature[];
+  buttonText: string;
+  isPopular?: boolean;
+}
+
+export interface PricingTableData {
+  tier: string;
+  price: string;
+  period: string;
+  features: string[];
+}
