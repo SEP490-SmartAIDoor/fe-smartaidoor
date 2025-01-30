@@ -27,4 +27,4 @@ jobs:
           npm run build
 
       - name: Deploy to Surge
-        run: surge ./build smartdoorai.surge.sh --token ${{ secrets.SURGE_TOKEN }}
+        run: surge ./dist/fe-smartaidoor smartdoorai.surge.sh --token ${{ secrets.SURGE_TOKEN }}
