@@ -8,6 +8,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import * as _ from 'lodash';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { finalize } from 'rxjs';
+import { AssignDeviceBatchRequest } from '../../../models/requests/device-requests.model';
 
 @Component({
   selector: 'app-device',
@@ -36,6 +37,9 @@ export class DeviceComponent implements OnInit, OnDestroy {
   selectedDevice: Device | null = null;
   Math = Math;
   DeviceStatus = DeviceStatus;
+  showAssignBatchModal = false;
+  assignmentForm: FormGroup;
+  availableGates: any[] = [];
 
   constructor(private deviceService: DeviceManagementService, private fb: FormBuilder) {
     this.debouncedSearch = _.debounce(() => {
@@ -51,6 +55,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
       quantity: [null, [Validators.required, Validators.min(1)]],
       manufactureDate: [null, Validators.required],
       status: ['AVAILABLE', Validators.required],
+    });
+    this.assignmentForm = this.fb.group({
+      gateID: [null, Validators.required],
+      quantity: [null, [Validators.required, Validators.min(1)]],
+      installDate: [null, Validators.required],
     });
   }
 
@@ -102,13 +111,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
             if (!this.isRefreshing) {
               toast.success('Tải danh sách thiết bị thành công');
             }
-          } else {
-            toast.error(response.message || 'Không thể tải danh sách thiết bị');
           }
         },
         error: (error) => {
           console.error('Error loading devices:', error);
-          toast.error('Đã xảy ra lỗi khi tải danh sách thiết bị');
+          toast.error(this.translateError(error.error?.message || 'Đã xảy ra lỗi khi tải danh sách thiết bị'));
         },
         complete: () => {
           this.loading = false;
@@ -192,9 +199,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.showCreateModal = false;
     this.showEditModal = false;
     this.showDetailsModal = false;
+    this.showAssignBatchModal = false;
     this.showAssignmentsModal = false;
     this.selectedDevice = null;
     this.deviceForm.reset();
+    this.assignmentForm.reset();
   }
 
   // Search and Pagination
@@ -233,13 +242,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
           toast.success('Thêm thiết bị thành công');
           this.closeModals();
           this.loadPagedDevices();
-        } else {
-          toast.error(response.message || 'Không thể thêm thiết bị');
         }
       },
       error: (error) => {
-        console.error('Error creating device:', error);
-        toast.error('Đã xảy ra lỗi khi thêm thiết bị');
+        this.handleServerErrors(error, 'Đã xảy ra lỗi khi thêm thiết bị');
+        this.loading = false;
       },
       complete: () => {
         this.loading = false;
@@ -257,13 +264,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
           toast.success('Cập nhật thiết bị thành công');
           this.closeModals();
           this.loadPagedDevices();
-        } else {
-          toast.error(response.message || 'Không thể cập nhật thiết bị');
         }
       },
       error: (error) => {
-        console.error('Error updating device:', error);
-        toast.error('Đã xảy ra lỗi khi cập nhật thiết bị');
+        this.handleServerErrors(error, 'Đã xảy ra lỗi khi cập nhật thiết bị');
+        this.loading = false;
       },
       complete: () => {
         this.loading = false;
@@ -278,15 +283,112 @@ export class DeviceComponent implements OnInit, OnDestroy {
           if (response.success) {
             toast.success('Xóa thiết bị thành công');
             this.loadPagedDevices();
-          } else {
-            toast.error(response.message || 'Không thể xóa thiết bị');
           }
         },
         error: (error) => {
-          console.error('Error deleting device:', error);
-          toast.error('Đã xảy ra lỗi khi xóa thiết bị');
+          this.handleServerErrors(error, 'Đã xảy ra lỗi khi xoá thiết bị');
         },
       });
+    }
+  }
+
+  openAssignBatchModal(device: Device): void {
+    this.selectedDevice = device;
+    this.showAssignBatchModal = true;
+    // this.loadAvailableGates();
+  }
+
+  onSubmitAssignment(): void {
+    if (this.assignmentForm.invalid || !this.selectedDevice) return;
+
+    const assignment: AssignDeviceBatchRequest = {
+      gateID: this.assignmentForm.value.gateID,
+      quantity: this.assignmentForm.value.quantity,
+      installDate: this.assignmentForm.value.installDate,
+    };
+
+    this.loading = true;
+    this.deviceService.assignDevicesToGate(this.selectedDevice.deviceID, [assignment]).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Cấp phát thiết bị thành công');
+          this.closeModals();
+          this.loadPagedDevices();
+        }
+      },
+      error: (error) => {
+        this.handleServerErrors(error, 'Đã xảy ra lỗi khi cấp phát thiết bị');
+      },
+      complete: () => {
+        this.loading = false;
+      },
+    });
+  }
+
+  // Helper Method
+  private translateError(error: string): string {
+    const errorMessages: { [key: string]: string } = {
+      'Device name is required': 'Tên thiết bị không được để trống',
+      'Device name cannot exceed 100 characters': 'Tên thiết bị không được vượt quá 100 ký tự',
+      'Device name can only contain letters, numbers, spaces, hyphens, underscores, and dots':
+        'Tên thiết bị chỉ được chứa chữ cái, số, dấu cách, gạch ngang, gạch dưới và dấu chấm',
+
+      'Serial number is required': 'Số sê-ri không được để trống',
+      'Serial number cannot exceed 50 characters': 'Số sê-ri không được vượt quá 50 ký tự',
+      'Serial number can only contain uppercase letters, numbers, and hyphens':
+        'Số sê-ri chỉ được chứa chữ in hoa, số và dấu gạch ngang',
+
+      'Manufacture date is required': 'Ngày sản xuất không được để trống',
+      'Manufacture date cannot be in the future': 'Ngày sản xuất không được là ngày trong tương lai',
+
+      'Manufacturer is required': 'Nhà sản xuất không được để trống',
+      'Manufacturer name cannot exceed 100 characters': 'Tên nhà sản xuất không được vượt quá 100 ký tự',
+
+      'Model is required': 'Model không được để trống',
+      'Model cannot exceed 50 characters': 'Model không được vượt quá 50 ký tự',
+
+      'Price must be greater than 0': 'Giá phải lớn hơn 0',
+
+      'Status must be either AVAILABLE, INSTALLED, or MAINTENANCE':
+        "Trạng thái phải là 'Có sẵn', 'Đã lắp đặt' hoặc 'Bảo trì'",
+
+      'Device not found': 'Không tìm thấy thiết bị',
+      'Error creating device': 'Lỗi khi tạo thiết bị',
+      'Error updating device': 'Lỗi khi cập nhật thiết bị',
+      'Error deleting device': 'Lỗi khi xóa thiết bị',
+      'Error retrieving devices': 'Lỗi khi tải danh sách thiết bị',
+      'Only ADMIN can create devices': 'Chỉ ADMIN mới có thể tạo thiết bị',
+      'Only ADMIN can update devices': 'Chỉ ADMIN mới có thể cập nhật thiết bị',
+      'Cannot delete device that has assigned units': 'Không thể xóa thiết bị đã được cấp phát',
+      'Cannot delete device that is installed': 'Không thể xóa thiết bị đã được lắp đặt',
+      'Cannot set device to maintenance while it has assigned units':
+        'Không thể chuyển thiết bị sang bảo trì khi thiết bị đã được cấp phát',
+      'Not enough available devices': 'Không đủ số lượng thiết bị để thực hiện yêu cầu',
+      'Device with serial number already exists': 'Thiết bị với số sê-ri này đã tồn tại',
+    };
+
+    return errorMessages[error] || error;
+  }
+
+  private handleServerErrors(error: any, defaultMessage: string): void {
+    console.error('Server error:', error);
+
+    if (error.validationErrors) {
+      Object.values(error.validationErrors).forEach((messages: unknown) => {
+        if (Array.isArray(messages)) {
+          messages.forEach((message: unknown) => {
+            if (typeof message === 'string') {
+              toast.error(this.translateError(message));
+            }
+          });
+        }
+      });
+    } else if (error instanceof Error) {
+      toast.error(this.translateError(error.message));
+    } else if (error.error?.message) {
+      toast.error(this.translateError(error.error.message));
+    } else {
+      toast.error(defaultMessage);
     }
   }
 }

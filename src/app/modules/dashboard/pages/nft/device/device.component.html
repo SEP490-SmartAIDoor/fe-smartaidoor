@@ -111,6 +111,13 @@
                     <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                   </button>
                   <button
+                    *ngIf="device.status !== DeviceStatus.MAINTENANCE"
+                    (click)="openAssignBatchModal(device)"
+                    class="rounded-full p-2 text-primary hover:bg-primary/10"
+                    title="Cấp phát thiết bị">
+                    <svg-icon src="assets/icons/heroicons/outline/share.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  </button>
+                  <button
                     (click)="openEditModal(device)"
                     class="rounded-full p-2 text-primary hover:bg-primary/10"
                     title="Chỉnh sửa">
@@ -435,6 +442,73 @@
               Không có dữ liệu cấp phát
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assign Devices Modal -->
+    <div
+      *ngIf="showAssignBatchModal && selectedDevice"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div class="mx-4 w-full max-w-2xl rounded-lg bg-white">
+        <div class="p-6">
+          <div class="mb-6 flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-semibold">Cấp phát thiết bị</h2>
+              <p class="text-sm text-muted-foreground">
+                {{ selectedDevice.deviceName }} - Còn lại:
+                {{ selectedDevice.totalQuantity - selectedDevice.totalAssigned }}
+              </p>
+            </div>
+            <button (click)="closeModals()" class="rounded-full p-2 hover:bg-muted">
+              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            </button>
+          </div>
+
+          <form [formGroup]="assignmentForm" (ngSubmit)="onSubmitAssignment()" class="space-y-4">
+            <div class="grid gap-4">
+              <div class="space-y-2">
+                <label for="gateID" class="text-sm font-medium">Cổng</label>
+                <select id="gateID" formControlName="gateID" class="w-full rounded-md border p-2">
+                  <option [ngValue]="null">Chọn cổng</option>
+                  <option *ngFor="let gate of availableGates" [value]="gate.id">
+                    {{ gate.gateName }} - Phòng {{ gate.roomNumber }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label for="quantity" class="text-sm font-medium">Số lượng</label>
+                <input
+                  id="quantity"
+                  type="number"
+                  formControlName="quantity"
+                  class="w-full rounded-md border p-2"
+                  [max]="selectedDevice.totalQuantity - selectedDevice.totalAssigned" />
+              </div>
+
+              <div class="space-y-2">
+                <label for="installDate" class="text-sm font-medium">Ngày lắp đặt</label>
+                <input
+                  id="installDate"
+                  type="date"
+                  formControlName="installDate"
+                  class="w-full rounded-md border p-2" />
+              </div>
+            </div>
+
+            <div class="mt-6 flex justify-end space-x-4">
+              <button type="button" (click)="closeModals()" class="rounded-md border px-4 py-2 text-sm hover:bg-muted">
+                Hủy
+              </button>
+              <button
+                type="submit"
+                [disabled]="assignmentForm.invalid || loading"
+                class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
+                {{ loading ? 'Đang xử lý...' : 'Cấp phát' }}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
