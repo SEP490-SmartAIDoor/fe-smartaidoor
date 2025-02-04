@@ -123,6 +123,28 @@ export class DeviceComponent implements OnInit, OnDestroy {
       });
   }
 
+  async loadAvailableGates(): Promise<void> {
+    try {
+      const response = await this.deviceService.getAvailableGates().toPromise();
+      if (response?.success) {
+        this.availableGates = response.data.map((gate) => ({
+          gateID: gate.gateID,
+          gateName: gate.gateName,
+          roomNumber: gate.gateAssignments[0]?.roomNumber || 'Chưa gán phòng',
+          companyName: gate.gateAssignments[0]?.companyName || 'Chưa gán công ty',
+          displayName: `${gate.gateName} (${gate.gateAssignments[0]?.roomNumber || 'Chưa gán phòng'} - ${
+            gate.gateAssignments[0]?.companyName || 'Chưa gán công ty'
+          })`,
+        }));
+      } else {
+        toast.error('Không thể tải danh sách cổng khả dụng');
+      }
+    } catch (error) {
+      console.error('Error loading available gates:', error);
+      toast.error('Đã xảy ra lỗi khi tải danh sách cổng khả dụng');
+    }
+  }
+
   getStatusText(status: DeviceStatus): string {
     switch (status) {
       case DeviceStatus.AVAILABLE:
@@ -139,13 +161,13 @@ export class DeviceComponent implements OnInit, OnDestroy {
   getStatusClass(status: DeviceStatus): string {
     switch (status) {
       case DeviceStatus.AVAILABLE:
-        return 'px-2 py-1 text-sm rounded-full bg-green-100 text-green-800';
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap';
       case DeviceStatus.INSTALLED:
-        return 'px-2 py-1 text-sm rounded-full bg-blue-100 text-blue-800';
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
       case DeviceStatus.MAINTENANCE:
-        return 'px-2 py-1 text-sm rounded-full bg-yellow-100 text-yellow-800';
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-yellow-50 text-yellow-600 whitespace-nowrap';
       default:
-        return 'px-2 py-1 text-sm rounded-full bg-gray-100 text-gray-800';
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
     }
   }
 
@@ -157,7 +179,18 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
   openEditModal(device: Device): void {
     this.selectedDevice = device;
-    this.deviceForm.patchValue(device);
+    this.deviceForm.patchValue({
+      deviceName: device.deviceName,
+      serialNumber: device.serialNumber,
+      manufacturer: device.manufacturer,
+      model: device.model,
+      price: device.price,
+      status: device.status,
+      manufactureDate: this.formatDateForInput(device.manufactureDate),
+      lastMaintenanceDate: this.formatDateForInput(device.lastMaintenanceDate || null),
+      quantity: device.totalQuantity,
+    });
+
     this.showEditModal = true;
   }
 
@@ -196,6 +229,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   closeModals(): void {
+    console.log('Closing modals');
     this.showCreateModal = false;
     this.showEditModal = false;
     this.showDetailsModal = false;
@@ -295,7 +329,20 @@ export class DeviceComponent implements OnInit, OnDestroy {
   openAssignBatchModal(device: Device): void {
     this.selectedDevice = device;
     this.showAssignBatchModal = true;
-    // this.loadAvailableGates();
+
+    // Reset form
+    this.assignmentForm.reset();
+    this.assignmentForm.patchValue({
+      quantity: 1, // Default value
+    });
+
+    this.loadAvailableGates();
+
+    const availableQuantity = device.totalQuantity - (device.totalAssigned || 0);
+    this.assignmentForm
+      .get('quantity')
+      ?.setValidators([Validators.required, Validators.min(1), Validators.max(availableQuantity)]);
+    this.assignmentForm.get('quantity')?.updateValueAndValidity();
   }
 
   onSubmitAssignment(): void {
@@ -317,7 +364,20 @@ export class DeviceComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        this.handleServerErrors(error, 'Đã xảy ra lỗi khi cấp phát thiết bị');
+        const errorMessage = error.error?.message;
+        if (errorMessage) {
+          // Check for specific error cases
+          if (errorMessage.includes('Gate') && errorMessage.includes('has insufficient capacity')) {
+            const matches = errorMessage.match(/Available: (\d+)/);
+            const availableCapacity = matches ? matches[1] : 'unknown';
+            toast.error(`Cổng không đủ dung lượng. Số lượng có thể cấp phát: ${availableCapacity}`);
+          } else {
+            toast.error(this.translateError(errorMessage));
+          }
+        } else {
+          toast.error('Đã xảy ra lỗi khi cấp phát thiết bị');
+        }
+        this.loading = false;
       },
       complete: () => {
         this.loading = false;
@@ -328,30 +388,25 @@ export class DeviceComponent implements OnInit, OnDestroy {
   // Helper Method
   private translateError(error: string): string {
     const errorMessages: { [key: string]: string } = {
+      'Cannot reduce quantity below number of assigned devices':
+        'Không thể giảm số lượng xuống dưới số lượng thiết bị đã cấp phát',
       'Device name is required': 'Tên thiết bị không được để trống',
       'Device name cannot exceed 100 characters': 'Tên thiết bị không được vượt quá 100 ký tự',
       'Device name can only contain letters, numbers, spaces, hyphens, underscores, and dots':
         'Tên thiết bị chỉ được chứa chữ cái, số, dấu cách, gạch ngang, gạch dưới và dấu chấm',
-
       'Serial number is required': 'Số sê-ri không được để trống',
       'Serial number cannot exceed 50 characters': 'Số sê-ri không được vượt quá 50 ký tự',
       'Serial number can only contain uppercase letters, numbers, and hyphens':
         'Số sê-ri chỉ được chứa chữ in hoa, số và dấu gạch ngang',
-
       'Manufacture date is required': 'Ngày sản xuất không được để trống',
       'Manufacture date cannot be in the future': 'Ngày sản xuất không được là ngày trong tương lai',
-
       'Manufacturer is required': 'Nhà sản xuất không được để trống',
       'Manufacturer name cannot exceed 100 characters': 'Tên nhà sản xuất không được vượt quá 100 ký tự',
-
       'Model is required': 'Model không được để trống',
       'Model cannot exceed 50 characters': 'Model không được vượt quá 50 ký tự',
-
       'Price must be greater than 0': 'Giá phải lớn hơn 0',
-
       'Status must be either AVAILABLE, INSTALLED, or MAINTENANCE':
         "Trạng thái phải là 'Có sẵn', 'Đã lắp đặt' hoặc 'Bảo trì'",
-
       'Device not found': 'Không tìm thấy thiết bị',
       'Error creating device': 'Lỗi khi tạo thiết bị',
       'Error updating device': 'Lỗi khi cập nhật thiết bị',
@@ -364,8 +419,46 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'Cannot set device to maintenance while it has assigned units':
         'Không thể chuyển thiết bị sang bảo trì khi thiết bị đã được cấp phát',
       'Not enough available devices': 'Không đủ số lượng thiết bị để thực hiện yêu cầu',
-      'Device with serial number already exists': 'Thiết bị với số sê-ri này đã tồn tại',
+      'Only ADMIN can assign devices': 'Chỉ ADMIN mới có thể cấp phát thiết bị',
+      'Gate is not active': 'Cổng không trong trạng thái hoạt động',
+      'Gate must be assigned to a room before devices can be assigned':
+        'Cổng phải được gán vào phòng trước khi cấp phát thiết bị',
+      'Gate must belong to a valid company location': 'Cổng phải thuộc về một địa điểm công ty hợp lệ',
+      'Device is under maintenance and cannot be installed':
+        'Thiết bị đang trong trạng thái bảo trì và không thể lắp đặt',
+      'One or more gates not found': 'Không tìm thấy một hoặc nhiều cổng',
+      'Install date is required': 'Ngày lắp đặt không được để trống',
     };
+
+    // Xử lý lỗi có serial number động
+    const serialNumberMatch = error.match(/Device with serial number (.+) already exists/);
+    if (serialNumberMatch) {
+      return `Thiết bị với số sê-ri ${serialNumberMatch[1]} đã tồn tại`;
+    }
+
+    // Xử lý lỗi liên quan đến số lượng thiết bị được cấp phát
+    const assignedQuantityMatch = error.match(/Cannot reduce quantity below number of assigned devices \((\d+)\)/);
+    if (assignedQuantityMatch) {
+      return `Không thể giảm số lượng xuống dưới ${assignedQuantityMatch[1]} thiết bị đã cấp phát`;
+    }
+
+    // Xử lý lỗi liên quan đến thiết bị bảo trì
+    const maintenanceMatch = error.match(/Device (.+) is under maintenance and cannot be installed/);
+    if (maintenanceMatch) {
+      return `Thiết bị ${maintenanceMatch[1]} đang trong trạng thái bảo trì và không thể lắp đặt`;
+    }
+
+    // Xử lý lỗi cổng không hoạt động
+    const gateMatch = error.match(/Gate (.+) is not active/);
+    if (gateMatch) {
+      return `Cổng ${gateMatch[1]} không trong trạng thái hoạt động`;
+    }
+
+    // Xử lý lỗi liên quan đến số lượng cổng không đủ
+    const gateCapacityMatch = error.match(/Gate (.+) has insufficient capacity\. Available: (\d+)/);
+    if (gateCapacityMatch) {
+      return `Cổng ${gateCapacityMatch[1]} không đủ chỗ. Chỉ còn ${gateCapacityMatch[2]} thiết bị có thể cấp phát`;
+    }
 
     return errorMessages[error] || error;
   }
@@ -390,5 +483,26 @@ export class DeviceComponent implements OnInit, OnDestroy {
     } else {
       toast.error(defaultMessage);
     }
+  }
+
+  private formatDateForInput(dateValue: string | Date | null | undefined): string {
+    if (!dateValue) return '';
+    let date: Date;
+
+    if (typeof dateValue === 'string') {
+      date = new Date(dateValue);
+    } else {
+      date = dateValue;
+    }
+
+    if (isNaN(date.getTime())) {
+      return '';
+    }
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
   }
 }

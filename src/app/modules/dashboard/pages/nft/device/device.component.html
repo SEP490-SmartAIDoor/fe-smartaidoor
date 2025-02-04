@@ -1,22 +1,39 @@
 <!-- device.component.html -->
 <div class="space-y-6 p-6">
   <!-- Header Section -->
-  <div class="mb-4 flex items-center justify-between">
-    <div>
-      <h1 class="text-3xl font-bold text-foreground">Quản lý thiết bị</h1>
-      <div class="mt-4 grid grid-cols-3 gap-4">
-        <div class="rounded-lg bg-card p-4">
-          <p class="text-sm uppercase text-muted-foreground">Đang hoạt động</p>
-          <p class="text-2xl font-bold text-blue-600">{{ installedDevicesCount }}</p>
+  <!-- Header Section với metrics cards -->
+  <div class="mb-6 flex items-center justify-between">
+    <!-- Title -->
+    <h1 class="text-3xl font-bold text-foreground">QUẢN LÝ THIẾT BỊ</h1>
+
+    <!-- Metrics Container -->
+    <div class="flex rounded-lg bg-white p-4 shadow-sm">
+      <!-- Active Device Card -->
+      <div class="border-r border-gray-100 px-6">
+        <div class="mb-1 flex items-center gap-2">
+          <svg-icon src="assets/icons/heroicons/outline/server.svg" [svgClass]="'h-5 w-5 text-blue-600'"> </svg-icon>
+          <span class="text-sm font-medium text-muted-foreground">ĐANG HOẠT ĐỘNG</span>
         </div>
-        <div class="rounded-lg bg-card p-4">
-          <p class="text-sm uppercase text-muted-foreground">Sẵn có</p>
-          <p class="text-2xl font-bold text-green-600">{{ availableDevicesCount }}</p>
+        <p class="text-3xl text-center font-bold text-blue-600">{{ installedDevicesCount }}</p>
+      </div>
+
+      <!-- Available Device Card -->
+      <div class="border-r border-gray-100 px-6">
+        <div class="mb-1 flex items-center gap-2">
+          <svg-icon src="assets/icons/heroicons/outline/check-circle.svg" [svgClass]="'h-5 w-5 text-green-600'">
+          </svg-icon>
+          <span class="text-sm font-medium text-muted-foreground">SẴN CÓ</span>
         </div>
-        <div class="rounded-lg bg-card p-4">
-          <p class="text-sm uppercase text-muted-foreground">Bảo trì</p>
-          <p class="text-2xl font-bold text-yellow-600">{{ maintenanceDevicesCount }}</p>
+        <p class="text-3xl text-center font-bold text-green-600">{{ availableDevicesCount }}</p>
+      </div>
+
+      <!-- Maintenance Device Card -->
+      <div class="px-6">
+        <div class="mb-1 flex items-center gap-2">
+          <svg-icon src="assets/icons/heroicons/outline/wrench.svg" [svgClass]="'h-5 w-5 text-yellow-600'"> </svg-icon>
+          <span class="text-sm font-medium text-muted-foreground">BẢO TRÌ</span>
         </div>
+        <p class="text-3xl text-center font-bold text-yellow-600">{{ maintenanceDevicesCount }}</p>
       </div>
     </div>
   </div>
@@ -72,10 +89,13 @@
               <th class="w-64 px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">Tên thiết bị</th>
               <th class="w-32 px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">Số sê-ri</th>
               <th class="w-32 px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">Mô hình</th>
-              <th class="w-32 px-6 py-3 text-right text-xs font-medium uppercase text-muted-foreground">Giá</th>
+              <th class="w-32 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Giá</th>
               <th class="w-32 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Trạng thái</th>
-              <th class="w-24 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Số lượng</th>
-              <th class="w-44 px-6 py-3 text-right text-xs font-medium uppercase text-muted-foreground">Thao tác</th>
+              <th
+                class="w-24 whitespace-nowrap px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">
+                Số lượng
+              </th>
+              <th class="w-44 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Thao tác</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border">
@@ -95,10 +115,56 @@
               </td>
               <td class="px-6 py-4">{{ device.serialNumber }}</td>
               <td class="px-6 py-4">{{ device.model }}</td>
-              <td class="px-6 py-4 text-right">{{ device.price | currency : 'VND' : 'symbol' : '1.0-0' }}</td>
+              <td class="px-6 py-4 text-center">{{ device.price | currency : 'VND' : 'symbol' : '1.0-0' }}</td>
               <td class="px-6 py-4">
                 <div class="flex justify-center">
-                  <span [class]="getStatusClass(device.status)">{{ getStatusText(device.status) }}</span>
+                  <span [class]="getStatusClass(device.status)">
+                    <!-- Icon cho trạng thái AVAILABLE -->
+                    <svg
+                      *ngIf="device.status === DeviceStatus.AVAILABLE"
+                      class="h-4 w-4 text-emerald-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    </svg>
+
+                    <!-- Icon cho trạng thái INSTALLED -->
+                    <svg
+                      *ngIf="device.status === DeviceStatus.INSTALLED"
+                      class="h-4 w-4 text-blue-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M17 8L12 13L7 8M19 11V16M19 16C19 17.1046 18.1046 18 17 18H7C5.89543 18 5 17.1046 5 16M19 16L19.0001 16.0001M5 16L5.00006 16.0001M5 16V11M7 6H17C18.1046 6 19 6.89543 19 8V8M5 8V8C5 6.89543 5.89543 6 7 6"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round" />
+                    </svg>
+
+                    <!-- Icon cho trạng thái MAINTENANCE -->
+                    <svg
+                      *ngIf="device.status === DeviceStatus.MAINTENANCE"
+                      class="h-4 w-4 text-yellow-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M10.3427 3.42694C10.6745 2.75976 11.3255 2.75976 11.6573 3.42694L13.4618 7.10724C13.5961 7.38013 13.8555 7.56823 14.1561 7.60186L18.2122 8.09362C18.9481 8.17939 19.2097 8.79326 18.6781 9.30946L15.7634 12.1506C15.5412 12.3663 15.4401 12.6791 15.4935 12.9846L16.2422 17.0155C16.3813 17.7472 15.8555 18.1514 15.2106 17.8064L11.5493 15.8591C11.2743 15.7133 10.9257 15.7133 10.6507 15.8591L6.98936 17.8064C6.34453 18.1514 5.81869 17.7472 5.95782 17.0155L6.70651 12.9846C6.75986 12.6791 6.65878 12.3663 6.43659 12.1506L3.52188 9.30946C2.99027 8.79326 3.25189 8.17939 3.98781 8.09362L8.04386 7.60186C8.34447 7.56823 8.60392 7.38013 8.73817 7.10724L10.3427 3.42694Z"
+                        stroke="currentColor"
+                        stroke-width="2" />
+                      <path d="M12 12L12 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1" fill="currentColor" />
+                    </svg>
+
+                    {{ getStatusText(device.status) }}
+                  </span>
                 </div>
               </td>
               <td class="px-6 py-4 text-center">{{ device.totalAssigned }}/{{ device.totalQuantity }}</td>
@@ -150,26 +216,28 @@
   </div>
 
   <!-- Pagination Section -->
-  <div class="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/50 px-6 py-3">
-    <div class="flex items-center gap-3">
+  <div class="flex justify-end rounded-lg border border-gray-100 bg-gray-50/50 px-6 py-3">
+    <!-- Thêm justify-end -->
+    <!-- Gom nhóm các phần tử lại gần nhau hơn -->
+    <div class="flex items-center space-x-2">
       <span class="text-sm font-medium text-gray-700">Hiển thị</span>
       <select
         [(ngModel)]="pageSize"
         (change)="onPageSizeChange($event)"
-        class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+        class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm">
         <option [value]="10">10</option>
         <option [value]="20">20</option>
         <option [value]="50">50</option>
       </select>
       <span class="text-sm font-medium text-gray-700">kết quả</span>
-    </div>
 
-    <div class="flex items-center gap-3">
+      <span class="mx-4 text-gray-300">|</span>
+
       <span class="text-sm font-medium text-gray-700">Trang</span>
       <select
         [(ngModel)]="pageIndex"
         (change)="onPageChange($event)"
-        class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+        class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm">
         <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
           {{ i + 1 }}
         </option>
@@ -180,219 +248,231 @@
 
   <!-- Modals -->
   <!-- Create/Edit Modal -->
-  <div *ngIf="showCreateModal || showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-    <div class="mx-4 w-full max-w-2xl rounded-lg bg-white">
-      <div class="p-6">
-        <div class="mb-6 flex items-center justify-between">
-          <h2 class="text-xl font-semibold">
-            {{ showCreateModal ? 'Thêm thiết bị mới' : 'Chỉnh sửa thiết bị' }}
-          </h2>
-          <button (click)="closeModals()" class="rounded-full p-2 hover:bg-muted">
-            <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-          </button>
+  <div *ngIf="showCreateModal || showEditModal" class="fixed inset-0 z-50 overflow-y-auto">
+    <!-- Overlay -->
+    <div class="fixed inset-0 bg-black/30"></div>
+
+    <!-- Modal Content -->
+    <div class="relative flex min-h-screen items-center justify-center p-4">
+      <div class="w-full max-w-2xl rounded-lg bg-white">
+        <div class="p-6">
+          <!-- Modal header -->
+          <div class="mb-6 flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-foreground">
+              {{ showCreateModal ? 'Thêm thiết bị mới' : 'Chỉnh sửa thiết bị' }}
+            </h2>
+            <button (click)="closeModals()" class="rounded-full p-2 text-gray-500 hover:bg-gray-100">
+              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            </button>
+          </div>
+
+          <form
+            [formGroup]="deviceForm"
+            (ngSubmit)="showCreateModal ? onSubmitCreate() : onSubmitEdit()"
+            class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Device Name -->
+              <div class="space-y-2">
+                <label for="deviceName" class="text-sm font-medium">Tên thiết bị</label>
+                <input
+                  type="text"
+                  id="deviceName"
+                  formControlName="deviceName"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập tên thiết bị" />
+              </div>
+
+              <!-- Serial Number -->
+              <div class="space-y-2">
+                <label for="serialNumber" class="text-sm font-medium">Số sê-ri</label>
+                <input
+                  type="text"
+                  id="serialNumber"
+                  formControlName="serialNumber"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập số sê-ri" />
+              </div>
+
+              <!-- Manufacturer -->
+              <div class="space-y-2">
+                <label for="manufacturer" class="text-sm font-medium">Nhà sản xuất</label>
+                <input
+                  type="text"
+                  id="manufacturer"
+                  formControlName="manufacturer"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập tên nhà sản xuất" />
+              </div>
+
+              <!-- Model -->
+              <div class="space-y-2">
+                <label for="model" class="text-sm font-medium">Model</label>
+                <input
+                  type="text"
+                  id="model"
+                  formControlName="model"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập model thiết bị" />
+              </div>
+
+              <!-- Price -->
+              <div class="space-y-2">
+                <label for="price" class="text-sm font-medium">Giá</label>
+                <input
+                  type="number"
+                  id="price"
+                  formControlName="price"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập giá thiết bị" />
+              </div>
+
+              <!-- Quantity -->
+              <div class="space-y-2">
+                <label for="quantity" class="text-sm font-medium">Số lượng</label>
+                <input
+                  type="number"
+                  id="quantity"
+                  formControlName="quantity"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập số lượng thiết bị" />
+              </div>
+
+              <!-- Manufacture Date -->
+              <div class="space-y-2">
+                <label for="manufactureDate" class="text-sm font-medium">Ngày sản xuất</label>
+                <input
+                  type="date"
+                  id="manufactureDate"
+                  formControlName="manufactureDate"
+                  class="w-full rounded-md border p-2" />
+              </div>
+
+              <!-- Last Maintenance Date -->
+              <div class="space-y-2">
+                <label for="lastMaintenanceDate" class="text-sm font-medium">Ngày bảo trì cuối</label>
+                <input
+                  type="date"
+                  id="lastMaintenanceDate"
+                  formControlName="lastMaintenanceDate"
+                  class="w-full rounded-md border p-2" />
+              </div>
+
+              <!-- Status -->
+              <div class="space-y-2">
+                <label for="status" class="text-sm font-medium">Trạng thái</label>
+                <select id="status" formControlName="status" class="w-full rounded-md border p-2">
+                  <option [ngValue]="null">Chọn trạng thái</option>
+                  <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
+                  <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
+                  <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="mt-6 flex justify-end space-x-4">
+              <button
+                type="button"
+                (click)="closeModals()"
+                class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">
+                Hủy
+              </button>
+              <button
+                type="submit"
+                [disabled]="deviceForm.invalid || loading"
+                class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
+                {{ loading ? 'Đang xử lý...' : showCreateModal ? 'Thêm thiết bị' : 'Cập nhật' }}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <form
-          [formGroup]="deviceForm"
-          (ngSubmit)="showCreateModal ? onSubmitCreate() : onSubmitEdit()"
-          class="space-y-4">
-          <!-- Form fields here - same as your create form -->
-          <div class="grid grid-cols-2 gap-4">
-            <!-- Device Name -->
-            <div class="space-y-2">
-              <label for="deviceName" class="text-sm font-medium">Tên thiết bị</label>
-              <input
-                type="text"
-                id="deviceName"
-                formControlName="deviceName"
-                class="w-full rounded-md border p-2"
-                placeholder="Nhập tên thiết bị" />
-            </div>
-
-            <!-- Serial Number -->
-            <div class="space-y-2">
-              <label for="serialNumber" class="text-sm font-medium">Số sê-ri</label>
-              <input
-                type="text"
-                id="serialNumber"
-                formControlName="serialNumber"
-                class="w-full rounded-md border p-2"
-                placeholder="Nhập số sê-ri" />
-            </div>
-
-            <!-- Manufacturer -->
-            <div class="space-y-2">
-              <label for="manufacturer" class="text-sm font-medium">Nhà sản xuất</label>
-              <input
-                type="text"
-                id="manufacturer"
-                formControlName="manufacturer"
-                class="w-full rounded-md border p-2"
-                placeholder="Nhập tên nhà sản xuất" />
-            </div>
-
-            <!-- Model -->
-            <div class="space-y-2">
-              <label for="model" class="text-sm font-medium">Model</label>
-              <input
-                type="text"
-                id="model"
-                formControlName="model"
-                class="w-full rounded-md border p-2"
-                placeholder="Nhập model thiết bị" />
-            </div>
-
-            <!-- Price -->
-            <div class="space-y-2">
-              <label for="price" class="text-sm font-medium">Giá</label>
-              <input
-                type="number"
-                id="price"
-                formControlName="price"
-                class="w-full rounded-md border p-2"
-                placeholder="Nhập giá thiết bị" />
-            </div>
-
-            <!-- Quantity -->
-            <div class="space-y-2">
-              <label for="quantity" class="text-sm font-medium">Số lượng</label>
-              <input
-                type="number"
-                id="quantity"
-                formControlName="quantity"
-                class="w-full rounded-md border p-2"
-                placeholder="Nhập số lượng thiết bị" />
-            </div>
-
-            <!-- Manufacture Date -->
-            <div class="space-y-2">
-              <label for="manufactureDate" class="text-sm font-medium">Ngày sản xuất</label>
-              <input
-                type="date"
-                id="manufactureDate"
-                formControlName="manufactureDate"
-                class="w-full rounded-md border p-2" />
-            </div>
-
-            <!-- Last Maintenance Date -->
-            <div class="space-y-2">
-              <label for="lastMaintenanceDate" class="text-sm font-medium">Ngày bảo trì cuối</label>
-              <input
-                type="date"
-                id="lastMaintenanceDate"
-                formControlName="lastMaintenanceDate"
-                class="w-full rounded-md border p-2" />
-            </div>
-
-            <!-- Status -->
-            <div class="space-y-2">
-              <label for="status" class="text-sm font-medium">Trạng thái</label>
-              <select id="status" formControlName="status" class="w-full rounded-md border p-2">
-                <option [ngValue]="null">Chọn trạng thái</option>
-                <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
-                <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
-                <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="mt-6 flex justify-end space-x-4">
-            <button type="button" (click)="closeModals()" class="rounded-md border px-4 py-2 text-sm hover:bg-muted">
-              Hủy
-            </button>
-            <button
-              type="submit"
-              [disabled]="deviceForm.invalid || loading"
-              class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
-              {{ loading ? 'Đang xử lý...' : showCreateModal ? 'Thêm thiết bị' : 'Cập nhật' }}
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   </div>
 
   <!-- Details Modal -->
-  <div
-    *ngIf="showDetailsModal && selectedDevice"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-    <div class="mx-4 w-full max-w-2xl rounded-lg bg-white">
-      <div class="p-6">
-        <!-- Header -->
-        <div class="mb-8 flex items-center justify-between">
-          <div>
-            <h2 class="text-2xl font-bold text-foreground">Chi tiết thiết bị</h2>
-            <p class="text-sm text-muted-foreground">Thông tin chi tiết về {{ selectedDevice.deviceName }}</p>
-          </div>
-          <button (click)="closeModals()" class="rounded-full p-2 text-muted-foreground hover:bg-muted">
-            <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-          </button>
-        </div>
-
-        <!-- Content -->
-        <div class="space-y-6">
-          <!-- Info Grid -->
-          <div class="grid grid-cols-2 gap-6">
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Tên thiết bị</p>
-              <p class="font-semibold">{{ selectedDevice.deviceName }}</p>
+  <div>
+    <div
+      *ngIf="showDetailsModal && selectedDevice"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div class="mx-4 w-full max-w-2xl rounded-lg bg-white">
+        <div class="p-6">
+          <!-- Header -->
+          <div class="mb-8 flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-bold uppercase text-foreground">Chi tiết thiết bị</h2>
+              <p class="text-sm text-muted-foreground">Thông tin chi tiết về {{ selectedDevice.deviceName }}</p>
             </div>
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Số sê-ri</p>
-              <p class="font-semibold">{{ selectedDevice.serialNumber }}</p>
-            </div>
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Nhà sản xuất</p>
-              <p class="font-semibold">{{ selectedDevice.manufacturer }}</p>
-            </div>
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Model</p>
-              <p class="font-semibold">{{ selectedDevice.model }}</p>
-            </div>
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Giá thiết bị</p>
-              <p class="font-semibold text-foreground">
-                {{ selectedDevice.price | currency : 'VND' : 'symbol' : '1.0-0' }}
-              </p>
-            </div>
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Số lượng</p>
-              <p class="font-semibold">
-                <span class="text-primary">{{ selectedDevice.totalAssigned }}</span>
-                <span class="text-muted-foreground">/{{ selectedDevice.totalQuantity }}</span>
-              </p>
-            </div>
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Ngày sản xuất</p>
-              <p class="font-semibold">{{ selectedDevice.manufactureDate | date : 'dd/MM/yyyy' }}</p>
-            </div>
-            <div class="space-y-1">
-              <p class="text-sm font-medium text-muted-foreground">Ngày bảo trì cuối</p>
-              <p class="font-semibold">
-                {{
-                  selectedDevice.lastMaintenanceDate
-                    ? (selectedDevice.lastMaintenanceDate | date : 'dd/MM/yyyy')
-                    : 'Chưa có dữ liệu'
-                }}
-              </p>
-            </div>
+            <button (click)="closeModals()" class="rounded-full p-2 text-muted-foreground hover:bg-muted">
+              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            </button>
           </div>
 
-          <!-- Status -->
-          <div class="rounded-lg bg-muted/40 p-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-sm font-medium text-muted-foreground">Trạng thái</p>
-                <span [class]="getStatusClass(selectedDevice.status)" class="mt-1">
-                  {{ getStatusText(selectedDevice.status) }}
-                </span>
+          <!-- Content -->
+          <div class="space-y-6">
+            <!-- Info Grid -->
+            <div class="grid grid-cols-2 gap-6">
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Tên thiết bị</p>
+                <p class="font-semibold">{{ selectedDevice.deviceName }}</p>
               </div>
-              <button
-                (click)="viewAssignments(selectedDevice)"
-                class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90">
-                <svg-icon src="assets/icons/heroicons/outline/users.svg" [svgClass]="'h-4 w-4'"></svg-icon>
-                Xem danh sách cấp phát
-              </button>
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Số sê-ri</p>
+                <p class="font-semibold">{{ selectedDevice.serialNumber }}</p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Nhà sản xuất</p>
+                <p class="font-semibold">{{ selectedDevice.manufacturer }}</p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Model</p>
+                <p class="font-semibold">{{ selectedDevice.model }}</p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Giá thiết bị</p>
+                <p class="font-semibold text-foreground">
+                  {{ selectedDevice.price | currency : 'VND' : 'symbol' : '1.0-0' }}
+                </p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Số lượng</p>
+                <p class="font-semibold">
+                  <span class="text-primary">{{ selectedDevice.totalAssigned }}</span>
+                  <span class="text-muted-foreground">/{{ selectedDevice.totalQuantity }}</span>
+                </p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Ngày sản xuất</p>
+                <p class="font-semibold">{{ selectedDevice.manufactureDate | date : 'dd/MM/yyyy' }}</p>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-medium text-muted-foreground">Ngày bảo trì cuối</p>
+                <p class="font-semibold">
+                  {{
+                    selectedDevice.lastMaintenanceDate
+                      ? (selectedDevice.lastMaintenanceDate | date : 'dd/MM/yyyy')
+                      : 'Chưa có dữ liệu'
+                  }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div class="rounded-lg bg-muted/40 p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-muted-foreground">Trạng thái</p>
+                  <span [class]="getStatusClass(selectedDevice.status)" class="mt-1">
+                    {{ getStatusText(selectedDevice.status) }}
+                  </span>
+                </div>
+                <button
+                  (click)="viewAssignments(selectedDevice)"
+                  class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90">
+                  <svg-icon src="assets/icons/heroicons/outline/users.svg" [svgClass]="'h-4 w-4'"></svg-icon>
+                  Xem danh sách cấp phát
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -424,7 +504,10 @@
                   <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Cổng</th>
                   <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Vị trí</th>
                   <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Tổ chức</th>
-                  <th class="px-4 py-3 text-center text-xs font-medium text-muted-foreground">Số lượng</th>
+                  <th
+                    class="w-24 whitespace-nowrap px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">
+                    Số lượng
+                  </th>
                   <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Ngày lắp đặt</th>
                 </tr>
               </thead>
@@ -449,12 +532,12 @@
     <!-- Assign Devices Modal -->
     <div
       *ngIf="showAssignBatchModal && selectedDevice"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
       <div class="mx-4 w-full max-w-2xl rounded-lg bg-white">
         <div class="p-6">
           <div class="mb-6 flex items-center justify-between">
             <div>
-              <h2 class="text-xl font-semibold">Cấp phát thiết bị</h2>
+              <h2 class="text-2xl font-bold uppercase text-foreground">Cấp phát thiết bị</h2>
               <p class="text-sm text-muted-foreground">
                 {{ selectedDevice.deviceName }} - Còn lại:
                 {{ selectedDevice.totalQuantity - selectedDevice.totalAssigned }}
@@ -471,8 +554,8 @@
                 <label for="gateID" class="text-sm font-medium">Cổng</label>
                 <select id="gateID" formControlName="gateID" class="w-full rounded-md border p-2">
                   <option [ngValue]="null">Chọn cổng</option>
-                  <option *ngFor="let gate of availableGates" [value]="gate.id">
-                    {{ gate.gateName }} - Phòng {{ gate.roomNumber }}
+                  <option *ngFor="let gate of availableGates" [value]="gate.gateID">
+                    {{ gate.displayName }}
                   </option>
                 </select>
               </div>

@@ -9,6 +9,7 @@ import {
   CreateOrUpdateDeviceRequest,
 } from 'src/app/modules/dashboard/models/requests/device-requests.model';
 import { BasePagedResponse } from '../models/paged-response.model';
+import { Gate } from 'src/app/modules/dashboard/models/gate.model';
 
 @Injectable({
   providedIn: 'root',
@@ -26,6 +27,10 @@ export class DeviceManagementService {
     return this.http.get<BaseResponse<Device>>(`${this.apiUrl}/${id}`);
   }
 
+  getAvailableGates(): Observable<BaseResponse<Gate[]>> {
+    return this.http.get<BaseResponse<Gate[]>>(`${this.apiUrl}/gate`);
+  }
+
   createDevice(device: CreateOrUpdateDeviceRequest): Observable<BaseResponse<Device>> {
     return this.http.post<BaseResponse<Device>>(this.apiUrl, device);
   }
@@ -39,7 +44,7 @@ export class DeviceManagementService {
   }
 
   assignDevicesToGate(deviceId: string, assignments: AssignDeviceBatchRequest[]): Observable<BaseResponse<Device>> {
-    return this.http.post<BaseResponse<Device>>(`${this.apiUrl}/${deviceId}/assign-batch`, assignments);
+    return this.http.post<BaseResponse<Device>>(`${this.apiUrl}/${deviceId}/batch`, assignments);
   }
 
   getPagedDevices(
