@@ -17,7 +17,7 @@ export class MenuService implements OnDestroy {
     /** Set dynamic menu */
     this._pagesMenu.set(Menu.pages);
 
-    let sub = this.router.events.subscribe((event) => {
+    const sub = this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         /** Expand menu base on active route */
         this._pagesMenu().forEach((menu) => {
@@ -38,13 +38,13 @@ export class MenuService implements OnDestroy {
     this._subscription.add(sub);
   }
 
-  get showSideBar() {
+  get showSideBar(): any {
     return this._showSidebar();
   }
-  get showMobileMenu() {
+  get showMobileMenu(): any {
     return this._showMobileMenu();
   }
-  get pagesMenu() {
+  get pagesMenu(): any {
     return this._pagesMenu();
   }
 
@@ -55,20 +55,20 @@ export class MenuService implements OnDestroy {
     this._showMobileMenu.set(value);
   }
 
-  public toggleSidebar() {
+  public toggleSidebar(): void {
     this._showSidebar.set(!this._showSidebar());
   }
 
-  public toggleMenu(menu: any) {
+  public toggleMenu(menu: any): void {
     this.showSideBar = true;
     menu.expanded = !menu.expanded;
   }
 
-  public toggleSubMenu(submenu: SubMenuItem) {
+  public toggleSubMenu(submenu: SubMenuItem): void {
     submenu.expanded = !submenu.expanded;
   }
 
-  private expand(items: Array<any>) {
+  private expand(items: Array<any>): void {
     items.forEach((item) => {
       item.expanded = this.isActive(item.route);
       if (item.children) this.expand(item.children);

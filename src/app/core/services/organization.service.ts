@@ -1,0 +1,32 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import { BaseResponse } from '../models/base-response.model';
+import { Organization } from '../models/organization.model';
+import { Guid } from 'guid-typescript';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class OrganizationService {
+  private apiUrl = `${environment.BACKEND_API_URL}/api/Subscription`;
+
+  constructor(private http: HttpClient) {}
+
+  getOrganizations(): Observable<BaseResponse<Organization[]>> {
+    return this.http.get<BaseResponse<Organization[]>>(this.apiUrl);
+  }
+
+  createOrganization(organization: Organization): Observable<BaseResponse<Organization>> {
+    return this.http.post<BaseResponse<Organization>>(this.apiUrl, organization);
+  }
+
+  updateOrganization(organization: Organization): Observable<BaseResponse<Organization>> {
+    return this.http.put<BaseResponse<Organization>>(this.apiUrl, organization);
+  }
+
+  deleteOrganization(id: Guid): Observable<BaseResponse<Organization>> {
+    return this.http.delete<BaseResponse<Organization>>(`${this.apiUrl}/${id}`);
+  }
+}

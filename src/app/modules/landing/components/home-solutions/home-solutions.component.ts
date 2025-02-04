@@ -8,36 +8,36 @@ import { Component } from '@angular/core';
 export class HomeSolutionsComponent {
   solutions = [
     {
-      title: 'AI-Powered Access Control',
-      description: 'Advanced facial recognition and machine learning for seamless, secure office access management',
+      title: 'Kiểm Soát Truy Cập Tích Hợp AI',
+      description: 'Nhận diện khuôn mặt nâng cao và học máy cho quản lý truy cập văn phòng an toàn, liền mạch',
       icon: 'brain',
       features: [
-        'Real-time facial recognition',
-        'Deep learning algorithms',
-        'Anti-spoofing technology',
-        'Behavioral pattern analysis'
+        'Nhận diện khuôn mặt thời gian thực',
+        'Thuật toán học sâu',
+        'Công nghệ chống giả mạo',
+        'Phân tích mẫu hành vi'
       ]
     },
     {
-      title: 'Smart Facial Recognition',
-      description: 'Next-generation facial detection and authentication system with AI-driven security features',
+      title: 'Nhận Diện Khuôn Mặt Thông Minh',
+      description: 'Hệ thống phát hiện và xác thực khuôn mặt thế hệ mới với tính năng bảo mật dựa trên AI',
       icon: 'scan-face',
       features: [
-        '3D face mapping',
-        'Mask detection',
-        'Multi-point verification',
-        'Identity management'
+        'Lập bản đồ khuôn mặt 3D',
+        'Phát hiện khẩu trang',
+        'Xác minh đa điểm',
+        'Quản lý danh tính'
       ]
     },
     {
-      title: 'Intelligent Attendance',
-      description: 'AI-enhanced attendance tracking system with automated monitoring and analytics',
+      title: 'Chấm Công Thông Minh',
+      description: 'Hệ thống theo dõi chấm công tích hợp AI với giám sát và phân tích tự động',
       icon: 'activity',
       features: [
-        'Automated presence detection',
-        'AI attendance verification',
-        'Real-time analytics dashboard',
-        'Integration with HR systems'
+        'Phát hiện hiện diện tự động',
+        'Xác minh chấm công bằng AI',
+        'Bảng điều khiển phân tích thời gian thực',
+        'Tích hợp với hệ thống HR'
       ]
     }
   ];

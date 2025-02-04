@@ -252,18 +252,20 @@ export class SignInComponent implements OnInit {
         }),
       )
       .subscribe(
-        () => {
-          toast.success('Đặt mật khẩu thành công!');
-          this.closePasswordDialog();
-          setTimeout(() => {
-            const role = this._authService.getRoleFromToken();
-            this.handleRedirection(role);
-          }, 3000);
-        },
-        (error) => {
-          toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
-          console.error('Failed to set password:', error);
-        },
+        {
+          next: () => {
+            toast.success('Đặt mật khẩu thành công!');
+            this.closePasswordDialog();
+            setTimeout(() => {
+              const role = this._authService.getRoleFromToken();
+              this.handleRedirection(role);
+            }, 3000);
+          },
+          error: (error): void => {
+            toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
+            console.error('Failed to set password:', error);
+          },
+        }
       );
   }
   openPasswordDialog(): void {

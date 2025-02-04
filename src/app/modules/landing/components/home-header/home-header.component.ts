@@ -55,16 +55,16 @@ export class HomeHeaderComponent {
   lastScrollPosition = 0;
 
   navigationItems = [
-    { label: 'Dashboard', path: '/dashboard', active: true },
-    { label: 'Home', path: '/home', active: false },
-    { label: 'Pricing', path: '/home/pricing', active: false },
-    { label: 'About Us', path: '#', active: false },
+    { label: 'Bảng điều khiển', path: '/dashboard', active: true },
+    { label: 'Trang chủ', path: '/home', active: false },
+    { label: 'Bảng giá', path: '/home/pricing', active: false },
+    { label: 'Về chúng tôi', path: '#', active: false },
   ];
 
   get routes(): Route[] {
     const baseItems: Route[] = [
-      { path: '/profile', label: 'Your Profile' },
-      { path: '/settings', label: 'Settings' },
+      { path: '/profile', label: 'Hồ sơ của bạn' },
+      { path: '/settings', label: 'Cài đặt' },
     ];
 
     if (this.authService.isAuthenticated) {
@@ -72,7 +72,7 @@ export class HomeHeaderComponent {
         ...baseItems,
         {
           path: '/auth/sign-in',
-          label: 'Sign out',
+          label: 'Đăng xuất',
           action: () => this.authService.logOut(),
         },
       ];
@@ -81,17 +81,14 @@ export class HomeHeaderComponent {
         ...baseItems,
         {
           path: '/auth/sign-in',
-          label: 'Sign in',
+          label: 'Đăng nhập',
           action: () => void this.router.navigate(['/auth/sign-in']),
         },
       ];
     }
   }
 
-  constructor(
-    private authService: AuthenticationService,
-    private router: Router
-  ) {}
+  constructor(private authService: AuthenticationService, private router: Router) {}
 
   @HostListener('window:scroll', ['$event'])
   onWindowScroll(): void {
