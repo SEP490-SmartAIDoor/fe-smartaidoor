@@ -1,0 +1,298 @@
+<div class="min-h-screen bg-black/50 rounded-lg p-6">
+    <div class="space-y-6 p-6">
+<div class="space-y-6 p-6">
+    <!-- Header Section -->
+    <div class="mb-4 flex items-center justify-between">
+      <h1 class="text-3xl font-bold text-foreground">Quản lý người dùng</h1>
+    </div>
+  
+    <!-- Search and Refresh Section -->
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="relative w-64">
+          <svg-icon
+            src="assets/icons/heroicons/outline/search.svg"
+            [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'">
+          </svg-icon>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="onSearch($event)"
+            placeholder="Tìm kiếm người dùng..."
+            class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <button
+          (click)="loadPagedUsers()"
+          [disabled]="isRefreshing"
+          class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50">
+          <ng-container *ngIf="!isRefreshing">
+            <svg-icon
+              src="assets/icons/heroicons/outline/arrow-path.svg"
+              [svgClass]="'h-5 w-5 text-gray-500'">
+            </svg-icon>
+            <span>Làm mới dữ liệu</span>
+          </ng-container>
+          <ng-container *ngIf="isRefreshing">
+            <svg-icon
+              src="assets/icons/heroicons/outline/arrow-path.svg"
+              [svgClass]="'h-5 w-5 text-gray-500 animate-spin'">
+            </svg-icon>
+            <span>Đang tải...</span>
+          </ng-container>
+        </button>
+      </div>
+    </div>
+  
+    <!-- Table Section -->
+    <div class="relative">
+      <div class="overflow-hidden rounded-lg bg-card shadow" [class.opacity-50]="isRefreshing">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground cursor-pointer"
+                  (click)="onSort('PersonName')">
+                  Họ và Tên
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground cursor-pointer"
+                  (click)="onSort('Email')">
+                  Email
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground cursor-pointer"
+                  (click)="onSort('DateOfBirth')">
+                  Ngày sinh
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">
+                  Giới tính
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">
+                  SĐT
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">
+                  Địa chỉ
+                </th>
+                <th class="px-6 py-3 text-right text-xs font-medium uppercase text-muted-foreground">
+                  Thao tác
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr *ngFor="let user of users" class="hover:bg-muted/5">
+                <td class="px-6 py-4">{{ user.personName }}</td>
+                <td class="px-6 py-4">{{ user.email }}</td>
+                <td class="px-6 py-4">
+                  {{ user.dateOfBirth ? (user.dateOfBirth | date:'dd/MM/yyyy') : 'N/A' }}
+                </td>
+                <td class="px-6 py-4">{{ user.gender || 'N/A' }}</td>
+                <td class="px-6 py-4">{{ user.phoneNumber || 'N/A' }}</td>
+                <td class="px-6 py-4">{{ user.address || 'N/A' }}</td>
+                <td class="px-6 py-4 text-right">
+                  <div class="flex items-center justify-end space-x-2">
+                    <button
+                      (click)="viewDetails(user.id)"
+                      class="rounded-full p-2 text-primary hover:bg-primary/10"
+                      title="Xem chi tiết">
+                      <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+                    <button
+                      (click)="fetchUserDetails(user.id)"
+                      class="rounded-full p-2 text-blue-500 hover:bg-primary/10"
+                      title="Chỉnh sửa">
+                      <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+                    <button
+                      (click)="deleteUser(user.id)"
+                      class="rounded-full p-2 text-red-500 hover:bg-red-50"
+                      title="Xóa">
+                      <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+  
+      <!-- Refresh Overlay -->
+      <div *ngIf="isRefreshing" class="absolute inset-0 z-10 flex items-center justify-center bg-white/50">
+        <div class="flex flex-col items-center">
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-10 w-10 text-primary animate-spin'">
+          </svg-icon>
+          <p class="mt-2 text-sm text-muted-foreground">Đang làm mới dữ liệu...</p>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Pagination Section -->
+    <div class="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/50 px-6 py-3">
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-medium text-gray-700">Hiển thị</span>
+        <select
+          [(ngModel)]="pageSize"
+          (change)="onPageSizeChange($event)"
+          class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+        </select>
+        <span class="text-sm font-medium text-gray-700">kết quả</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-medium text-gray-700">Trang</span>
+        <select
+          [(ngModel)]="pageIndex"
+          (change)="onPageChange($event)"
+          class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+          <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
+            {{ i + 1 }}
+          </option>
+        </select>
+        <span class="text-sm font-medium text-gray-700">trên {{ totalPages }}</span>
+      </div>
+    </div>
+  
+    <!-- Edit Modal -->
+    <div *ngIf="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div class="mx-4 w-full max-w-2xl rounded-lg bg-white">
+        <div class="p-6">
+          <div class="mb-6 flex items-center justify-between">
+            <h2 class="text-xl font-semibold">Chỉnh sửa người dùng</h2>
+            <button (click)="closeModals()" class="rounded-full p-2 hover:bg-muted">
+              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            </button>
+          </div>
+          <form [formGroup]="userForm" (ngSubmit)="onSubmitEdit()" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label for="personName" class="text-sm font-medium">Họ và Tên</label>
+                <input
+                  type="text"
+                  id="personName"
+                  formControlName="personName"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập họ và tên" />
+              </div>
+              <div class="space-y-2">
+                <label for="email" class="text-sm font-medium">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  formControlName="email"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập email" />
+              </div>
+              <div class="space-y-2">
+                <label for="dateOfBirth" class="text-sm font-medium">Ngày sinh</label>
+                <input
+                  type="date"
+                  id="dateOfBirth"
+                  formControlName="dateOfBirth"
+                  class="w-full rounded-md border p-2" />
+              </div>
+              <div class="space-y-2">
+                <label for="gender" class="text-sm font-medium">Giới tính</label>
+                <select id="gender" formControlName="gender" class="w-full rounded-md border p-2">
+                  <option value="">Chọn giới tính</option>
+                  <option value="Male">Nam</option>
+                  <option value="Female">Nữ</option>
+                  <option value="Other">Khác</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label for="phoneNumber" class="text-sm font-medium">SĐT</label>
+                <input
+                  type="text"
+                  id="phoneNumber"
+                  formControlName="phoneNumber"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập số điện thoại" />
+              </div>
+              <div class="space-y-2">
+                <label for="address" class="text-sm font-medium">Địa chỉ</label>
+                <input
+                  type="text"
+                  id="address"
+                  formControlName="address"
+                  class="w-full rounded-md border p-2"
+                  placeholder="Nhập địa chỉ" />
+              </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-4">
+              <button
+                type="button"
+                (click)="closeModals()"
+                class="rounded-md border px-4 py-2 text-sm hover:bg-muted">
+                Hủy
+              </button>
+              <button
+                type="submit"
+                [disabled]="userForm.invalid || loading"
+                class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
+                {{ loading ? 'Đang xử lý...' : 'Cập nhật' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Details Modal -->
+    <div *ngIf="showDetailsModal && selectedUser" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div class="mx-4 w-full max-w-2xl rounded-lg bg-white">
+        <div class="p-6">
+          <div class="mb-8 flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-bold text-foreground">Chi tiết người dùng</h2>
+              <p class="text-sm text-muted-foreground">Thông tin chi tiết về {{ selectedUser.personName }}</p>
+            </div>
+            <button (click)="closeModals()" class="rounded-full p-2 hover:bg-muted">
+              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-6">
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-muted-foreground">Họ và Tên</p>
+              <p class="font-semibold">{{ selectedUser.personName }}</p>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-muted-foreground">Email</p>
+              <p class="font-semibold">{{ selectedUser.email }}</p>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-muted-foreground">Ngày sinh</p>
+              <p class="font-semibold">
+                {{ selectedUser.dateOfBirth ? (selectedUser.dateOfBirth | date:'dd/MM/yyyy') : 'N/A' }}
+              </p>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-muted-foreground">Giới tính</p>
+              <p class="font-semibold">{{ selectedUser.gender || 'N/A' }}</p>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-muted-foreground">SĐT</p>
+              <p class="font-semibold">{{ selectedUser.phoneNumber || 'N/A' }}</p>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-muted-foreground">Địa chỉ</p>
+              <p class="font-semibold">{{ selectedUser.address || 'N/A' }}</p>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end">
+            <button
+              (click)="closeModals()"
+              class="rounded-md border px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+              Đóng
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

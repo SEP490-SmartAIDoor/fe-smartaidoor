@@ -91,6 +91,7 @@
     "@angular/compiler-cli": "^18.1.0",
     "@playwright/test": "^1.42.1",
     "@types/jasmine": "~3.10.0",
+    "@types/lodash": "^4.17.15",
     "@types/node": "^12.11.1",
     "@typescript-eslint/eslint-plugin": "7.11.0",
     "@typescript-eslint/parser": "7.11.0",
