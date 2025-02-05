@@ -10,7 +10,7 @@ import { Guid } from 'guid-typescript';
   providedIn: 'root',
 })
 export class OrganizationService {
-  private apiUrl = `${environment.BACKEND_API_URL}/api/Subscription`;
+  private apiUrl = `${environment.BACKEND_API_URL}/api/organization`;
 
   constructor(private http: HttpClient) {}
 
@@ -22,11 +22,15 @@ export class OrganizationService {
     return this.http.post<BaseResponse<Organization>>(this.apiUrl, organization);
   }
 
-  updateOrganization(organization: Organization): Observable<BaseResponse<Organization>> {
-    return this.http.put<BaseResponse<Organization>>(this.apiUrl, organization);
+  updateOrganization(id: Guid, organization: Organization): Observable<BaseResponse<Organization>> {
+    return this.http.put<BaseResponse<Organization>>(`${this.apiUrl}/${id}`, organization);
   }
 
   deleteOrganization(id: Guid): Observable<BaseResponse<Organization>> {
     return this.http.delete<BaseResponse<Organization>>(`${this.apiUrl}/${id}`);
+  }
+
+  getOrganizationById(id: Guid): Observable<BaseResponse<Organization>> {
+    return this.http.get<BaseResponse<Organization>>(`${this.apiUrl}/${id}`);
   }
 }

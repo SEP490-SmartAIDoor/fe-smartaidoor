@@ -1,4 +1,5 @@
 import { Guid } from 'guid-typescript';
+import { Location } from './location.model';
 
 export interface Company {
     id?: Guid;

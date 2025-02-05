@@ -3,51 +3,51 @@ import { MenuItem } from 'src/app/core/models/menu.model';
 export class Menu {
   public static pages: MenuItem[] = [
     {
-      group: 'Base',
+      group: 'Chính',
       separator: false,
       items: [
         {
           icon: 'assets/icons/heroicons/outline/chart-pie.svg',
-          label: 'My Organization',
+          label: 'Tổ chức của tôi',
           route: '/my-organization',
           children: [
-            { label: 'Dashboard', route: '/my-organization/dashboard' },
-            { label: 'Companies', route: '/my-organization/companies' },
-            { label: 'Access Logs', route: '/my-organization/access-logs' },
-            { label: 'Employees', route: '/my-organization/employees' },
-            { label: 'Room Gates', route: '/my-organization/gates' },
+            { label: 'Tổ chức', route: '/my-organization/dashboard' },
+            { label: 'Công ty', route: '/my-organization/companies' },
+            { label: 'Lịch sử ra vào', route: '/my-organization/access-logs' },
+            { label: 'Nhân viên', route: '/my-organization/employees' },
+            { label: 'Cửa phòng', route: '/my-organization/gates' },
           ]
         }
       ],
     },
     {
-      group: 'Support Center',
+      group: 'Trợ giúp',
       separator: true,
       items: [
         {
           icon: 'assets/icons/heroicons/outline/download.svg',
-          label: 'Support Center',
+          label: 'Trung tâm hỗ trợ',
           route: '/support-center',
         },
       ],
     },
     {
-      group: 'Config',
+      group: 'Tùy chỉnh',
       separator: false,
       items: [
         {
           icon: 'assets/icons/heroicons/outline/cog.svg',
-          label: 'Settings',
+          label: 'Cài đặt',
           route: '/settings',
         },
         {
           icon: 'assets/icons/heroicons/outline/bell.svg',
-          label: 'Notifications',
+          label: 'Thông báo',
           route: '/gift',
         },
         {
           icon: 'assets/icons/heroicons/outline/folder.svg',
-          label: 'Profiles',
+          label: 'Trang cá nhân',
           route: '/profiles',
           children: [
             { label: 'Current Files', route: '/folders/current-files' },
