@@ -13,21 +13,10 @@ import { ButtonComponent } from 'src/app/shared/components/button/button.compone
 @Component({
   selector: 'app-user-manager',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    AngularSvgIconModule,
-    NgClass,
-    NgIf,
-    ButtonComponent,
-  ],
-  providers: [
-    SvgIconRegistryService,
-    { provide: SvgLoader, useClass: SvgHttpLoader }
-  ],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
+  providers: [SvgIconRegistryService, { provide: SvgLoader, useClass: SvgHttpLoader }],
   templateUrl: './user-manager.component.html',
-  styleUrls: ['./user-manager.component.scss']
+  styleUrls: ['./user-manager.component.scss'],
 })
 export class UserManagerComponent implements OnInit, OnDestroy {
   users: UserResponse[] = [];
@@ -47,10 +36,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   selectedUser: UserDetailResponse | null = null;
   userForm: FormGroup;
 
-  constructor(
-    private userService: UserService,
-    private fb: FormBuilder
-  ) {
+  constructor(private userService: UserService, private fb: FormBuilder) {
     this.debouncedSearch = _.debounce(() => {
       this.pageIndex = 1;
       this.loadPagedUsers();
@@ -62,7 +48,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
       dateOfBirth: [null],
       gender: [''],
       phoneNumber: [''],
-      address: ['']
+      address: [''],
     });
   }
 
@@ -86,10 +72,12 @@ export class UserManagerComponent implements OnInit, OnDestroy {
 
     this.userService
       .getUsers(this.pageIndex, this.pageSize, this.sortBy, this.sortDirection, this.searchTerm)
-      .pipe(finalize(() => {
-        this.loading = false;
-        this.isRefreshing = false;
-      }))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.isRefreshing = false;
+        }),
+      )
       .subscribe({
         next: (response: BaseListResponse<UserResponse>) => {
           if (response.success) {
@@ -104,7 +92,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Error loading users:', error);
           toast.error('Đã xảy ra lỗi khi tải danh sách người dùng');
-        }
+        },
       });
   }
 
@@ -159,7 +147,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
       error: (error) => {
         console.error('Error loading user details:', error);
         toast.error('Đã xảy ra lỗi khi tải thông tin người dùng');
-      }
+      },
     });
   }
 
@@ -190,7 +178,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Error updating user:', error);
           toast.error('Đã xảy ra lỗi khi cập nhật người dùng');
-        }
+        },
       });
   }
 
@@ -207,7 +195,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Error deleting user:', error);
           toast.error('Đã xảy ra lỗi khi xóa người dùng');
-        }
+        },
       });
     }
   }

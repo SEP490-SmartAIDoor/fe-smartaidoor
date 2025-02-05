@@ -12,7 +12,7 @@ import { MenuManager } from 'src/app/core/constants/menu-manager';
       <!-- Sidebar -->
       <aside class="w-64 bg-slate-800 text-white p-4 flex flex-col">
         <div class="mb-6">
-          <h2 class="text-2xl font-bold">Manager Panel</h2>
+          <h2 class="text-2xl font-bold">Menu</h2>
         </div>
 
         <!-- Menu lặp -->
