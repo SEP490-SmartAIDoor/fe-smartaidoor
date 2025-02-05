@@ -40,6 +40,8 @@ export class DeviceComponent implements OnInit, OnDestroy {
   showAssignBatchModal = false;
   assignmentForm: FormGroup;
   availableGates: any[] = [];
+  showDeleteModal = false;
+  deviceToDelete: string | null = null;
 
   constructor(private deviceService: DeviceManagementService, private fb: FormBuilder) {
     this.debouncedSearch = _.debounce(() => {
@@ -132,9 +134,8 @@ export class DeviceComponent implements OnInit, OnDestroy {
           gateName: gate.gateName,
           roomNumber: gate.gateAssignments[0]?.roomNumber || 'Chưa gán phòng',
           companyName: gate.gateAssignments[0]?.companyName || 'Chưa gán công ty',
-          displayName: `${gate.gateName} (${gate.gateAssignments[0]?.roomNumber || 'Chưa gán phòng'} - ${
-            gate.gateAssignments[0]?.companyName || 'Chưa gán công ty'
-          })`,
+          displayName: `${gate.gateName} (${gate.gateAssignments[0]?.roomNumber || 'Chưa gán phòng'} - ${gate.gateAssignments[0]?.companyName || 'Chưa gán công ty'
+            })`,
         }));
       } else {
         toast.error('Không thể tải danh sách cổng khả dụng');
@@ -233,9 +234,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.showCreateModal = false;
     this.showEditModal = false;
     this.showDetailsModal = false;
+    this.showDeleteModal = false;
     this.showAssignBatchModal = false;
     this.showAssignmentsModal = false;
     this.selectedDevice = null;
+    this.deviceToDelete = null;
     this.deviceForm.reset();
     this.assignmentForm.reset();
   }
@@ -311,19 +314,30 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   deleteDevice(id: string): void {
-    if (confirm('Bạn có chắc chắn muốn xóa thiết bị này không?')) {
-      this.deviceService.deleteDevice(id).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Xóa thiết bị thành công');
-            this.loadPagedDevices();
-          }
-        },
-        error: (error) => {
-          this.handleServerErrors(error, 'Đã xảy ra lỗi khi xoá thiết bị');
-        },
-      });
-    }
+    this.deviceToDelete = id;
+    this.showDeleteModal = true;
+  }
+
+  confirmDelete(): void {
+    if (!this.deviceToDelete) return;
+
+    this.loading = true;
+    this.deviceService.deleteDevice(this.deviceToDelete).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Xóa thiết bị thành công');
+          this.loadPagedDevices();
+          this.closeModals();
+        }
+      },
+      error: (error) => {
+        this.handleServerErrors(error, 'Đã xảy ra lỗi khi xoá thiết bị');
+        this.loading = false;
+      },
+      complete: () => {
+        this.loading = false;
+      }
+    });
   }
 
   openAssignBatchModal(device: Device): void {

@@ -48,7 +48,7 @@ export class AuthenticationService {
 
   login(email: string, password: string): Observable<LoginResponse> {
     return this.http
-      .post<LoginResponse>(`${environment.BACKEND_API_URL}/api/auths/login`, {
+      .post<LoginResponse>(`${environment.BACKEND_API_URL}/api/auth/login`, {
         email,
         password,
       })
@@ -96,7 +96,7 @@ export class AuthenticationService {
     }
 
     return this.http
-      .post<LoginResponse>(`${environment.BACKEND_API_URL}/api/auths/token`, {
+      .post<LoginResponse>(`${environment.BACKEND_API_URL}/api/auth/token`, {
         accessToken: user.token,
         refreshToken: user.refreshToken,
       })
@@ -231,7 +231,7 @@ export class AuthenticationService {
     }
   }
   register(model: RegisterRequest): Observable<RegisterResponse> {
-    return this.http.post<RegisterResponse>(`${environment.BACKEND_API_URL}/api/auths/register`, model).pipe(
+    return this.http.post<RegisterResponse>(`${environment.BACKEND_API_URL}/api/auth/register`, model).pipe(
       map((response) => {
         console.log('Register response:', response);
         return response;
@@ -244,7 +244,7 @@ export class AuthenticationService {
   }
   // Hàm verify OTP mới
   verifyOtp(model: VerifyOtpRequest): Observable<VerifyOtpResponse> {
-    return this.http.post<VerifyOtpResponse>(`${environment.BACKEND_API_URL}/api/auths/otp`, model).pipe(
+    return this.http.post<VerifyOtpResponse>(`${environment.BACKEND_API_URL}/api/auth/otp`, model).pipe(
       map((response) => {
         console.log('Verify OTP response:', response);
         // { message: "OTP verified successfully. Your account is now active." }
@@ -259,7 +259,7 @@ export class AuthenticationService {
   }
 
   googleLogin(authRequest: ExternalAuthRequest): Observable<ExternalAuthResponse> {
-    return this.http.post<ExternalAuthResponse>(`${environment.BACKEND_API_URL}/api/auths/google`, authRequest).pipe(
+    return this.http.post<ExternalAuthResponse>(`${environment.BACKEND_API_URL}/api/auth/google`, authRequest).pipe(
       map((response) => {
         if (response.isSucceed) {
           const user: Users = {
@@ -284,6 +284,6 @@ export class AuthenticationService {
   }
 
   setPassword(authRequest: SetPasswordRequest): Observable<any> {
-    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auths/password`, authRequest);
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/password`, authRequest);
   }
 }
