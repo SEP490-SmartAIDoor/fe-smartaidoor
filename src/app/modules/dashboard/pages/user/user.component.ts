@@ -9,6 +9,8 @@ import { UserService } from 'src/app/core/services/user.service';
 import { CommonModule, NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
+import { UpdateRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/update-role-request';
+import { UpdateRoleResponse } from 'src/app/modules/uikit/pages/table/model/responses/update-role-response';
 
 @Component({
   selector: 'app-user',
@@ -33,6 +35,8 @@ export class UserComponent implements OnInit, OnDestroy {
   showDetailsModal: boolean = false;
   selectedUser: UserDetailResponse | null = null;
   userForm: FormGroup;
+  isEditingRoles: boolean = false;
+  selectedRole: string = '';
 
   constructor(private userService: UserService, private fb: FormBuilder) {
     this.debouncedSearch = _.debounce(() => {
@@ -194,6 +198,45 @@ export class UserComponent implements OnInit, OnDestroy {
         this.openEditModal(response.data);
       } else {
         toast.error('Không thể tải thông tin người dùng');
+      }
+    });
+  }
+
+  enableEditRoles(): void {
+    this.isEditingRoles = true;
+    if (this.selectedUser && this.selectedUser.userRoles && this.selectedUser.userRoles.length > 0) {
+      this.selectedRole = this.selectedUser.userRoles[0].roleName;
+    } else {
+      this.selectedRole = 'CUSTOMER';
+    }
+  }
+
+  cancelEditRoles(): void {
+    this.isEditingRoles = false;
+  }
+
+  addUserRole(): void {
+    if (!this.selectedUser) return;
+    const request: UpdateRoleRequest = {
+      userId: this.selectedUser.id,
+      roleName: this.selectedRole
+    };
+    this.userService.updateUserRole(request).subscribe({
+      next: (response: UpdateRoleResponse) => {
+        if (response.isSucceed) {
+          toast.success('Vai trò đã được thêm thành công');
+          this.selectedUser!.userRoles.push({
+            roleName: this.selectedRole,
+            roleID: ''
+          });
+          this.isEditingRoles = false;
+        } else {
+          toast.error(response.message);
+        }
+      },
+      error: (error) => {
+        console.error('Error adding user role:', error);
+        toast.error('Đã xảy ra lỗi khi thêm vai trò');
       }
     });
   }
