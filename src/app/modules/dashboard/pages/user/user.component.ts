@@ -11,6 +11,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { UpdateRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/update-role-request';
 import { UpdateRoleResponse } from 'src/app/modules/uikit/pages/table/model/responses/update-role-response';
+import { DeleteUserRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/delete-user-role-request';
 
 @Component({
   selector: 'app-user',
@@ -239,5 +240,31 @@ export class UserComponent implements OnInit, OnDestroy {
         toast.error('Đã xảy ra lỗi khi thêm vai trò');
       }
     });
+  }
+
+  deleteUserRole(roleName: string): void {
+    if (!this.selectedUser) return;
+    if (confirm(`Bạn có chắc chắn muốn xóa vai trò "${roleName}" của người dùng không?`)) {
+      const request: DeleteUserRoleRequest = {
+        userId: this.selectedUser.id,
+        roleName: roleName,
+      };
+      this.userService.deleteUserRole(request).subscribe({
+        next: (response) => {
+          if (response.success) {
+            toast.success('Xóa vai trò thành công');
+            this.selectedUser!.userRoles = this.selectedUser!.userRoles.filter(
+              (r) => r.roleName !== roleName
+            );
+          } else {
+            toast.error(response.message);
+          }
+        },
+        error: (error) => {
+          console.error('Error deleting user role:', error);
+          toast.error('Đã xảy ra lỗi khi xóa vai trò');
+        }
+      });
+    }
   }
 }

@@ -7,6 +7,7 @@ import { UserDetailResponse, UserResponse } from 'src/app/modules/uikit/pages/ta
 import { BaseListResponse, BaseResponse } from '../models/base-response.model';
 import { UpdateRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/update-role-request';
 import { UpdateRoleResponse } from 'src/app/modules/uikit/pages/table/model/responses/update-role-response';
+import { DeleteUserRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/delete-user-role-request';
 
 @Injectable({
   providedIn: 'root'
@@ -44,5 +45,10 @@ export class UserService {
 
   updateUserRole(request: UpdateRoleRequest): Observable<UpdateRoleResponse> {
     return this.http.put<UpdateRoleResponse>(`${environment.BACKEND_API_URL}/api/auth/role`, request);
+  }
+
+  deleteUserRole(request: DeleteUserRoleRequest): Observable<BaseResponse<boolean>> {
+    const url = `${environment.BACKEND_API_URL}/api/users/role`;
+    return this.http.put<BaseResponse<boolean>>(url, request);
   }
 }

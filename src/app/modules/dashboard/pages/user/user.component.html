@@ -311,12 +311,15 @@
       <!-- Phần hiển thị vai trò trong detail modal -->
       <div class="mt-6">
         <h3 class="mb-2 text-lg font-semibold">Vai trò của người dùng</h3>
-        <!-- Hiển thị danh sách vai trò hiện có -->
         <ul class="list-disc pl-5">
-          <li *ngFor="let role of selectedUser.userRoles">
-            {{ role.roleName }}
+          <li *ngFor="let role of selectedUser.userRoles" class="flex items-center justify-between">
+            <span>{{ role.roleName }}</span>
+            <button (click)="deleteUserRole(role.roleName)" class="ml-2 text-red-600 hover:text-red-800" title="Xóa vai trò">
+              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-4 w-4'"></svg-icon>
+            </button>
           </li>
-        </ul>
+        </ul>        
+
         <!-- Nút mở giao diện thêm vai trò -->
         <button (click)="enableEditRoles()"
           class="mt-2 rounded-md bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-600">
