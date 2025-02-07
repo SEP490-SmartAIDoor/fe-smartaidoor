@@ -10,6 +10,7 @@ import {
 } from 'src/app/modules/dashboard/models/requests/device-requests.model';
 import { BasePagedResponse } from '../models/paged-response.model';
 import { Gate } from 'src/app/modules/dashboard/models/gate.model';
+import { DevicePagedRequest } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,7 @@ import { Gate } from 'src/app/modules/dashboard/models/gate.model';
 export class DeviceManagementService {
   private apiUrl = `${environment.BACKEND_API_URL}/api/devices`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getAllDevices(): Observable<BaseResponse<Device[]>> {
     return this.http.get<BaseResponse<Device[]>>(this.apiUrl);
@@ -47,18 +48,23 @@ export class DeviceManagementService {
     return this.http.post<BaseResponse<Device>>(`${this.apiUrl}/${deviceId}/batch`, assignments);
   }
 
-  getPagedDevices(
-    pageIndex: number = 1,
-    pageSize: number = 10,
-    searchTerm: string = '',
-    orderBy: string | null = null,
-  ): Observable<BasePagedResponse<Device[]>> {
-    const params = new HttpParams()
-      .set('pageIndex', pageIndex.toString())
-      .set('pageSize', pageSize.toString())
-      .set('searchTerm', searchTerm)
-      .set('orderBy', orderBy || '');
+  getPagedDevices(params: DevicePagedRequest): Observable<BasePagedResponse<Device[]>> {
+    let httpParams = new HttpParams()
+      .set('pageIndex', params.pageIndex.toString())
+      .set('pageSize', params.pageSize.toString());
 
-    return this.http.get<BasePagedResponse<Device[]>>(`${this.apiUrl}/paged`, { params });
-  }
+    if (params.searchTerm) {
+      httpParams = httpParams.set('searchTerm', params.searchTerm);
+    }
+
+    if (params.sortColumn) {
+      httpParams = httpParams.set('sortColumn', params.sortColumn);
+    }
+
+    if (params.sortDirection) {
+      httpParams = httpParams.set('sortDirection', params.sortDirection);
+    }
+
+    return this.http.get<BasePagedResponse<Device[]>>(`${this.apiUrl}/paged`, { params: httpParams });
+}
 }
