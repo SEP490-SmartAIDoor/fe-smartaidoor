@@ -222,24 +222,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
       });
   }
 
-  // Xóa người dùng
-  deleteUser(id: string): void {
-    if (confirm('Bạn có chắc chắn muốn xóa người dùng này không?')) {
-      this.userService.deleteUser(id).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Xóa người dùng thành công');
-            this.loadPagedUsers();
-          }
-        },
-        error: (error) => {
-          console.error('Error deleting user:', error);
-          toast.error('Đã xảy ra lỗi khi xóa người dùng');
-        },
-      });
-    }
-  }
-
   // Lấy chi tiết để edit
   fetchUserDetails(userId: string): void {
     this.userService.getUserById(userId).subscribe((response) => {

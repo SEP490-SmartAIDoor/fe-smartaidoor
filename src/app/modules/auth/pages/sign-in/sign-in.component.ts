@@ -209,8 +209,6 @@ export class SignInComponent implements OnInit {
               this.openPasswordDialog();
               this._cdr.detectChanges();
             } else {
-              localStorage.setItem('token', response.token || '');
-              localStorage.setItem('role', response.role || '');
               toast.success('Đăng nhập Google thành công, chào mừng bạn quay trở lại');
               const role = this._authService.getRoleFromToken();
               this.handleRedirection(role);
