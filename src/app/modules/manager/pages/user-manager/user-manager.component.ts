@@ -20,6 +20,7 @@ import { ButtonComponent } from 'src/app/shared/components/button/button.compone
 })
 export class UserManagerComponent implements OnInit, OnDestroy {
   users: UserResponse[] = [];
+  selectedTab: 'orders' | 'subscriptions' = 'orders';
   loading = false;
   isRefreshing = false;
   searchTerm = '';
