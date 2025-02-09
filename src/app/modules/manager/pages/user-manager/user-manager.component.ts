@@ -22,7 +22,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   users: UserResponse[] = [];
   loading = false;
   isRefreshing = false;
-
   searchTerm = '';
   pageIndex = 1;
   pageSize = 10;
@@ -35,6 +34,12 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   showDetailsModal = false;
   selectedUser: UserDetailResponse | null = null;
   userForm: FormGroup;
+  showFilters = false;
+  filterConfig = {
+    personName: '',
+    email: '',
+    gender: ''
+  };
 
   constructor(private userService: UserService, private fb: FormBuilder) {
     this.debouncedSearch = _.debounce(() => {
@@ -62,14 +67,27 @@ export class UserManagerComponent implements OnInit, OnDestroy {
     }
   }
 
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+  applyFilters(): void {
+    this.loadPagedUsers();
+  }
+  resetFilters(): void {
+    this.filterConfig = {
+      personName: '',
+      email: '',
+      gender: ''
+    };
+    this.loadPagedUsers();
+  }
+
   loadPagedUsers(): void {
-    // Nếu danh sách đã có dữ liệu, đang refresh => hiển thị overlay
     if (this.users.length > 0) {
       this.isRefreshing = true;
     } else {
       this.loading = true;
     }
-
     this.userService
       .getUsers(this.pageIndex, this.pageSize, this.sortBy, this.sortDirection, this.searchTerm)
       .pipe(
@@ -81,9 +99,30 @@ export class UserManagerComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response: BaseListResponse<UserResponse>) => {
           if (response.success) {
-            this.users = response.data;
-            this.totalCount = response.totalCount;
-            this.totalPages = response.totalPages;
+            // Tạo một bản sao của dữ liệu nhận về để áp dụng filter client-side
+            let processedData = [...response.data];
+            // Lọc theo personName nếu có giá trị
+            if (this.filterConfig.personName) {
+              processedData = processedData.filter(user =>
+                user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase())
+              );
+            }
+            // Lọc theo email nếu có giá trị
+            if (this.filterConfig.email) {
+              processedData = processedData.filter(user =>
+                user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase())
+              );
+            }
+            // Lọc theo giới tính nếu có giá trị
+            if (this.filterConfig.gender) {
+              processedData = processedData.filter(user =>
+                user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase()
+              );
+            }
+            // Gán dữ liệu đã được xử lý vào biến hiển thị và cập nhật tổng số, tổng trang
+            this.users = processedData;
+            this.totalCount = processedData.length;
+            this.totalPages = Math.ceil(this.totalCount / this.pageSize);
             if (!this.isRefreshing) {
               toast.success('Tải danh sách người dùng thành công');
             }

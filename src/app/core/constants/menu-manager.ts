@@ -13,7 +13,7 @@ export class MenuManager {
         },
         {
           icon: 'assets/icons/heroicons/outline/users.svg',
-          label: 'User Manager',
+          label: 'Khách hàng',
           route: '/manager/user-manager',
         }
       ],

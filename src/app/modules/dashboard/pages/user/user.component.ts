@@ -9,9 +9,6 @@ import { UserService } from 'src/app/core/services/user.service';
 import { CommonModule, NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
-import { UpdateRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/update-role-request';
-import { UpdateRoleResponse } from 'src/app/modules/uikit/pages/table/model/responses/update-role-response';
-import { DeleteUserRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/delete-user-role-request';
 
 @Component({
   selector: 'app-user',
@@ -22,6 +19,7 @@ import { DeleteUserRoleRequest } from 'src/app/modules/uikit/pages/table/model/r
 })
 export class UserComponent implements OnInit, OnDestroy {
   users: UserResponse[] = [];
+  selectedTab: 'orders' | 'subscriptions' = 'orders';
   loading: boolean = false;
   isRefreshing: boolean = false;
   searchTerm: string = '';
@@ -36,8 +34,12 @@ export class UserComponent implements OnInit, OnDestroy {
   showDetailsModal: boolean = false;
   selectedUser: UserDetailResponse | null = null;
   userForm: FormGroup;
-  isEditingRoles: boolean = false;
-  selectedRole: string = '';
+  showFilters = false;
+  filterConfig = {
+    personName: '',
+    email: '',
+    gender: ''
+  };
 
   constructor(private userService: UserService, private fb: FormBuilder) {
     this.debouncedSearch = _.debounce(() => {
@@ -64,6 +66,21 @@ export class UserComponent implements OnInit, OnDestroy {
     }
   }
 
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+  applyFilters(): void {
+    this.loadPagedUsers();
+  }
+  resetFilters(): void {
+    this.filterConfig = {
+      personName: '',
+      email: '',
+      gender: ''
+    };
+    this.loadPagedUsers();
+  }
+
   loadPagedUsers(): void {
     if (this.users.length > 0) {
       this.isRefreshing = true;
@@ -81,9 +98,30 @@ export class UserComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response: BaseListResponse<UserResponse>) => {
           if (response.success) {
-            this.users = response.data;
-            this.totalCount = response.totalCount;
-            this.totalPages = response.totalPages;
+            // Tạo một bản sao của dữ liệu nhận về để áp dụng filter client-side
+            let processedData = [...response.data];
+            // Lọc theo personName nếu có giá trị
+            if (this.filterConfig.personName) {
+              processedData = processedData.filter(user =>
+                user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase())
+              );
+            }
+            // Lọc theo email nếu có giá trị
+            if (this.filterConfig.email) {
+              processedData = processedData.filter(user =>
+                user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase())
+              );
+            }
+            // Lọc theo giới tính nếu có giá trị
+            if (this.filterConfig.gender) {
+              processedData = processedData.filter(user =>
+                user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase()
+              );
+            }
+            // Gán dữ liệu đã được xử lý vào biến hiển thị và cập nhật tổng số, tổng trang
+            this.users = processedData;
+            this.totalCount = processedData.length;
+            this.totalPages = Math.ceil(this.totalCount / this.pageSize);
             if (!this.isRefreshing) {
               toast.success('Tải danh sách người dùng thành công');
             }
@@ -201,70 +239,5 @@ export class UserComponent implements OnInit, OnDestroy {
         toast.error('Không thể tải thông tin người dùng');
       }
     });
-  }
-
-  enableEditRoles(): void {
-    this.isEditingRoles = true;
-    if (this.selectedUser && this.selectedUser.userRoles && this.selectedUser.userRoles.length > 0) {
-      this.selectedRole = this.selectedUser.userRoles[0].roleName;
-    } else {
-      this.selectedRole = 'CUSTOMER';
-    }
-  }
-
-  cancelEditRoles(): void {
-    this.isEditingRoles = false;
-  }
-
-  addUserRole(): void {
-    if (!this.selectedUser) return;
-    const request: UpdateRoleRequest = {
-      userId: this.selectedUser.id,
-      roleName: this.selectedRole
-    };
-    this.userService.updateUserRole(request).subscribe({
-      next: (response: UpdateRoleResponse) => {
-        if (response.isSucceed) {
-          toast.success('Vai trò đã được thêm thành công');
-          this.selectedUser!.userRoles.push({
-            roleName: this.selectedRole,
-            roleID: ''
-          });
-          this.isEditingRoles = false;
-        } else {
-          toast.error(response.message);
-        }
-      },
-      error: (error) => {
-        console.error('Error adding user role:', error);
-        toast.error('Đã xảy ra lỗi khi thêm vai trò');
-      }
-    });
-  }
-
-  deleteUserRole(roleName: string): void {
-    if (!this.selectedUser) return;
-    if (confirm(`Bạn có chắc chắn muốn xóa vai trò "${roleName}" của người dùng không?`)) {
-      const request: DeleteUserRoleRequest = {
-        userId: this.selectedUser.id,
-        roleName: roleName,
-      };
-      this.userService.deleteUserRole(request).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Xóa vai trò thành công');
-            this.selectedUser!.userRoles = this.selectedUser!.userRoles.filter(
-              (r) => r.roleName !== roleName
-            );
-          } else {
-            toast.error(response.message);
-          }
-        },
-        error: (error) => {
-          console.error('Error deleting user role:', error);
-          toast.error('Đã xảy ra lỗi khi xóa vai trò');
-        }
-      });
-    }
   }
 }

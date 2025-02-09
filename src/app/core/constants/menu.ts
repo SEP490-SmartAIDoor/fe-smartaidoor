@@ -12,7 +12,7 @@ export class Menu {
           route: '/dashboard',
           children: [
             { label: 'Nfts', route: '/dashboard/dashboard/nfts' },
-            { label: 'User', route: '/dashboard/dashboard/user' },
+            { label: 'Customer', route: '/dashboard/dashboard/user' },
             // { label: 'Podcast', route: '/dashboard/podcast' },
           ],
         },

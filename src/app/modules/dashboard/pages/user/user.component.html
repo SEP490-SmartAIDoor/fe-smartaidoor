@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <!-- Header Section -->
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-foreground">QUẢN LÍ NGƯỜI DÙNG</h1>
+      <h1 class="text-3xl font-bold text-foreground">QUẢN LÍ DANH SÁCH KHÁCH HÀNG</h1>
     </div>
     <!-- Search and Refresh Section -->
     <div class="flex items-center gap-4">
@@ -27,6 +27,57 @@
         </ng-container>
       </button>
     </div>
+    <!-- Nút Toggle Filter -->
+    <div class="flex justify-end mb-4">
+      <button (click)="toggleFilters()"
+        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+        <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+        {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
+      </button>
+    </div>
+
+    <!-- Filter Panel -->
+    <div *ngIf="showFilters"
+      class="mb-4 rounded-lg border bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+      <div class="grid grid-cols-3 gap-4">
+        <!-- Bộ lọc Họ và Tên -->
+        <div class="space-y-2">
+          <label for="personNameFilter" class="text-sm font-medium dark:text-gray-400">Họ và Tên</label>
+          <input id="personNameFilter" type="text" [(ngModel)]="filterConfig.personName" placeholder="Nhập họ và tên"
+            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
+        </div>
+        <!-- Bộ lọc Email -->
+        <div class="space-y-2">
+          <label for="emailFilter" class="text-sm font-medium dark:text-gray-400">Email</label>
+          <input id="emailFilter" type="text" [(ngModel)]="filterConfig.email" placeholder="Nhập email"
+            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
+        </div>
+        <!-- Bộ lọc Giới tính -->
+        <div class="space-y-2">
+          <label for="genderFilter" class="text-sm font-medium dark:text-gray-400">Giới tính</label>
+          <select id="genderFilter" [(ngModel)]="filterConfig.gender"
+            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+            <option value="">Tất cả</option>
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Hành động filter -->
+      <div class="mt-4 flex justify-end gap-2">
+        <button (click)="resetFilters()"
+          class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+          Đặt lại
+        </button>
+        <button (click)="applyFilters()"
+          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+          Áp dụng
+        </button>
+      </div>
+    </div>
+
 
     <!-- Table Section -->
     <div class="relative">
@@ -36,22 +87,34 @@
           <!-- Áp dụng dark:bg-black cho table nếu cần -->
           <table class="w-full dark:bg-black">
             <!-- Thead: sử dụng dark:bg-black và dark:text-white -->
-            <thead class="bg-muted/50 dark:bg-black">
+            <thead class="bg-muted/50 dark:bg-my-dark-gray">
               <tr>
                 <th
                   class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
                   (click)="onSort('PersonName')">
-                  Họ và Tên
+                  <div class="flex items-center">
+                    <span>Họ và Tên</span>
+                    <svg-icon src="assets/icons/heroicons/outline/arrow-up-down.svg"
+                      [svgClass]="'h-4 w-4 inline-block ml-1'"></svg-icon>
+                  </div>
                 </th>
                 <th
                   class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
                   (click)="onSort('Email')">
-                  Email
+                  <div class="flex items-center">
+                    <span>Email</span>
+                    <svg-icon src="assets/icons/heroicons/outline/arrow-up-down.svg"
+                      [svgClass]="'h-4 w-4 inline-block ml-1'"></svg-icon>
+                  </div>
                 </th>
                 <th
                   class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
                   (click)="onSort('DateOfBirth')">
-                  Ngày sinh
+                  <div class="flex items-center">
+                    <span>Ngày sinh</span>
+                    <svg-icon src="assets/icons/heroicons/outline/arrow-up-down.svg"
+                      [svgClass]="'h-4 w-4 inline-block ml-1'"></svg-icon>
+                  </div>
                 </th>
                 <th class="px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white">
                   Giới tính
@@ -77,7 +140,7 @@
                   {{ user.email }}
                 </td>
                 <td class="px-6 py-4 text-foreground dark:text-white">
-                  {{ user.dateOfBirth ? (user.dateOfBirth | date : 'dd/MM/yyyy') : 'N/A' }}
+                  {{ user.dateOfBirth ? (user.dateOfBirth | date:'dd/MM/yyyy') : 'N/A' }}
                 </td>
                 <td class="px-6 py-4 text-foreground dark:text-white">
                   {{ user.gender || 'N/A' }}
@@ -170,7 +233,7 @@
 
     <div class="relative flex min-h-screen items-center justify-center p-4">
       <!-- Modal Container -->
-      <div class="w-full max-w-2xl rounded-lg bg-white p-6 dark:bg-black text-gray-800 dark:text-gray-200">
+      <div class="w-full max-w-2xl rounded-lg bg-white p-6 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
         <!-- Header -->
         <div class="mb-6 flex items-center justify-between">
           <h2 class="text-xl font-semibold">Chỉnh sửa người dùng</h2>
@@ -188,7 +251,7 @@
               <label for="personName" class="text-sm font-medium dark:text-gray-200">Họ và Tên</label>
               <input type="text" id="personName" formControlName="personName" class="w-full rounded-md border p-2
                    border-gray-300 dark:border-gray-600
-                   bg-white dark:bg-black
+                   bg-white dark:bg-black/30
                    text-gray-800 dark:text-gray-200" placeholder="Nhập họ và tên" />
             </div>
 
@@ -197,30 +260,25 @@
               <label for="email" class="text-sm font-medium dark:text-gray-200">Email</label>
               <input type="email" id="email" formControlName="email" class="w-full rounded-md border p-2
                    border-gray-300 dark:border-gray-600
-                   bg-white dark:bg-black
+                   bg-white dark:bg-black/30
                    text-gray-800 dark:text-gray-200" placeholder="Nhập email" />
             </div>
 
             <!-- Date of Birth -->
             <div class="space-y-2">
               <label for="dateOfBirth" class="text-sm font-medium dark:text-gray-200">Ngày sinh</label>
-              <input type="date" id="dateOfBirth" formControlName="dateOfBirth" class="w-full rounded-md border p-2
-                   border-gray-300 dark:border-gray-600
-                   bg-white dark:bg-black
-                   text-gray-800 dark:text-gray-200" />
+              <input type="date" id="dateOfBirth" formControlName="dateOfBirth" min="1900-01-01" max="2099-12-31"
+                class="w-full rounded-md border p-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-black/30 text-gray-800 dark:text-gray-200" />
             </div>
 
             <!-- Gender -->
             <div class="space-y-2">
-              <label for="gender" class="text-sm font-medium dark:text-gray-200">Giới tính</label>
-              <select id="gender" formControlName="gender" class="w-full rounded-md border p-2
-                   border-gray-300 dark:border-gray-600
-                   bg-white dark:bg-black
-                   text-gray-800 dark:text-gray-200">
+              <label for="gender" class="text-sm font-medium dark:text-gray-400">Giới tính</label>
+              <select id="gender" formControlName="gender" class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300">
                 <option value="">Chọn giới tính</option>
-                <option value="Male">Nam</option>
-                <option value="Female">Nữ</option>
-                <option value="Other">Khác</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
               </select>
             </div>
 
@@ -229,7 +287,7 @@
               <label for="phoneNumber" class="text-sm font-medium dark:text-gray-200">SĐT</label>
               <input type="text" id="phoneNumber" formControlName="phoneNumber" class="w-full rounded-md border p-2
                    border-gray-300 dark:border-gray-600
-                   bg-white dark:bg-black
+                   bg-white dark:bg-black/30
                    text-gray-800 dark:text-gray-200" placeholder="Nhập số điện thoại" />
             </div>
 
@@ -238,7 +296,7 @@
               <label for="address" class="text-sm font-medium dark:text-gray-200">Địa chỉ</label>
               <input type="text" id="address" formControlName="address" class="w-full rounded-md border p-2
                    border-gray-300 dark:border-gray-600
-                   bg-white dark:bg-black
+                   bg-white dark:bg-black/30
                    text-gray-800 dark:text-gray-200" placeholder="Nhập địa chỉ" />
             </div>
           </div>
@@ -266,15 +324,17 @@
   <div *ngIf="showDetailsModal && selectedUser"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-8">
     <div
-      class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-white p-6 text-black shadow-lg dark:bg-black dark:text-white">
+      class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-white p-6 text-black shadow-lg dark:bg-gray-800 dark:text-white">
       <!-- Header Modal -->
       <div class="mb-8 flex items-center justify-between">
         <div>
           <h2 class="text-2xl font-bold">CHI TIẾT NGƯỜI DÙNG</h2>
-          <p class="text-sm text-gray-600 dark:text-gray-300">Thông tin chi tiết về {{ selectedUser.personName }}</p>
+          <p class="text-sm text-gray-600 dark:text-gray-300">
+            Thông tin chi tiết về {{ selectedUser.personName }}
+          </p>
         </div>
         <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-800" title="Đóng">
-          <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"> </svg-icon>
+          <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
         </button>
       </div>
 
@@ -291,7 +351,11 @@
         <div class="space-y-1">
           <p class="text-sm font-medium text-muted-foreground">Ngày sinh</p>
           <p class="font-semibold">
-            {{ selectedUser.dateOfBirth ? (selectedUser.dateOfBirth | date : 'dd/MM/yyyy') : 'N/A' }}
+            {{
+            selectedUser.dateOfBirth
+            ? (selectedUser.dateOfBirth | date: 'dd/MM/yyyy')
+            : 'N/A'
+            }}
           </p>
         </div>
         <div class="space-y-1">
@@ -308,123 +372,17 @@
         </div>
       </div>
 
-      <!-- Phần hiển thị vai trò trong detail modal -->
-      <div class="mt-6">
-        <h3 class="mb-2 text-lg font-semibold">Vai trò của người dùng</h3>
-        <ul class="list-disc pl-5">
-          <li *ngFor="let role of selectedUser.userRoles" class="flex items-center justify-between">
-            <span>{{ role.roleName }}</span>
-            <button (click)="deleteUserRole(role.roleName)" class="ml-2 text-red-600 hover:text-red-800" title="Xóa vai trò">
-              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-4 w-4'"></svg-icon>
-            </button>
-          </li>
-        </ul>        
-
-        <!-- Nút mở giao diện thêm vai trò -->
-        <button (click)="enableEditRoles()"
-          class="mt-2 rounded-md bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-600">
-          Thêm vai trò
-        </button>
-
-        <!-- Khi đang ở chế độ thêm vai trò -->
-        <div *ngIf="isEditingRoles" class="mt-4">
-          <label for="role" class="block text-sm font-medium text-gray-700">
-            Chọn vai trò
-          </label>
-          <select id="role" [(ngModel)]="selectedRole"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary">
-            <option value="ADMIN">ADMIN</option>
-            <option value="MANAGER">MANAGER</option>
-            <option value="TECHNICALSTAFF">TECHNICALSTAFF</option>
-            <option value="CUSTOMER">CUSTOMER</option>
-          </select>
-          <div class="mt-2 flex space-x-2">
-            <button (click)="addUserRole()" type="button"
-              class="rounded-md bg-primary px-4 py-2 text-sm text-white hover:bg-primary/90">
-              Thêm
-            </button>
-            <button (click)="cancelEditRoles()" type="button"
-              class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50">
-              Hủy
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Thông tin đơn hàng (orders) -->
-      <div class="mt-6">
-        <h3 class="mb-2 text-lg font-semibold">Danh sách đơn hàng (Orders)</h3>
-        <table class="min-w-full divide-y divide-gray-200 text-sm">
-          <thead class="bg-gray-100 dark:bg-black">
-            <tr>
-              <th class="px-4 py-2 text-left font-medium">Mã đơn</th>
-              <th class="px-4 py-2 text-left font-medium">Loại</th>
-              <th class="px-4 py-2 text-left font-medium">Trạng thái</th>
-              <th class="px-4 py-2 text-left font-medium">Ngày đặt</th>
-              <th class="px-4 py-2 text-right font-medium">Tổng tiền</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-200">
-            <tr *ngFor="let order of selectedUser.orders">
-              <td class="px-4 py-2">{{ order.id }}</td>
-              <td class="px-4 py-2">{{ order.orderType }}</td>
-              <td class="px-4 py-2">{{ order.orderStatus }}</td>
-              <td class="px-4 py-2">
-                {{ order.orderDate | date : 'dd/MM/yyyy' }}
-              </td>
-              <td class="px-4 py-2 text-right">{{ order.totalPrice | number }}đ</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Thông tin Subscription -->
-      <div class="mt-6">
-        <h3 class="mb-2 text-lg font-semibold">Danh sách Subscription</h3>
-
-        <!-- Bảng Subscription -->
-        <table class="min-w-full divide-y divide-gray-200 text-sm">
-          <thead class="bg-gray-100 dark:bg-black">
-            <tr>
-              <th class="px-4 py-2 text-left font-medium">Tên gói</th>
-              <th class="px-4 py-2 text-left font-medium">Loại Subscription</th>
-              <th class="px-4 py-2 text-left font-medium">Gói</th>
-              <th class="px-4 py-2 text-left font-medium">Level</th>
-              <th class="px-4 py-2 text-left font-medium">Mô tả</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-200">
-            <!-- Lặp qua tất cả order -->
-            <ng-container *ngFor="let order of selectedUser.orders">
-              <!-- Chỉ hiển thị nếu có subscription -->
-              <tr *ngIf="order.subscription">
-                <td class="px-4 py-2">
-                  {{ order.subscription.subscriptionName }}
-                </td>
-                <td class="px-4 py-2">
-                  {{ order.subscription.subscriptionType }}
-                </td>
-                <td class="px-4 py-2">
-                  {{ order.subscription.packageType }}
-                </td>
-                <td class="px-4 py-2">
-                  {{ order.subscription.level }}
-                </td>
-                <td class="px-4 py-2">
-                  {{ order.subscription.description }}
-                </td>
-              </tr>
-            </ng-container>
-          </tbody>
-        </table>
-
-        <!-- Thông tin tổ chức (organizations) -->
-        <div class="mt-6">
-          <h3 class="mb-2 text-lg font-semibold">Tổ chức (Organizations)</h3>
+      <!-- Thông tin tổ chức (organizations) & Phiếu hỗ trợ (supportTickets) -->
+      <div class="grid grid-cols-2 gap-6 mt-6">
+        <!-- Tổ chức -->
+        <div class="space-y-1">
+          <h3 class="mb-2 text-lg font-semibold">Tổ chức</h3>
           <div *ngIf="selectedUser.organizations?.length; else noOrg">
             <ul class="space-y-2">
-              <li *ngFor="let org of selectedUser.organizations" class="rounded bg-gray-50 p-3 dark:bg-black">
-                <p class="font-medium">{{ org.organizationName }} ({{ org.status }})</p>
+              <li *ngFor="let org of selectedUser.organizations" class="rounded bg-gray-50 p-3 dark:bg-gray-800">
+                <p class="font-medium">
+                  {{ org.organizationName }} ({{ org.status }})
+                </p>
                 <p class="text-sm text-gray-600 dark:text-gray-300">
                   Địa chỉ: {{ org.address }}<br />
                   Email: {{ org.email }} - SĐT: {{ org.phoneNumber }}
@@ -437,14 +395,16 @@
           </ng-template>
         </div>
 
-        <!-- Thông tin phiếu hỗ trợ (supportTickets) -->
-        <div class="mt-6">
-          <h3 class="mb-2 text-lg font-semibold">Phiếu hỗ trợ (Tickets)</h3>
+        <!-- Phiếu hỗ trợ -->
+        <div class="space-y-1">
+          <h3 class="mb-2 text-lg font-semibold">Phiếu hỗ trợ</h3>
           <div *ngIf="selectedUser.supportTickets?.length; else noTickets">
             <ul class="space-y-2">
               <li *ngFor="let ticket of selectedUser.supportTickets"
-                class="rounded bg-gray-50 p-3 text-gray-800 dark:bg-black dark:text-gray-100">
-                <p class="font-medium">{{ ticket.title }} ({{ ticket.ticketType }})</p>
+                class="rounded bg-gray-50 p-3 text-gray-800 dark:bg-gray-800 dark:text-gray-100">
+                <p class="font-medium">
+                  {{ ticket.title }} ({{ ticket.ticketType }})
+                </p>
                 <p class="text-sm text-gray-600 dark:text-gray-300">
                   {{ ticket.description }}
                 </p>
@@ -452,10 +412,104 @@
             </ul>
           </div>
           <ng-template #noTickets>
-            <p class="text-sm text-gray-500 dark:text-gray-300">Chưa có phiếu hỗ trợ nào</p>
+            <p class="text-sm text-gray-500 dark:text-gray-300">
+              Chưa có phiếu hỗ trợ nào
+            </p>
           </ng-template>
+        </div>
+      </div>
+
+      <!-- Các tab cho Đơn hàng và Subscription -->
+      <div class="mt-6">
+        <!-- Thanh điều hướng tab -->
+        <div class="border-b border-gray-200 dark:border-gray-800 mb-4">
+          <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+            <button (click)="selectedTab = 'orders'" [ngClass]="
+              selectedTab === 'orders'
+                ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+            ">
+              Đơn hàng
+            </button>
+            <button (click)="selectedTab = 'subscriptions'" [ngClass]="
+              selectedTab === 'subscriptions'
+                ? 'border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
+            ">
+              Subscription
+            </button>
+          </nav>
+        </div>
+
+        <!-- Nội dung tab -->
+        <div>
+          <!-- Tab Đơn hàng -->
+          <div *ngIf="selectedTab === 'orders'">
+            <h3 class="mb-2 text-lg font-semibold">Danh sách đơn hàng</h3>
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+              <thead class="bg-gray-100 dark:bg-gray-800">
+                <tr>
+                  <th class="px-4 py-2 text-left font-medium">Mã đơn</th>
+                  <th class="px-4 py-2 text-left font-medium">Loại</th>
+                  <th class="px-4 py-2 text-left font-medium">Trạng thái</th>
+                  <th class="px-4 py-2 text-left font-medium">Ngày đặt</th>
+                  <th class="px-4 py-2 text-right font-medium">Tổng tiền</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr *ngFor="let order of selectedUser.orders">
+                  <td class="px-4 py-2">{{ order.id }}</td>
+                  <td class="px-4 py-2">{{ order.orderType }}</td>
+                  <td class="px-4 py-2">{{ order.orderStatus }}</td>
+                  <td class="px-4 py-2">
+                    {{ order.orderDate | date: 'dd/MM/yyyy' }}
+                  </td>
+                  <td class="px-4 py-2 text-right">
+                    {{ order.totalPrice | number }}đ
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tab Subscription -->
+          <div *ngIf="selectedTab === 'subscriptions'">
+            <h3 class="mb-2 text-lg font-semibold">Danh sách Subscription</h3>
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+              <thead class="bg-gray-100 dark:bg-gray-800">
+                <tr>
+                  <th class="px-4 py-2 text-left font-medium">Tên gói</th>
+                  <th class="px-4 py-2 text-left font-medium">Loại Subscription</th>
+                  <th class="px-4 py-2 text-left font-medium">Gói</th>
+                  <th class="px-4 py-2 text-left font-medium">Level</th>
+                  <th class="px-4 py-2 text-left font-medium">Mô tả</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <!-- Lặp qua đơn hàng và chỉ hiển thị những đơn có subscription -->
+                <ng-container *ngFor="let order of selectedUser.orders">
+                  <tr *ngIf="order.subscription">
+                    <td class="px-4 py-2">
+                      {{ order.subscription.subscriptionName }}
+                    </td>
+                    <td class="px-4 py-2">
+                      {{ order.subscription.subscriptionType }}
+                    </td>
+                    <td class="px-4 py-2">
+                      {{ order.subscription.packageType }}
+                    </td>
+                    <td class="px-4 py-2">
+                      {{ order.subscription.level }}
+                    </td>
+                    <td class="px-4 py-2">
+                      {{ order.subscription.description }}
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
