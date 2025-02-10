@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DashboardComponent } from './dashboard.component';
 import { NftComponent } from './pages/nft/nft.component';
+import { UserComponent } from './pages/user/user.component';
 import { DeviceComponent } from './pages/nft/device/device.component';
 
 const routes: Routes = [
@@ -12,6 +13,7 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'nfts', pathMatch: 'full' },
       { path: 'nfts', component: NftComponent },
+      { path: 'user', component: UserComponent },
       { path: 'devices', component: DeviceComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],

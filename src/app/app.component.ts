@@ -1,4 +1,3 @@
-import { TuiRoot } from "@taiga-ui/core";
 import { Component } from '@angular/core';
 import { ThemeService } from './core/services/theme.service';
 
