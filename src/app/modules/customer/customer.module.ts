@@ -18,6 +18,7 @@ import { UpdateOrganizationDialogComponent } from './components/organization/upd
 import { CompanyComponent } from './pages/company/company.component';
 import { CreateCompanyDialogComponent } from './components/company/create-company-dialog.component';
 import { UpdateCompanyDialogComponent } from './components/company/update-company-dialog.component';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @NgModule({
   declarations: [
@@ -34,6 +35,7 @@ import { UpdateCompanyDialogComponent } from './components/company/update-compan
     CommonModule,
     CustomerRoutingModule,
     ReactiveFormsModule,
+    AngularSvgIconModule,
     FormsModule,
     RouterModule,
     TuiDrawer,

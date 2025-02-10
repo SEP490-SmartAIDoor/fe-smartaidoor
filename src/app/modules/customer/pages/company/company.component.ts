@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { CompanyTypeService } from 'src/app/core/services/company-type.service';
 import { Company } from 'src/app/core/models/company.model';
@@ -32,6 +32,7 @@ export class CompanyComponent implements OnInit {
     private companyService: CompanyService,
     private companyTypeService: CompanyTypeService,
     private route: ActivatedRoute,
+    private router: Router,
     private fb: FormBuilder,
   ) {
     this.searchForm = this.fb.group({
@@ -225,5 +226,9 @@ export class CompanyComponent implements OnInit {
   showCompanyDetails(company: Company): void {
     // TODO: Implement show details functionality
     console.log('Show company details:', company);
+  }
+
+  navigateToEmployee(company: Company): void {
+    this.router.navigate(['/employee'], { queryParams: { companyId: company.id } });
   }
 }

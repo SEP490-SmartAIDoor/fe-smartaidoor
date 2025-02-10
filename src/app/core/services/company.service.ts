@@ -10,7 +10,7 @@ import { Guid } from 'guid-typescript';
   providedIn: 'root',
 })
 export class CompanyService {
-  private apiUrl = `${environment.BACKEND_API_URL}/api/company`;
+  private apiUrl = `${environment.BACKEND_API_URL}/api/companies`;
 
   constructor(private http: HttpClient) {}
 
