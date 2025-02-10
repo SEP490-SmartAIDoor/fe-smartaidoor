@@ -32,6 +32,12 @@ const routes: Routes = [
     data: { role: 'MANAGER' },
   },
   {
+    path: 'my-organization',
+    loadChildren: () => import('./modules/customer/layout/customer-layout.module').then((m) => m.CustomerLayoutModule),
+    canActivate: [AuthGuard],
+    data: { role: 'CUSTOMER' },
+  },
+  {
     path: 'auth',
     loadChildren: () => import('./modules/auth/auth.module').then((m) => m.AuthModule),
   },
