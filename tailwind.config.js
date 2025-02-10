@@ -85,6 +85,7 @@ module.exports = {
       },
       colors: {
         border: 'hsl(var(--border))',
+        'my-dark-gray': '#2A2A2A',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
