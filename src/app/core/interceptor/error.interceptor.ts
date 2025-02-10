@@ -19,6 +19,20 @@ export function errorInterceptor(request: HttpRequest<unknown>, next: HttpHandle
         void router.navigate(['/auth/sign-in']);
       }
 
+      if (error.status === 400 && error.error?.errors) {
+        // Convert validation errors to a more usable format
+        const errorMessages = Object.values(error.error.errors)
+          .flat()
+          .filter((message) => typeof message === 'string');
+
+        if (errorMessages.length > 0) {
+          return throwError(() => ({
+            message: errorMessages[0],
+            validationErrors: error.error.errors,
+          }));
+        }
+      }
+
       const errorMessage = error.error?.message || error.statusText;
       return throwError(() => new Error(errorMessage));
     }),

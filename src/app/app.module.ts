@@ -15,6 +15,7 @@ import { NgxSonnerToaster } from 'ngx-sonner';
 import { ThemeService } from './core/services/theme.service';
 import { RouterOutlet } from '@angular/router';
 import { jwtGoogleInterceptor } from './core/interceptor/jwt-google.interceptor';
+
 @NgModule({
   declarations: [
     AppComponent,

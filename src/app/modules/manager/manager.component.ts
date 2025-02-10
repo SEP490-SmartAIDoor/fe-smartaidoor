@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-manager-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './manager.component.html'
 })
 export class ManagerDashboardComponent implements OnInit {
@@ -54,6 +55,5 @@ export class ManagerDashboardComponent implements OnInit {
 
   constructor() { }
   ngOnInit(): void {
-    throw new Error('Method not implemented.');
   }
 }

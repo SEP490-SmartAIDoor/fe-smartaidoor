@@ -196,8 +196,8 @@ export class SignInComponent implements OnInit {
           this.googleLoading = false;
         }),
       )
-      .subscribe(
-        ([response]: [ExternalAuthResponse, number]) => {
+      .subscribe({
+        next: ([response]: [ExternalAuthResponse, number]) => {
           if (response.isSucceed) {
             if (response.requiresPasswordSetup === true) {
               toast.success('Đăng nhập Google thành công, vui lòng đặt mật khẩu cho tài khoản của bạn');
@@ -209,8 +209,6 @@ export class SignInComponent implements OnInit {
               this.openPasswordDialog();
               this._cdr.detectChanges();
             } else {
-              localStorage.setItem('token', response.token || '');
-              localStorage.setItem('role', response.role || '');
               toast.success('Đăng nhập Google thành công, chào mừng bạn quay trở lại');
               const role = this._authService.getRoleFromToken();
               this.handleRedirection(role);
@@ -220,12 +218,12 @@ export class SignInComponent implements OnInit {
             toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
           }
         },
-        (error: any) => {
+        error: (error: any) => {
           toast.error('Lỗi trong quá trình đăng nhập Google. Vui lòng thử lại.');
           console.error('Error during Google login:', error);
           this._cdr.detectChanges();
         },
-      );
+      });
   }
 
   setPassword(): void {
@@ -246,17 +244,13 @@ export class SignInComponent implements OnInit {
     this.loading = true;
     this._authService
       .setPassword(authRequest)
-      .pipe(
-        finalize(() => {
-          this.loading = false;
-        }),
-      )
       .subscribe(
         {
           next: () => {
             toast.success('Đặt mật khẩu thành công!');
             this.closePasswordDialog();
             setTimeout(() => {
+              this.loading = false;
               const role = this._authService.getRoleFromToken();
               this.handleRedirection(role);
             }, 3000);
