@@ -1,0 +1,31 @@
+<div class="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-4">
+  <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-md">
+    <h2 class="mb-4 text-center text-xl font-bold text-gray-700">Chọn phương thức thanh toán</h2>
+
+    <!-- Nhập Order ID -->
+    <label for="orderId" class="mb-1 block text-sm font-medium text-gray-700">Nhập Order ID:</label>
+    <input
+      type="text"
+      id="orderId"
+      [(ngModel)]="orderId"
+      class="w-full rounded-lg border border-gray-300 p-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+      placeholder="Nhập Order ID..." />
+
+    <!-- Button chọn phương thức thanh toán -->
+    <div class="mt-6 flex justify-between">
+      <button
+        (click)="payWithMomo()"
+        class="flex items-center gap-2 rounded-lg bg-pink-600 px-4 py-2 font-semibold text-white shadow-md transition hover:bg-pink-700">
+        <img src="assets/icons/momo.svg" alt="MoMo" class="h-6 w-6" />
+        MoMo
+      </button>
+
+      <button
+        (click)="payWithVnpay()"
+        class="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white shadow-md transition hover:bg-blue-700">
+        <img src="assets/icons/vnpay.svg" alt="VnPay" class="h-6 w-6" />
+        VnPay
+      </button>
+    </div>
+  </div>
+</div>

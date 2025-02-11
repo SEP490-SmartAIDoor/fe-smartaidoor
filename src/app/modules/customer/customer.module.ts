@@ -28,7 +28,7 @@ import { UpdateCompanyDialogComponent } from './components/company/update-compan
     UpdateOrganizationDialogComponent,
     CompanyComponent,
     CreateCompanyDialogComponent,
-    UpdateCompanyDialogComponent
+    UpdateCompanyDialogComponent,
   ],
   imports: [
     CommonModule,

@@ -3,6 +3,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { LandingComponent } from './landing.component';
 import { HomeComponent } from './pages/home/home.component';
 import { PricingComponent } from './pages/pricing/pricing.component';
+import { OrderComponent } from './pages/order/order.component';
+import { PaymentComponent } from './pages/payment/payment.component';
 
 const routes: Routes = [
   {
@@ -11,6 +13,8 @@ const routes: Routes = [
     children: [
       { path: '', component: HomeComponent },
       { path: 'pricing', component: PricingComponent },
+      { path: 'order', component: OrderComponent },
+      { path: 'payment', component: PaymentComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },

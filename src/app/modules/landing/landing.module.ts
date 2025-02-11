@@ -15,7 +15,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HomeSolutionsComponent } from './components/home-solutions/home-solutions.component';
 import { Activity, Brain, Building, Calendar, Headphones, LucideAngularModule, ScanFace } from 'lucide-angular';
 import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.component';
-
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { OrderComponent } from './pages/order/order.component';
+import { PaymentComponent } from './pages/payment/payment.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -27,6 +29,8 @@ import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.c
     HomeHeroComponent,
     HomeSolutionsComponent,
     HomeAboutUsComponent,
+    OrderComponent,
+    PaymentComponent,
   ],
   imports: [
     CommonModule,
@@ -37,6 +41,9 @@ import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.c
     LandingRoutingModule,
     AsyncPipe,
     NgForOf,
+    ReactiveFormsModule,
+    CommonModule,
+    FormsModule,
     LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones }),
   ],
   providers: [SubscriptionService, provideHttpClient()],

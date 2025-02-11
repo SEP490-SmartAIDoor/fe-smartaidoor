@@ -11,23 +11,20 @@ import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
   providedIn: 'root',
 })
 export class SubscriptionService {
-  private apiUrl = `${environment.BACKEND_API_URL}/api/Subscription`;
+  private apiUrl = `${environment.BACKEND_API_URL}/api/subscriptions`;
 
   constructor(private http: HttpClient) {}
 
   getSubscriptions(): Observable<Subscription[]> {
-    return this.http
-      .get<BaseResponse<Subscription[]>>(this.apiUrl)
-      .pipe(map(response => response.data));
+    return this.http.get<BaseResponse<Subscription[]>>(this.apiUrl).pipe(map((response) => response.data));
   }
 
   mapToPricingPlans(subscriptions: Subscription[]): PricingPlan[] {
     return subscriptions
-      .filter(sub => !sub.isDeleted)
-      .sort((a, b) => a.level - b.level)
-      .map(sub => ({
+      .filter((sub) => !sub.isDeleted)
+      .map((sub) => ({
         tier: sub.subscriptionName,
-        price: this.formatPrice(sub.totalPrice),
+        price: this.formatPrice(sub.basePrice),
         period: this.formatPeriod(sub.durationMonths),
         description: sub.description || '',
         features: this.getFeatures(sub),
@@ -39,13 +36,12 @@ export class SubscriptionService {
 
   mapToPricingTableData(subscriptions: Subscription[]): PricingTableData[] {
     return subscriptions
-      .filter(sub => !sub.isDeleted)
-      .sort((a, b) => a.level - b.level)
-      .map(sub => ({
+      .filter((sub) => !sub.isDeleted)
+      .map((sub) => ({
         tier: sub.subscriptionName,
-        price: this.formatPrice(sub.totalPrice),
+        price: this.formatPrice(sub.basePrice),
         period: this.formatPeriod(sub.durationMonths),
-        features: this.getFeaturesList(sub)
+        features: this.getFeaturesList(sub),
       }));
   }
 
@@ -54,7 +50,7 @@ export class SubscriptionService {
       style: 'currency',
       currency: 'VND',
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     }).format(price);
   }
 
@@ -64,9 +60,8 @@ export class SubscriptionService {
 
   private getFeatures(subscription: Subscription): { text: string }[] {
     const features = [
-      { text: `Up to ${subscription.faceCount.toLocaleString()} faces` },
-      { text: `${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}` },
-      { text: `${subscription.minEmployees}-${subscription.maxEmployees} employees` }
+      { text: `Up to ${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}` },
+      { text: `${subscription.minEmployees}-${subscription.maxEmployees} employees` },
     ];
 
     if (subscription.description) {
@@ -82,9 +77,8 @@ export class SubscriptionService {
 
   private getFeaturesList(subscription: Subscription): string[] {
     const features = [
-      `Up to ${subscription.faceCount.toLocaleString()} faces`,
-      `${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}`,
-      `${subscription.minEmployees}-${subscription.maxEmployees} employees`
+      `Up to ${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}`,
+      `${subscription.minEmployees}-${subscription.maxEmployees} employees`,
     ];
 
     if (subscription.description) {
