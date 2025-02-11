@@ -9,7 +9,7 @@ import { Organization } from 'src/app/core/models/organization.model';
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
       <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
         <div class="p-6">
-          <h2 class="mb-4 text-xl font-semibold text-foreground">Update Organization</h2>
+          <h2 class="mb-4 text-xl font-semibold text-foreground">Cập nhật tổ chức</h2>
 
           <form [formGroup]="organizationForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <!-- Same form fields as create-organization-dialog -->
@@ -17,7 +17,7 @@ import { Organization } from 'src/app/core/models/organization.model';
               <!-- Organization Name -->
               <div>
                 <label for="organizationName" class="mb-1 block text-sm font-medium text-foreground"
-                  >Organization Name *</label
+                  >Tên tổ chức *</label
                 >
                 <input
                   id="organizationName"
@@ -31,13 +31,13 @@ import { Organization } from 'src/app/core/models/organization.model';
                     organizationForm.get('organizationName')?.invalid
                   "
                   class="mt-1 text-sm text-destructive">
-                  Organization name is required
+                  Tên tổ chức là bắt buộc
                 </div>
               </div>
 
               <!-- Address -->
               <div>
-                <label for="address" class="mb-1 block text-sm font-medium text-foreground">Address *</label>
+                <label for="address" class="mb-1 block text-sm font-medium text-foreground">Địa chỉ *</label>
                 <input
                   id="address"
                   type="text"
@@ -47,7 +47,7 @@ import { Organization } from 'src/app/core/models/organization.model';
                 <div
                   *ngIf="organizationForm.get('address')?.touched && organizationForm.get('address')?.invalid"
                   class="mt-1 text-sm text-destructive">
-                  Address is required
+                  Địa chỉ là bắt buộc
                 </div>
               </div>
 
@@ -63,13 +63,13 @@ import { Organization } from 'src/app/core/models/organization.model';
                 <div
                   *ngIf="organizationForm.get('email')?.touched && organizationForm.get('email')?.invalid"
                   class="mt-1 text-sm text-destructive">
-                  Valid email is required
+                  Địa chỉ email là bắt buộc
                 </div>
               </div>
 
               <!-- Phone Number -->
               <div>
-                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground">Phone Number *</label>
+                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground">Số điện thoại *</label>
                 <input
                   id="phoneNumber"
                   type="tel"
@@ -79,13 +79,13 @@ import { Organization } from 'src/app/core/models/organization.model';
                 <div
                   *ngIf="organizationForm.get('phoneNumber')?.touched && organizationForm.get('phoneNumber')?.invalid"
                   class="mt-1 text-sm text-destructive">
-                  Phone number is required
+                  Số điện thoại là bắt buộc
                 </div>
               </div>
 
               <!-- Tax Code -->
               <div>
-                <label for="taxCode" class="mb-1 block text-sm font-medium text-foreground">Tax Code *</label>
+                <label for="taxCode" class="mb-1 block text-sm font-medium text-foreground">Mã thuế *</label>
                 <input
                   id="taxCode"
                   type="text"
@@ -95,7 +95,7 @@ import { Organization } from 'src/app/core/models/organization.model';
                 <div
                   *ngIf="organizationForm.get('taxCode')?.touched && organizationForm.get('taxCode')?.invalid"
                   class="mt-1 text-sm text-destructive">
-                  Tax code is required
+                  Mã thuế là bắt buộc
                 </div>
               </div>
             </div>
@@ -105,13 +105,13 @@ import { Organization } from 'src/app/core/models/organization.model';
                 type="button"
                 (click)="onCancel()"
                 class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-                Cancel
+                Hủy
               </button>
               <button
                 type="submit"
                 [disabled]="!organizationForm.valid"
                 class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
-                Update
+                Cập nhật
               </button>
             </div>
           </form>
