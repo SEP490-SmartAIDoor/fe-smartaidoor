@@ -1,0 +1,44 @@
+<nav class="border-b border-border bg-background">
+  <div class="flex h-16 items-center px-4 md:px-6">
+    <!-- Left section -->
+    <div class="flex items-center space-x-4">
+      <h2 class="text-lg font-semibold">Bảng quản lý</h2>
+    </div>
+
+    <!-- Right section -->
+    <div class="ml-auto flex items-center space-x-4">
+      <!-- Search -->
+      <div class="relative hidden md:block">
+        <svg-icon
+          src="assets/icons/heroicons/outline/magnifying-glass.svg"
+          [svgClass]="'h-4 w-4 absolute left-2.5 top-2.5'"
+          class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+        </svg-icon>
+        <input
+          type="search"
+          placeholder="Tìm kiếm..."
+          class="border-input focus-visible:ring-ring h-9 w-64 rounded-md border bg-background pl-8 text-sm text-muted-foreground shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50" />
+      </div>
+
+      <!-- Notifications -->
+      <button
+        class="border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring relative inline-flex h-9 w-9 items-center justify-center bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50">
+        <svg-icon
+          src="assets/icons/heroicons/outline/bell.svg"
+          [svgClass]="'h-7 w-7'"
+          class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+        </svg-icon>
+        <span
+          class="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
+          3
+        </span>
+      </button>
+
+      <!-- Profile -->
+      <button
+        class="border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring inline-flex items-center justify-center rounded-full border bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50">
+        <img src="assets/avatars/avt-01.jpg" alt="Avatar" class="h-8 w-8 rounded-full" />
+      </button>
+    </div>
+  </div>
+</nav>

@@ -100,8 +100,8 @@ export class SignUpComponent implements OnInit {
       idToken: idToken,
     };
 
-    this.authService.googleLogin(authRequest).subscribe(
-      (response: ExternalAuthResponse) => {
+    this.authService.googleLogin(authRequest).subscribe({
+      next: (response: ExternalAuthResponse) => {
         if (response.isSucceed) {
           if (response.requiresPasswordSetup === true) {
             this.newPassword = '';
@@ -120,15 +120,15 @@ export class SignUpComponent implements OnInit {
             this._cdr.detectChanges();
           }
         } else {
-            toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
+          toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
         }
       },
-      (error: any) => {
+      error: (error: any) => {
         toast.error('Lỗi trong quá trình đăng nhập Google. Vui lòng thử lại.');
         console.error('Error during Google login (SignUp):', error);
         this._cdr.detectChanges();
       },
-    );
+    });
   }
 
   openPasswordDialog(): void {
@@ -156,27 +156,21 @@ export class SignUpComponent implements OnInit {
       email: email,
     };
     this.loading = true;
-    this.authService
-      .setPassword(authRequest)
-      .pipe(
-        finalize(() => {
+    this.authService.setPassword(authRequest).subscribe({
+      next: () => {
+        toast.success('Đặt mật khẩu thành công!');
+        this.closePasswordDialog();
+        setTimeout(() => {
           this.loading = false;
-        }),
-      )
-      .subscribe(
-        () => {
-          toast.success('Đăt mật khẩu thành công!');
-          this.closePasswordDialog();
-          setTimeout(() => {
-            const role = this.authService.getRoleFromToken();
-            this.handleRedirection(role);
-          }, 3000);
-        },
-        (error) => {
-            toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
-          console.error('Failed to set password:', error);
-        },
-      );
+          const role = this.authService.getRoleFromToken();
+          this.handleRedirection(role);
+        }, 3000);
+      },
+      error: (error): void => {
+        toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
+        console.error('Failed to set password:', error);
+      },
+    });
   }
 
   private handleRedirection(userRole: string | null | undefined): void {

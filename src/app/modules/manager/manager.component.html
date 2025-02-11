@@ -1,73 +1,74 @@
-<div class="p-6">
-    <h1 class="text-2xl font-bold mb-6">Manager Dashboard</h1>
+<router-outlet></router-outlet>
+<div class="min-h-screen p-6 bg-white dark:bg-black text-gray-900 dark:text-white rounded-lg">
+  <h1 class="text-2xl font-bold mb-6">Manager Dashboard</h1>
+  
+  <!-- Analytics Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+    <div class="bg-white dark:bg-black rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-white">Total Users</h3>
+      <p class="text-3xl font-bold text-blue-600">{{ totalUsers }}</p>
+      <p class="text-sm text-gray-600 dark:text-gray-300">+5% from last month</p>
+    </div>
     
-    <!-- Analytics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-      <div class="bg-white rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold mb-2">Total Users</h3>
-        <p class="text-3xl font-bold text-blue-600">{{totalUsers}}</p>
-        <p class="text-sm text-gray-600">+5% from last month</p>
-      </div>
-      
-      <div class="bg-white rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold mb-2">Active Staff</h3>
-        <p class="text-3xl font-bold text-green-600">{{activeStaff}}</p>
-      </div>
-      
-      <div class="bg-white rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold mb-2">System Health</h3>
-        <p class="text-3xl font-bold text-purple-600">{{systemHealth}}%</p>
-      </div>
-      
-      <div class="bg-white rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold mb-2">Pending Tasks</h3>
-        <p class="text-3xl font-bold text-orange-600">{{pendingTasks}}</p>
-      </div>
+    <div class="bg-white dark:bg-black rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-white">Active Staff</h3>
+      <p class="text-3xl font-bold text-green-600">{{ activeStaff }}</p>
     </div>
-
-    <!-- Staff Performance -->
-    <div class="bg-white rounded-lg shadow p-6 mb-6">
-      <h2 class="text-xl font-semibold mb-4">Staff Performance</h2>
-      <table class="min-w-full">
-        <thead>
-          <tr>
-            <th class="text-left py-2">Staff Member</th>
-            <th class="text-left py-2">Tasks Completed</th>
-            <th class="text-left py-2">Success Rate</th>
-            <th class="text-left py-2">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let staff of staffPerformance" class="border-t">
-            <td class="py-2">{{staff.name}}</td>
-            <td class="py-2">{{staff.tasksCompleted}}</td>
-            <td class="py-2">{{staff.successRate}}%</td>
-            <td class="py-2">
-              <span [class]="'px-2 py-1 rounded ' + 
-                (staff.status === 'Online' ? 'bg-green-100 text-green-800' : 
-                 staff.status === 'Busy' ? 'bg-yellow-100 text-yellow-800' : 
-                 'bg-red-100 text-red-800')">
-                {{staff.status}}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    
+    <div class="bg-white dark:bg-black rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-white">System Health</h3>
+      <p class="text-3xl font-bold text-purple-600">{{ systemHealth }}%</p>
     </div>
+    
+    <div class="bg-white dark:bg-black rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold mb-2 text-gray-800 dark:text-white">Pending Tasks</h3>
+      <p class="text-3xl font-bold text-orange-600">{{ pendingTasks }}</p>
+    </div>
+  </div>
 
-    <!-- Recent Reports -->
-    <div class="bg-white rounded-lg shadow p-6">
-      <h2 class="text-xl font-semibold mb-4">Recent Reports</h2>
-      <div class="space-y-4">
-        <div *ngFor="let report of recentReports" class="border-b pb-4">
-          <div class="flex justify-between items-start">
-            <div>
-              <h4 class="font-medium">{{report.title}}</h4>
-              <p class="text-sm text-gray-600">{{report.description}}</p>
-            </div>
-            <span class="text-sm text-gray-500">{{report.date | date:'shortDate'}}</span>
+  <!-- Staff Performance -->
+  <div class="bg-white dark:bg-black rounded-lg shadow p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Staff Performance</h2>
+    <table class="min-w-full">
+      <thead>
+        <tr>
+          <th class="text-left py-2 text-gray-800 dark:text-white">Staff Member</th>
+          <th class="text-left py-2 text-gray-800 dark:text-white">Tasks Completed</th>
+          <th class="text-left py-2 text-gray-800 dark:text-white">Success Rate</th>
+          <th class="text-left py-2 text-gray-800 dark:text-white">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let staff of staffPerformance" class="border-t border-gray-200 dark:border-gray-700">
+          <td class="py-2">{{ staff.name }}</td>
+          <td class="py-2">{{ staff.tasksCompleted }}</td>
+          <td class="py-2">{{ staff.successRate }}%</td>
+          <td class="py-2">
+            <span [class]="'px-2 py-1 rounded ' + 
+              (staff.status === 'Online' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' : 
+               staff.status === 'Busy' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 
+               'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300')">
+              {{ staff.status }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Recent Reports -->
+  <div class="bg-white dark:bg-black rounded-lg shadow p-6">
+    <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Recent Reports</h2>
+    <div class="space-y-4">
+      <div *ngFor="let report of recentReports" class="border-b border-gray-200 dark:border-gray-700 pb-4">
+        <div class="flex justify-between items-start">
+          <div>
+            <h4 class="font-medium text-gray-800 dark:text-white">{{ report.title }}</h4>
+            <p class="text-sm text-gray-600 dark:text-gray-300">{{ report.description }}</p>
           </div>
+          <span class="text-sm text-gray-500 dark:text-gray-400">{{ report.date | date:'shortDate' }}</span>
         </div>
       </div>
     </div>
   </div>
+</div>

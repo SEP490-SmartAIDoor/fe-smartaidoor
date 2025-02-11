@@ -6,6 +6,7 @@ import { AuthenticationService } from 'src/app/core/services/authentication.serv
 interface Route {
   path: string;
   label: string;
+  role?: string[];
   action?: () => void;
 }
 
@@ -55,55 +56,65 @@ export class HomeHeaderComponent {
   lastScrollPosition = 0;
 
   navigationItems = [
-    { label: 'Dashboard', path: '/dashboard', active: true },
-    { label: 'Home', path: '/home', active: false },
-    { label: 'Pricing', path: '/home/pricing', active: false },
-    { label: 'About Us', path: '#', active: false },
+    { label: 'Bảng điều khiển', path: '/dashboard', active: true },
+    { label: 'Trang chủ', path: '/home', active: false },
+    { label: 'Bảng giá', path: '/home/pricing', active: false },
+    { label: 'Về chúng tôi', path: '#', active: false },
   ];
 
-  get routes(): Route[] {
-    const baseItems: Route[] = [
-      { path: '/profile', label: 'Your Profile' },
-      { path: '/settings', label: 'Settings' },
-    ];
+  get userRole(): string | null {
+    return this.authService.getRoleFromToken();
+  }
 
-    if (this.authService.isAuthenticated) {
+  get isAuthenticated(): boolean {
+    return this.authService.isAuthenticated;
+  }
+
+  get routes(): Route[] {
+    if (!this.isAuthenticated) {
       return [
-        ...baseItems,
         {
           path: '/auth/sign-in',
-          label: 'Sign out',
-          action: () => this.authService.logOut(),
-        },
-      ];
-    } else {
-      return [
-        ...baseItems,
-        {
-          path: '/auth/sign-in',
-          label: 'Sign in',
-          action: () => void this.router.navigate(['/auth/sign-in']),
+          label: 'Đăng nhập',
+          action: () => this.router.navigate(['/auth/sign-in']),
         },
       ];
     }
+
+    const menuItems: Route[] = [
+      {
+        path: '/my-organization/dashboard',
+        label: 'Bảng quản lý',
+        role: ['CUSTOMER'],
+      },
+      {
+        path: '/profile',
+        label: 'Hồ sơ của bạn',
+      },
+      {
+        path: '/settings',
+        label: 'Cài đặt',
+      },
+      {
+        path: '/auth/sign-in',
+        label: 'Đăng xuất',
+        action: (): void => {
+          this.authService.logOut();
+          this.router.navigate(['/auth/sign-in']);
+        },
+      },
+    ];
+
+    // Filter menu items based on user role
+    return menuItems.filter((item) => !item.role || item.role.includes(this.userRole || ''));
   }
 
-  constructor(
-    private authService: AuthenticationService,
-    private router: Router
-  ) {}
+  constructor(private authService: AuthenticationService, private router: Router) {}
 
   @HostListener('window:scroll', ['$event'])
   onWindowScroll(): void {
     const currentScrollPosition = window.pageYOffset;
-
-    // Show header when scrolling up or at the top
-    if (currentScrollPosition < this.lastScrollPosition || currentScrollPosition < 50) {
-      this.isHeaderVisible = true;
-    } else {
-      this.isHeaderVisible = false;
-    }
-
+    this.isHeaderVisible = currentScrollPosition < this.lastScrollPosition || currentScrollPosition < 50;
     this.lastScrollPosition = currentScrollPosition;
   }
 
