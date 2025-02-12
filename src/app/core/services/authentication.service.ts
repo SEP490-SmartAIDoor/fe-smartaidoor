@@ -266,8 +266,8 @@ export class AuthenticationService {
             email: response.email || '',
             userId: response.userId,
             token: response.token || '',
+            refreshToken: response.refreshToken || '',
             role: response.role,
-            refreshToken: '',
             expiration: new Date(),
           };
 
