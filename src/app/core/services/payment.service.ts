@@ -14,26 +14,12 @@ export class PaymentService {
 
   constructor(private http: HttpClient) {}
 
-  createMomoPayment(paymentRequest: CustomPaymentRequest): void {
-    this.http.post(`${this.apiUrl}/momo`, paymentRequest, { responseType: 'text' }).subscribe(
-      (redirectUrl) => {
-        window.location.href = redirectUrl;
-      },
-      (error) => {
-        console.error('Lỗi tạo thanh toán MoMo:', error);
-      },
-    );
+  createMomoPayment(paymentRequest: CustomPaymentRequest): Observable<{ paymentUrl: string }> {
+    return this.http.post<{ paymentUrl: string }>(`${this.apiUrl}/momo`, paymentRequest);
   }
 
-  createVnpayPayment(paymentRequest: CustomPaymentRequest): void {
-    this.http.post(`${this.apiUrl}/vnpay`, paymentRequest, { responseType: 'text' }).subscribe(
-      (redirectUrl) => {
-        window.location.href = redirectUrl;
-      },
-      (error) => {
-        console.error('Lỗi tạo thanh toán VnPay:', error);
-      },
-    );
+  createVnpayPayment(paymentRequest: CustomPaymentRequest): Observable<{ paymentUrl: string }> {
+    return this.http.post<{ paymentUrl: string }>(`${this.apiUrl}/vnpay`, paymentRequest);
   }
 
   processPaymentCallback(queryParams: string): Observable<BaseResponse<TransactionResponse>> {

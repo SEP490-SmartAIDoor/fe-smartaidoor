@@ -19,7 +19,21 @@ export class PaymentComponent {
     }
 
     const paymentRequest: CustomPaymentRequest = { orderId: this.orderId };
-    this.paymentService.createMomoPayment(paymentRequest);
+
+    this.paymentService.createMomoPayment(paymentRequest).subscribe(
+      (response) => {
+        console.log('Full API Response:', response);
+        console.log('Payment URL (Extracted):', response.paymentUrl);
+        if (response && response.paymentUrl) {
+          window.open(response.paymentUrl, '_blank');
+        } else {
+          console.error('Không tìm thấy paymentUrl trong response.');
+        }
+      },
+      (error) => {
+        console.error('Lỗi khi tạo thanh toán MoMo:', error);
+      },
+    );
   }
 
   payWithVnpay(): void {
@@ -29,6 +43,20 @@ export class PaymentComponent {
     }
 
     const paymentRequest: CustomPaymentRequest = { orderId: this.orderId };
-    this.paymentService.createVnpayPayment(paymentRequest);
+
+    this.paymentService.createVnpayPayment(paymentRequest).subscribe(
+      (response) => {
+        console.log('Full API Response:', response);
+        console.log('Payment URL (Extracted):', response.paymentUrl);
+        if (response && response.paymentUrl) {
+          window.open(response.paymentUrl, '_blank');
+        } else {
+          console.error('Không tìm thấy paymentUrl trong response.');
+        }
+      },
+      (error) => {
+        console.error('Lỗi khi tạo thanh toán VnPay:', error);
+      },
+    );
   }
 }

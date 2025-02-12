@@ -1,0 +1,82 @@
+<div
+  class="flex min-h-screen items-center justify-center bg-background"
+  [ngClass]="themeService.isDark ? 'dark' : 'light'">
+  <div class="relative w-full max-w-7xl rounded-lg bg-background p-12 text-foreground shadow-lg">
+    <!-- Corner accent -->
+    <div class="absolute right-0 top-0 h-12 w-12 rounded-bl-lg bg-card"></div>
+
+    <h2 class="text-center text-4xl font-bold text-foreground">Thanks for your order</h2>
+
+    <div class="mx-auto my-6 w-24 border-t-2 border-border"></div>
+
+    <div class="my-6 flex flex-col items-center justify-center space-y-2">
+      <lucide-icon
+        *ngIf="status === 'success'"
+        name="check-circle"
+        class="h-12 w-12 animate-bounce text-green-500"></lucide-icon>
+      <lucide-icon *ngIf="status === 'failed'" name="x-circle" class="h-12 w-12 text-red-500"></lucide-icon>
+      <span
+        class="text-xl font-semibold text-foreground"
+        [ngClass]="{
+          'text-green-500': status === 'success',
+          'text-red-500': status === 'failed'
+        }">
+        {{ message }}
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div class="border-b border-dashed border-border pb-6 md:col-span-2">
+        <h3 class="mb-4 text-xl font-semibold text-foreground">What you ordered:</h3>
+
+        <div class="mb-4 flex items-center gap-4">
+          <img src="assets/iphone12.png" alt="iPhone 12 Pro" class="h-20 w-20 rounded-lg border border-border" />
+          <div>
+            <p class="font-medium text-foreground">Apple iPhone 12 Pro (128GB)</p>
+            <p class="text-sm text-muted-foreground">Color: Silver &nbsp; | &nbsp; Qty: 1</p>
+          </div>
+        </div>
+
+        <div class="mb-4 flex items-center gap-4">
+          <img src="assets/headphones.png" alt="Headphones" class="h-20 w-20 rounded-lg border border-border" />
+          <div>
+            <p class="font-medium text-foreground">Wireless Headphones</p>
+            <p class="text-sm text-muted-foreground">Color: Black &nbsp; | &nbsp; Qty: 1</p>
+          </div>
+        </div>
+
+        <hr class="my-4 border-dashed border-border" />
+
+        <p class="text-sm text-foreground"><strong>Payment method:</strong> Mastercard</p>
+        <p class="text-sm text-muted-foreground">N.B Products marked (+) are non-returnable</p>
+      </div>
+
+      <div class="flex flex-col justify-between rounded-lg bg-card p-6 text-foreground shadow-lg">
+        <h3 class="text-center text-xl font-semibold text-foreground">Totals</h3>
+        <div class="mt-4 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-muted-foreground">Subtotal</span>
+            <span class="text-foreground">$710.70</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-muted-foreground">Shipping</span>
+            <span class="text-foreground">$10.00</span>
+          </div>
+          <hr class="my-2 border-dashed border-border" />
+          <div class="flex justify-between text-lg font-semibold">
+            <span>Total</span>
+            <span>$720.70</span>
+          </div>
+        </div>
+
+        <hr class="my-4 border-dashed border-border" />
+
+        <button
+          class="mt-4 w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground shadow-md transition hover:opacity-90"
+          (click)="downloadInvoice()">
+          Download Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
