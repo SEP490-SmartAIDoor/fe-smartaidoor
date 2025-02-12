@@ -1,19 +1,31 @@
-<nav [@headerAnimation]="isHeaderVisible ? 'visible' : 'hidden'"
-  class="fixed top-3 z-40 left-8 right-8 rounded-2xl rounded-br-2xl rounded-bl-2xl md:border md:border-black/10 md:rounded-full bg-background backdrop-blur-xl md:px-4 md:pl-6 md:transition-all max-w-[1376px] m-auto">
+<nav
+  [@headerAnimation]="isHeaderVisible ? 'visible' : 'hidden'"
+  class="left-8 right-8 top-3 z-40 m-auto max-w-[1376px] rounded-2xl rounded-bl-2xl rounded-br-2xl bg-background backdrop-blur-xl md:rounded-full md:border md:border-black/10 md:px-4 md:pl-6 md:transition-all">
   <div class="mx-auto max-w-7xl px-2 sm:px-4 lg:px-6">
     <div class="h-2"></div>
 
     <div class="relative flex h-12 items-center justify-between">
       <!-- Mobile menu button -->
       <div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
-        <button type="button"
+        <button
+          type="button"
           class="relative inline-flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:text-primary"
           (click)="toggleMobileMenu()">
-          <svg *ngIf="!isMobileMenuOpen" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+          <svg
+            *ngIf="!isMobileMenuOpen"
+            class="size-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
             stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
-          <svg *ngIf="isMobileMenuOpen" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+          <svg
+            *ngIf="isMobileMenuOpen"
+            class="size-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
             stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>
@@ -23,23 +35,26 @@
       <!-- Logo and Navigation -->
       <div class="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
         <div class="flex shrink-0 items-center">
-          <img class="h-8 w-auto transition-transform duration-200 hover:scale-105"
-            src="assets/images/adsfo_logo.png" alt="Your Company" />
+          <img
+            class="h-8 w-auto transition-transform duration-200 hover:scale-105"
+            src="assets/images/adsfo_logo.png"
+            alt="ADSFO" />
         </div>
 
         <!-- Desktop Navigation -->
         <div class="hidden sm:ml-4 sm:block">
           <div class="flex space-x-3">
-            <a *ngFor="let item of navigationItems" [href]="item.path"
+            <a
+              *ngFor="let item of navigationItems"
+              [routerLink]="item.path !== '#' ? item.path : null"
+              [href]="item.path === '#' ? '#' : null"
               class="nav-link relative px-2.5 py-1.5 text-sm font-medium transition-colors hover:text-primary"
               [ngClass]="{
                 'text-primary dark:text-white': item.active,
                 'text-muted-foreground': !item.active
               }">
               {{ item.label }}
-              <!-- Animated underline -->
-              <span
-                class="absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-primary transition-transform duration-200 ease-out group-hover:scale-x-100"></span>
+              <span *ngIf="item.active" class="absolute bottom-0 left-0 h-0.5 w-full bg-primary"></span>
             </a>
           </div>
         </div>
@@ -47,40 +62,48 @@
 
       <div class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-4 sm:pr-0">
         <!-- Notification button - only show when authenticated -->
-        <button *ngIf="isAuthenticated" 
+        <button
+          *ngIf="isAuthenticated"
           class="nav-icon-button relative rounded-full p-1 text-muted-foreground hover:text-primary">
           <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round"
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
               d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
           </svg>
         </button>
-      
+
         <!-- Profile section -->
         <div class="relative ml-2">
           <!-- Show login button when not authenticated -->
-          <button *ngIf="!isAuthenticated" 
+          <button
+            *ngIf="!isAuthenticated"
             class="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:bg-primary/90"
             (click)="handleMenuItemClick(routes[0])">
             Đăng nhập
           </button>
-      
+
           <!-- Show avatar and dropdown when authenticated -->
           <ng-container *ngIf="isAuthenticated">
-            <button type="button" 
-              class="relative flex rounded-full text-sm focus:outline-none" 
+            <button
+              type="button"
+              class="relative flex rounded-full text-sm focus:outline-none"
               (click)="toggleDropdown()">
-              <img 
+              <img
                 class="h-7 w-7 rounded-full ring-2 ring-primary/20 transition-all hover:ring-primary/40"
                 src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
                 alt="User avatar" />
             </button>
-      
+
             <!-- Dropdown menu -->
-            <div *ngIf="isDropdownOpen" [@dropdownAnimation]
+            <div
+              *ngIf="isDropdownOpen"
+              [@dropdownAnimation]
               class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-card py-1 shadow-lg ring-1 ring-black ring-opacity-5">
-              <a *ngFor="let route of routes" 
-                [href]="route.path"
-                (click)="$event.preventDefault(); handleMenuItemClick(route)"
+              <a
+                *ngFor="let route of routes"
+                [routerLink]="route.path"
+                (click)="handleMenuItemClick(route)"
                 class="block px-4 py-2 text-sm text-foreground transition-colors hover:text-primary">
                 {{ route.label }}
               </a>
@@ -96,12 +119,16 @@
   <!-- Mobile menu -->
   <div *ngIf="isMobileMenuOpen" [@mobileMenuAnimation] class="sm:hidden">
     <div class="space-y-1 px-2 pb-2 pt-1">
-      <a *ngFor="let item of navigationItems" [href]="item.path"
+      <a
+        *ngFor="let item of navigationItems"
+        [routerLink]="item.path !== '#' ? item.path : null"
+        [href]="item.path === '#' ? '#' : null"
         class="block rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:text-primary"
         [ngClass]="{
           'text-primary dark:text-white': item.active,
           'text-muted-foreground': !item.active
-        }">
+        }"
+        (click)="isMobileMenuOpen = false">
         {{ item.label }}
       </a>
     </div>
