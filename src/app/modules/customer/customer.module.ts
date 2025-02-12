@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { CustomerComponent } from './customer.component';
 import { CustomerRoutingModule } from './customer-routing.module';
 import { RouterModule } from '@angular/router';
@@ -18,6 +18,8 @@ import { UpdateOrganizationDialogComponent } from './components/organization/upd
 import { CompanyComponent } from './pages/company/company.component';
 import { CreateCompanyDialogComponent } from './components/company/create-company-dialog.component';
 import { UpdateCompanyDialogComponent } from './components/company/update-company-dialog.component';
+import { OrganizationDetailsDialogComponent } from './components/organization/organization-details-dialog.component';
+import { CompanyDetailsDialogComponent } from './components/company/company-details-dialog.component';
 
 @NgModule({
   declarations: [
@@ -28,7 +30,9 @@ import { UpdateCompanyDialogComponent } from './components/company/update-compan
     UpdateOrganizationDialogComponent,
     CompanyComponent,
     CreateCompanyDialogComponent,
-    UpdateCompanyDialogComponent
+    UpdateCompanyDialogComponent,
+    OrganizationDetailsDialogComponent,
+    CompanyDetailsDialogComponent
   ],
   imports: [
     CommonModule,
@@ -46,6 +50,7 @@ import { UpdateCompanyDialogComponent } from './components/company/update-compan
     TuiRoot,
     TuiDialog,
     TuiRepeatTimes,
+    DatePipe,
   ],
   providers: [provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor]))],
 })
