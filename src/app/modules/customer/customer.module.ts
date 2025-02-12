@@ -19,9 +19,15 @@ import { CompanyComponent } from './pages/company/company.component';
 import { CreateCompanyDialogComponent } from './components/company/create-company-dialog.component';
 import { UpdateCompanyDialogComponent } from './components/company/update-company-dialog.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { EmployeeComponent } from './pages/employee/employee.component';
+import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { WorkScheduleCalendarComponent } from './pages/employee/employee-detail/work-schedule-calendar.component';
 
 @NgModule({
   declarations: [
+    EmployeeDetailComponent,
+    EmployeeComponent,
     CustomerComponent,
     DashboardComponent,
     CreateOrganizationDialogComponent,
@@ -29,10 +35,12 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     UpdateOrganizationDialogComponent,
     CompanyComponent,
     CreateCompanyDialogComponent,
-    UpdateCompanyDialogComponent
+    UpdateCompanyDialogComponent,
+    WorkScheduleCalendarComponent
   ],
   imports: [
     CommonModule,
+    FullCalendarModule,
     CustomerRoutingModule,
     ReactiveFormsModule,
     AngularSvgIconModule,
