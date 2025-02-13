@@ -14,7 +14,9 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
             <div class="space-y-4">
               <!-- Organization Name -->
               <div>
-                <label for="organizationName" class="mb-1 block text-sm font-medium text-foreground">Tên tổ chức *</label>
+                <label for="organizationName" class="mb-1 block text-sm font-medium text-foreground"
+                  >Tên tổ chức *</label
+                >
                 <input
                   id="organizationName"
                   type="text"
@@ -73,9 +75,14 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   placeholder="Enter phone number" />
                 <div
-                  *ngIf="organizationForm.get('phoneNumber')?.touched && organizationForm.get('phoneNumber')?.invalid"
+                  *ngIf="organizationForm.get('phoneNumber')?.touched && organizationForm.get('phoneNumber')?.errors"
                   class="mt-1 text-sm text-destructive">
-                  Số điện thoại là bắt buộc
+                  <span *ngIf="organizationForm.get('phoneNumber')?.errors?.['required']">
+                    Số điện thoại là bắt buộc
+                  </span>
+                  <span *ngIf="organizationForm.get('phoneNumber')?.errors?.['pattern']">
+                    Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại bắt đầu bằng số 0 và có 10 chữ số
+                  </span>
                 </div>
               </div>
 
@@ -88,11 +95,6 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
                   formControlName="taxCode"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   placeholder="Enter tax code" />
-                <div
-                  *ngIf="organizationForm.get('taxCode')?.touched && organizationForm.get('taxCode')?.invalid"
-                  class="mt-1 text-sm text-destructive">
-                  Mã thuế là bắt buộc
-                </div>
               </div>
             </div>
 
@@ -125,8 +127,8 @@ export class CreateOrganizationDialogComponent {
       organizationName: ['', Validators.required],
       address: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', Validators.required],
-      taxCode: ['', Validators.required],
+      phoneNumber: ['', [Validators.required, Validators.pattern(/^0[0-9]{9}$/)]],
+      taxCode: [''],
     });
   }
 
