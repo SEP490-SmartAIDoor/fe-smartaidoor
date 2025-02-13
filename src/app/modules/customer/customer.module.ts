@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { CustomerComponent } from './customer.component';
 import { CustomerRoutingModule } from './customer-routing.module';
 import { RouterModule } from '@angular/router';
@@ -23,6 +23,8 @@ import { EmployeeComponent } from './pages/employee/employee.component';
 import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { WorkScheduleCalendarComponent } from './pages/employee/employee-detail/work-schedule-calendar.component';
+import { OrganizationDetailsDialogComponent } from './components/organization/organization-details-dialog.component';
+import { CompanyDetailsDialogComponent } from './components/company/company-details-dialog.component';
 
 @NgModule({
   declarations: [
@@ -36,7 +38,9 @@ import { WorkScheduleCalendarComponent } from './pages/employee/employee-detail/
     CompanyComponent,
     CreateCompanyDialogComponent,
     UpdateCompanyDialogComponent,
-    WorkScheduleCalendarComponent
+    WorkScheduleCalendarComponent,
+    OrganizationDetailsDialogComponent,
+    CompanyDetailsDialogComponent
   ],
   imports: [
     CommonModule,
@@ -56,6 +60,7 @@ import { WorkScheduleCalendarComponent } from './pages/employee/employee-detail/
     TuiRoot,
     TuiDialog,
     TuiRepeatTimes,
+    DatePipe,
   ],
   providers: [provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor]))],
 })

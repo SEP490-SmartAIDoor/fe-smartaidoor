@@ -18,6 +18,10 @@ export class OrganizationService {
     return this.http.get<BaseResponse<Organization[]>>(this.apiUrl);
   }
 
+  getOrganization(id: Guid): Observable<BaseResponse<Organization>> {
+    return this.http.get<BaseResponse<Organization>>(`${this.apiUrl}/${id}`);
+  }
+
   createOrganization(organization: Organization): Observable<BaseResponse<Organization>> {
     return this.http.post<BaseResponse<Organization>>(this.apiUrl, organization);
   }

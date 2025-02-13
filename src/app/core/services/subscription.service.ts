@@ -11,7 +11,7 @@ import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
   providedIn: 'root',
 })
 export class SubscriptionService {
-  private apiUrl = `${environment.BACKEND_API_URL}/api/Subscription`;
+  private apiUrl = `${environment.BACKEND_API_URL}/api/subscriptions`;
 
   constructor(private http: HttpClient) {}
 

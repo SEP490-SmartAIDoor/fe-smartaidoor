@@ -20,25 +20,38 @@
 
   <!-- Time Period Selector -->
   <div class="mb-3 grid grid-cols-5 items-center justify-between gap-2 text-center">
-    <div
+    <button
       *ngFor="let period of periods"
       [ngClass]="{
         'bg-primary text-primary-foreground': selectedPeriod === period,
         'text-gray-400': selectedPeriod !== period
       }"
       class="cursor-pointer rounded-md p-0.5 text-sm hover:bg-primary hover:text-primary-foreground"
-      (click)="selectPeriod(period)">
+      (click)="selectPeriod(period)"
+      (keydown.enter)="selectPeriod(period)">
       {{ period }}
-    </div>
+    </button>
   </div>
 
   <!-- Chart -->
-  <div class="relative h-40 w-full">
-    <tui-axes
-      class="axes"
-      [horizontalLines]="1"
-      [tuiLineChartHint]="hintContent"
-      [verticalLines]="4">
+  <div class="relative h-40 w-full" tuiTheme="dark" class="dark" *ngIf="!isDarkTheme">
+    <tui-axes class="axes" [horizontalLines]="1" [tuiLineChartHint]="hintContent" [verticalLines]="4">
+      <tui-line-chart
+        [dots]="true"
+        [value]="value"
+        [filled]="true"
+        [width]="600"
+        [height]="300"
+        [x]="25"
+        [xStringify]="stringify"
+        tuiAppearance="secondary-destructive"
+        [y]="-40"
+        [yStringify]="stringify" />
+    </tui-axes>
+  </div>
+
+  <div class="relative h-40 w-full" tuiTheme="light" class="light" *ngIf="isDarkTheme">
+    <tui-axes class="axes" [horizontalLines]="1" [tuiLineChartHint]="hintContent" [verticalLines]="4">
       <tui-line-chart
         [dots]="true"
         [value]="value"
