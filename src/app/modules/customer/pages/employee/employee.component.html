@@ -287,13 +287,13 @@
 
 <!-- Modal delete Employee -->
 <div *ngIf="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-    <div class="bg-white text-gray-800 p-6 rounded-lg shadow-md w-full max-w-md dark:bg-black dark:text-white">
+    <div class="bg-white text-gray-800 p-6 rounded-lg shadow-md w-full max-w-md dark:bg-black dark:text-white dark:border">
         <h2 class="text-xl font-bold mb-4">Xác nhận xóa</h2>
-        <p>Bạn có chắc muốn xóa employee <strong>{{ employeeToDelete?.employeeName }}</strong> không?</p>
+        <p>Bạn có chắc muốn xóa nhân viên <strong>{{ employeeToDelete?.employeeName }}</strong> không?</p>
         <div class="mt-6 flex justify-end space-x-4">
             <button (click)="closeDeleteModal()" class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Hủy</button>
             <button (click)="confirmDeleteEmployee()"
-                class="px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700">Xóa</button>
+                class="px-4 py-2 rounded bg-primary text-white hover:bg-red-700">Xóa</button>
         </div>
     </div>
 </div>

@@ -1,6 +1,4 @@
 import { OrderResponse } from './order-response';
-import { OrganizationResponse } from './organization-response';
-import { SupportTicketResponse } from './support-ticket-response';
 import { UserRoleResponse } from './user-role-response';
 
 export interface UserResponse {
@@ -17,6 +15,4 @@ export interface UserResponse {
     isActive: boolean;
     userRoles: UserRoleResponse[];
     orders: OrderResponse[];
-    organizations: OrganizationResponse[];
-    supportTickets: SupportTicketResponse[];
   }

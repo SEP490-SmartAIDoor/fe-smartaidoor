@@ -208,6 +208,7 @@ export class AuthenticationService {
   logOut(): void {
     this.stopRefreshTokenTimer();
     localStorage.removeItem('user');
+    localStorage.removeItem('tempToken');
     this.userSubject.next(null);
     this.router.navigate(['/auth/sign-in']);
   }

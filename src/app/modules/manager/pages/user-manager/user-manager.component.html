@@ -311,7 +311,7 @@
             </button>
             <button type="submit" [disabled]="userForm.invalid || loading" class="rounded-md bg-primary px-4 py-2 text-sm text-white
                    disabled:opacity-50 hover:bg-primary/90
-                   dark:bg-red-600 dark:hover:bg-red-700">
+                   dark:bg-primary dark:hover:bg-primary/80">
               {{ loading ? 'Đang xử lý...' : 'Cập nhật' }}
             </button>
           </div>
@@ -373,53 +373,6 @@
         </div>
       </div>
 
-      <!-- Thông tin tổ chức (organizations) & Phiếu hỗ trợ (supportTickets) -->
-      <div class="grid grid-cols-2 gap-6 mt-6">
-        <!-- Tổ chức -->
-        <div class="space-y-1">
-          <h3 class="mb-2 text-lg font-semibold">Tổ chức</h3>
-          <div *ngIf="selectedUser.organizations?.length; else noOrg">
-            <ul class="space-y-2">
-              <li *ngFor="let org of selectedUser.organizations" class="rounded bg-gray-50 p-3 dark:bg-gray-800">
-                <p class="font-medium">
-                  {{ org.organizationName }} ({{ org.status }})
-                </p>
-                <p class="text-sm text-gray-600 dark:text-gray-300">
-                  Địa chỉ: {{ org.address }}<br />
-                  Email: {{ org.email }} - SĐT: {{ org.phoneNumber }}
-                </p>
-              </li>
-            </ul>
-          </div>
-          <ng-template #noOrg>
-            <p class="text-sm text-gray-500 dark:text-gray-300">Chưa có thông tin tổ chức</p>
-          </ng-template>
-        </div>
-
-        <!-- Phiếu hỗ trợ -->
-        <div class="space-y-1">
-          <h3 class="mb-2 text-lg font-semibold">Phiếu hỗ trợ</h3>
-          <div *ngIf="selectedUser.supportTickets?.length; else noTickets">
-            <ul class="space-y-2">
-              <li *ngFor="let ticket of selectedUser.supportTickets"
-                class="rounded bg-gray-50 p-3 text-gray-800 dark:bg-gray-800 dark:text-gray-100">
-                <p class="font-medium">
-                  {{ ticket.title }} ({{ ticket.ticketType }})
-                </p>
-                <p class="text-sm text-gray-600 dark:text-gray-300">
-                  {{ ticket.description }}
-                </p>
-              </li>
-            </ul>
-          </div>
-          <ng-template #noTickets>
-            <p class="text-sm text-gray-500 dark:text-gray-300">
-              Chưa có phiếu hỗ trợ nào
-            </p>
-          </ng-template>
-        </div>
-      </div>
-
       <!-- Các tab cho Đơn hàng và Subscription -->
       <div class="mt-6">
         <!-- Thanh điều hướng tab -->
@@ -453,7 +406,6 @@
                   <th class="px-4 py-2 text-left font-medium">Mã đơn</th>
                   <th class="px-4 py-2 text-left font-medium">Loại</th>
                   <th class="px-4 py-2 text-left font-medium">Trạng thái</th>
-                  <th class="px-4 py-2 text-left font-medium">Ngày đặt</th>
                   <th class="px-4 py-2 text-right font-medium">Tổng tiền</th>
                 </tr>
               </thead>
@@ -462,9 +414,6 @@
                   <td class="px-4 py-2">{{ order.id }}</td>
                   <td class="px-4 py-2">{{ order.orderType }}</td>
                   <td class="px-4 py-2">{{ order.orderStatus }}</td>
-                  <td class="px-4 py-2">
-                    {{ order.orderDate | date: 'dd/MM/yyyy' }}
-                  </td>
                   <td class="px-4 py-2 text-right">
                     {{ order.totalPrice | number }}đ
                   </td>
@@ -482,7 +431,6 @@
                   <th class="px-4 py-2 text-left font-medium">Tên gói</th>
                   <th class="px-4 py-2 text-left font-medium">Loại Subscription</th>
                   <th class="px-4 py-2 text-left font-medium">Gói</th>
-                  <th class="px-4 py-2 text-left font-medium">Level</th>
                   <th class="px-4 py-2 text-left font-medium">Mô tả</th>
                 </tr>
               </thead>
@@ -498,9 +446,6 @@
                     </td>
                     <td class="px-4 py-2">
                       {{ order.subscription.packageType }}
-                    </td>
-                    <td class="px-4 py-2">
-                      {{ order.subscription.level }}
                     </td>
                     <td class="px-4 py-2">
                       {{ order.subscription.description }}

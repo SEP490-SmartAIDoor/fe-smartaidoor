@@ -100,27 +100,22 @@ export class UserManagerComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response: BaseListResponse<UserResponse>) => {
           if (response.success) {
-            // Tạo một bản sao của dữ liệu nhận về để áp dụng filter client-side
             let processedData = [...response.data];
-            // Lọc theo personName nếu có giá trị
             if (this.filterConfig.personName) {
               processedData = processedData.filter(user =>
                 user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase())
               );
             }
-            // Lọc theo email nếu có giá trị
             if (this.filterConfig.email) {
               processedData = processedData.filter(user =>
                 user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase())
               );
             }
-            // Lọc theo giới tính nếu có giá trị
             if (this.filterConfig.gender) {
               processedData = processedData.filter(user =>
                 user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase()
               );
             }
-            // Gán dữ liệu đã được xử lý vào biến hiển thị và cập nhật tổng số, tổng trang
             this.users = processedData;
             this.totalCount = processedData.length;
             this.totalPages = Math.ceil(this.totalCount / this.pageSize);
@@ -156,7 +151,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   }
 
   onSort(column: string): void {
-    // Nếu sort cùng 1 cột => đảo chiều sort
     if (this.sortBy === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
@@ -166,7 +160,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
     this.loadPagedUsers();
   }
 
-  // Mở modal edit, điền giá trị form từ dữ liệu người dùng
   openEditModal(user: UserDetailResponse): void {
     this.selectedUser = user;
     this.userForm.patchValue(user);
