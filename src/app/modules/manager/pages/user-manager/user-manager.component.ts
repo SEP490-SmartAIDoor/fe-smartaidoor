@@ -52,7 +52,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       dateOfBirth: [null],
-      gender: [''],
+      gender: ['Nam'],
       phoneNumber: [''],
       address: [''],
     });

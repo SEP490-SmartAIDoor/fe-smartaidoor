@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
@@ -10,13 +10,14 @@ import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { EmployeeCreateOrUpdateRequest } from 'src/app/modules/uikit/pages/table/model/requests/employee-create-or-update-request';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Guid } from 'guid-typescript';
+import _ from 'lodash';
 
 @Component({
   selector: 'app-employee',
   templateUrl: './employee.component.html',
   styleUrls: ['./employee.component.scss']
 })
-export class EmployeeComponent implements OnInit {
+export class EmployeeComponent implements OnInit, OnDestroy {
   employees: EmployeeResponse[] = [];
   pageNumber: number = 1;
   pageSize: number = 10;
@@ -33,6 +34,7 @@ export class EmployeeComponent implements OnInit {
   employeeForm: FormGroup;
   selectedEmployee: EmployeeDetailResponse | null = null;
   showFilters: boolean = false;
+  debouncedSearch: any;
   filterConfig = {
     employeeName: '',
     employeeEmail: '',
@@ -41,6 +43,8 @@ export class EmployeeComponent implements OnInit {
     position: ''
   };
   companyName: string | null = null;
+  showDeleteModal: boolean = false;
+  employeeToDelete: EmployeeResponse | null = null;
 
   constructor(
     private employeeService: EmployeeService,
@@ -68,6 +72,11 @@ export class EmployeeComponent implements OnInit {
       }
       this.loadEmployees();
     });
+
+    this.debouncedSearch = _.debounce(() => {
+      this.pageNumber = 1;
+      this.loadEmployees();
+    }, 500);
   }
 
   loadCompanyInfo(companyId: string): void {
@@ -84,6 +93,12 @@ export class EmployeeComponent implements OnInit {
         toast.error('Đã xảy ra lỗi khi tải thông tin công ty');
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.debouncedSearch) {
+      this.debouncedSearch.cancel();
+    }
   }
 
   getStatusClass(status: string): string {
@@ -191,7 +206,7 @@ export class EmployeeComponent implements OnInit {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm = value;
     this.pageNumber = 1;
-    this.loadEmployees();
+    this.debouncedSearch();
   }
 
   onSort(column: string): void {
@@ -311,20 +326,36 @@ export class EmployeeComponent implements OnInit {
     }
   }
 
-  deleteEmployee(id: string): void {
-    if (confirm('Bạn có chắc muốn xóa employee này không?')) {
-      this.employeeService.deleteEmployee(id).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success(response.message);
-            this.loadEmployees();
-          }
-        },
-        error: (err) => {
-          console.error('Error deleting employee', err);
-          toast.error(err.message);
+  openDeleteModal(employee: EmployeeResponse): void {
+    this.employeeToDelete = employee;
+    this.showDeleteModal = true;
+  }
+
+  confirmDeleteEmployee(): void {
+    if (!this.employeeToDelete) return;
+    this.employeeService.deleteEmployee(this.employeeToDelete.id).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success(response.message);
+          this.loadEmployees();
+        } else {
+          toast.error(response.message);
         }
-      });
-    }
+      },
+      error: (err) => {
+        console.error('Error deleting employee:', err);
+        toast.error(err.message);
+      }
+    });
+    this.closeDeleteModal();
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal = false;
+    this.employeeToDelete = null;
+  }
+
+  deleteEmployee(employee: EmployeeResponse): void {
+    this.openDeleteModal(employee);
   }
 }

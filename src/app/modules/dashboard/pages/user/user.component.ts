@@ -40,6 +40,8 @@ export class UserComponent implements OnInit, OnDestroy {
     email: '',
     gender: ''
   };
+  showDeleteModal: boolean = false;
+  userToDelete: UserResponse | null = null;
 
   constructor(private userService: UserService, private fb: FormBuilder) {
     this.debouncedSearch = _.debounce(() => {
@@ -50,7 +52,7 @@ export class UserComponent implements OnInit, OnDestroy {
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       dateOfBirth: [null],
-      gender: [''],
+      gender: ['Nam'],
       phoneNumber: [''],
       address: [''],
     });
@@ -215,22 +217,35 @@ export class UserComponent implements OnInit, OnDestroy {
       });
   }
 
-  deleteUser(id: string): void {
-    if (confirm('Bạn có chắc chắn muốn xóa người dùng này không?')) {
-      this.userService.deleteUser(id).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Xóa người dùng thành công');
-            this.loadPagedUsers();
-          }
-        },
-        error: (error) => {
-          console.error('Error deleting user:', error);
-          toast.error('Đã xảy ra lỗi khi xóa người dùng');
-        },
-      });
-    }
+  deleteUser(user: UserResponse): void {
+    this.userToDelete = user;
+    this.showDeleteModal = true;
   }
+
+  confirmDeleteUser(): void {
+    if (!this.userToDelete) return;
+    this.userService.deleteUser(this.userToDelete.id).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Xóa người dùng thành công');
+          this.loadPagedUsers();
+        } else {
+          toast.error(response.message);
+        }
+      },
+      error: (error) => {
+        console.error('Error deleting user:', error);
+        toast.error('Đã xảy ra lỗi khi xóa người dùng');
+      },
+    });
+    this.closeDeleteModal();
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal = false;
+    this.userToDelete = null;
+  }
+
   fetchUserDetails(userId: string): void {
     this.userService.getUserById(userId).subscribe((response) => {
       if (response.success) {

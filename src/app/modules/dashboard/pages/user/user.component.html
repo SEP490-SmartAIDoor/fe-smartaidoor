@@ -165,8 +165,7 @@
                         [svgClass]="'h-5 w-5'"></svg-icon>
                     </button>
                     <!-- Nút xóa -->
-                    <button (click)="deleteUser(user.id)" class="rounded-full p-2 text-red-500 hover:bg-red-50"
-                      title="Xóa">
+                    <button (click)="deleteUser(user)" class="rounded-full p-2 text-red-500 hover:bg-red-50" title="Xóa">
                       <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                     </button>
                   </div>
@@ -226,6 +225,22 @@
     </div>
   </div>
 
+  <!-- Modal Xác Nhận Xóa Người Dùng -->
+<div *ngIf="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-md dark:bg-black dark:text-white">
+    <h2 class="text-xl font-bold mb-4">Xác nhận xóa</h2>
+    <p>Bạn có chắc chắn muốn xóa người dùng <strong>{{ userToDelete?.personName }}</strong> không?</p>
+    <div class="mt-6 flex justify-end space-x-4">
+      <button (click)="closeDeleteModal()" class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">
+        Hủy
+      </button>
+      <button (click)="confirmDeleteUser()" class="px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700">
+        Xóa
+      </button>
+    </div>
+  </div>
+</div>
+
   <!-- Edit Modal -->
   <div *ngIf="showEditModal" class="fixed inset-0 z-50 overflow-y-auto">
     <!-- Nền mờ -->
@@ -275,7 +290,6 @@
             <div class="space-y-2">
               <label for="gender" class="text-sm font-medium dark:text-gray-400">Giới tính</label>
               <select id="gender" formControlName="gender" class="w-full rounded-lg border-gray-300 p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
-                <option value="">Chọn giới tính</option>
                 <option value="Nam">Nam</option>
                 <option value="Nữ">Nữ</option>
                 <option value="Khác">Khác</option>
