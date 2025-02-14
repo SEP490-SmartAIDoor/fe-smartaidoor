@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
@@ -10,7 +10,6 @@ import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { EmployeeCreateOrUpdateRequest } from 'src/app/modules/uikit/pages/table/model/requests/employee-create-or-update-request';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Guid } from 'guid-typescript';
-import _ from 'lodash';
 import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
 
 @Component({
@@ -18,7 +17,7 @@ import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-pag
   templateUrl: './employee.component.html',
   styleUrls: ['./employee.component.scss']
 })
-export class EmployeeComponent implements OnInit, OnDestroy {
+export class EmployeeComponent implements OnInit {
   employees: EmployeeResponse[] = [];
   pageNumber: number = 1;
   pageSize: number = 10;
@@ -35,7 +34,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
   employeeForm: FormGroup;
   selectedEmployee: EmployeeDetailResponse | null = null;
   showFilters: boolean = false;
-  debouncedSearch: any;
   filterConfig = {
     employeeName: '',
     employeeEmail: '',
@@ -74,11 +72,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
       }
       this.loadEmployees();
     });
-
-    this.debouncedSearch = _.debounce(() => {
-      this.pageNumber = 1;
-      this.loadEmployees();
-    }, 500);
   }
 
   loadCompanyInfo(companyId: string): void {
@@ -95,12 +88,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
         toast.error('Đã xảy ra lỗi khi tải thông tin công ty');
       }
     });
-  }
-
-  ngOnDestroy(): void {
-    if (this.debouncedSearch) {
-      this.debouncedSearch.cancel();
-    }
   }
 
   getStatusClass(status: string): string {
@@ -207,7 +194,7 @@ export class EmployeeComponent implements OnInit, OnDestroy {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm = value;
     this.pageNumber = 1;
-    this.debouncedSearch();
+    this.loadEmployees();
   }
 
   onSort(column: string): void {

@@ -1,12 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
-import * as _ from 'lodash';
 import { toast } from 'ngx-sonner';
 import { UserDetailResponse, UserResponse } from 'src/app/modules/uikit/pages/table/model/responses/user-response';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { UserService } from 'src/app/core/services/user.service';
-import { CommonModule, NgClass, NgIf } from '@angular/common';
+import { CommonModule, DatePipe, NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule, SvgHttpLoader, SvgIconRegistryService, SvgLoader } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
@@ -15,11 +14,11 @@ import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-pag
   selector: 'app-user-manager',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
-  providers: [SvgIconRegistryService, { provide: SvgLoader, useClass: SvgHttpLoader }],
+  providers: [SvgIconRegistryService, { provide: SvgLoader, useClass: SvgHttpLoader }, DatePipe],
   templateUrl: './user-manager.component.html',
   styleUrls: ['./user-manager.component.scss'],
 })
-export class UserManagerComponent implements OnInit, OnDestroy {
+export class UserManagerComponent implements OnInit {
   users: UserResponse[] = [];
   selectedTab: 'orders' | 'subscriptions' = 'orders';
   loading = false;
@@ -31,7 +30,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   totalPages = 0;
   sortBy = 'PersonName';
   sortDirection: 'asc' | 'desc' = 'asc';
-  debouncedSearch: any;
   showEditModal = false;
   showDetailsModal = false;
   selectedUser: UserDetailResponse | null = null;
@@ -44,12 +42,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   };
   sortConfig: SortConfig = { column: '', direction: 'asc' };
 
-  constructor(private userService: UserService, private fb: FormBuilder) {
-    this.debouncedSearch = _.debounce(() => {
-      this.pageIndex = 1;
-      this.loadPagedUsers();
-    }, 500);
-
+  constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe) {
     this.userForm = this.fb.group({
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -62,12 +55,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadPagedUsers();
-  }
-
-  ngOnDestroy(): void {
-    if (this.debouncedSearch) {
-      this.debouncedSearch.cancel();
-    }
   }
 
   toggleFilters(): void {
@@ -136,7 +123,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   onSearch(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm = value;
-    this.debouncedSearch();
+    this.loadPagedUsers();
   }
 
   onPageChange(event: Event): void {
@@ -166,9 +153,19 @@ export class UserManagerComponent implements OnInit, OnDestroy {
 
   openEditModal(user: UserDetailResponse): void {
     this.selectedUser = user;
-    this.userForm.patchValue(user);
+    const normalizedDate = user.dateOfBirth
+      ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
+      : null;
+    this.userForm.patchValue({
+      personName: user.personName,
+      email: user.email,
+      dateOfBirth: normalizedDate,
+      gender: user.gender || 'Nam',
+      phoneNumber: user.phoneNumber,
+      address: user.address,
+    });
     this.showEditModal = true;
-  }
+    }
 
   // Hiển thị thông tin chi tiết
   viewDetails(userId: string): void {

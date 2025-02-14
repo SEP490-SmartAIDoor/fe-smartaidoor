@@ -10,7 +10,7 @@
       <div class="relative w-64">
         <svg-icon src="assets/icons/heroicons/outline/search.svg"
           [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'"></svg-icon>
-        <input type="text" [(ngModel)]="searchTerm" (input)="onSearch($event)" placeholder="Tìm kiếm người dùng..."
+        <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="onSearch($event)" placeholder="Tìm kiếm người dùng..."
           class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
       </div>
       <button (click)="loadPagedUsers()" [disabled]="isRefreshing"
@@ -92,7 +92,7 @@
                   class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
                   (click)="onSort('PersonName')">
                   <div class="flex items-center">
-                    <span>Họ và Tên</span>
+                    <span class="mr-2">Họ và Tên</span>
                     <svg-icon [src]="getSortIcon('PersonName')" [svgClass]="'h-4 w-4'"></svg-icon>
                   </div>
                 </th>
@@ -100,7 +100,7 @@
                   class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
                   (click)="onSort('Email')">
                   <div class="flex items-center">
-                    <span>Email</span>
+                    <span class="mr-2">Email</span>
                     <svg-icon [src]="getSortIcon('Email')" [svgClass]="'h-4 w-4'"></svg-icon>
                   </div>
                 </th>
@@ -108,7 +108,7 @@
                   class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
                   (click)="onSort('DateOfBirth')">
                   <div class="flex items-center">
-                    <span>Ngày sinh</span>
+                    <span class="mr-2">Ngày sinh</span>
                     <svg-icon [src]="getSortIcon('DateOfBirth')" [svgClass]="'h-4 w-4'"></svg-icon>
                   </div>
                 </th>
@@ -216,7 +216,7 @@
     <div class="relative flex min-h-screen items-center justify-center p-4">
       <!-- Modal Container -->
       <div
-        class="w-full max-w-2xl rounded-lg bg-white p-6 dark:bg-black text-gray-800 dark:text-gray-200 dark:border dark:border-white">
+        class="w-full max-w-2xl rounded-lg bg-white p-6 dark:bg-black text-gray-800 dark:text-gray-200 dark:border dark:border-white/20">
         <!-- Header -->
         <div class="mb-6 flex items-center justify-between">
           <h2 class="text-xl font-semibold">Chỉnh sửa người dùng</h2>
@@ -315,11 +315,11 @@
   <div *ngIf="showDetailsModal && selectedUser"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-8">
     <div
-      class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-white p-6 text-black shadow-lg dark:bg-black dark:text-white dark:border dark:border-white">
+      class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-white p-6 text-black shadow-lg dark:bg-black dark:text-white dark:border dark:border-white/20">
       <!-- Header Modal -->
       <div class="mb-8 flex items-center justify-between">
         <div>
-          <h2 class="text-2xl font-bold">CHI TIẾT NGƯỜI DÙNG</h2>
+          <h2 class="text-2xl font-bold">CHI TIẾT KHÁCH HÀNG</h2>
           <p class="text-sm text-gray-600 dark:text-gray-300">
             Thông tin chi tiết về {{ selectedUser.personName }}
           </p>

@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
-import * as _ from 'lodash';
 import { toast } from 'ngx-sonner';
 import { UserDetailResponse, UserResponse } from 'src/app/modules/uikit/pages/table/model/responses/user-response';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
@@ -19,7 +18,7 @@ import { SortConfig } from '../../models/requests/device-paged-requests.model';
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.scss'],
 })
-export class UserComponent implements OnInit, OnDestroy {
+export class UserComponent implements OnInit {
   users: UserResponse[] = [];
   selectedTab: 'orders' | 'subscriptions' = 'orders';
   loading: boolean = false;
@@ -31,7 +30,6 @@ export class UserComponent implements OnInit, OnDestroy {
   totalPages: number = 0;
   sortBy: string = 'PersonName';
   sortDirection: string = 'asc';
-  debouncedSearch: any;
   showEditModal: boolean = false;
   showDetailsModal: boolean = false;
   selectedUser: UserDetailResponse | null = null;
@@ -48,10 +46,6 @@ export class UserComponent implements OnInit, OnDestroy {
   sortConfig: SortConfig = { column: '', direction: 'asc' };
 
   constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe) {
-    this.debouncedSearch = _.debounce(() => {
-      this.pageIndex = 1;
-      this.loadPagedUsers();
-    }, 500);
     this.userForm = this.fb.group({
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -64,12 +58,6 @@ export class UserComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadPagedUsers();
-  }
-
-  ngOnDestroy(): void {
-    if (this.debouncedSearch) {
-      this.debouncedSearch.cancel();
-    }
   }
 
   toggleFilters(): void {
@@ -143,7 +131,7 @@ export class UserComponent implements OnInit, OnDestroy {
   onSearch(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm = value;
-    this.debouncedSearch();
+    this.loadPagedUsers();
   }
 
   onPageChange(event: Event): void {
@@ -172,9 +160,19 @@ export class UserComponent implements OnInit, OnDestroy {
   }
 
   openEditModal(user: UserDetailResponse): void {
-    this.selectedUser = user;
-    this.userForm.patchValue(user);
-    this.showEditModal = true;
+  this.selectedUser = user;
+  const normalizedDate = user.dateOfBirth
+    ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
+    : null;
+  this.userForm.patchValue({
+    personName: user.personName,
+    email: user.email,
+    dateOfBirth: normalizedDate,
+    gender: user.gender || 'Nam',
+    phoneNumber: user.phoneNumber,
+    address: user.address,
+  });
+  this.showEditModal = true;
   }
 
   viewDetails(userId: string): void {
