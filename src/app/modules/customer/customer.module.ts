@@ -18,11 +18,18 @@ import { UpdateOrganizationDialogComponent } from './components/organization/upd
 import { CompanyComponent } from './pages/company/company.component';
 import { CreateCompanyDialogComponent } from './components/company/create-company-dialog.component';
 import { UpdateCompanyDialogComponent } from './components/company/update-company-dialog.component';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { EmployeeComponent } from './pages/employee/employee.component';
+import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { WorkScheduleCalendarComponent } from './pages/employee/employee-detail/work-schedule-calendar.component';
 import { OrganizationDetailsDialogComponent } from './components/organization/organization-details-dialog.component';
 import { CompanyDetailsDialogComponent } from './components/company/company-details-dialog.component';
 
 @NgModule({
   declarations: [
+    EmployeeDetailComponent,
+    EmployeeComponent,
     CustomerComponent,
     DashboardComponent,
     CreateOrganizationDialogComponent,
@@ -31,13 +38,16 @@ import { CompanyDetailsDialogComponent } from './components/company/company-deta
     CompanyComponent,
     CreateCompanyDialogComponent,
     UpdateCompanyDialogComponent,
+    WorkScheduleCalendarComponent,
     OrganizationDetailsDialogComponent,
     CompanyDetailsDialogComponent
   ],
   imports: [
     CommonModule,
+    FullCalendarModule,
     CustomerRoutingModule,
     ReactiveFormsModule,
+    AngularSvgIconModule,
     FormsModule,
     RouterModule,
     TuiDrawer,

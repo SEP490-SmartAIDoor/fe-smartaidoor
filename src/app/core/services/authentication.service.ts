@@ -208,6 +208,7 @@ export class AuthenticationService {
   logOut(): void {
     this.stopRefreshTokenTimer();
     localStorage.removeItem('user');
+    localStorage.removeItem('tempToken');
     this.userSubject.next(null);
     this.router.navigate(['/auth/sign-in']);
   }
@@ -266,8 +267,8 @@ export class AuthenticationService {
             email: response.email || '',
             userId: response.userId,
             token: response.token || '',
+            refreshToken: response.refreshToken || '',
             role: response.role,
-            refreshToken: '',
             expiration: new Date(),
           };
 

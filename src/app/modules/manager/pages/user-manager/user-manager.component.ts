@@ -1,24 +1,24 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
-import * as _ from 'lodash';
 import { toast } from 'ngx-sonner';
 import { UserDetailResponse, UserResponse } from 'src/app/modules/uikit/pages/table/model/responses/user-response';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { UserService } from 'src/app/core/services/user.service';
-import { CommonModule, NgClass, NgIf } from '@angular/common';
+import { CommonModule, DatePipe, NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule, SvgHttpLoader, SvgIconRegistryService, SvgLoader } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
+import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
 
 @Component({
   selector: 'app-user-manager',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
-  providers: [SvgIconRegistryService, { provide: SvgLoader, useClass: SvgHttpLoader }],
+  providers: [SvgIconRegistryService, { provide: SvgLoader, useClass: SvgHttpLoader }, DatePipe],
   templateUrl: './user-manager.component.html',
   styleUrls: ['./user-manager.component.scss'],
 })
-export class UserManagerComponent implements OnInit, OnDestroy {
+export class UserManagerComponent implements OnInit {
   users: UserResponse[] = [];
   selectedTab: 'orders' | 'subscriptions' = 'orders';
   loading = false;
@@ -30,7 +30,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   totalPages = 0;
   sortBy = 'PersonName';
   sortDirection: 'asc' | 'desc' = 'asc';
-  debouncedSearch: any;
   showEditModal = false;
   showDetailsModal = false;
   selectedUser: UserDetailResponse | null = null;
@@ -41,18 +40,14 @@ export class UserManagerComponent implements OnInit, OnDestroy {
     email: '',
     gender: ''
   };
+  sortConfig: SortConfig = { column: '', direction: 'asc' };
 
-  constructor(private userService: UserService, private fb: FormBuilder) {
-    this.debouncedSearch = _.debounce(() => {
-      this.pageIndex = 1;
-      this.loadPagedUsers();
-    }, 500);
-
+  constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe) {
     this.userForm = this.fb.group({
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       dateOfBirth: [null],
-      gender: [''],
+      gender: ['Nam'],
       phoneNumber: [''],
       address: [''],
     });
@@ -60,12 +55,6 @@ export class UserManagerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadPagedUsers();
-  }
-
-  ngOnDestroy(): void {
-    if (this.debouncedSearch) {
-      this.debouncedSearch.cancel();
-    }
   }
 
   toggleFilters(): void {
@@ -100,27 +89,22 @@ export class UserManagerComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response: BaseListResponse<UserResponse>) => {
           if (response.success) {
-            // Tạo một bản sao của dữ liệu nhận về để áp dụng filter client-side
             let processedData = [...response.data];
-            // Lọc theo personName nếu có giá trị
             if (this.filterConfig.personName) {
               processedData = processedData.filter(user =>
                 user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase())
               );
             }
-            // Lọc theo email nếu có giá trị
             if (this.filterConfig.email) {
               processedData = processedData.filter(user =>
                 user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase())
               );
             }
-            // Lọc theo giới tính nếu có giá trị
             if (this.filterConfig.gender) {
               processedData = processedData.filter(user =>
                 user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase()
               );
             }
-            // Gán dữ liệu đã được xử lý vào biến hiển thị và cập nhật tổng số, tổng trang
             this.users = processedData;
             this.totalCount = processedData.length;
             this.totalPages = Math.ceil(this.totalCount / this.pageSize);
@@ -139,7 +123,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   onSearch(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm = value;
-    this.debouncedSearch();
+    this.loadPagedUsers();
   }
 
   onPageChange(event: Event): void {
@@ -156,22 +140,32 @@ export class UserManagerComponent implements OnInit, OnDestroy {
   }
 
   onSort(column: string): void {
-    // Nếu sort cùng 1 cột => đảo chiều sort
-    if (this.sortBy === column) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    if (this.sortConfig.column === column) {
+      this.sortConfig.direction = this.sortConfig.direction === 'asc' ? 'desc' : 'asc';
     } else {
-      this.sortBy = column;
-      this.sortDirection = 'asc';
+      this.sortConfig.column = column;
+      this.sortConfig.direction = 'asc';
     }
+    this.sortBy = this.sortConfig.column;
+    this.sortDirection = this.sortConfig.direction;
     this.loadPagedUsers();
   }
 
-  // Mở modal edit, điền giá trị form từ dữ liệu người dùng
   openEditModal(user: UserDetailResponse): void {
     this.selectedUser = user;
-    this.userForm.patchValue(user);
+    const normalizedDate = user.dateOfBirth
+      ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
+      : null;
+    this.userForm.patchValue({
+      personName: user.personName,
+      email: user.email,
+      dateOfBirth: normalizedDate,
+      gender: user.gender || 'Nam',
+      phoneNumber: user.phoneNumber,
+      address: user.address,
+    });
     this.showEditModal = true;
-  }
+    }
 
   // Hiển thị thông tin chi tiết
   viewDetails(userId: string): void {
@@ -217,7 +211,7 @@ export class UserManagerComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error updating user:', error);
-          toast.error('Đã xảy ra lỗi khi cập nhật người dùng');
+          toast.error(error.message);
         },
       });
   }
@@ -231,5 +225,68 @@ export class UserManagerComponent implements OnInit, OnDestroy {
         toast.error('Không thể tải thông tin người dùng');
       }
     });
+  }
+
+  getOrderStatusClass(status: string): string {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-yellow-50 text-yellow-600 whitespace-nowrap';
+      case 'completed':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap';
+      case 'cancelled':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-50 text-red-600 whitespace-nowrap';
+      default:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
+    }
+  }
+
+  getOrderStatusText(status: string): string {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'Chờ xử lý';
+      case 'processing':
+        return 'Đang xử lý';
+      case 'completed':
+        return 'Hoàn thành';
+      case 'cancelled':
+        return 'Đã hủy';
+      default:
+        return status;
+    }
+  }
+
+  getOrderTypeClass(type: string): string {
+    switch (type.toLowerCase()) {
+      case 'NEW':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
+      case 'UPGRADE':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600 whitespace-nowrap';
+      case 'DEVICE':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-600 whitespace-nowrap';
+      default:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
+    }
+  }
+
+  getOrderTypeText(type: string): string {
+    switch (type.toLowerCase()) {
+      case 'new':
+        return 'New';
+      case 'upgrade':
+        return 'Upgrade';
+      case 'device':
+        return 'Device';
+      default:
+        return type;
+    }
+  }
+
+  getSortIcon(column: string): string {
+    if (this.sortConfig.column !== column) {
+      return 'assets/icons/heroicons/outline/bars-arrow-up.svg';
+    }
+    return this.sortConfig.direction === 'asc'
+      ? 'assets/icons/heroicons/outline/arrow-up.svg'
+      : 'assets/icons/heroicons/outline/arrow-down.svg';
   }
 }
