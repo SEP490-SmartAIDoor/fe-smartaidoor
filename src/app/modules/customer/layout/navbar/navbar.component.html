@@ -1,13 +1,13 @@
 <nav class="border-b border-border bg-background">
   <div class="flex h-16 items-center px-4 md:px-6">
-    <!-- Left section -->
+    <!-- Phần bên trái -->
     <div class="flex items-center space-x-4">
       <h2 class="text-lg font-semibold">Bảng quản lý</h2>
     </div>
 
-    <!-- Right section -->
+    <!-- Phần bên phải -->
     <div class="ml-auto flex items-center space-x-4">
-      <!-- Search -->
+      <!-- Tìm kiếm -->
       <div class="relative hidden md:block">
         <svg-icon
           src="assets/icons/heroicons/outline/magnifying-glass.svg"
@@ -17,10 +17,10 @@
         <input
           type="search"
           placeholder="Tìm kiếm..."
-          class="border-input focus-visible:ring-ring h-9 w-64 rounded-md border bg-background pl-8 text-sm text-muted-foreground shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50" />
+          class="border-input focus-visible:ring-ring h-9 w-64 rounded-md border bg-background pl-8 text-sm text-muted-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50" />
       </div>
 
-      <!-- Notifications -->
+      <!-- Thông báo -->
       <button
         class="border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring relative inline-flex h-9 w-9 items-center justify-center bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50">
         <svg-icon
@@ -34,11 +34,42 @@
         </span>
       </button>
 
-      <!-- Profile -->
-      <button
-        class="border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring inline-flex items-center justify-center rounded-full border bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50">
-        <img src="assets/avatars/avt-01.jpg" alt="Avatar" class="h-8 w-8 rounded-full" />
-      </button>
+      <!-- Phần Profile -->
+      <div class="relative ml-2">
+        <!-- Hiển thị nút đăng nhập nếu chưa xác thực -->
+        <button
+          *ngIf="!isAuthenticated"
+          class="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:bg-primary/90"
+          (click)="handleMenuItemClick(routes[0])">
+          Đăng nhập
+        </button>
+
+        <!-- Hiển thị avatar và dropdown khi đã xác thực -->
+        <ng-container *ngIf="isAuthenticated">
+          <button
+            type="button"
+            class="relative flex rounded-full text-sm focus:outline-none"
+            (click)="toggleDropdown()">
+            <img
+              class="h-8 w-8 rounded-full ring-2 ring-primary/20 transition-all hover:ring-primary/40"
+              src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
+              alt="User avatar" />
+          </button>
+
+          <!-- Dropdown menu -->
+          <div
+            *ngIf="isDropdownOpen"
+            class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-card py-1 shadow-lg ring-1 ring-black ring-opacity-5">
+            <a
+              *ngFor="let route of routes"
+              [routerLink]="route.path"
+              (click)="handleMenuItemClick(route)"
+              class="block px-4 py-2 text-sm text-foreground transition-colors hover:text-primary">
+              {{ route.label }}
+            </a>
+          </div>
+        </ng-container>
+      </div>
     </div>
   </div>
 </nav>

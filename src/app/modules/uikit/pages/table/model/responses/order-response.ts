@@ -10,5 +10,6 @@ export interface OrderResponse {
     orderType: string;
     orderStatus: string;
     addonQuantity: number;
+    code: string;
     subscription: SubscriptionResponse;
   }

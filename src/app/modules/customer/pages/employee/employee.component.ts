@@ -11,6 +11,7 @@ import { EmployeeCreateOrUpdateRequest } from 'src/app/modules/uikit/pages/table
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Guid } from 'guid-typescript';
 import _ from 'lodash';
+import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
 
 @Component({
   selector: 'app-employee',
@@ -45,6 +46,7 @@ export class EmployeeComponent implements OnInit, OnDestroy {
   companyName: string | null = null;
   showDeleteModal: boolean = false;
   employeeToDelete: EmployeeResponse | null = null;
+  sortConfig: SortConfig = { column: '', direction: 'asc' };
 
   constructor(
     private employeeService: EmployeeService,
@@ -185,7 +187,6 @@ export class EmployeeComponent implements OnInit, OnDestroy {
           this.employees = processedData;
           this.totalCount = processedData.length;
           this.totalPages = Math.ceil(this.totalCount / this.pageSize);
-          toast.success('Tải dữ liệu thành công');
         } else {
           console.error('API error:', response.message);
           toast.error(response.message);
@@ -210,12 +211,14 @@ export class EmployeeComponent implements OnInit, OnDestroy {
   }
 
   onSort(column: string): void {
-    if (this.sortBy === column) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    if (this.sortConfig.column === column) {
+      this.sortConfig.direction = this.sortConfig.direction === 'asc' ? 'desc' : 'asc';
     } else {
-      this.sortBy = column;
-      this.sortDirection = 'asc';
+      this.sortConfig.column = column;
+      this.sortConfig.direction = 'asc';
     }
+    this.sortBy = this.sortConfig.column;
+    this.sortDirection = this.sortConfig.direction;
     this.loadEmployees();
   }
 
@@ -357,5 +360,14 @@ export class EmployeeComponent implements OnInit, OnDestroy {
 
   deleteEmployee(employee: EmployeeResponse): void {
     this.openDeleteModal(employee);
+  }
+
+  getSortIcon(column: string): string {
+    if (this.sortConfig.column !== column) {
+      return 'assets/icons/heroicons/outline/bars-arrow-up.svg';
+    }
+    return this.sortConfig.direction === 'asc'
+      ? 'assets/icons/heroicons/outline/arrow-up.svg'
+      : 'assets/icons/heroicons/outline/arrow-down.svg';
   }
 }
