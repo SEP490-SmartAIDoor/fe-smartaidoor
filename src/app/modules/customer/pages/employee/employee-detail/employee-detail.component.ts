@@ -33,6 +33,12 @@ export class EmployeeDetailComponent implements OnInit {
     });
   }
 
+  onSchedulesChanged(): void {
+    if (this.employee?.id) {
+      this.loadEmployeeDetail(this.employee.id);
+    }
+  }
+
   loadEmployeeDetail(employeeId: string): void {
     this.loading = true;
     this.employeeService.getEmployeeById(employeeId)
@@ -41,6 +47,7 @@ export class EmployeeDetailComponent implements OnInit {
         next: (response) => {
           if (response.success) {
             this.employee = response.data;
+            console.log('Employee schedules:', this.employee.employeeSchedules);
           } else {
             toast.error(response.message);
           }
