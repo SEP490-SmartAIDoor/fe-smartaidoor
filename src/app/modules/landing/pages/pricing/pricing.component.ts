@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PricingPlan, PricingTableData } from 'src/app/core/models/pricing-plan.model';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
@@ -10,6 +11,8 @@ import { SubscriptionService } from 'src/app/core/services/subscription.service'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PricingComponent implements OnInit {
+  @Output() subscriptionSelected = new EventEmitter<PricingPlan>();
+
   pricing = {
     subtitle: 'Pricing',
     title: 'Choose the right plan for you',
@@ -24,7 +27,11 @@ export class PricingComponent implements OnInit {
   isLoading = false;
   error: string | null = null;
 
-  constructor(private subscriptionService: SubscriptionService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private subscriptionService: SubscriptionService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {}
 
   ngOnInit(): void {
     this.loadSubscriptions();
@@ -74,5 +81,18 @@ export class PricingComponent implements OnInit {
 
     // If 3 or more plans: default layout
     return `${baseClasses} max-w-lg grid-cols-1 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3`;
+  }
+  navigateToOrderStepper(plan: PricingPlan): void {
+    console.log('🔹 Selected PricingPlan:', plan);
+
+    // ✅ Chuyển hướng đến `/order-stepper/select-subscription` và truyền Subscription ID
+    this.router.navigate(['/order-stepper'], {
+      queryParams: { subscriptionId: plan.id },
+    });
+  }
+  handleKeydown(event: KeyboardEvent, plan: PricingPlan): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      this.navigateToOrderStepper(plan);
+    }
   }
 }

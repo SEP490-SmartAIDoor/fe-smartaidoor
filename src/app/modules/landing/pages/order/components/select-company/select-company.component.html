@@ -1,0 +1,46 @@
+<div class="min-h-screen rounded-2xl bg-background">
+  <div class="container mx-auto p-6">
+    <div class="mb-8 flex flex-col gap-4">
+      <h1 class="text-2xl font-semibold text-foreground">Chọn Công Ty</h1>
+    </div>
+
+    <!-- Loading & Error -->
+    <div *ngIf="isLoading" class="animate-pulse py-12 text-center text-foreground">Đang tải dữ liệu...</div>
+    <div *ngIf="error" class="mb-6 rounded-lg border border-destructive bg-destructive/10 p-4 text-destructive">
+      {{ error }}
+    </div>
+
+    <!-- Companies List -->
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        *ngFor="let company of companies"
+        (click)="selectCompany(company)"
+        (keydown.enter)="selectCompany(company)"
+        (keydown.space)="selectCompany(company)"
+        tabindex="0"
+        class="cursor-pointer rounded-lg border border-border bg-card p-6 shadow-custom transition-all duration-200 hover:shadow-lg"
+        [class.bg-primary-100]="selectedCompany?.id === company.id">
+        <h3 class="mb-2 text-xl font-semibold text-foreground">{{ company.companyName }}</h3>
+        <div class="text-muted-foreground">
+          <p><i class="fas fa-map-marker-alt"></i> {{ company.location }}</p>
+          <p><i class="fas fa-envelope"></i> {{ company.companyTypeID }}</p>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+          <button class="hover:text-primary-dark text-primary transition" (click)="viewDetails(company, $event)">
+            <i class="fas fa-eye"></i> Xem chi tiết
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Company Details Dialog -->
+<app-company-details-dialog
+  *ngIf="showDetailsDialog"
+  [company]="selectedCompany!"
+  [organizationName]="organizationName"
+  [companyTypeName]="companyTypeName"
+  (dialogClosed)="handleDetailsDialogClosed()">
+</app-company-details-dialog>

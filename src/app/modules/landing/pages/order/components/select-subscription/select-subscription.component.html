@@ -1,0 +1,13 @@
+<h2 class="text-center text-2xl font-bold text-primary-foreground">Chọn Gói Subscription</h2>
+<div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div
+    *ngFor="let subscription of subscriptions"
+    (click)="selectSubscription(subscription)"
+    (keydown.enter)="selectSubscription(subscription)"
+    tabindex="0"
+    class="cursor-pointer rounded-lg border border-muted-foreground bg-background p-4 transition hover:bg-muted-foreground"
+    [class.bg-primary]="selectedSubscription?.id === subscription.id">
+    <h3 class="text-lg font-semibold text-primary-foreground">{{ subscription.subscriptionName }}</h3>
+    <p class="text-sm text-muted-foreground">{{ subscription.subscriptionDescription }}</p>
+  </div>
+</div>

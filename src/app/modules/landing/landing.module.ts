@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { AsyncPipe, CommonModule, NgForOf } from '@angular/common';
 import { HomeComponent } from './pages/home/home.component';
 import { LandingComponent } from './landing.component';
@@ -25,9 +25,6 @@ import {
 } from 'lucide-angular';
 import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { OrderComponent } from './pages/order/order.component';
-import { PaymentComponent } from './pages/payment/payment.component';
-import { PaymentCallbackComponent } from './pages/payment-callback/payment-callback.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -39,9 +36,6 @@ import { PaymentCallbackComponent } from './pages/payment-callback/payment-callb
     HomeHeroComponent,
     HomeSolutionsComponent,
     HomeAboutUsComponent,
-    OrderComponent,
-    PaymentComponent,
-    PaymentCallbackComponent,
   ],
   imports: [
     CommonModule,
@@ -59,5 +53,7 @@ import { PaymentCallbackComponent } from './pages/payment-callback/payment-callb
     LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones, CheckCircle }),
   ],
   providers: [SubscriptionService, provideHttpClient()],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  exports: [PricingComponent],
 })
 export class LandingModule {}

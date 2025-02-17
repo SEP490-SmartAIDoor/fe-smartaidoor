@@ -1,0 +1,58 @@
+<div class="rounded-lg bg-background p-6 shadow-md">
+  <h2 class="text-center text-2xl font-bold text-primary-foreground">Thanh toán đơn hàng</h2>
+
+  <div *ngIf="order; else noOrderTemplate">
+    <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+      <!-- 🔥 Thông tin đơn hàng (BÊN TRÁI) -->
+      <div>
+        <p class="text-lg text-muted-foreground">
+          Mã đơn hàng: <strong class="text-primary">{{ order.code }}</strong>
+        </p>
+        <p class="text-lg text-muted-foreground">
+          Tổng tiền: <strong class="text-primary">{{ order.totalPrice | currency : 'VND' }}</strong>
+        </p>
+      </div>
+
+      <!-- 🔥 Phương thức thanh toán (BÊN PHẢI) -->
+      <div class="border-l border-border pl-6">
+        <h3 class="mb-4 text-lg font-semibold text-foreground">Phương thức thanh toán</h3>
+
+        <div class="flex justify-center space-x-6">
+          <!-- MoMo -->
+          <button
+            (click)="selectPaymentMethod('MOMO')"
+            [class.bg-primary]="selectedMethod === 'MOMO'"
+            class="rounded-lg p-3 transition hover:bg-primary">
+            <img src="assets/icons/momo.svg" alt="MoMo" class="h-12 w-12" />
+          </button>
+
+          <!-- VnPay -->
+          <button
+            (click)="selectPaymentMethod('VNPAY')"
+            [class.bg-primary]="selectedMethod === 'VNPAY'"
+            class="rounded-lg p-3 transition hover:bg-primary">
+            <img src="assets/icons/vnpay.svg" alt="VnPay" class="h-12 w-12" />
+          </button>
+        </div>
+
+        <!-- ✅ Nút xác nhận thanh toán -->
+        <div class="mt-6 flex justify-center">
+          <button
+            *ngIf="selectedMethod"
+            (click)="confirmPayment()"
+            [disabled]="isProcessing"
+            class="rounded-lg bg-primary px-6 py-3 text-white transition hover:bg-primary/90">
+            <span *ngIf="!isProcessing">Tiến hành thanh toán</span>
+            <span *ngIf="isProcessing" class="flex items-center">
+              <i class="fas fa-spinner fa-spin"></i> Đang xử lý...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noOrderTemplate>
+    <p class="text-center text-red-500">❌ Không tìm thấy đơn hàng!</p>
+  </ng-template>
+</div>

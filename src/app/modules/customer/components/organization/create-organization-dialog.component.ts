@@ -8,13 +8,15 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
       <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
         <div class="p-6">
-          <h2 class="mb-4 text-xl font-semibold text-foreground">Create New Organization</h2>
+          <h2 class="mb-4 text-xl font-semibold text-foreground">Tạo mới tổ chức</h2>
 
           <form [formGroup]="organizationForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <div class="space-y-4">
               <!-- Organization Name -->
               <div>
-                <label for="organizationName" class="mb-1 block text-sm font-medium text-foreground">Organization Name *</label>
+                <label for="organizationName" class="mb-1 block text-sm font-medium text-foreground"
+                  >Tên tổ chức *</label
+                >
                 <input
                   id="organizationName"
                   type="text"
@@ -27,13 +29,13 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
                     organizationForm.get('organizationName')?.invalid
                   "
                   class="mt-1 text-sm text-destructive">
-                  Organization name is required
+                  Tên tổ chức là bắt buộc
                 </div>
               </div>
 
               <!-- Address -->
               <div>
-                <label for="address" class="mb-1 block text-sm font-medium text-foreground">Address *</label>
+                <label for="address" class="mb-1 block text-sm font-medium text-foreground">Địa chỉ *</label>
                 <input
                   id="address"
                   type="text"
@@ -43,7 +45,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
                 <div
                   *ngIf="organizationForm.get('address')?.touched && organizationForm.get('address')?.invalid"
                   class="mt-1 text-sm text-destructive">
-                  Address is required
+                  Địa chỉ là bắt buộc
                 </div>
               </div>
 
@@ -59,13 +61,13 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
                 <div
                   *ngIf="organizationForm.get('email')?.touched && organizationForm.get('email')?.invalid"
                   class="mt-1 text-sm text-destructive">
-                  Valid email is required
+                  Địa chỉ email là bắt buộc
                 </div>
               </div>
 
               <!-- Phone Number -->
               <div>
-                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground">Phone Number *</label>
+                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground">Số điện thoại *</label>
                 <input
                   id="phoneNumber"
                   type="tel"
@@ -73,26 +75,26 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   placeholder="Enter phone number" />
                 <div
-                  *ngIf="organizationForm.get('phoneNumber')?.touched && organizationForm.get('phoneNumber')?.invalid"
+                  *ngIf="organizationForm.get('phoneNumber')?.touched && organizationForm.get('phoneNumber')?.errors"
                   class="mt-1 text-sm text-destructive">
-                  Phone number is required
+                  <span *ngIf="organizationForm.get('phoneNumber')?.errors?.['required']">
+                    Số điện thoại là bắt buộc
+                  </span>
+                  <span *ngIf="organizationForm.get('phoneNumber')?.errors?.['pattern']">
+                    Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại bắt đầu bằng số 0 và có 10 chữ số
+                  </span>
                 </div>
               </div>
 
               <!-- Tax Code -->
               <div>
-                <label for="taxCode" class="mb-1 block text-sm font-medium text-foreground">Tax Code *</label>
+                <label for="taxCode" class="mb-1 block text-sm font-medium text-foreground">Mã thuế *</label>
                 <input
                   id="taxCode"
                   type="text"
                   formControlName="taxCode"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   placeholder="Enter tax code" />
-                <div
-                  *ngIf="organizationForm.get('taxCode')?.touched && organizationForm.get('taxCode')?.invalid"
-                  class="mt-1 text-sm text-destructive">
-                  Tax code is required
-                </div>
               </div>
             </div>
 
@@ -102,13 +104,13 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
                 type="button"
                 (click)="onCancel()"
                 class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-                Cancel
+                Hủy
               </button>
               <button
                 type="submit"
                 [disabled]="!organizationForm.valid"
                 class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
-                Create
+                Tạo mới
               </button>
             </div>
           </form>
@@ -125,8 +127,8 @@ export class CreateOrganizationDialogComponent {
       organizationName: ['', Validators.required],
       address: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', Validators.required],
-      taxCode: ['', Validators.required],
+      phoneNumber: ['', [Validators.required, Validators.pattern(/^0[0-9]{9}$/)]],
+      taxCode: [''],
     });
   }
 

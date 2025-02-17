@@ -1,5 +1,7 @@
+import { Guid } from 'guid-typescript';
+
 export interface Payment {
-  id: string;
+  id: Guid;
   amount: number;
   userId: string;
   orderId: string;
@@ -9,7 +11,7 @@ export interface Payment {
 }
 
 export interface CustomPaymentRequest {
-  orderId: string;
+  orderId: Guid;
 }
 
 export interface PaymentResponse {

@@ -1,6 +1,8 @@
+import { Guid } from 'guid-typescript';
 import { Feature } from './feature.model';
 
 export interface PricingPlan {
+  id: Guid;
   tier: string;
   price: string;
   period: string;

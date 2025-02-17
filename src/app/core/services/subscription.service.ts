@@ -6,6 +6,7 @@ import { environment } from 'src/environments/environment';
 import { Subscription } from '../models/subscription.model';
 import { BaseResponse } from '../models/base-response.model';
 import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +24,7 @@ export class SubscriptionService {
     return subscriptions
       .filter((sub) => !sub.isDeleted)
       .map((sub) => ({
+        id: sub.id as Guid,
         tier: sub.subscriptionName,
         price: this.formatPrice(sub.basePrice),
         period: this.formatPeriod(sub.durationMonths),

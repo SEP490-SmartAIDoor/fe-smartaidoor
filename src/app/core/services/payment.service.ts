@@ -25,4 +25,8 @@ export class PaymentService {
   processPaymentCallback(queryParams: string): Observable<BaseResponse<TransactionResponse>> {
     return this.http.get<BaseResponse<TransactionResponse>>(`${this.apiUrl}/callback?${queryParams}`);
   }
+
+  retryPayment(orderId: string, paymentMethod: 'VNPAY' | 'MOMO'): Observable<BaseResponse<string>> {
+    return this.http.post<BaseResponse<string>>(`${this.apiUrl}/retry/${orderId}?paymentMethod=${paymentMethod}`, {});
+  }
 }

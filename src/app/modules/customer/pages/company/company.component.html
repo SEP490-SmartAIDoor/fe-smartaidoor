@@ -1,4 +1,4 @@
-<div class="min-h-screen rounded-2xl bg-background font-poppins">
+<div class="min-h-screen rounded-2xl bg-background">
   <div class="container mx-auto p-6">
     <!-- Header with search and create button -->
     <div class="mb-8 flex flex-col gap-4">
@@ -43,22 +43,141 @@
     <!-- Loading State -->
     <div *ngIf="isLoading" class="animate-pulse py-12 text-center text-foreground">Đang tải dữ liệu lên...</div>
 
-    <!-- Table -->
     <div class="overflow-x-auto rounded-lg border border-border">
       <table class="w-full text-left text-sm">
         <thead class="bg-muted">
           <tr>
             <th class="px-4 py-3 font-medium">No.</th>
-            <th class="px-4 py-3 font-medium">Tên công ty</th>
-            <th class="px-4 py-3 font-medium">Loại công ty</th>
-            <th class="px-4 py-3 font-medium">Vị trí</th>
-            <th class="px-4 py-3 font-medium">Ngày tạo</th>
+            <th class="px-4 py-3 font-medium">
+              <button class="flex items-center gap-2" (click)="onSort('companyName')">
+                Tên công ty
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  [class.text-primary]="sortColumn === 'companyName'"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    *ngIf="getSortIcon('companyName') === 'sort'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  <path
+                    *ngIf="getSortIcon('companyName') === 'sort-up'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 11l5-5 5 5" />
+                  <path
+                    *ngIf="getSortIcon('companyName') === 'sort-down'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 13l5 5 5-5" />
+                </svg>
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button class="flex items-center gap-2" (click)="onSort('companyTypeID')">
+                Loại công ty
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  [class.text-primary]="sortColumn === 'companyTypeID'"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    *ngIf="getSortIcon('companyTypeID') === 'sort'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  <path
+                    *ngIf="getSortIcon('companyTypeID') === 'sort-up'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 11l5-5 5 5" />
+                  <path
+                    *ngIf="getSortIcon('companyTypeID') === 'sort-down'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 13l5 5 5-5" />
+                </svg>
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button class="flex items-center gap-2" (click)="onSort('location.city')">
+                Vị trí
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  [class.text-primary]="sortColumn === 'location.city'"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    *ngIf="getSortIcon('location.city') === 'sort'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  <path
+                    *ngIf="getSortIcon('location.city') === 'sort-up'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 11l5-5 5 5" />
+                  <path
+                    *ngIf="getSortIcon('location.city') === 'sort-down'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 13l5 5 5-5" />
+                </svg>
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button class="flex items-center gap-2" (click)="onSort('createdDate')">
+                Ngày tạo
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  [class.text-primary]="sortColumn === 'createdDate'"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    *ngIf="getSortIcon('createdDate') === 'sort'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  <path
+                    *ngIf="getSortIcon('createdDate') === 'sort-up'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 11l5-5 5 5" />
+                  <path
+                    *ngIf="getSortIcon('createdDate') === 'sort-down'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 13l5 5 5-5" />
+                </svg>
+              </button>
+            </th>
             <th class="px-4 py-3 font-medium">Hành động</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
           <tr *ngFor="let company of filteredCompanies; let i = index" class="bg-card hover:bg-muted/50">
-            <td class="px-4 py-3">{{ i + 1 }}</td>
+            <td class="px-4 py-3">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
             <td class="px-4 py-3">{{ company.companyName }}</td>
             <td class="px-4 py-3">{{ getCompanyTypeName(company.companyTypeID) }}</td>
             <td class="px-4 py-3">{{ formatLocation(company.location) }}</td>
@@ -137,6 +256,38 @@
       </table>
     </div>
 
+    <!-- Pagination Controls -->
+    <div class="mt-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-sm text-muted-foreground">Hiển thị</span>
+        <select
+          class="rounded-md border border-border bg-background px-2 py-1"
+          [(ngModel)]="pageSize"
+          (ngModelChange)="onPageSizeChange($event)">
+          <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+        </select>
+        <span class="text-sm text-muted-foreground">dòng mỗi trang</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          class="rounded-lg border border-border px-3 py-1 text-sm disabled:opacity-50"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(currentPage - 1)">
+          Trước
+        </button>
+        <span class="text-sm"> Trang {{ currentPage }} / {{ getTotalPages() }} </span>
+        <button
+          class="rounded-lg border border-border px-3 py-1 text-sm disabled:opacity-50"
+          [disabled]="currentPage >= getTotalPages()"
+          (click)="onPageChange(currentPage + 1)">
+          Sau
+        </button>
+      </div>
+
+      <div class="text-sm text-muted-foreground">Tổng số: {{ totalItems }} công ty</div>
+    </div>
+
     <!-- Empty State -->
     <div *ngIf="!isLoading && companies.length === 0" class="py-12 text-center text-muted-foreground">
       <p>Không tìm thấy công ty nào</p>
@@ -159,8 +310,16 @@
   (dialogClosed)="handleDeleteDialogClosed($event)">
 </app-confirmation-dialog>
 
-<app-create-company-dialog 
+<app-create-company-dialog
   *ngIf="showCreateDialog"
   [organizationId]="organizationId!"
   (dialogClosed)="handleCreateDialogClosed($event)">
 </app-create-company-dialog>
+
+<app-company-details-dialog
+  *ngIf="showDetailsDialog"
+  [company]="selectedCompany!"
+  [organizationName]="organizationName"
+  [companyTypeName]="getCompanyTypeName(selectedCompany!.companyTypeID)"
+  (dialogClosed)="handleDetailsDialogClosed()">
+</app-company-details-dialog>

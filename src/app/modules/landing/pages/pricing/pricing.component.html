@@ -1,12 +1,13 @@
 <!-- Pricing -->
 <div class="animate-fade-in-up pt-16">
   <!-- Loading state -->
-  <div *ngIf="isLoading" class="text-center py-8">
-    <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-rose-500 border-r-transparent"></div>
+  <div *ngIf="isLoading" class="py-8 text-center">
+    <div
+      class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-rose-500 border-r-transparent"></div>
   </div>
 
   <!-- Error state -->
-  <div *ngIf="error" class="text-center text-rose-500 py-4">
+  <div *ngIf="error" class="py-4 text-center text-rose-500">
     {{ error }}
   </div>
 
@@ -44,8 +45,7 @@
               76.1% 97.7%,
               74.1% 44.1%
             );
-          ">
-        </div>
+          "></div>
       </div>
 
       <!-- Dynamic grid container based on number of plans -->
@@ -67,7 +67,8 @@
                 {{ plan.price }}
               </span>
               <span [class]="'text-base ' + (plan.isPopular ? 'text-gray-400' : 'text-gray-500')"
-                >/{{ plan.period }}</span>
+                >/{{ plan.period }}</span
+              >
             </p>
             <p [class]="'mt-6 text-base/7 ' + (plan.isPopular ? 'text-gray-300' : 'text-gray-600')">
               {{ plan.description }}
@@ -89,8 +90,11 @@
                 <span [class]="plan.isPopular ? 'text-gray-300' : 'text-gray-600'">{{ feature.text }}</span>
               </li>
             </ul>
-              <a
-              [href]="'#'"
+            <a
+              role="button"
+              tabindex="0"
+              (click)="navigateToOrderStepper(plan)"
+              (keydown)="handleKeydown($event, plan)"
               [attr.aria-describedby]="'tier-' + plan.tier.toLowerCase()"
               [class]="
                 'mt-8 block rounded-md px-3.5 py-2.5 text-center text-sm font-semibold sm:mt-10 ' +
@@ -107,38 +111,40 @@
 
     <!-- Comparison Table -->
     <div class="animate-fade-in-up p-4">
-      <div class="mx-auto" [class.max-w-lg]="plans.length === 1" [class.max-w-3xl]="plans.length === 2" [class.max-w-4xl]="plans.length >= 3">
+      <div
+        class="mx-auto"
+        [class.max-w-lg]="plans.length === 1"
+        [class.max-w-3xl]="plans.length === 2"
+        [class.max-w-4xl]="plans.length >= 3">
         <div class="text-center">
           <h2 class="text-xl font-semibold text-rose-500">Plan Comparison</h2>
         </div>
-        
-        <table class="mt-4 w-full rounded-lg overflow-hidden bg-transparent">
+
+        <table class="mt-4 w-full overflow-hidden rounded-lg bg-transparent">
           <thead>
             <tr>
-              <th 
+              <th
                 *ngFor="let column of columns"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider bg-transparent">
-                {{column}}
+                class="bg-transparent px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-300">
+                {{ column }}
               </th>
             </tr>
           </thead>
           <tbody>
-            <tr 
-              *ngFor="let item of tableData"
-              class="border-t border-gray-700 hover:bg-white/5 transition-colors">
+            <tr *ngFor="let item of tableData" class="border-t border-gray-700 transition-colors hover:bg-white/5">
               <td class="px-6 py-4 text-gray-300">
-                {{item.tier}}
+                {{ item.tier }}
               </td>
               <td class="px-6 py-4 text-gray-300">
-                {{item.price}}
+                {{ item.price }}
               </td>
               <td class="px-6 py-4 text-gray-300">
-                {{item.period}}
+                {{ item.period }}
               </td>
               <td class="px-6 py-4">
-                <ul class="list-disc pl-5 space-y-1">
+                <ul class="list-disc space-y-1 pl-5">
                   <li *ngFor="let feature of item.features" class="text-sm text-gray-300">
-                    {{feature}}
+                    {{ feature }}
                   </li>
                 </ul>
               </td>
@@ -150,7 +156,7 @@
   </ng-container>
 
   <!-- No data state -->
-  <div *ngIf="!isLoading && !error && plans.length === 0" class="text-center text-gray-400 py-8">
+  <div *ngIf="!isLoading && !error && plans.length === 0" class="py-8 text-center text-gray-400">
     No subscription plans available.
   </div>
 </div>
