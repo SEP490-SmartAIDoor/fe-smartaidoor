@@ -4,6 +4,7 @@ import { AuthGuard } from '../../core/guards/auth.guard';
 import { ManagerDashboardComponent } from './manager.component';
 import { ManagerLayoutComponent } from './manager-layout.component';
 import { UserManagerComponent } from './pages/user-manager/user-manager.component';
+import { OrderManagerComponent } from './pages/order-manager/order-manager.component';
 
 const routes: Routes = [
   {
@@ -14,7 +15,8 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: ManagerDashboardComponent },
-      { path: 'user-manager', component: UserManagerComponent}
+      { path: 'user-manager', component: UserManagerComponent},
+      { path: 'order-manager', component: OrderManagerComponent},
     ]
   }
 ];
@@ -23,7 +25,9 @@ const routes: Routes = [
   imports: [
     RouterModule.forChild(routes),
     ManagerLayoutComponent,
-    UserManagerComponent,]
+    UserManagerComponent,
+    OrderManagerComponent
+  ]
   ,
   exports: [RouterModule]
 })
