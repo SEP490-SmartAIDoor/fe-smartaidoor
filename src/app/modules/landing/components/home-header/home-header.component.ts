@@ -56,10 +56,10 @@ export class HomeHeaderComponent {
   lastScrollPosition = 0;
 
   navigationItems = [
-    { label: 'Trang chủ', path: '/home', active: false },
-    { label: 'Sản phẩm', path: '/product', active: false },
-    { label: 'Phần mềm', path: '/software', active: false },
-    { label: 'Bảng giá', path: '/pricing', active: false },
+    { label: 'Trang chủ', path: '/landing/home', active: false },
+    { label: 'Sản phẩm', path: '/landing/products', active: false },
+    { label: 'Phần mềm', path: '/landing/software', active: false },
+    { label: 'Bảng giá', path: '/landing/pricing', active: false },
   ];
 
   get userRole(): string | null {

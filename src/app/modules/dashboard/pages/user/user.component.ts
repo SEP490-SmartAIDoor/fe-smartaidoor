@@ -1,23 +1,24 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
-import * as _ from 'lodash';
 import { toast } from 'ngx-sonner';
 import { UserDetailResponse, UserResponse } from 'src/app/modules/uikit/pages/table/model/responses/user-response';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { UserService } from 'src/app/core/services/user.service';
-import { CommonModule, NgClass, NgIf } from '@angular/common';
+import { CommonModule, DatePipe, NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
+import { SortConfig } from '../../models/requests/device-paged-requests.model';
 
 @Component({
   selector: 'app-user',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
+  providers: [DatePipe],
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.scss'],
 })
-export class UserComponent implements OnInit, OnDestroy {
+export class UserComponent implements OnInit {
   users: UserResponse[] = [];
   selectedTab: 'orders' | 'subscriptions' = 'orders';
   loading: boolean = false;
@@ -29,7 +30,6 @@ export class UserComponent implements OnInit, OnDestroy {
   totalPages: number = 0;
   sortBy: string = 'PersonName';
   sortDirection: string = 'asc';
-  debouncedSearch: any;
   showEditModal: boolean = false;
   showDetailsModal: boolean = false;
   selectedUser: UserDetailResponse | null = null;
@@ -40,17 +40,17 @@ export class UserComponent implements OnInit, OnDestroy {
     email: '',
     gender: ''
   };
+  showDeleteModal: boolean = false;
+  userToDelete: UserResponse | null = null;
+  today: Date = new Date();
+  sortConfig: SortConfig = { column: '', direction: 'asc' };
 
-  constructor(private userService: UserService, private fb: FormBuilder) {
-    this.debouncedSearch = _.debounce(() => {
-      this.pageIndex = 1;
-      this.loadPagedUsers();
-    }, 500);
+  constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe) {
     this.userForm = this.fb.group({
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       dateOfBirth: [null],
-      gender: [''],
+      gender: ['Nam'],
       phoneNumber: [''],
       address: [''],
     });
@@ -58,12 +58,6 @@ export class UserComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadPagedUsers();
-  }
-
-  ngOnDestroy(): void {
-    if (this.debouncedSearch) {
-      this.debouncedSearch.cancel();
-    }
   }
 
   toggleFilters(): void {
@@ -137,7 +131,7 @@ export class UserComponent implements OnInit, OnDestroy {
   onSearch(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm = value;
-    this.debouncedSearch();
+    this.loadPagedUsers();
   }
 
   onPageChange(event: Event): void {
@@ -154,19 +148,31 @@ export class UserComponent implements OnInit, OnDestroy {
   }
 
   onSort(column: string): void {
-    if (this.sortBy === column) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    if (this.sortConfig.column === column) {
+      this.sortConfig.direction = this.sortConfig.direction === 'asc' ? 'desc' : 'asc';
     } else {
-      this.sortBy = column;
-      this.sortDirection = 'asc';
+      this.sortConfig.column = column;
+      this.sortConfig.direction = 'asc';
     }
+    this.sortBy = this.sortConfig.column;
+    this.sortDirection = this.sortConfig.direction;
     this.loadPagedUsers();
   }
 
   openEditModal(user: UserDetailResponse): void {
-    this.selectedUser = user;
-    this.userForm.patchValue(user);
-    this.showEditModal = true;
+  this.selectedUser = user;
+  const normalizedDate = user.dateOfBirth
+    ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
+    : null;
+  this.userForm.patchValue({
+    personName: user.personName,
+    email: user.email,
+    dateOfBirth: normalizedDate,
+    gender: user.gender || 'Nam',
+    phoneNumber: user.phoneNumber,
+    address: user.address,
+  });
+  this.showEditModal = true;
   }
 
   viewDetails(userId: string): void {
@@ -194,8 +200,7 @@ export class UserComponent implements OnInit, OnDestroy {
   }
 
   onSubmitEdit(): void {
-    if (this.userForm.invalid || !this.selectedUser) return;
-
+    if (!this.selectedUser) return;
     this.loading = true;
     this.userService
       .updateUser(this.selectedUser.id, this.userForm.value)
@@ -206,31 +211,46 @@ export class UserComponent implements OnInit, OnDestroy {
             toast.success('Cập nhật người dùng thành công');
             this.closeModals();
             this.loadPagedUsers();
+          }else {
+            toast.error(response.message);
           }
         },
         error: (error) => {
           console.error('Error updating user:', error);
-          toast.error('Đã xảy ra lỗi khi cập nhật người dùng');
+          toast.error(error.message);
         },
       });
   }
 
-  deleteUser(id: string): void {
-    if (confirm('Bạn có chắc chắn muốn xóa người dùng này không?')) {
-      this.userService.deleteUser(id).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Xóa người dùng thành công');
-            this.loadPagedUsers();
-          }
-        },
-        error: (error) => {
-          console.error('Error deleting user:', error);
-          toast.error('Đã xảy ra lỗi khi xóa người dùng');
-        },
-      });
-    }
+  deleteUser(user: UserResponse): void {
+    this.userToDelete = user;
+    this.showDeleteModal = true;
   }
+
+  confirmDeleteUser(): void {
+    if (!this.userToDelete) return;
+    this.userService.deleteUser(this.userToDelete.id).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Xóa người dùng thành công');
+          this.loadPagedUsers();
+        } else {
+          toast.error(response.message);
+        }
+      },
+      error: (error) => {
+        console.error('Error deleting user:', error);
+        toast.error('Đã xảy ra lỗi khi xóa người dùng');
+      },
+    });
+    this.closeDeleteModal();
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal = false;
+    this.userToDelete = null;
+  }
+
   fetchUserDetails(userId: string): void {
     this.userService.getUserById(userId).subscribe((response) => {
       if (response.success) {
@@ -239,5 +259,68 @@ export class UserComponent implements OnInit, OnDestroy {
         toast.error('Không thể tải thông tin người dùng');
       }
     });
+  }
+
+  getOrderStatusClass(status: string): string {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-yellow-50 text-yellow-600 whitespace-nowrap';
+      case 'completed':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap';
+      case 'cancelled':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-50 text-red-600 whitespace-nowrap';
+      default:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
+    }
+  }
+
+  getOrderStatusText(status: string): string {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'Chờ xử lý';
+      case 'processing':
+        return 'Đang xử lý';
+      case 'completed':
+        return 'Hoàn thành';
+      case 'cancelled':
+        return 'Đã hủy';
+      default:
+        return status;
+    }
+  }
+
+  getOrderTypeClass(type: string): string {
+    switch (type.toLowerCase()) {
+      case 'NEW':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
+      case 'UPGRADE':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600 whitespace-nowrap';
+      case 'DEVICE':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-600 whitespace-nowrap';
+      default:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
+    }
+  }
+
+  getOrderTypeText(type: string): string {
+    switch (type.toLowerCase()) {
+      case 'new':
+        return 'New';
+      case 'upgrade':
+        return 'Upgrade';
+      case 'device':
+        return 'Device';
+      default:
+        return type;
+    }
+  }
+
+  getSortIcon(column: string): string {
+    if (this.sortConfig.column !== column) {
+      return 'assets/icons/heroicons/outline/bars-arrow-up.svg';
+    }
+    return this.sortConfig.direction === 'asc'
+      ? 'assets/icons/heroicons/outline/arrow-up.svg'
+      : 'assets/icons/heroicons/outline/arrow-down.svg';
   }
 }
