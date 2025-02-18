@@ -18,55 +18,55 @@
       <div class="grid grid-cols-2 gap-4">
         <div>
           <p class="text-sm text-muted-foreground">Tên tổ chức</p>
-          <p class="font-medium">{{ organization.organizationName }}</p>
+          <p class="font-medium text-foreground">{{ organization.organizationName }}</p>
         </div>
       </div>
 
       <div>
         <p class="text-sm text-muted-foreground">Địa chỉ</p>
-        <p class="font-medium">{{ organization.address }}</p>
+        <p class="font-medium text-foreground">{{ organization.address }}</p>
       </div>
 
       <div class="grid grid-cols-2 gap-4">
         <div>
           <p class="text-sm text-muted-foreground">Email</p>
-          <p class="font-medium">{{ organization.email }}</p>
+          <p class="font-medium text-foreground">{{ organization.email }}</p>
         </div>
         <div>
           <p class="text-sm text-muted-foreground">Số điện thoại</p>
-          <p class="font-medium">{{ organization.phoneNumber }}</p>
+          <p class="font-medium text-foreground">{{ organization.phoneNumber }}</p>
         </div>
       </div>
 
       <div>
         <p class="text-sm text-muted-foreground">Mã số thuế</p>
-        <p class="font-medium">{{ organization.taxCode || 'Không có' }}</p>
+        <p class="font-medium text-foreground">{{ organization.taxCode || 'Không có' }}</p>
       </div>
 
       <div>
         <p class="text-sm text-muted-foreground">Trạng thái</p>
-        <p class="font-medium">{{ organization.status || 'Đang hoạt động' }}</p>
+        <p class="font-medium text-foreground">{{ organization.status || 'Đang hoạt động' }}</p>
       </div>
 
       <div class="grid grid-cols-2 gap-4">
         <div>
           <p class="text-sm text-muted-foreground">Ngày tạo</p>
-          <p class="font-medium">{{ organization.createdDate | date : 'dd/MM/yyyy HH:mm' }}</p>
+          <p class="font-medium text-foreground">{{ organization.createdDate | date : 'dd/MM/yyyy HH:mm' }}</p>
         </div>
         <div>
           <p class="text-sm text-muted-foreground">Người tạo</p>
-          <p class="font-medium">{{ organization.createdBy || 'Không có thông tin' }}</p>
+          <p class="font-medium text-foreground">{{ organization.createdBy || 'Không có thông tin' }}</p>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-4">
         <div>
           <p class="text-sm text-muted-foreground">Ngày cập nhật cuối</p>
-          <p class="font-medium">{{ organization.lastUpdatedDate | date : 'dd/MM/yyyy HH:mm' }}</p>
+          <p class="font-medium text-foreground">{{ organization.lastUpdatedDate | date : 'dd/MM/yyyy HH:mm' }}</p>
         </div>
         <div>
           <p class="text-sm text-muted-foreground">Người cập nhật cuối</p>
-          <p class="font-medium">{{ organization.lastUpdatedBy || 'Không có thông tin' }}</p>
+          <p class="font-medium text-foreground">{{ organization.lastUpdatedBy || 'Không có thông tin' }}</p>
         </div>
       </div>
     </div>
