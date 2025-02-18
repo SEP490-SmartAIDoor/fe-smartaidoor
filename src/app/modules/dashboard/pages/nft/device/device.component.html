@@ -1,3 +1,4 @@
+<div class="min-h-screen rounded-lg bg-white/100 p-6 text-gray-800 dark:bg-black dark:text-gray-100">
 <div class="space-y-6 p-6">
   <!-- Header Section -->
   <div class="mb-6 flex items-center justify-between">
@@ -5,7 +6,7 @@
     <h1 class="text-3xl font-bold text-foreground dark:text-white">QUẢN LÝ THIẾT BỊ</h1>
 
     <!-- Metrics Container -->
-    <div class="flex rounded-lg bg-white p-4 shadow-sm dark:bg-gray-800">
+    <div class="flex rounded-lg bg-white p-4 shadow-sm dark:bg-black">
       <!-- Active Device Card -->
       <div class="border-r border-gray-100 px-6">
         <div class="mb-1 flex items-center gap-2">
@@ -49,12 +50,12 @@
           [(ngModel)]="searchTerm"
           (input)="onSearch($event)"
           placeholder="Tìm kiếm thiết bị..."
-          class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-gray-800" />
+          class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-black" />
       </div>
       <button
         (click)="loadPagedDevices()"
         [disabled]="isRefreshing"
-        class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:ring-gray-600">
+        class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50 dark:bg-black dark:text-white dark:ring-gray-600">
         <ng-container *ngIf="!isRefreshing">
           <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg" [svgClass]="'h-5 w-5 text-gray-500'">
           </svg-icon>
@@ -92,7 +93,7 @@
     <!-- Filters Panel -->
     <div
       *ngIf="showFilters"
-      class="mb-4 rounded-lg border bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
+      class="mb-4 rounded-lg border bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
       <div class="grid grid-cols-3 gap-4">
         <!-- Price Filter -->
         <div class="space-y-2">
@@ -103,14 +104,14 @@
               type="number"
               [(ngModel)]="filterConfig.price.min"
               placeholder="Từ"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300" />
+              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
             <span class="dark:text-gray-400">-</span>
             <input
               id="priceMax"
               type="number"
               [(ngModel)]="filterConfig.price.max"
               placeholder="Đến"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300" />
+              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
           </div>
         </div>
 
@@ -120,7 +121,7 @@
           <select
             id="statusFilter"
             [(ngModel)]="filterConfig.status"
-            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
+            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
             <option value="">Tất cả</option>
             <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
             <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
@@ -137,14 +138,14 @@
               type="number"
               [(ngModel)]="filterConfig.quantity.min"
               placeholder="Từ"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300" />
+              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
             <span class="dark:text-gray-400">-</span>
             <input
               id="quantityMax"
               type="number"
               [(ngModel)]="filterConfig.quantity.max"
               placeholder="Đến"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300" />
+              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
           </div>
         </div>
       </div>
@@ -343,7 +344,7 @@
 
   <!-- Pagination Section -->
   <div
-    class="flex justify-end rounded-lg border border-gray-100 bg-card px-6 py-3 dark:border-gray-700 dark:bg-gray-800">
+    class="flex justify-end rounded-lg  bg-card px-6 py-3 dark:bg-black">
     <div class="flex items-center space-x-2">
       <span class="text-sm font-medium text-foreground dark:text-gray-300">Hiển thị</span>
       <select
@@ -378,7 +379,7 @@
     <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
     <!-- Modal Container -->
     <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-2xl rounded-lg bg-white shadow-xl dark:bg-gray-800">
+      <div class="relative w-full max-w-2xl rounded-lg bg-white shadow-xl dark:bg-black dark:border dark:border-white/20">
         <div class="p-6">
           <!-- Modal header -->
           <div class="mb-6 flex items-center justify-between">
@@ -406,7 +407,7 @@
                   type="text"
                   id="deviceName"
                   formControlName="deviceName"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
                   placeholder="Nhập tên thiết bị" />
               </div>
 
@@ -419,7 +420,7 @@
                   type="text"
                   id="serialNumber"
                   formControlName="serialNumber"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
                   placeholder="Nhập số sê-ri" />
               </div>
 
@@ -432,7 +433,7 @@
                   type="text"
                   id="manufacturer"
                   formControlName="manufacturer"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
                   placeholder="Nhập tên nhà sản xuất" />
               </div>
 
@@ -443,7 +444,7 @@
                   type="text"
                   id="model"
                   formControlName="model"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
                   placeholder="Nhập model thiết bị" />
               </div>
 
@@ -454,7 +455,7 @@
                   type="number"
                   id="price"
                   formControlName="price"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
                   placeholder="Nhập giá thiết bị" />
               </div>
 
@@ -465,7 +466,7 @@
                   type="number"
                   id="quantity"
                   formControlName="quantity"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
                   placeholder="Nhập số lượng thiết bị" />
               </div>
 
@@ -478,7 +479,7 @@
                   type="date"
                   id="manufactureDate"
                   formControlName="manufactureDate"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200" />
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200" />
               </div>
 
               <!-- Last Maintenance Date -->
@@ -490,7 +491,7 @@
                   type="date"
                   id="lastMaintenanceDate"
                   formControlName="lastMaintenanceDate"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200" />
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200" />
               </div>
 
               <!-- Status -->
@@ -499,7 +500,7 @@
                 <select
                   id="status"
                   formControlName="status"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200">
                   <option [ngValue]="null">Chọn trạng thái</option>
                   <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
                   <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
@@ -535,7 +536,7 @@
     <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
     <!-- Modal Container -->
     <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-2xl rounded-lg bg-white shadow-xl dark:bg-gray-800">
+      <div class="relative w-full max-w-2xl rounded-lg bg-white shadow-xl dark:bg-black">
         <div class="p-6">
           <!-- Header -->
           <div class="mb-8 flex items-center justify-between">
@@ -633,7 +634,7 @@
     <!-- Modal Container -->
     <div class="flex min-h-full items-center justify-center p-4">
       <div
-        class="relative mx-4 flex max-h-[80vh] w-full max-w-4xl flex-col rounded-lg bg-white shadow-xl dark:bg-gray-800">
+        class="relative mx-4 flex max-h-[80vh] w-full max-w-4xl flex-col rounded-lg bg-white shadow-xl dark:bg-black">
         <div class="flex flex-1 flex-col p-6">
           <!-- Header -->
           <div class="mb-6 flex flex-shrink-0 items-center justify-between">
@@ -700,7 +701,7 @@
     <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
     <!-- Modal Container -->
     <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-2xl rounded-lg bg-white shadow-xl dark:bg-gray-800">
+      <div class="relative w-full max-w-2xl rounded-lg bg-white shadow-xl dark:bg-black">
         <div class="p-6">
           <div class="mb-6 flex items-center justify-between">
             <div>
@@ -722,7 +723,7 @@
                 <select
                   id="gateID"
                   formControlName="gateID"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200">
                   <option [ngValue]="null">Chọn cổng</option>
                   <option *ngFor="let gate of availableGates" [value]="gate.gateID">
                     {{ gate.displayName }}
@@ -736,7 +737,7 @@
                   id="quantity"
                   type="number"
                   formControlName="quantity"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
                   [max]="selectedDevice.totalQuantity - selectedDevice.totalAssigned" />
               </div>
 
@@ -748,7 +749,7 @@
                   id="installDate"
                   type="date"
                   formControlName="installDate"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200" />
+                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200" />
               </div>
             </div>
 
@@ -756,7 +757,7 @@
               <button
                 type="button"
                 (click)="closeModals()"
-                class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
+                class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-black dark:text-white dark:hover:bg-gray-600">
                 Hủy
               </button>
               <button
@@ -778,7 +779,7 @@
     <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
     <!-- Modal Container -->
     <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-md rounded-lg bg-white shadow-xl dark:bg-gray-800">
+      <div class="relative w-full max-w-md rounded-lg bg-white shadow-xl dark:bg-black">
         <div class="p-6">
           <div class="mb-6 flex items-start justify-between">
             <p class="flex-1 text-muted-foreground dark:text-gray-400">
@@ -815,4 +816,5 @@
       </div>
     </div>
   </div>
+</div>
 </div>

@@ -1,19 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, LOCALE_ID, OnInit } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 import { toast } from 'ngx-sonner';
 import { OrderService } from 'src/app/core/services/order.service';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
-import { OrderResponse } from 'src/app/modules/uikit/pages/table/model/responses/order-response';
-import { CommonModule, DatePipe, NgClass, NgIf } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSvgIconModule, SvgHttpLoader, SvgIconRegistryService, SvgLoader } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
+import { OrderResponse } from 'src/app/modules/uikit/pages/table/model/responses/order-response';
 
 @Component({
   selector: 'app-order-manager',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
-  providers: [SvgIconRegistryService, { provide: SvgLoader, useClass: SvgHttpLoader }, DatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, ButtonComponent],
+  providers: [
+    SvgIconRegistryService,
+    { provide: SvgLoader, useClass: SvgHttpLoader },
+    { provide: LOCALE_ID, useValue: 'vi-VN' },
+    DatePipe
+  ],
   templateUrl: './order-manager.component.html',
   styleUrls: ['./order-manager.component.scss']
 })
@@ -29,8 +34,8 @@ export class OrderManagerComponent implements OnInit {
   loading = false;
   isRefreshing = false;
   selectedOrder: OrderResponse | null = null;
-
-  // Các biến filter bổ sung (nếu cần)
+  showDetailsModal = false;
+  selectedTab: 'orderInfo' | 'subscription' | 'payment' = 'orderInfo';
   showFilters = false;
   filterConfig = {
     code: '',
@@ -44,7 +49,6 @@ export class OrderManagerComponent implements OnInit {
   }
 
   loadOrders(): void {
-    // Hiển thị trạng thái loading
     if (this.orders.length > 0) {
       this.isRefreshing = true;
     } else {
@@ -62,7 +66,6 @@ export class OrderManagerComponent implements OnInit {
       .subscribe({
         next: (response: BaseListResponse<OrderResponse>) => {
           if (response.success) {
-            // Nếu cần lọc thêm theo các trường filter bên client:
             let processedData = [...response.data];
             if (this.filterConfig.code) {
               processedData = processedData.filter(order =>
@@ -77,7 +80,6 @@ export class OrderManagerComponent implements OnInit {
             this.orders = processedData;
             this.totalCount = response.totalCount;
             this.totalPages = response.totalPages;
-            toast.success('Đã tải đơn hàng thành công');
           } else {
             toast.error(response.message || 'Không thể tải đơn hàng');
           }
@@ -131,11 +133,16 @@ export class OrderManagerComponent implements OnInit {
   }
 
   viewDetails(order: OrderResponse): void {
-    // Nếu cần tải thêm chi tiết thì gọi API getOrderDetails, ở đây chỉ gán order vào selectedOrder
     this.selectedOrder = order;
+    this.selectedTab = 'orderInfo';
+    this.showDetailsModal = true;
   }
 
-  // Các hàm hỗ trợ hiển thị style và text cho trạng thái, loại đơn
+  closeDetailsModal(): void {
+    this.showDetailsModal = false;
+    this.selectedOrder = null;
+  }
+
   getOrderStatusClass(status: string): string {
     switch (status.toLowerCase()) {
       case 'pending':

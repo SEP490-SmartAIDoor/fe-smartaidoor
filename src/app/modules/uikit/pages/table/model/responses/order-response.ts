@@ -1,3 +1,4 @@
+import { PaymentsResponse } from './payment-response';
 import { SubscriptionResponse } from './subscription-response';
 
 export interface OrderResponse {
@@ -11,6 +12,7 @@ export interface OrderResponse {
     orderStatus: string;
     addonQuantity: number;
     code: string;
+    companyName: string;
     subscription: SubscriptionResponse;
-    order: OrderResponse;
+    payment: PaymentsResponse;
   }

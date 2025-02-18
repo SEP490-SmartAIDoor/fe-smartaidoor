@@ -1,4 +1,4 @@
-export interface PaymentResponse {
+export interface PaymentsResponse {
     id: string;
     amount: number;
     userId: string;
