@@ -26,7 +26,7 @@ export class PricingComponent implements OnInit {
 
   isLoading = false;
   error: string | null = null;
-
+  selectedPackage: string | null = null;
   constructor(
     private subscriptionService: SubscriptionService,
     private cdr: ChangeDetectorRef,
@@ -52,13 +52,16 @@ export class PricingComponent implements OnInit {
       )
       .subscribe({
         next: (subscriptions) => {
-          this.plans = this.subscriptionService.mapToPricingPlans(subscriptions);
-          this.tableData = this.subscriptionService.mapToPricingTableData(subscriptions);
+          // 🔥 Chỉ lấy các gói cha (SubscriptionType === null)
+          const parentSubscriptions = subscriptions.filter((sub) => sub.subscriptionType === null);
+
+          this.plans = this.subscriptionService.mapToPricingPlans(parentSubscriptions);
+          this.tableData = this.subscriptionService.mapToPricingTableData(parentSubscriptions);
           this.cdr.markForCheck();
         },
         error: (error) => {
-          console.error('Error loading subscriptions:', error);
-          this.error = 'Failed to load subscription plans. Please try again later.';
+          console.error('Lỗi tải danh sách gói đăng ký:', error);
+          this.error = 'Không thể tải danh sách gói đăng ký. Vui lòng thử lại sau.';
           this.plans = [];
           this.tableData = [];
           this.cdr.markForCheck();
@@ -83,10 +86,8 @@ export class PricingComponent implements OnInit {
     return `${baseClasses} max-w-lg grid-cols-1 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3`;
   }
   navigateToOrderStepper(plan: PricingPlan): void {
-    console.log('🔹 Selected PricingPlan:', plan);
-
-    // ✅ Chuyển hướng đến `/order-stepper/select-subscription` và truyền Subscription ID
-    this.router.navigate(['/order-stepper'], {
+    this.selectedPackage = plan.tier; // Cập nhật gói khi nhấn "Get Started Today"
+    this.router.navigate(['/landing/order-stepper'], {
       queryParams: { subscriptionId: plan.id },
     });
   }

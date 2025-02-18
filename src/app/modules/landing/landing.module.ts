@@ -7,7 +7,6 @@ import { TuiButton, TuiIcon, TuiLink } from '@taiga-ui/core';
 import { LandingRoutingModule } from './landing-routing.module';
 import { HomeFooterComponent } from './components/home-footer/home-footer.component';
 import { HomeHeaderComponent } from './components/home-header/home-header.component';
-import { PricingComponent } from './pages/pricing/pricing.component';
 import { TypewriterDirective } from './directive/typewriter.directive';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
@@ -31,7 +30,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     LandingComponent,
     HomeFooterComponent,
     HomeHeaderComponent,
-    PricingComponent,
     TypewriterDirective,
     HomeHeroComponent,
     HomeSolutionsComponent,
@@ -54,6 +52,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
   ],
   providers: [SubscriptionService, provideHttpClient()],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  exports: [PricingComponent],
+  exports: [],
 })
 export class LandingModule {}

@@ -1,74 +1,97 @@
-<div class="container relative mx-auto bg-background p-6 text-primary-foreground">
-  <!-- Stepper UI -->
-  <ol class="flex w-full items-center text-sm font-medium sm:text-base">
-    <li
-      *ngFor="let step of steps; let i = index"
-      class="relative flex w-full after:absolute after:left-4 after:top-3 after:inline-block after:h-0.5 after:w-full lg:after:top-5"
-      [class.text-primary]="currentStep >= step.id"
-      [class.after:bg-primary]="currentStep > step.id"
-      [class.after:bg-muted-foreground]="currentStep <= step.id">
-      <div class="z-10 block whitespace-nowrap">
-        <span
-          class="mx-auto mb-3 flex h-6 w-6 items-center justify-center rounded-full lg:h-10 lg:w-10"
-          [class.bg-primary]="currentStep >= step.id"
-          [class.text-white]="currentStep >= step.id"
-          [class.border-2]="currentStep < step.id"
-          [class.border-primary]="currentStep < step.id"
-          [class.bg-background]="currentStep < step.id">
-          {{ step.id }}
-        </span>
-        {{ step.label }}
+<div class="container relative mx-auto max-w-4xl rounded-2xl bg-background p-8 shadow-xl">
+  <!-- Stepper Navigation -->
+  <div class="relative mb-8 w-full">
+    <!-- Dynamic Progress Line -->
+    <div class="absolute left-0 right-0 top-[22px] h-1 bg-muted">
+      <div class="h-full bg-primary transition-all duration-300" [style.width.%]="calculateProgressLineWidth()"></div>
+    </div>
+
+    <ol class="relative flex w-full items-center justify-between">
+      <ng-container *ngFor="let step of steps; let i = index">
+        <li class="relative z-10 flex flex-1 flex-col items-center">
+          <!-- Step Circle Container -->
+          <div class="relative flex w-full justify-center">
+            <div
+              class="relative flex h-12 w-12 items-center justify-center rounded-full border-2 text-lg font-semibold shadow-md transition-all duration-300"
+              [class.bg-primary]="currentStep >= step.id"
+              [class.text-primary-foreground]="currentStep >= step.id"
+              [class.border-primary]="currentStep < step.id"
+              [class.bg-muted]="currentStep < step.id"
+              [class.border-muted-foreground]="currentStep < step.id">
+              {{ step.id }}
+
+              <!-- Progress Indicator -->
+              <div
+                *ngIf="currentStep > step.id"
+                class="absolute inset-0 animate-ping rounded-full border-4 border-primary"></div>
+            </div>
+          </div>
+
+          <!-- Step Label -->
+          <span
+            class="mt-2 text-xs transition-colors duration-300 sm:text-sm"
+            [class.text-primary]="currentStep >= step.id"
+            [class.text-muted-foreground]="currentStep < step.id">
+            {{ step.label }}
+          </span>
+        </li>
+      </ng-container>
+    </ol>
+  </div>
+
+  <!-- Step Content -->
+  <div class="mt-6">
+    <!-- Step 1: Select Subscription -->
+    <div *ngIf="currentStep === 1" class="animate-fade-in">
+      <app-select-subscription (subscriptionSelected)="onSubscriptionSelected($event)"></app-select-subscription>
+    </div>
+
+    <!-- Step 2: Essential Information -->
+    <div *ngIf="currentStep === 2" class="animate-fade-in">
+      <app-order-info
+        [selectedSubscription]="selectedSubscription"
+        [selectedOrganization]="selectedOrganization"
+        [selectedCompany]="selectedCompany">
+      </app-order-info>
+    </div>
+
+    <!-- Step 3: Confirm & Create Order -->
+    <div *ngIf="currentStep === 3" class="animate-fade-in">
+      <app-confirm-order
+        [subscription]="selectedSubscription"
+        [company]="selectedCompany"
+        (orderCreated)="onOrderCreated($event)">
+      </app-confirm-order>
+    </div>
+
+    <!-- Step 4: Payment -->
+    <div *ngIf="currentStep === 4" class="animate-fade-in">
+      <app-payment [order]="createdOrder" (paymentCompleted)="onPaymentCompleted($event)"> </app-payment>
+
+      <div class="mt-6 flex justify-center">
+        <button
+          *ngIf="selectedPaymentMethod"
+          (click)="confirmPayment()"
+          class="rounded-lg bg-primary px-8 py-3 text-primary-foreground transition-colors duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 hover:bg-primary/80">
+          Tiến hành thanh toán
+        </button>
       </div>
-    </li>
-  </ol>
-
-  <!-- Step Components -->
-  <div *ngIf="currentStep === 1" class="relative z-0 mt-6">
-    <app-pricing (subscriptionSelected)="onSubscriptionSelected($event)"></app-pricing>
-  </div>
-  <div *ngIf="currentStep === 2" class="mt-6">
-    <app-select-organization
-      [subscription]="selectedSubscription"
-      (organizationSelected)="onOrganizationSelected($event)">
-    </app-select-organization>
-  </div>
-  <div *ngIf="currentStep === 3" class="mt-6">
-    <app-select-company [organization]="selectedOrganization" (companySelected)="onCompanySelected($event)">
-    </app-select-company>
-  </div>
-  <div *ngIf="currentStep === 4" class="mt-6">
-    <app-confirm-order
-      [subscription]="selectedSubscription"
-      [company]="selectedCompany"
-      (orderCreated)="onOrderCreated($event)">
-    </app-confirm-order>
-  </div>
-  <!-- Thanh toán -->
-  <div *ngIf="currentStep === 5" class="mt-6">
-    <app-payment [order]="createdOrder" (paymentCompleted)="onPaymentCompleted($event)"> </app-payment>
-
-    <!-- ✅ Nút xác nhận thanh toán trên OrderStepper -->
-    <div class="mt-6 flex justify-center">
-      <button
-        *ngIf="selectedPaymentMethod"
-        (click)="confirmPayment()"
-        class="rounded-lg bg-primary px-6 py-3 text-white transition hover:bg-primary/90">
-        Tiến hành thanh toán
-      </button>
     </div>
   </div>
 
   <!-- Navigation Buttons -->
-  <!-- Navigation Buttons -->
-  <div class="mt-6 flex justify-between">
-    <button *ngIf="currentStep > 1" (click)="prevStep()" class="rounded-lg bg-muted-foreground px-4 py-2 text-white">
+  <div class="mt-8 flex justify-between">
+    <button
+      *ngIf="currentStep > 1"
+      (click)="prevStep()"
+      class="rounded-lg bg-muted px-6 py-2 text-foreground transition-colors duration-300 hover:bg-muted-foreground">
       Quay lại
     </button>
     <button
-      *ngIf="currentStep < 5"
+      *ngIf="currentStep < 4"
       (click)="nextStep()"
       [disabled]="!canProceed()"
-      class="rounded-lg bg-primary px-4 py-2 text-white transition disabled:bg-gray-400">
+      class="rounded-lg bg-primary px-6 py-2 text-primary-foreground transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-muted-foreground hover:bg-primary/80">
       Tiếp tục
     </button>
   </div>

@@ -3,9 +3,10 @@ import { Subscription } from 'src/app/core/models/subscription.model';
 import { Organization } from 'src/app/core/models/organization.model';
 import { Company } from 'src/app/core/models/company.model';
 import { Order } from 'src/app/core/models/order.model';
-import { PricingPlan } from 'src/app/core/models/pricing-plan.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentComponent } from './components/payment/payment.component';
+import { OrderService } from 'src/app/core/services/order.service';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'app-order-stepper',
@@ -21,26 +22,21 @@ export class OrderStepperComponent implements OnInit {
   selectedPaymentMethod: 'MOMO' | 'VNPAY' | null = null;
 
   @ViewChild(PaymentComponent) paymentComponent!: PaymentComponent;
+
   steps = [
     { id: 1, label: 'Chọn Subscription' },
-    { id: 2, label: 'Chọn Organization' },
-    { id: 3, label: 'Chọn Company' },
-    { id: 4, label: 'Xác nhận & Tạo Order' },
-    { id: 5, label: 'Thanh toán' },
+    { id: 2, label: 'Thông Tin Cần Thiết' },
+    { id: 3, label: 'Xác nhận & Tạo Order' },
+    { id: 4, label: 'Thanh toán' },
   ];
 
-  constructor(private route: ActivatedRoute, private router: Router) {}
+  constructor(private route: ActivatedRoute, private router: Router, private orderService: OrderService) {}
 
   ngOnInit(): void {
     console.log('OrderStepperComponent Loaded');
     console.log('Current URL:', this.router.url);
 
-    this.route.queryParams.subscribe((params) => {
-      if (params['subscriptionId']) {
-        this.selectedSubscription = { id: params['subscriptionId'] } as Subscription;
-        this.currentStep = 2; // ✅ Chuyển ngay sang bước 2 nếu có Subscription
-      }
-    });
+    // Bỏ code auto-step2 if subscriptionId
   }
 
   prevStep(): void {
@@ -49,27 +45,11 @@ export class OrderStepperComponent implements OnInit {
     }
   }
 
-  onSubscriptionSelected(plan: PricingPlan): void {
-    console.log('✅ Received PricingPlan:', plan);
-    const convertedSubscription: Subscription = {
-      id: plan.id as any,
-      subscriptionName: plan.tier,
-      subscriptionDescription: plan.description,
-      deviceCount: 1,
-      basePrice: parseFloat(plan.price.replace(/[^\d.]/g, '')),
-      minEmployees: 1,
-      maxEmployees: 100,
-      durationMonths: parseInt(plan.period.replace(/\D/g, ''), 10),
-      packageType: '',
-      subscriptionType: '',
-      description: plan.description,
-      code: plan.buttonText,
-      isDeleted: false,
-    };
-
-    console.log('✅ Converted Subscription:', convertedSubscription);
-    this.selectedSubscription = convertedSubscription;
-    this.nextStep(); // ✅ Đảm bảo bước tiếp theo được gọi
+  // Khi chọn xong subscription
+  onSubscriptionSelected(subscription: Subscription): void {
+    console.log('✅ Received Subscription:', subscription);
+    this.selectedSubscription = subscription;
+    this.nextStep();
   }
 
   onOrganizationSelected(org: Organization): void {
@@ -88,7 +68,7 @@ export class OrderStepperComponent implements OnInit {
   }
 
   onPaymentCompleted(paymentUrl: string): void {
-    window.location.href = paymentUrl; // ✅ Chuyển hướng đến cổng thanh toán
+    window.location.href = paymentUrl;
   }
 
   confirmPayment(): void {
@@ -96,23 +76,74 @@ export class OrderStepperComponent implements OnInit {
       console.error('❌ PaymentComponent chưa được khởi tạo!');
       return;
     }
-    this.paymentComponent.confirmPayment(); // ✅ Gọi phương thức từ PaymentComponent
+    this.paymentComponent.confirmPayment();
   }
+
   canProceed(): boolean {
-    if (this.currentStep === 1) {
-      return this.selectedSubscription !== null;
-    } else if (this.currentStep === 2) {
-      return this.selectedOrganization !== null;
-    } else if (this.currentStep === 3) {
-      return this.selectedCompany !== null;
-    } else if (this.currentStep === 4) {
-      return this.createdOrder !== null;
+    switch (this.currentStep) {
+      case 1:
+        return !!this.selectedSubscription;
+      case 2:
+        return !!this.selectedOrganization && !!this.selectedCompany;
+      case 3:
+        return !!this.createdOrder;
+      case 4:
+        return !!this.selectedPaymentMethod;
+      default:
+        return false;
     }
-    return true;
   }
+  calculateProgressLineWidth(): number {
+    // Calculate the width of the progress line based on current step
+    // We want the line to be fully colored up to the PREVIOUS step
+    return ((this.currentStep - 1) / (this.steps.length - 1)) * 100;
+  }
+  // order-stepper.component.ts
   nextStep(): void {
-    if (this.canProceed()) {
-      this.currentStep++;
+    // 1. Kiểm tra step
+    if (this.currentStep === 2) {
+      // 2. Kiểm tra subscription, org, company
+      if (!this.selectedSubscription || !this.selectedOrganization || !this.selectedCompany) {
+        // show toast / error
+        return;
+      }
+
+      // 3. Hiển thị confirm dialog
+      if (!confirm('Bạn có chắc muốn tạo đơn hàng này?')) {
+        return; // Người dùng hủy
+      }
+
+      // 4. Chuẩn bị orderRequest
+      if (!this.selectedSubscription.id || !this.selectedCompany.id) {
+        // show toast / error
+        return;
+      }
+      const orderRequest = {
+        subscriptionIDs: [this.selectedSubscription.id as Guid],
+        companyId: this.selectedCompany.id as Guid,
+      };
+
+      // 5. Gọi API createOrder
+      this.orderService.createOrder(orderRequest).subscribe({
+        next: (res) => {
+          if (res.success) {
+            // Lưu order
+            this.createdOrder = res.data;
+            // Chuyển sang step 3
+            this.currentStep = 3;
+          } else {
+            // show toast / error
+          }
+        },
+        error: (err) => {
+          // show toast / error
+        },
+      });
+    } else {
+      // Các step khác, logic cũ
+      if (this.canProceed()) {
+        this.currentStep++;
+      }
     }
   }
 }

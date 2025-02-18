@@ -1,0 +1,133 @@
+<div class="container mx-auto max-w-5xl rounded-2xl bg-background p-8 shadow-xl">
+  <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+    <!-- Left Column: Chi tiết gói đã chọn -->
+    <div class="rounded-xl border border-muted-foreground bg-muted p-6 shadow-lg">
+      <h2 class="mb-4 flex items-center gap-2 text-2xl font-semibold text-foreground">
+        <!-- Heroicon: ClipboardDocumentList -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6 text-primary"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 2.25c.6 0 1.149.266 1.516.727.367.46.642 1.1.642 1.773h5.592c.621 0 1.216.231 1.656.64.44.408.692.96.692 1.56v12.75c0 .6-.251 1.152-.692 1.56-.44.409-1.035.64-1.656.64H6.408c-.621 0-1.216-.231-1.656-.64-.44-.408-.692-.96-.692-1.56V6.95c0-.6.252-1.152.692-1.56.44-.409 1.035-.64 1.656-.64H8.25c0-.673.275-1.314.642-1.773C9.351 2.516 9.9 2.25 10.5 2.25z" />
+        </svg>
+        Chi tiết gói đã chọn
+      </h2>
+
+      <!-- Thông tin Subscription -->
+      <div class="mt-4 rounded-xl border border-gray-300 bg-background p-5 shadow-md">
+        <h3 class="text-lg font-semibold text-foreground">
+          {{ selectedSubscription?.subscriptionName }}
+        </h3>
+        <p class="text-sm text-muted-foreground">
+          {{ selectedSubscription?.description }}
+        </p>
+
+        <!-- Giá -->
+        <div class="mt-3 flex items-center justify-between text-foreground">
+          <span class="text-lg font-semibold text-primary">
+            {{ selectedSubscription?.basePrice | currency : 'VND' }}
+          </span>
+          <span class="text-sm text-muted-foreground"> / {{ selectedSubscription?.durationMonths }} tháng </span>
+        </div>
+
+        <!-- Chi tiết Device, Min/Max Employees -->
+        <div class="mt-4 space-y-2 text-sm text-foreground">
+          <!-- Device Count -->
+          <div class="flex items-center gap-2">
+            <!-- Heroicon: CpuChip (tượng trưng cho thiết bị) -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 text-primary"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 2.25v3m6-3v3M9 18.75v3m6-3v3M2.25 9h3m13.5 0h3m-3 6h3m-19.5 0h3M6.75 6.75h10.5v10.5H6.75V6.75z" />
+            </svg>
+            <span>Số thiết bị: {{ selectedSubscription?.deviceCount }}</span>
+          </div>
+
+          <!-- Min Employees -->
+          <div class="flex items-center gap-2">
+            <!-- Heroicon: UserGroup -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 text-primary"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17 20h5v-2a4 4 0 00-3-3.85M12 11a3 3 0 110-6 3 3 0 010 6zM2 20h5v-2a4 4 0 00-3-3.85M17 8a3 3 0 110-6 3 3 0 010 6z" />
+            </svg>
+            <span>Min Employees: {{ selectedSubscription?.minEmployees }}</span>
+          </div>
+
+          <!-- Max Employees -->
+          <div class="flex items-center gap-2">
+            <!-- Heroicon: Users -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 text-primary"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15.75 14.25a6 6 0 011.482.192 4.5 4.5 0 011.768 1.149 2.25 2.25 0 010 3.168c-.966.958-2.33 1.491-3.75 1.491s-2.784-.533-3.75-1.491a2.25 2.25 0 010-3.168 4.5 4.5 0 011.768-1.149 6 6 0 011.482-.192zM9 10.5a3 3 0 110-6 3 3 0 010 6zm9 0a3 3 0 100-6 3 3 0 000 6z" />
+            </svg>
+            <span>Max Employees: {{ selectedSubscription?.maxEmployees }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Organization & Company Selection -->
+    <div class="rounded-xl border border-muted-foreground bg-muted p-6 shadow-lg">
+      <h2 class="mb-4 text-2xl font-semibold text-foreground">Thông tin cần thiết</h2>
+
+      <!-- Select Organization (Dropdown) -->
+      <div class="mt-6">
+        <label for="organizationSelect" class="mb-1 block text-sm font-medium text-foreground"> Chọn tổ chức </label>
+        <select
+          id="organizationSelect"
+          class="w-full rounded-lg border border-muted-foreground bg-background px-4 py-2 text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50"
+          [ngModel]="selectedOrganization"
+          (ngModelChange)="onOrganizationSelected($event)">
+          <option [ngValue]="null">-- Chọn tổ chức --</option>
+          <option *ngFor="let org of organizations" [ngValue]="org">
+            {{ org.organizationName }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Select Company (Dropdown) -->
+      <div class="mt-6">
+        <label for="companySelect" class="mb-1 block text-sm font-medium text-foreground"> Chọn công ty </label>
+        <select
+          id="companySelect"
+          class="w-full rounded-lg border border-muted-foreground bg-background px-4 py-2 text-foreground shadow-sm transition focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50"
+          [ngModel]="selectedCompany"
+          (ngModelChange)="onCompanySelected($event)">
+          <option [ngValue]="null">-- Chọn công ty --</option>
+          <option *ngFor="let company of filteredCompanies" [ngValue]="company">
+            {{ company.companyName }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>

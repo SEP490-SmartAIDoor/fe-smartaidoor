@@ -35,12 +35,3 @@
     </div>
   </div>
 </div>
-
-<!-- Company Details Dialog -->
-<app-company-details-dialog
-  *ngIf="showDetailsDialog"
-  [company]="selectedCompany!"
-  [organizationName]="organizationName"
-  [companyTypeName]="companyTypeName"
-  (dialogClosed)="handleDetailsDialogClosed()">
-</app-company-details-dialog>

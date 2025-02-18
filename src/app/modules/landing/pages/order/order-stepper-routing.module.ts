@@ -6,6 +6,7 @@ import { SelectOrganizationComponent } from './components/select-organization/se
 import { SelectCompanyComponent } from './components/select-company/select-company.component';
 import { ConfirmOrderComponent } from './components/confirm-order/confirm-order.component';
 import { PaymentComponent } from './components/payment/payment.component';
+import { OrderInfoComponent } from './components/order-info/order-info.component';
 
 const routes: Routes = [
   {
@@ -18,6 +19,7 @@ const routes: Routes = [
       { path: 'select-company', component: SelectCompanyComponent },
       { path: 'confirm', component: ConfirmOrderComponent },
       { path: 'payment', component: PaymentComponent },
+      { path: 'order-info', component: OrderInfoComponent },
     ],
   },
 ];

@@ -8,7 +8,6 @@ import { PaymentComponent } from './components/payment/payment.component';
 import { SelectOrganizationComponent } from './components/select-organization/select-organization.component';
 import { OrderStepperRoutingModule } from './order-stepper-routing.module';
 import { PaymentCallbackComponent } from './components/payment-callback/payment-callback.component';
-import { LandingModule } from '../../landing.module';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { TuiButton, TuiIcon, TuiLink } from '@taiga-ui/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -22,8 +21,8 @@ import {
   LucideAngularModule,
   ScanFace,
 } from 'lucide-angular';
-import { LandingRoutingModule } from '../../landing-routing.module';
-import { CustomerModule } from 'src/app/modules/customer/customer.module';
+import { PricingComponent } from '../pricing/pricing.component';
+import { OrderInfoComponent } from './components/order-info/order-info.component';
 
 @NgModule({
   declarations: [
@@ -34,18 +33,17 @@ import { CustomerModule } from 'src/app/modules/customer/customer.module';
     ConfirmOrderComponent,
     PaymentComponent,
     PaymentCallbackComponent,
+    PricingComponent,
+    OrderInfoComponent,
   ],
   imports: [
-    CustomerModule,
     CommonModule,
     OrderStepperRoutingModule,
-    LandingModule,
     CommonModule,
     RouterOutlet,
     RouterLink,
     TuiButton,
     TuiLink,
-    LandingRoutingModule,
     AsyncPipe,
     NgForOf,
     ReactiveFormsModule,
@@ -61,6 +59,7 @@ import { CustomerModule } from 'src/app/modules/customer/customer.module';
     SelectCompanyComponent,
     ConfirmOrderComponent,
     PaymentComponent,
+    OrderInfoComponent,
   ],
 })
 export class OrderStepperModule {}

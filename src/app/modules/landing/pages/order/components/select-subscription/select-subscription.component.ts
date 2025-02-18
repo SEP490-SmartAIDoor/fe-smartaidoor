@@ -1,66 +1,85 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { Subscription } from 'src/app/core/models/subscription.model';
-import { PricingPlan } from 'src/app/core/models/pricing-plan.model';
 
 @Component({
   selector: 'app-select-subscription',
   templateUrl: './select-subscription.component.html',
 })
 export class SelectSubscriptionComponent implements OnInit {
+  @Input() selectedPackageType: string | null = null; // Nhận từ PricingComponent
   @Output() subscriptionSelected = new EventEmitter<Subscription>();
 
   subscriptions: Subscription[] = [];
-  selectedSubscription: Subscription | null = null;
+  displayedPlans: Subscription[] = [];
+  packageTypes: string[] = ['Basic', 'Standard', 'Premium'];
+  isYearly: boolean = false;
+
+  errorMsg: string | null = null;
+  isLoading: boolean = false;
+
+  featureList: { label: string; key: keyof Subscription }[] = [
+    { label: 'Device Count', key: 'deviceCount' },
+    { label: 'Min Employees', key: 'minEmployees' },
+    { label: 'Max Employees', key: 'maxEmployees' },
+  ];
 
   constructor(private subscriptionService: SubscriptionService) {}
 
   ngOnInit(): void {
-    this.loadSubscriptions();
+    this.fetchSubscriptions();
   }
 
-  loadSubscriptions(): void {
+  fetchSubscriptions(): void {
+    this.isLoading = true;
     this.subscriptionService.getSubscriptions().subscribe({
-      next: (subscriptions) => {
-        this.subscriptions = subscriptions;
+      next: (subs) => {
+        // 🔥 Chỉ lấy gói con (SubscriptionType ≠ null)
+        this.subscriptions = subs.filter((sub) => sub.subscriptionType !== null);
+        this.updateDisplayedPlans();
+        this.isLoading = false;
       },
-      error: (err) => console.error('Lỗi khi tải subscriptions:', err),
+      error: (err) => {
+        console.error('Lỗi tải gói đăng ký:', err);
+        this.errorMsg = 'Không thể tải dữ liệu gói đăng ký.';
+        this.isLoading = false;
+      },
     });
   }
 
-  /**
-   * Nhận dữ liệu từ PricingComponent và chuyển thành Subscription
-   */
-  onSubscriptionSelected(plan: PricingPlan): void {
-    console.log('PricingPlan nhận được:', plan);
-
-    const mappedSubscription: Subscription = {
-      id: plan.id as any,
-      subscriptionName: plan.tier,
-      subscriptionDescription: plan.description,
-      deviceCount: 1,
-      basePrice: parseFloat(plan.price.replace(/[^\d.]/g, '')),
-      minEmployees: 1,
-      maxEmployees: 100,
-      durationMonths: parseInt(plan.period.replace(/\D/g, ''), 10),
-      packageType: '',
-      subscriptionType: '',
-      description: plan.description,
-      code: plan.buttonText,
-      isDeleted: false,
-    };
-
-    this.selectSubscription(mappedSubscription);
+  toggleDuration(): void {
+    this.updateDisplayedPlans();
   }
 
-  selectSubscription(subscription: Subscription): void {
-    this.selectedSubscription = subscription;
-    this.subscriptionSelected.emit(subscription);
-  }
-
-  nextStep(): void {
-    if (this.selectedSubscription) {
-      this.subscriptionSelected.emit(this.selectedSubscription);
+  updateDisplayedPlans(): void {
+    if (!this.selectedPackageType) {
+      this.selectedPackageType = 'Basic'; // Mặc định nếu chưa có package nào được chọn
     }
+
+    this.displayedPlans = this.subscriptions
+      .filter(
+        (sub) =>
+          sub.packageType.toLowerCase() === this.selectedPackageType!.toLowerCase() &&
+          sub.durationMonths === (this.isYearly ? 12 : 1),
+      )
+      .sort((a, b) => (a.subscriptionType < b.subscriptionType ? -1 : 1)); // Sắp xếp theo SubscriptionType (TIER)
+  }
+
+  handleSelectPlan(plan: Subscription): void {
+    console.log('Người dùng đã chọn gói:', plan);
+    this.subscriptionSelected.emit(plan);
+  }
+
+  getPrice(plan: Subscription): number {
+    return plan.basePrice; // 🔥 Chỉ dùng BasePrice
+  }
+
+  getSubscriptionValue(plan: Subscription, key: keyof Subscription): any {
+    return plan[key] ?? '-';
+  }
+
+  selectPackageType(pkg: string): void {
+    this.selectedPackageType = pkg;
+    this.updateDisplayedPlans();
   }
 }
