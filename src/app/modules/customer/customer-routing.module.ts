@@ -15,16 +15,16 @@ const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'companies', component: CompanyComponent },
       { path: 'companies/:organizationId', component: CompanyComponent },
-      { path: 'employee', component: EmployeeComponent},
-      { path: 'employees/:companyId', component: EmployeeComponent},
-      { path: 'employee-details', component: EmployeeDetailComponent},
-      { path: 'employee-details/:employeeId', component: EmployeeDetailComponent},
+      { path: 'employee', component: EmployeeComponent },
+      { path: 'employees/:companyId', component: EmployeeComponent },
+      { path: 'employee-details', component: EmployeeDetailComponent },
+      { path: 'employee-details/:employeeId', component: EmployeeDetailComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },
 ];
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class CustomerRoutingModule { }
+export class CustomerRoutingModule {}
