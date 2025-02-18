@@ -13,6 +13,8 @@ export interface OrderResponse {
     addonQuantity: number;
     code: string;
     companyName: string;
+    startDate: Date;
+    endDate: Date;
     subscription: SubscriptionResponse;
     payment: PaymentsResponse;
   }

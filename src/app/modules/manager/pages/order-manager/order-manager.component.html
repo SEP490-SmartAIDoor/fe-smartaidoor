@@ -75,7 +75,7 @@
 
         <!-- Table Section -->
         <div class="relative">
-            <div class="overflow-hidden rounded-lg bg-card shadow dark:bg-black" [class.opacity-50]="isRefreshing">
+            <div class="overflow-hidden rounded-lg bg-card shadow dark:bg-black dark:border dark:border-white/20" [class.opacity-50]="isRefreshing">
                 <div class="overflow-x-auto">
                     <table class="w-full dark:bg-black">
                         <thead class="bg-muted/50 dark:bg-my-dark-gray">
@@ -254,6 +254,14 @@
                             <div class="space-y-1">
                                 <p class="text-sm font-medium text-muted-foreground">Công ty</p>
                                 <p class="font-semibold">{{ selectedOrder.companyName}}</p>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-sm font-medium text-muted-foreground">Ngày bắt đầu</p>
+                                <p class="font-semibold">{{ selectedOrder.startDate | date:'dd/MM/yyyy'}}</p>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-sm font-medium text-muted-foreground">Ngày Kết thúc</p>
+                                <p class="font-semibold">{{ selectedOrder.endDate | date:'dd/MM/yyyy'}}</p>
                             </div>
                             <!-- Thêm các thông tin khác nếu cần -->
                         </div>
