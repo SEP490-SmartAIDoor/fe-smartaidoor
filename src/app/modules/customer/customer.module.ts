@@ -33,6 +33,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTimePickerModule } from 'ng-zorro-antd/time-picker';
 import { NZ_I18N, vi_VN } from 'ng-zorro-antd/i18n';
 import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedule/work-schedule-calendar.component';
+import { RoomComponent } from './pages/room/room.component';
 
 @NgModule({
   declarations: [
@@ -49,6 +50,7 @@ import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedul
     OrganizationDetailsDialogComponent,
     WorkScheduleCalendarComponent,
     CompanyDetailsDialogComponent,
+    RoomComponent
   ],
   imports: [
     CommonModule,

@@ -320,4 +320,8 @@ export class CompanyComponent implements OnInit {
   navigateToEmployee(company: Company): void {
     this.router.navigate(['/my-organization/employee'], { queryParams: { companyId: company.id } });
   }
+
+  navigateToRoom(company: Company): void {
+    this.router.navigate(['/my-organization/room'], { queryParams: { companyId: company.id } });
+  }
 }

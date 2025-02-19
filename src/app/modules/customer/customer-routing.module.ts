@@ -5,6 +5,7 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { CompanyComponent } from './pages/company/company.component';
 import { EmployeeComponent } from './pages/employee/employee.component';
 import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
+import { RoomComponent } from './pages/room/room.component';
 
 const routes: Routes = [
   {
@@ -19,6 +20,8 @@ const routes: Routes = [
       { path: 'employees/:companyId', component: EmployeeComponent },
       { path: 'employee-details', component: EmployeeDetailComponent },
       { path: 'employee-details/:employeeId', component: EmployeeDetailComponent },
+      { path: 'room', component: RoomComponent },
+      { path: 'room/:companyId', component: RoomComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },
@@ -27,4 +30,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class CustomerRoutingModule {}
+export class CustomerRoutingModule { }
