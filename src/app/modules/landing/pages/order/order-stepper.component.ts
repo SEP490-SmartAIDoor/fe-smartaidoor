@@ -20,13 +20,14 @@ export class OrderStepperComponent implements OnInit {
   createdOrder: Order | null = null;
   paymentUrl: string = '';
   selectedPaymentMethod: 'MOMO' | 'VNPAY' | null = null;
+  isConfirmDialogOpen = false;
 
   @ViewChild(PaymentComponent) paymentComponent!: PaymentComponent;
 
   steps = [
     { id: 1, label: 'Chọn Subscription' },
     { id: 2, label: 'Thông Tin Cần Thiết' },
-    { id: 3, label: 'Xác nhận & Tạo Order' },
+    { id: 3, label: 'Xác nhận & Thanh Toán' },
     { id: 4, label: 'Thanh toán' },
   ];
 
@@ -52,14 +53,14 @@ export class OrderStepperComponent implements OnInit {
     this.nextStep();
   }
 
-  onOrganizationSelected(org: Organization): void {
+  onOrganizationSelected(org: Organization | null): void {
+    console.log('🏢 Organization selected:', org);
     this.selectedOrganization = org;
-    this.nextStep();
   }
 
-  onCompanySelected(company: Company): void {
+  onCompanySelected(company: Company | null): void {
+    console.log('🏭 Company selected:', company);
     this.selectedCompany = company;
-    this.nextStep();
   }
 
   onOrderCreated(order: Order): void {
@@ -80,6 +81,15 @@ export class OrderStepperComponent implements OnInit {
   }
 
   canProceed(): boolean {
+    console.log('🔍 Debugging canProceed():', {
+      currentStep: this.currentStep,
+      selectedSubscription: this.selectedSubscription,
+      selectedOrganization: this.selectedOrganization,
+      selectedCompany: this.selectedCompany,
+      createdOrder: this.createdOrder,
+      selectedPaymentMethod: this.selectedPaymentMethod,
+    });
+
     switch (this.currentStep) {
       case 1:
         return !!this.selectedSubscription;
@@ -93,6 +103,7 @@ export class OrderStepperComponent implements OnInit {
         return false;
     }
   }
+
   calculateProgressLineWidth(): number {
     // Calculate the width of the progress line based on current step
     // We want the line to be fully colored up to the PREVIOUS step
@@ -100,50 +111,46 @@ export class OrderStepperComponent implements OnInit {
   }
   // order-stepper.component.ts
   nextStep(): void {
-    // 1. Kiểm tra step
     if (this.currentStep === 2) {
-      // 2. Kiểm tra subscription, org, company
       if (!this.selectedSubscription || !this.selectedOrganization || !this.selectedCompany) {
-        // show toast / error
+        console.warn('⚠️ Thiếu thông tin để tạo đơn hàng!');
         return;
       }
 
-      // 3. Hiển thị confirm dialog
-      if (!confirm('Bạn có chắc muốn tạo đơn hàng này?')) {
-        return; // Người dùng hủy
-      }
-
-      // 4. Chuẩn bị orderRequest
-      if (!this.selectedSubscription.id || !this.selectedCompany.id) {
-        // show toast / error
-        return;
-      }
-      const orderRequest = {
-        subscriptionIDs: [this.selectedSubscription.id as Guid],
-        companyId: this.selectedCompany.id as Guid,
-      };
-
-      // 5. Gọi API createOrder
-      this.orderService.createOrder(orderRequest).subscribe({
-        next: (res) => {
-          if (res.success) {
-            // Lưu order
-            this.createdOrder = res.data;
-            // Chuyển sang step 3
-            this.currentStep = 3;
-          } else {
-            // show toast / error
-          }
-        },
-        error: (err) => {
-          // show toast / error
-        },
-      });
-    } else {
-      // Các step khác, logic cũ
-      if (this.canProceed()) {
-        this.currentStep++;
-      }
+      // 🛠 Mở Dialog thay vì gọi API ngay
+      this.isConfirmDialogOpen = true;
+      return;
     }
+
+    if (this.canProceed()) {
+      this.currentStep++;
+    }
+  }
+
+  confirmCreateOrder(): void {
+    // 🛠 Khi người dùng nhấn "Accept", tiến hành tạo đơn hàng
+    this.isConfirmDialogOpen = false;
+
+    const orderRequest = {
+      subscriptionIDs: [this.selectedSubscription!.id as Guid],
+      companyId: this.selectedCompany!.id as Guid,
+    };
+
+    this.orderService.createOrder(orderRequest).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.createdOrder = res.data;
+          this.currentStep = 3;
+        } else {
+          console.error('❌ Lỗi khi tạo đơn hàng:', res.message);
+        }
+      },
+      error: (err) => {
+        console.error('❌ Lỗi API:', err);
+      },
+    });
+  }
+  closeConfirmDialog(): void {
+    this.isConfirmDialogOpen = false; // Đóng dialog nếu người dùng nhấn "Cancel"
   }
 }

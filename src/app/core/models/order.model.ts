@@ -22,7 +22,8 @@ export interface Order {
   organization?: Organization;
   payment?: Payment;
   orderType: OrderType;
-  expiryDate: string;
+  startDate: Date;
+  endDate: Date;
 }
 export interface OrderRequest {
   subscriptionIDs: Guid[];

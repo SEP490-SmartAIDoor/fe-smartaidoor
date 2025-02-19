@@ -16,14 +16,16 @@ export class OrderInfoComponent implements OnInit {
   @Input() selectedCompany: Company | null = null;
   @Output() organizationSelected = new EventEmitter<Organization | null>();
   @Output() companySelected = new EventEmitter<Company | null>();
-  @Output() orderConfirmed = new EventEmitter<void>();
 
   organizations: Organization[] = [];
+  filteredOrganizations: Organization[] = [];
   filteredCompanies: Company[] = [];
   isLoading = false;
   isLoadingCompanies = false;
   error: string | null = null;
-  autoRenew: boolean = false;
+
+  orgSearchTerm = '';
+  companySearchTerm = '';
 
   constructor(private organizationService: OrganizationService, private companyService: CompanyService) {}
 
@@ -37,6 +39,7 @@ export class OrderInfoComponent implements OnInit {
       next: (response) => {
         console.log('🏢 Organizations loaded:', response.data);
         this.organizations = response.data;
+        this.filteredOrganizations = [...this.organizations]; // Sao chép dữ liệu gốc
         this.isLoading = false;
       },
       error: (err) => {
@@ -47,16 +50,16 @@ export class OrderInfoComponent implements OnInit {
     });
   }
 
-  onOrganizationSelected(selectedOrg: Organization): void {
+  onOrganizationSelected(selectedOrg: Organization | null): void {
     console.log('🏢 Selected Organization:', selectedOrg);
-
     this.selectedOrganization = selectedOrg;
     this.organizationSelected.emit(selectedOrg);
+
+    this.toggleDropdown('org-dropdown'); // Đóng dropdown sau khi chọn
 
     if (selectedOrg?.id) {
       this.loadCompanies(selectedOrg.id.toString());
     } else {
-      console.warn('⚠️ No organization selected');
       this.filteredCompanies = [];
       this.selectedCompany = null;
     }
@@ -80,19 +83,30 @@ export class OrderInfoComponent implements OnInit {
     });
   }
 
-  onCompanySelected(selectedComp: Company): void {
-    console.log('✅ Selected Company:', selectedComp);
+  onCompanySelected(selectedComp: Company | null): void {
+    console.log('🏭 Company selected:', selectedComp);
     this.selectedCompany = selectedComp;
     this.companySelected.emit(selectedComp);
+
+    this.toggleDropdown('company-dropdown'); // Đóng dropdown sau khi chọn
   }
 
-  confirmOrder(): void {
-    console.log('🛒 Đơn hàng đã xác nhận:', {
-      subscription: this.selectedSubscription,
-      organization: this.selectedOrganization,
-      company: this.selectedCompany,
-      autoRenew: this.autoRenew,
-    });
-    this.orderConfirmed.emit();
+  filterOrganizations(): void {
+    this.filteredOrganizations = this.organizations.filter((org) =>
+      org.organizationName.toLowerCase().includes(this.orgSearchTerm.toLowerCase()),
+    );
+  }
+
+  filterCompanies(): void {
+    this.filteredCompanies = this.filteredCompanies.filter((company) =>
+      company.companyName.toLowerCase().includes(this.companySearchTerm.toLowerCase()),
+    );
+  }
+
+  toggleDropdown(dropdownId: string): void {
+    const dropdown = document.getElementById(dropdownId);
+    if (dropdown) {
+      dropdown.classList.toggle('hidden');
+    }
   }
 }

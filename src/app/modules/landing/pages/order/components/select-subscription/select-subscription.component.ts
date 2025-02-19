@@ -19,9 +19,9 @@ export class SelectSubscriptionComponent implements OnInit {
   isLoading: boolean = false;
 
   featureList: { label: string; key: keyof Subscription }[] = [
-    { label: 'Device Count', key: 'deviceCount' },
-    { label: 'Min Employees', key: 'minEmployees' },
-    { label: 'Max Employees', key: 'maxEmployees' },
+    { label: 'Số lượng thiết bị', key: 'deviceCount' },
+    { label: 'Số nhân viên tối thiểu', key: 'minEmployees' },
+    { label: 'Số nhân viên tối đa', key: 'maxEmployees' },
   ];
 
   constructor(private subscriptionService: SubscriptionService) {}

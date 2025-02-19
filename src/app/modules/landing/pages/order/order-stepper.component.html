@@ -1,4 +1,4 @@
-<div class="container relative mx-auto max-w-4xl rounded-2xl bg-background p-8 shadow-xl">
+<div class="container relative mx-auto max-w-7xl rounded-2xl bg-background p-8 shadow-xl">
   <!-- Stepper Navigation -->
   <div class="relative mb-8 w-full">
     <!-- Dynamic Progress Line -->
@@ -51,7 +51,9 @@
       <app-order-info
         [selectedSubscription]="selectedSubscription"
         [selectedOrganization]="selectedOrganization"
-        [selectedCompany]="selectedCompany">
+        [selectedCompany]="selectedCompany"
+        (organizationSelected)="onOrganizationSelected($event)"
+        (companySelected)="onCompanySelected($event)">
       </app-order-info>
     </div>
 
@@ -94,5 +96,55 @@
       class="rounded-lg bg-primary px-6 py-2 text-primary-foreground transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-muted-foreground hover:bg-primary/80">
       Tiếp tục
     </button>
+  </div>
+</div>
+
+<!-- 🔥 Modal Xác nhận Tạo Đơn Hàng -->
+<div *ngIf="isConfirmDialogOpen" class="fixed inset-0 z-10 overflow-y-auto">
+  <div class="flex min-h-screen items-center justify-center px-4 pb-20 pt-4 text-center sm:block sm:p-0">
+    <div class="fixed inset-0 transition-opacity">
+      <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+    </div>
+    <span class="hidden sm:inline-block sm:h-screen sm:align-middle"></span>
+    <div
+      class="inline-block transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left align-bottom shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6 sm:align-middle">
+      <div class="sm:flex sm:items-start">
+        <div
+          class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+          <svg class="h-6 w-6 text-green-600" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+        </div>
+        <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Xác nhận đơn hàng</h3>
+          <div class="mt-2">
+            <p class="text-sm leading-5 text-gray-500">
+              Bạn có chắc muốn tạo đơn hàng này với Subscription "<strong>{{
+                selectedSubscription?.subscriptionName
+              }}</strong
+              >"?
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
+        <span class="flex w-full rounded-md shadow-sm sm:ml-3 sm:w-auto">
+          <button
+            type="button"
+            (click)="confirmCreateOrder()"
+            class="focus:shadow-outline-green inline-flex w-full justify-center rounded-md border border-transparent bg-green-600 px-4 py-2 text-base font-medium leading-6 text-white shadow-sm transition duration-150 ease-in-out focus:outline-none hover:bg-green-500 sm:text-sm sm:leading-5">
+            Xác nhận
+          </button>
+        </span>
+        <span class="mt-3 flex w-full rounded-md shadow-sm sm:mt-0 sm:w-auto">
+          <button
+            type="button"
+            (click)="closeConfirmDialog()"
+            class="focus:shadow-outline-blue inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium leading-6 text-gray-700 shadow-sm transition duration-150 ease-in-out focus:border-blue-300 focus:outline-none hover:text-gray-500 sm:text-sm sm:leading-5">
+            Hủy bỏ
+          </button>
+        </span>
+      </div>
+    </div>
   </div>
 </div>
