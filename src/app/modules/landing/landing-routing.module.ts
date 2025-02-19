@@ -9,7 +9,8 @@ const routes: Routes = [
     path: '',
     component: LandingComponent,
     children: [
-      { path: '', component: HomeComponent },
+      { path: '', redirectTo: 'home', pathMatch: 'full' },
+      { path: 'home', component: HomeComponent },
       { path: 'pricing', component: PricingComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],

@@ -13,12 +13,12 @@ import { toast } from 'ngx-sonner';
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
       <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
         <div class="p-6">
-          <h2 class="mb-4 text-xl font-semibold text-foreground">Create New Company</h2>
+          <h2 class="mb-4 text-xl font-semibold text-foreground">Tạo công ty mới</h2>
 
           <form [formGroup]="companyForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <!-- Company Name -->
             <div>
-              <label for="companyName" class="mb-1 block text-sm font-medium text-foreground">Company Name *</label>
+              <label for="companyName" class="mb-1 block text-sm font-medium text-foreground">Tên công ty *</label>
               <input
                 type="text"
                 id="companyName"
@@ -28,18 +28,18 @@ import { toast } from 'ngx-sonner';
               <div
                 *ngIf="companyForm.get('companyName')?.touched && companyForm.get('companyName')?.invalid"
                 class="mt-1 text-sm text-destructive">
-                Company name is required
+                Tên công ty là bắt buộc
               </div>
             </div>
 
             <!-- Organization -->
             <div *ngIf="!organizationId">
-              <label for="organization" class="mb-1 block text-sm font-medium text-foreground">Organization *</label>
+              <label for="organization" class="mb-1 block text-sm font-medium text-foreground">Tổ chức *</label>
               <select
                 id="organization"
                 formControlName="organizationID"
                 class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                <option value="">Select organization</option>
+                <option value="">Chọn tổ chức</option>
                 <option *ngFor="let org of organizations" [value]="org.id">
                   {{ org.organizationName }}
                 </option>
@@ -47,18 +47,18 @@ import { toast } from 'ngx-sonner';
               <div
                 *ngIf="companyForm.get('organizationID')?.touched && companyForm.get('organizationID')?.invalid"
                 class="mt-1 text-sm text-destructive">
-                Organization is required
+                Tổ chức là bắt buộc
               </div>
             </div>
 
             <!-- Company Type -->
             <div>
-              <label for="companyType" class="mb-1 block text-sm font-medium text-foreground">Company Type *</label>
+              <label for="companyType" class="mb-1 block text-sm font-medium text-foreground">Loại công ty *</label>
               <select
                 id="companyType"
                 formControlName="companyTypeID"
                 class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                <option value="">Select company type</option>
+                <option value="">Chọn loại công ty</option>
                 <option *ngFor="let type of companyTypes" [value]="type.id">
                   {{ type.typeName }}
                 </option>
@@ -66,18 +66,18 @@ import { toast } from 'ngx-sonner';
               <div
                 *ngIf="companyForm.get('companyTypeID')?.touched && companyForm.get('companyTypeID')?.invalid"
                 class="mt-1 text-sm text-destructive">
-                Company type is required
+                Loại công ty là bắt buộc
               </div>
             </div>
 
             <!-- Location -->
             <div formGroupName="location" class="space-y-4">
               <div class="border-t border-border pt-4">
-                <h3 class="text-md mb-4 font-medium text-foreground">Location Details</h3>
+                <h3 class="text-md mb-4 font-medium text-foreground">Chi tiết địa điểm</h3>
 
                 <div class="ml-4 space-y-4">
                   <div>
-                    <label for="address" class="mb-1 block text-sm font-medium text-foreground">Address *</label>
+                    <label for="address" class="mb-1 block text-sm font-medium text-foreground">Địa chỉ *</label>
                     <input
                       type="text"
                       id="address"
@@ -87,12 +87,12 @@ import { toast } from 'ngx-sonner';
                     <div
                       *ngIf="locationForm.get('address')?.touched && locationForm.get('address')?.invalid"
                       class="mt-1 text-sm text-destructive">
-                      Address is required
+                      Địa chỉ là bắt buộc
                     </div>
                   </div>
 
                   <div>
-                    <label for="city" class="mb-1 block text-sm font-medium text-foreground">City *</label>
+                    <label for="city" class="mb-1 block text-sm font-medium text-foreground">Thành phố *</label>
                     <input
                       type="text"
                       id="city"
@@ -102,12 +102,12 @@ import { toast } from 'ngx-sonner';
                     <div
                       *ngIf="locationForm.get('city')?.touched && locationForm.get('city')?.invalid"
                       class="mt-1 text-sm text-destructive">
-                      City is required
+                      Thành phố là bắt buộc
                     </div>
                   </div>
 
                   <div>
-                    <label for="district" class="mb-1 block text-sm font-medium text-foreground">District *</label>
+                    <label for="district" class="mb-1 block text-sm font-medium text-foreground">Tỉnh *</label>
                     <input
                       id="district"
                       type="text"
@@ -117,7 +117,7 @@ import { toast } from 'ngx-sonner';
                     <div
                       *ngIf="locationForm.get('district')?.touched && locationForm.get('district')?.invalid"
                       class="mt-1 text-sm text-destructive">
-                      District is required
+                      Tỉnh là bắt buộc
                     </div>
                   </div>
                 </div>
@@ -129,13 +129,13 @@ import { toast } from 'ngx-sonner';
                 type="button"
                 (click)="onCancel()"
                 class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-                Cancel
+                Hủy
               </button>
               <button
                 type="submit"
                 [disabled]="!companyForm.valid"
                 class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
-                Create
+                Tạo
               </button>
             </div>
           </form>

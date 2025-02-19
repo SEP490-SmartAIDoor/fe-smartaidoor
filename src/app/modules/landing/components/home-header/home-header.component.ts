@@ -1,6 +1,6 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { Component, HostListener } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 
 interface Route {
@@ -56,10 +56,10 @@ export class HomeHeaderComponent {
   lastScrollPosition = 0;
 
   navigationItems = [
-    { label: 'Bảng điều khiển', path: '/dashboard', active: true },
-    { label: 'Trang chủ', path: '/home', active: false },
-    { label: 'Bảng giá', path: '/home/pricing', active: false },
-    { label: 'Về chúng tôi', path: '#', active: false },
+    { label: 'Trang chủ', path: '/landing/home', active: false },
+    { label: 'Sản phẩm', path: '/landing/products', active: false },
+    { label: 'Phần mềm', path: '/landing/software', active: false },
+    { label: 'Bảng giá', path: '/landing/pricing', active: false },
   ];
 
   get userRole(): string | null {
@@ -109,12 +109,32 @@ export class HomeHeaderComponent {
     return menuItems.filter((item) => !item.role || item.role.includes(this.userRole || ''));
   }
 
-  constructor(private authService: AuthenticationService, private router: Router) {}
+  constructor(private authService: AuthenticationService, private router: Router) {
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.updateActiveRoute(event.urlAfterRedirects);
+      }
+    });
+  }
+
+  private updateActiveRoute(currentPath: string): void {
+    this.navigationItems = this.navigationItems.map((item) => ({
+      ...item,
+      active: currentPath.startsWith(item.path) && item.path !== '#',
+    }));
+  }
 
   @HostListener('window:scroll', ['$event'])
   onWindowScroll(): void {
-    const currentScrollPosition = window.pageYOffset;
-    this.isHeaderVisible = currentScrollPosition < this.lastScrollPosition || currentScrollPosition < 50;
+    const currentScrollPosition = window.scrollY;
+    const scrollThreshold = 100;
+
+    if (currentScrollPosition > scrollThreshold) {
+      this.isHeaderVisible = currentScrollPosition < this.lastScrollPosition;
+    } else {
+      this.isHeaderVisible = true;
+    }
+
     this.lastScrollPosition = currentScrollPosition;
   }
 

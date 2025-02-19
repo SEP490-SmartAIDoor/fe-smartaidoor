@@ -1,11 +1,7 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-manager-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
   templateUrl: './manager.component.html'
 })
 export class ManagerDashboardComponent implements OnInit {

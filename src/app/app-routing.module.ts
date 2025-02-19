@@ -6,11 +6,11 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'landing',
     pathMatch: 'full',
   },
   {
-    path: 'home',
+    path: 'landing',
     loadChildren: () => import('./modules/landing/landing.module').then((m) => m.LandingModule),
   },
   {

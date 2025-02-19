@@ -1,77 +1,123 @@
-<div class="relative min-h-screen w-full overflow-hidden pt-16">
-  <!-- Thêm pt-16 cho chiều cao header -->
-  <!-- Lưới Nội dung Chính -->
-  <div class="grid h-full w-full grid-cols-1 lg:grid-cols-2">
-    <!-- Nội dung Bên trái -->
-    <div class="relative z-10 flex items-center px-4 py-16 sm:px-6 lg:px-8">
-      <div class="max-w-2xl">
-        <!-- Huy hiệu có Hoạt ảnh -->
-        <div
-          class="mb-8 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary backdrop-blur-sm"
-          @fadeIn>
-          <span class="mr-2 h-2 w-2 rounded-full bg-primary"></span>
-          Chào mừng đến với Cửa Thông minh tích hợp Trí tuệ Nhân tạo
+<div
+  class="relative min-h-screen w-full overflow-hidden rounded-2xl from-background to-background/95">
+  <!-- Main Content Grid -->
+  <div class="container mx-auto grid h-full w-full grid-cols-1 gap-8 px-4 pt-24 lg:grid-cols-2 lg:px-8">
+    <!-- Left Content -->
+    <div class="relative z-10 flex flex-col justify-center">
+      <!-- Animated Badge -->
+      <div
+        class="group mb-8 inline-flex max-w-fit items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary backdrop-blur-sm transition-all hover:bg-primary/15"
+        @fadeIn>
+        <span class="flex h-2 w-2 rounded-full bg-primary"></span>
+        <span class="inline-block">Chào mừng bạn đến với ADSFO</span>
+        <svg
+          class="h-4 w-4 transition-transform group-hover:translate-x-1"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </div>
+
+      <!-- Main Heading with Animated Text -->
+      <h1 class="mb-6 font-bold tracking-tight text-foreground" @fadeInUp>
+        <span class="block text-4xl sm:text-5xl lg:text-6xl">
+          {{ heroTexts[currentTextIndex] }}
+        </span>
+        <span class="mt-4 block text-xl text-primary">Kiểm Soát Văn Phòng</span>
+      </h1>
+
+      <!-- Description with Enhanced Typography -->
+      <p class="mb-8 max-w-xl text-lg text-muted-foreground/90 sm:text-xl" @fadeInUp>
+        Nâng cao trải nghiệm kỹ thuật số của bạn với các giải pháp công nghệ tiên tiến của chúng tôi. Nâng cấp văn phòng
+        bằng cách triển khai Cửa thông minh hỗ trợ AI với nhận diện khuôn mặt.
+      </p>
+
+      <!-- CTA Buttons with Enhanced Styling -->
+      <div class="flex flex-wrap gap-4" @fadeInUp>
+        <button
+          class="group relative overflow-hidden rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition-all hover:shadow-xl">
+          <span class="relative z-10">Bắt đầu ngay!</span>
+          <div
+            class="absolute inset-0 -z-0 bg-primary-foreground/10 opacity-0 transition-opacity group-hover:opacity-100"></div>
+        </button>
+        <button
+          class="group rounded-lg border border-border bg-background/80 px-6 py-3 text-base font-semibold text-foreground backdrop-blur-sm transition-all hover:border-primary hover:text-primary">
+          Xem thêm
+          <span class="ml-2 inline-block transition-transform group-hover:translate-x-1">→</span>
+        </button>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 pb-12" @fadeInUp>
+        <div class="rounded-lg border border-border bg-background/50 p-4 backdrop-blur-sm">
+          <div class="mb-2 text-primary">🔒</div>
+          <h3 class="text-sm font-semibold text-foreground">Nâng cấp an ninh</h3>
+          <p class="mt-1 text-xs text-muted-foreground">Bằng nhận diện khuôn mặt với AI</p>
         </div>
-
-        <!-- Tiêu đề Chính với Hoạt ảnh -->
-        <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-          <span class="block" @fadeInUp>
-            {{ heroTexts[currentTextIndex] }}
-          </span>
-        </h1>
-
-        <!-- Mô tả -->
-        <p class="mb-8 max-w-2xl text-xl text-muted-foreground" @fadeInUp>
-          Nâng tầm trải nghiệm kỹ thuật số của bạn với giải pháp công nghệ tiên tiến của chúng tôi. Nâng cấp dịch vụ
-          hiện tại bằng cách sử dụng Cửa Thông minh AI cho văn phòng của bạn.
-        </p>
-
-        <!-- Nút CTA -->
-        <div class="flex flex-wrap gap-4" @fadeInUp>
-          <button
-            class="rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90">
-            Bắt đầu ngay
-          </button>
-          <button
-            class="rounded-lg border border-border bg-background/10 px-6 py-3 text-base font-semibold text-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary">
-            Tìm hiểu thêm
-          </button>
+        <div class="rounded-lg border border-border bg-background/50 p-4 backdrop-blur-sm">
+          <div class="mb-2 text-primary">⚡</div>
+          <h3 class="text-sm font-semibold text-foreground">Truy cập thời gian thực</h3>
+          <p class="mt-1 text-xs text-muted-foreground">Xác minh và vào ngay lập tức</p>
+        </div>
+        <div class="rounded-lg border border-border bg-background/50 p-4 backdrop-blur-sm">
+          <div class="mb-2 text-primary">📊</div>
+          <h3 class="text-sm font-semibold text-foreground">Quản lý công ty</h3>
+          <p class="mt-1 text-xs text-muted-foreground">Kiểm soát nhân viên công ty của bạn</p>
         </div>
       </div>
     </div>
 
-    <!-- Phần Video/GIF Bên phải -->
+    <!-- Right Content - Interactive Visual -->
     <div class="relative hidden lg:block">
-      <!-- Container Video/GIF -->
-      <div class="absolute inset-0 overflow-hidden">
+      <div class="absolute inset-0 overflow-hidden rounded-2xl">
         <div class="relative h-full w-full">
-          <img
-            #gifElement
-            [src]="gifUrl"
-            (load)="onGifLoad()"
-            [ngClass]="{ 'opacity-60': isGifLoaded, 'opacity-0': !isGifLoaded }"
-            class="h-full w-full object-cover mix-blend-screen transition-all duration-1000"
-            alt="Hình nền động" />
+          <!-- Conditional rendering based on theme -->
+          <ng-container *ngIf="!isDarkTheme; else darkTheme">
+            <dotlottie-player
+              src="https://lottie.host/e7bb1da5-535c-4085-85d4-f00b85e43a0b/hvOVQyUXh2.lottie"
+              background="transparent"
+              speed="1"
+              class="h-full w-full"
+              loop
+              autoplay></dotlottie-player>
+          </ng-container>
+
+          <ng-template #darkTheme>
+            <dotlottie-player
+              src="https://lottie.host/f0bc22be-f9e1-476b-936a-8efccb96a716/Tu0uP0ajKb.lottie"
+              background="transparent"
+              speed="1"
+              class="h-full w-full"
+              loop
+              autoplay></dotlottie-player>
+          </ng-template>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Các Phần tử Nổi -->
+  <!-- Floating Elements -->
   <div class="pointer-events-none absolute inset-0 overflow-hidden">
+    <!-- Dynamic Gradient Orbs -->
     <div class="animate-float absolute right-1/4 top-1/4 -z-10 h-72 w-72 rounded-full bg-primary/20 blur-3xl"></div>
     <div
       class="animate-float-delayed absolute bottom-1/4 right-1/4 -z-10 h-48 w-48 rounded-full bg-primary/20 blur-3xl"></div>
+
+    <!-- Decorative Grid -->
+    <div
+      class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:14px_24px]"></div>
   </div>
 
-  <!-- Chỉ báo Cuộn -->
+  <!-- Scroll Indicator -->
   <div class="absolute bottom-0 left-0 right-0 z-10 flex justify-center pb-8">
-    <div class="flex flex-col items-center">
-      <span class="mb-2 text-sm text-muted-foreground">Cuộn để khám phá</span>
+    <div class="group flex flex-col items-center">
+      <span class="mb-2 text-sm text-muted-foreground/80">Scroll to Explore</span>
       <div class="relative h-6 w-4">
-        <div class="absolute inset-0 rounded-full border-2 border-muted"></div>
         <div
-          class="animate-scroll-down absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted"></div>
+          class="absolute inset-0 rounded-full border-2 border-muted transition-colors group-hover:border-primary"></div>
+        <div
+          class="animate-scroll-down absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted transition-colors group-hover:bg-primary"></div>
       </div>
     </div>
   </div>

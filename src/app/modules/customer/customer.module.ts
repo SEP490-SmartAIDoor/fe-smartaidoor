@@ -1,5 +1,5 @@
-import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
 import { CustomerComponent } from './customer.component';
 import { CustomerRoutingModule } from './customer-routing.module';
 import { RouterModule } from '@angular/router';
@@ -18,9 +18,26 @@ import { UpdateOrganizationDialogComponent } from './components/organization/upd
 import { CompanyComponent } from './pages/company/company.component';
 import { CreateCompanyDialogComponent } from './components/company/create-company-dialog.component';
 import { UpdateCompanyDialogComponent } from './components/company/update-company-dialog.component';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { EmployeeComponent } from './pages/employee/employee.component';
+import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { OrganizationDetailsDialogComponent } from './components/organization/organization-details-dialog.component';
+import { CompanyDetailsDialogComponent } from './components/company/company-details-dialog.component';
+import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzMessageModule } from 'ng-zorro-antd/message';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzFormModule } from 'ng-zorro-antd/form';
+import { NzInputModule } from 'ng-zorro-antd/input';
+import { NzSelectModule } from 'ng-zorro-antd/select';
+import { NzTimePickerModule } from 'ng-zorro-antd/time-picker';
+import { NZ_I18N, vi_VN } from 'ng-zorro-antd/i18n';
+import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedule/work-schedule-calendar.component';
 
 @NgModule({
   declarations: [
+    EmployeeDetailComponent,
+    EmployeeComponent,
     CustomerComponent,
     DashboardComponent,
     CreateOrganizationDialogComponent,
@@ -28,12 +45,17 @@ import { UpdateCompanyDialogComponent } from './components/company/update-compan
     UpdateOrganizationDialogComponent,
     CompanyComponent,
     CreateCompanyDialogComponent,
-    UpdateCompanyDialogComponent
+    UpdateCompanyDialogComponent,
+    OrganizationDetailsDialogComponent,
+    WorkScheduleCalendarComponent,
+    CompanyDetailsDialogComponent,
   ],
   imports: [
     CommonModule,
+    FullCalendarModule,
     CustomerRoutingModule,
     ReactiveFormsModule,
+    AngularSvgIconModule,
     FormsModule,
     RouterModule,
     TuiDrawer,
@@ -46,7 +68,17 @@ import { UpdateCompanyDialogComponent } from './components/company/update-compan
     TuiRoot,
     TuiDialog,
     TuiRepeatTimes,
+    DatePipe,
+    NzModalModule,
+    NzMessageModule,
+    NzButtonModule,
+    NzFormModule,
+    NzInputModule,
+    NzSelectModule,
+    NzTimePickerModule,
   ],
-  providers: [provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor]))],
+  providers: [provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
+  { provide: NZ_I18N, useValue: vi_VN }],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CustomerModule {}
+export class CustomerModule { }

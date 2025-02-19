@@ -19,8 +19,6 @@ import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requ
   providedIn: 'root',
 })
 export class AuthenticationService {
-  // Khai báo rõ ràng kiểu trả về: Observable<RegisterResponse>
-
   private userSubject: BehaviorSubject<Users | null>;
   public user: Observable<Users | null>;
   private refreshTokenTimeout: any;
@@ -30,6 +28,8 @@ export class AuthenticationService {
   constructor(private http: HttpClient, private router: Router) {
     this.userSubject = new BehaviorSubject<Users | null>(this.getUserFromStorage());
     this.user = this.userSubject.asObservable();
+
+    this.checkInitialTokenRefresh();
   }
 
   public get currentUserValue(): Users | null {
@@ -92,6 +92,7 @@ export class AuthenticationService {
 
     if (!user?.refreshToken) {
       console.error('No refresh token found');
+      this.logOut();  // Log out if there is no refresh token
       return throwError(() => new Error('No refresh token found'));
     }
 
@@ -112,9 +113,10 @@ export class AuthenticationService {
             };
             this.storeUserData(updatedUser);
             this.refreshTokenSubject.next(response);
-            this.startRefreshTokenTimer();
+            // this.startRefreshTokenTimer();
             return of(response);
           }
+          this.logOut();
           return throwError(() => new Error('Token refresh failed'));
         }),
         retryWhen((errors) => errors.pipe(delay(1000), take(3))),
@@ -124,6 +126,30 @@ export class AuthenticationService {
           return throwError(() => error);
         }),
       );
+  }
+
+  private checkInitialTokenRefresh(): void {
+    const user = this.currentUserValue;
+    if (!user) return;
+
+    const decodedToken: any = jwtDecode(user.token);
+    const tokenExp = decodedToken.exp * 1000;
+
+    if (Date.now() >= tokenExp) {
+      // Token has already expired. Refresh it immediately.
+      this.refreshToken().subscribe({
+        next: () => {
+          console.log('Token refreshed on app load');
+        },
+        error: (error) => {
+          console.error('Token refresh failed on app load:', error);
+          this.logOut();
+        },
+      });
+    } else {
+      //Token is still valid.  Start the timer.
+      this.startRefreshTokenTimer();
+    }
   }
 
   private startRefreshTokenTimer(): void {
@@ -167,18 +193,18 @@ export class AuthenticationService {
 
     try {
       const user: Users = JSON.parse(storedUser);
-      if (!user.token) return null;
+      if (!user.token || !user.refreshToken) return null; // Add null check
 
       // Check token expiration
       const decodedToken: any = jwtDecode(user.token);
       const tokenExp = decodedToken.exp * 1000;
       if (Date.now() >= tokenExp) {
-        this.logOut();
-        return null;
+        return user; // Return the user, to allow refresh on the next step
       }
 
       return user;
-    } catch {
+    } catch (error) {
+      console.error('Error parsing user from localStorage', error);
       localStorage.removeItem('user');
       return null;
     }
@@ -208,6 +234,7 @@ export class AuthenticationService {
   logOut(): void {
     this.stopRefreshTokenTimer();
     localStorage.removeItem('user');
+    localStorage.removeItem('tempToken');
     this.userSubject.next(null);
     this.router.navigate(['/auth/sign-in']);
   }
@@ -230,6 +257,7 @@ export class AuthenticationService {
       return null;
     }
   }
+
   register(model: RegisterRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(`${environment.BACKEND_API_URL}/api/auth/register`, model).pipe(
       map((response) => {
@@ -266,8 +294,8 @@ export class AuthenticationService {
             email: response.email || '',
             userId: response.userId,
             token: response.token || '',
+            refreshToken: response.refreshToken || '',
             role: response.role,
-            refreshToken: '',
             expiration: new Date(),
           };
 

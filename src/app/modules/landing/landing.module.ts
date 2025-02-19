@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { AsyncPipe, CommonModule, NgForOf } from '@angular/common';
 import { HomeComponent } from './pages/home/home.component';
 import { LandingComponent } from './landing.component';
@@ -40,5 +40,6 @@ import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.c
     LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones }),
   ],
   providers: [SubscriptionService, provideHttpClient()],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class LandingModule {}

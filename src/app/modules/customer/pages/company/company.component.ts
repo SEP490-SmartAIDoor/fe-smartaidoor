@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { CompanyTypeService } from 'src/app/core/services/company-type.service';
 import { Company } from 'src/app/core/models/company.model';
@@ -9,6 +9,7 @@ import { toast } from 'ngx-sonner';
 import { BaseResponse } from 'src/app/core/models/base-response.model';
 import { Guid } from 'guid-typescript';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { OrganizationService } from 'src/app/core/services/organization.service';
 
 @Component({
   selector: 'app-company',
@@ -27,11 +28,23 @@ export class CompanyComponent implements OnInit {
   showDeleteDialog = false;
   selectedCompany: Company | null = null;
   selectedCompanyId: Guid | null = null;
+  showDetailsDialog = false;
+  organizationName = '';
+
+  currentPage = 1;
+  pageSize = 10;
+  totalItems = 0;
+  pageSizeOptions = [5, 10, 25];
+
+  sortColumn: string = '';
+  sortDirection: 'asc' | 'desc' = 'asc';
 
   constructor(
+    private organizationService: OrganizationService,
     private companyService: CompanyService,
     private companyTypeService: CompanyTypeService,
     private route: ActivatedRoute,
+    private router: Router,
     private fb: FormBuilder,
   ) {
     this.searchForm = this.fb.group({
@@ -47,30 +60,88 @@ export class CompanyComponent implements OnInit {
       const orgId = params['organizationId'];
       if (orgId) {
         this.organizationId = orgId;
-        this.loadCompaniesByOrganization(orgId);
-      } else {
-        this.loadCompanies();
       }
     });
+
+    this.loadData();
   }
 
   setupSearch(): void {
     this.searchForm
       .get('searchTerm')
       ?.valueChanges.pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe((term: string) => {
-        this.filterCompanies(term);
+      .subscribe(() => {
+        this.currentPage = 1;
+        this.loadData();
       });
   }
 
-  filterCompanies(searchTerm: string): void {
-    if (!searchTerm) {
-      this.filteredCompanies = this.companies;
-      return;
-    }
+  loadData(): void {
+    this.isLoading = true;
+    const searchTerm = this.searchForm.get('searchTerm')?.value || '';
+    const orderBy = this.sortColumn ? `${this.sortColumn} ${this.sortDirection}` : '';
 
-    searchTerm = searchTerm.toLowerCase().trim();
-    this.filteredCompanies = this.companies.filter((company) => company.companyName.toLowerCase().includes(searchTerm));
+    const request$ = this.organizationId
+      ? this.companyService.getPagedCompaniesByOrganization(
+          this.organizationId,
+          this.currentPage,
+          this.pageSize,
+          searchTerm,
+          orderBy
+        )
+      : this.companyService.getPagedCompanies(
+          this.currentPage,
+          this.pageSize,
+          searchTerm,
+          orderBy
+        );
+
+    request$.subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.companies = response.data;
+          this.filteredCompanies = response.data;
+          this.totalItems = response.totalCount;
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách công ty');
+        }
+        this.isLoading = false;
+      },
+      error: () => {
+        toast.error('Đã có lỗi xảy ra khi tải danh sách công ty');
+        this.isLoading = false;
+      },
+    });
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.loadData();
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalItems / this.pageSize);
+  }
+
+  onPageSizeChange(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  onSort(column: string): void {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'desc';
+    }
+    this.loadData();
+  }
+
+  getSortIcon(column: string): string {
+    if (this.sortColumn !== column) return 'sort';
+    return this.sortDirection === 'asc' ? 'sort-up' : 'sort-down';
   }
 
   loadCompanyTypes(): void {
@@ -146,17 +217,16 @@ export class CompanyComponent implements OnInit {
         next: (response) => {
           if (response.success) {
             toast.success('Công ty đã được tạo thành công');
-            if (this.organizationId) {
-              this.loadCompaniesByOrganization(this.organizationId);
-            } else {
-              this.loadCompanies();
-            }
+            this.currentPage = 1; // Reset to first page
+            this.sortColumn = 'createdDate'; // Sort by creation date
+            this.sortDirection = 'desc'; // Newest first
+            this.loadData();
           } else {
-            toast.error(response.message || 'Dã có lỗi xảy ra khi tạo công ty');
+            toast.error(response.message || 'Đã có lỗi xảy ra khi tạo công ty');
           }
         },
         error: (error) => {
-          toast.error('Dã có lỗi xảy ra khi tạo công ty');
+          toast.error('Đã có lỗi xảy ra khi tạo công ty');
           console.error('Create company error:', error);
         },
       });
@@ -175,11 +245,9 @@ export class CompanyComponent implements OnInit {
         next: (response) => {
           if (response.success) {
             toast.success('Công ty đã được cập nhật thành công');
-            if (this.organizationId) {
-              this.loadCompaniesByOrganization(this.organizationId);
-            } else {
-              this.loadCompanies();
-            }
+            this.sortColumn = 'lastUpdatedDate';
+            this.sortDirection = 'desc';
+            this.loadData();
           } else {
             toast.error(response.message || 'Dã có lỗi xảy ra khi cập nhật công ty');
           }
@@ -204,11 +272,8 @@ export class CompanyComponent implements OnInit {
         next: (response) => {
           if (response.success) {
             toast.success('Công ty đã được xóa khỏi danh sách');
-            if (this.organizationId) {
-              this.loadCompaniesByOrganization(this.organizationId);
-            } else {
-              this.loadCompanies();
-            }
+            this.currentPage = 1;
+            this.loadData();
           } else {
             toast.error(response.message || 'Dã có lỗi xảy ra khi xóa công ty');
           }
@@ -223,7 +288,36 @@ export class CompanyComponent implements OnInit {
   }
 
   showCompanyDetails(company: Company): void {
-    // TODO: Implement show details functionality
-    console.log('Show company details:', company);
+    this.selectedCompany = company;
+
+    // Get organization name if not already loaded
+    if (company.organizationID) {
+      this.organizationService.getOrganization(company.organizationID).subscribe({
+        next: (response: any) => {
+          if (response.success) {
+            this.organizationName = response.data.organizationName;
+            this.showDetailsDialog = true;
+          } else {
+            toast.error('Không thể tải thông tin tổ chức');
+          }
+        },
+        error: () => {
+          toast.error('Không thể tải thông tin tổ chức');
+          this.showDetailsDialog = true;
+        },
+      });
+    } else {
+      this.showDetailsDialog = true;
+    }
+  }
+
+  handleDetailsDialogClosed(): void {
+    this.showDetailsDialog = false;
+    this.selectedCompany = null;
+    this.organizationName = '';
+  }
+
+  navigateToEmployee(company: Company): void {
+    this.router.navigate(['/my-organization/employee'], { queryParams: { companyId: company.id } });
   }
 }

@@ -9,7 +9,7 @@ export interface Organization {
     address: string;
     email: string;
     phoneNumber: string;
-    taxCode: string;
+    taxCode?: string;
     organizationName: string;
     createdBy?: string;
     createdDate?: Date;

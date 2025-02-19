@@ -24,6 +24,7 @@ export class DashboardComponent implements OnInit {
   selectedOrgId: Guid | null = null;
   showUpdateDialog = false;
   selectedOrganization: Organization | null = null;
+  showDetailsDialog = false;
 
   constructor(private router: Router, private organizationService: OrganizationService, private fb: FormBuilder) {
     this.searchForm = this.fb.group({
@@ -81,13 +82,18 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  showDetails(org: Organization): void {
+  showCompany(org: Organization): void {
     this.router.navigate(['/my-organization/companies', org.id]);
   }
 
-  showLocation(org: Organization): void {
-    // TODO: Implement location view logic
-    console.log('Show location', org);
+  viewDetails(org: Organization): void {
+    this.selectedOrganization = org;
+    this.showDetailsDialog = true;
+  }
+
+  handleDetailsDialogClosed(): void {
+    this.showDetailsDialog = false;
+    this.selectedOrganization = null;
   }
 
   editOrganization(org: Organization): void {

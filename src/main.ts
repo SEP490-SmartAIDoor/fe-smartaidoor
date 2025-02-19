@@ -3,6 +3,8 @@ import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 import { environment } from './environments/environment';
 import { AppModule } from './app/app.module';
+import { provideAnimations } from '@angular/platform-browser/animations';
+import {NG_EVENT_PLUGINS} from '@taiga-ui/event-plugins';
 
 if (environment.production) {
   enableProdMode();
@@ -13,7 +15,12 @@ if (environment.production) {
 }
 
 platformBrowserDynamic()
-  .bootstrapModule(AppModule)
+  .bootstrapModule(AppModule, {
+    providers: [
+      provideAnimations(),
+      NG_EVENT_PLUGINS,
+    ]
+  })
   .catch((err) => console.error(err));
 
 function selfXSSWarning(): void {

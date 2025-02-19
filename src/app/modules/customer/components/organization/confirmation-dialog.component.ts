@@ -14,13 +14,13 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
               type="button"
               (click)="onCancel()"
               class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-              Cancel
+              Hủy
             </button>
             <button
               type="button"
               (click)="onConfirm()"
               class="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground transition-colors hover:bg-destructive/90">
-              Delete
+              Xóa
             </button>
           </div>
         </div>

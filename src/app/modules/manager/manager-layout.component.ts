@@ -27,8 +27,8 @@ import { MenuManager } from 'src/app/core/constants/menu-manager';
               <div>
                 <a
                   [routerLink]="item.route"
-                  routerLinkActive="bg-gray-200 dark:bg-gray-700"
-                  class="block px-3 py-2 rounded-md transition hover:bg-gray-200 dark:hover:bg-gray-700 text-black dark:text-white"
+                  routerLinkActive="bg-primary dark:bg-primary"
+                  class="block px-3 py-2 rounded-md transition hover:bg-gray-200 dark:hover:bg-primary/80 text-black dark:text-white"
                 >
                   <img
                     *ngIf="item.icon"
