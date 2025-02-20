@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { OrganizationService } from 'src/app/core/services/organization.service';
 import { Organization } from 'src/app/core/models/organization.model';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'app-select-organization',
@@ -16,6 +17,7 @@ export class SelectOrganizationComponent implements OnInit {
   isLoading = false;
   error: string | null = null;
   showDetailsDialog = false;
+  selectedSubscription!: Guid;
 
   constructor(private organizationService: OrganizationService) {}
 

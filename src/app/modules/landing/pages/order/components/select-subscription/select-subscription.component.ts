@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { Subscription } from 'src/app/core/models/subscription.model';
+import { ActivatedRoute } from '@angular/router';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'app-select-subscription',
@@ -18,16 +20,30 @@ export class SelectSubscriptionComponent implements OnInit {
   errorMsg: string | null = null;
   isLoading: boolean = false;
 
+  selectedSubscription!: Guid;
+
   featureList: { label: string; key: keyof Subscription }[] = [
     { label: 'Số lượng thiết bị', key: 'deviceCount' },
     { label: 'Số nhân viên tối thiểu', key: 'minEmployees' },
     { label: 'Số nhân viên tối đa', key: 'maxEmployees' },
   ];
 
-  constructor(private subscriptionService: SubscriptionService) {}
+  constructor(private subscriptionService: SubscriptionService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
     this.fetchSubscriptions();
+
+    const subId = this.route.snapshot.queryParams['subscriptionId'];
+    if (subId) {
+      this.selectedSubscription = subId;
+
+      this.subscriptionService.getSubscriptionById(this.selectedSubscription).subscribe({
+        next: (response) => {
+          this.subscriptionSelected.emit(response.data);
+        }
+      });
+    }
+
   }
 
   fetchSubscriptions(): void {
@@ -65,7 +81,6 @@ export class SelectSubscriptionComponent implements OnInit {
   }
 
   handleSelectPlan(plan: Subscription): void {
-    console.log('Người dùng đã chọn gói:', plan);
     this.subscriptionSelected.emit(plan);
   }
 

@@ -52,7 +52,6 @@ export class PricingComponent implements OnInit {
       )
       .subscribe({
         next: (subscriptions) => {
-          // 🔥 Chỉ lấy các gói cha (SubscriptionType === null)
           const parentSubscriptions = subscriptions.filter((sub) => sub.subscriptionType === null);
 
           this.plans = this.subscriptionService.mapToPricingPlans(parentSubscriptions);

@@ -23,6 +23,7 @@ import {
 } from 'lucide-angular';
 import { PricingComponent } from '../pricing/pricing.component';
 import { OrderInfoComponent } from './components/order-info/order-info.component';
+import { OrderConfirmationDialogComponent } from './components/confirmation-dialog/confirmation-dialog.component';
 
 @NgModule({
   declarations: [
@@ -35,6 +36,7 @@ import { OrderInfoComponent } from './components/order-info/order-info.component
     PaymentCallbackComponent,
     PricingComponent,
     OrderInfoComponent,
+    OrderConfirmationDialogComponent
   ],
   imports: [
     CommonModule,
