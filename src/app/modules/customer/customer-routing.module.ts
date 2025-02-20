@@ -5,7 +5,8 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { CompanyComponent } from './pages/company/company.component';
 import { EmployeeComponent } from './pages/employee/employee.component';
 import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
-import { RoomComponent } from './pages/room/room.component';
+import { RoomComponent } from './pages/employee/room/room.component';
+import { GateComponent } from './pages/employee/gate/gate.component';
 
 const routes: Routes = [
   {
@@ -22,6 +23,8 @@ const routes: Routes = [
       { path: 'employee-details/:employeeId', component: EmployeeDetailComponent },
       { path: 'room', component: RoomComponent },
       { path: 'room/:companyId', component: RoomComponent },
+      { path: 'gate', component: GateComponent },
+      { path: 'gate/:roomId', component: GateComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },

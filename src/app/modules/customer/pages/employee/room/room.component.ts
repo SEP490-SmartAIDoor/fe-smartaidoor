@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RoomService } from 'src/app/core/services/room.service';
 import { RoomResponse, RoomType } from 'src/app/core/models/room.model';
 import { toast } from 'ngx-sonner';
@@ -25,6 +25,7 @@ export class RoomComponent implements OnInit {
   companyId: string = '';
   searchForm!: FormGroup;
   roomForm!: FormGroup;
+  roomId: Guid | null = null;
 
   // Dialog control flags
   showCreateDialog = false;
@@ -46,8 +47,14 @@ export class RoomComponent implements OnInit {
   constructor(
     private roomService: RoomService,
     private route: ActivatedRoute,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private router: Router
   ) {
+
+    this.route.params.subscribe(params => {
+      this.roomId = params['roomId'];
+    });
+
     this.initializeForms();
   }
 
@@ -223,5 +230,9 @@ export class RoomComponent implements OnInit {
       toast.success('Tính năng đang được phát triển');
       this.closeDialogs();
     }
+  }
+
+  navigateToGate(room: RoomResponse): void {
+    this.router.navigate(['/my-organization/gate'], { queryParams: { roomId: room.id } });
   }
 }

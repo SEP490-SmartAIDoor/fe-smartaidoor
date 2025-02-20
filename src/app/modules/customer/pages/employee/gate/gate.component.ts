@@ -1,0 +1,140 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { toast } from 'ngx-sonner';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { Gate, GateStatus } from 'src/app/core/models/gate.model';
+import { GateService } from 'src/app/core/services/gate.service';
+
+@Component({
+  selector: 'app-gate',
+  templateUrl: './gate.component.html',
+  styleUrl: './gate.component.scss'
+})
+export class GateComponent implements OnInit {
+  // Lists and core data
+  gates: Gate[] = [];
+  gateStatusLabels: Record<GateStatus, string> = {
+    [GateStatus.Active]: 'Hoạt động',
+    [GateStatus.Inactive]: 'Không hoạt động',
+    [GateStatus.Maintenance]: 'Bảo trì'
+  };
+
+  // State management
+  isLoading: boolean = false;
+  roomId: string = '';
+  searchForm!: FormGroup;
+
+  // Pagination
+  currentPage = 1;
+  pageSize = 10;
+  totalItems = 0;
+  pageSizeOptions = [5, 10, 25];
+
+  // Sorting
+  sortColumn: string = '';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  constructor(
+    private gateService: GateService,
+    private route: ActivatedRoute,
+    private fb: FormBuilder
+  ) {
+    this.initializeForms();
+  }
+
+  private initializeForms(): void {
+    this.searchForm = this.fb.group({
+      searchTerm: ['']
+    });
+  }
+
+  ngOnInit(): void {
+    this.setupSearch();
+
+    this.route.queryParams.subscribe(params => {
+      if (params['roomId']) {
+        this.roomId = params['roomId'];
+        this.loadData();
+      }
+    });
+  }
+
+  setupSearch(): void {
+    this.searchForm.get('searchTerm')?.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged()
+      )
+      .subscribe(() => {
+        this.currentPage = 1;
+        this.loadData();
+      });
+  }
+
+  loadData(): void {
+    if (!this.roomId) return;
+
+    this.isLoading = true;
+    const searchTerm = this.searchForm.get('searchTerm')?.value || '';
+
+    this.gateService.getGatesByRoom(
+      this.roomId,
+      this.currentPage,
+      this.pageSize,
+      this.sortColumn,
+      this.sortDirection,
+      searchTerm
+    ).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.gates = response.data;
+          this.totalItems = response.totalCount;
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách cửa');
+        }
+        this.isLoading = false;
+      },
+      error: () => {
+        toast.error('Đã có lỗi xảy ra khi tải danh sách cửa');
+        this.isLoading = false;
+      }
+    });
+  }
+
+  // Pagination handlers
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.loadData();
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalItems / this.pageSize);
+  }
+
+  onPageSizeChange(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  // Sorting handlers
+  onSort(column: string): void {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'desc';
+    }
+    this.loadData();
+  }
+
+  getSortIcon(column: string): string {
+    if (this.sortColumn !== column) return 'sort';
+    return this.sortDirection === 'asc' ? 'sort-up' : 'sort-down';
+  }
+
+  getGateStatusLabel(status: GateStatus): string {
+    return this.gateStatusLabels[status] || status;
+  }
+}
