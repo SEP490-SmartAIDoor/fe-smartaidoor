@@ -19,6 +19,9 @@ export class SubscriptionService {
   getSubscriptions(): Observable<Subscription[]> {
     return this.http.get<BaseResponse<Subscription[]>>(this.apiUrl).pipe(map((response) => response.data));
   }
+  getSubscriptionById(id: string): Observable<BaseResponse<Subscription>> {
+    return this.http.get<BaseResponse<Subscription>>(`${this.apiUrl}/${id}`);
+  }
 
   mapToPricingPlans(subscriptions: Subscription[]): PricingPlan[] {
     return subscriptions

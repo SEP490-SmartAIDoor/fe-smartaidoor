@@ -1,38 +1,98 @@
 <div class="rounded-lg bg-background p-6 shadow-md">
-  <h2 class="text-center text-2xl font-bold text-primary-foreground">Thanh toán đơn hàng</h2>
+  <h2 class="text-center text-2xl font-bold text-primary-foreground">Xác nhận & Thanh toán</h2>
 
   <div *ngIf="order; else noOrderTemplate">
     <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
       <!-- 🔥 Thông tin đơn hàng (BÊN TRÁI) -->
-      <div>
-        <p class="text-lg text-muted-foreground">
-          Mã đơn hàng: <strong class="text-primary">{{ order.code }}</strong>
-        </p>
-        <p class="text-lg text-muted-foreground">
-          Tổng tiền: <strong class="text-primary">{{ order.totalPrice | currency : 'VND' }}</strong>
-        </p>
+      <div class="space-y-4">
+        <div class="rounded-lg border border-border bg-card p-4 shadow-sm">
+          <h3 class="text-lg font-semibold text-primary">Thông tin đơn hàng</h3>
+          <p class="text-muted-foreground">
+            Mã đơn hàng: <strong class="text-foreground">{{ order.code }}</strong>
+          </p>
+          <p class="text-muted-foreground">
+            Tổng tiền: <strong class="text-primary">{{ order.totalPrice | currency : 'VND' }}</strong>
+          </p>
+          <p class="text-muted-foreground">
+            Ngày bắt đầu:
+            <strong>{{ order.startDate ? (order.startDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}</strong>
+          </p>
+          <p class="text-muted-foreground">
+            Ngày kết thúc:
+            <strong>{{ order.endDate ? (order.endDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}</strong>
+          </p>
+          <p class="text-muted-foreground">
+            Trạng thái:
+            <span
+              class="font-semibold"
+              [ngClass]="{
+                'text-green-500': order.orderStatus === 'PENDING',
+                'text-red-500': order.orderStatus === 'FAILED'
+              }"
+              >{{ order.orderStatus }}</span
+            >
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-border bg-card p-4 shadow-sm">
+          <h3 class="text-lg font-semibold text-primary">Thông tin Subscription</h3>
+          <div *ngIf="(order.subscriptions?.length ?? 0) > 0; else noSubscription">
+            <div *ngFor="let sub of order.subscriptions" class="border-b p-2 last:border-b-0">
+              <p class="text-muted-foreground">
+                Gói: <strong class="text-foreground">{{ sub.subscriptionName }}</strong>
+              </p>
+              <p class="text-muted-foreground">
+                Thiết bị: <strong>{{ sub.deviceCount }}</strong>
+              </p>
+              <p class="text-muted-foreground">
+                Nhân viên: <strong>{{ sub.minEmployees }} - {{ sub.maxEmployees }}</strong>
+              </p>
+              <p class="text-muted-foreground">
+                Thời hạn: <strong>{{ sub.durationMonths }} tháng</strong>
+              </p>
+            </div>
+          </div>
+          <ng-template #noSubscription>
+            <p class="text-center text-red-500">❌ Không có Subscription nào!</p>
+          </ng-template>
+        </div>
       </div>
 
-      <!-- 🔥 Phương thức thanh toán (BÊN PHẢI) -->
-      <div class="border-l border-border pl-6">
-        <h3 class="mb-4 text-lg font-semibold text-foreground">Phương thức thanh toán</h3>
+      <!-- 🔥 Thông tin tổ chức và thanh toán (BÊN PHẢI) -->
+      <div class="space-y-4 border-l border-border pl-6">
+        <div class="rounded-lg border border-border bg-card p-4 shadow-sm">
+          <h3 class="text-lg font-semibold text-primary">Thông tin Công ty & Tổ chức</h3>
+          <p class="text-muted-foreground">
+            Công ty: <strong class="text-foreground">{{ order.company?.companyName || 'Chưa cập nhật' }}</strong>
+          </p>
+          <p class="text-muted-foreground">
+            Tổ chức:  
+            <strong class="text-foreground">{{ order.organization?.organizationName || 'Chưa cập nhật' }}</strong>
+          </p>
+          <p class="text-muted-foreground">
+            Người đặt hàng: <strong class="text-foreground">{{ order.user?.personName }}</strong>
+          </p>
+        </div>
 
-        <div class="flex justify-center space-x-6">
-          <!-- MoMo -->
-          <button
-            (click)="selectPaymentMethod('MOMO')"
-            [class.bg-primary]="selectedMethod === 'MOMO'"
-            class="rounded-lg p-3 transition hover:bg-primary">
-            <img src="assets/icons/momo.svg" alt="MoMo" class="h-12 w-12" />
-          </button>
+        <div class="rounded-lg border border-border bg-card p-4 shadow-sm">
+          <h3 class="mb-4 text-lg font-semibold text-foreground">Phương thức thanh toán</h3>
+          <div class="flex justify-center space-x-6">
+            <!-- MoMo -->
+            <button
+              (click)="selectPaymentMethod('MOMO')"
+              [class.bg-primary]="selectedMethod === 'MOMO'"
+              class="rounded-lg p-3 transition hover:bg-primary">
+              <img src="assets/icons/momo.svg" alt="MoMo" class="h-12 w-12" />
+            </button>
 
-          <!-- VnPay -->
-          <button
-            (click)="selectPaymentMethod('VNPAY')"
-            [class.bg-primary]="selectedMethod === 'VNPAY'"
-            class="rounded-lg p-3 transition hover:bg-primary">
-            <img src="assets/icons/vnpay.svg" alt="VnPay" class="h-12 w-12" />
-          </button>
+            <!-- VnPay -->
+            <button
+              (click)="selectPaymentMethod('VNPAY')"
+              [class.bg-primary]="selectedMethod === 'VNPAY'"
+              class="rounded-lg p-3 transition hover:bg-primary">
+              <img src="assets/icons/vnpay.svg" alt="VnPay" class="h-12 w-12" />
+            </button>
+          </div>
         </div>
 
         <!-- ✅ Nút xác nhận thanh toán -->

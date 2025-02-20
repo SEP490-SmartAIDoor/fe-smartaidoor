@@ -7,7 +7,7 @@ import { Subscription } from 'src/app/core/models/subscription.model';
   templateUrl: './select-subscription.component.html',
 })
 export class SelectSubscriptionComponent implements OnInit {
-  @Input() selectedPackageType: string | null = null; // Nhận từ PricingComponent
+  @Input() selectedPackageType: string | null = null;
   @Output() subscriptionSelected = new EventEmitter<Subscription>();
 
   subscriptions: Subscription[] = [];
@@ -34,7 +34,6 @@ export class SelectSubscriptionComponent implements OnInit {
     this.isLoading = true;
     this.subscriptionService.getSubscriptions().subscribe({
       next: (subs) => {
-        // 🔥 Chỉ lấy gói con (SubscriptionType ≠ null)
         this.subscriptions = subs.filter((sub) => sub.subscriptionType !== null);
         this.updateDisplayedPlans();
         this.isLoading = false;
@@ -53,7 +52,7 @@ export class SelectSubscriptionComponent implements OnInit {
 
   updateDisplayedPlans(): void {
     if (!this.selectedPackageType) {
-      this.selectedPackageType = 'Basic'; // Mặc định nếu chưa có package nào được chọn
+      this.selectedPackageType = 'Basic';
     }
 
     this.displayedPlans = this.subscriptions
@@ -62,7 +61,7 @@ export class SelectSubscriptionComponent implements OnInit {
           sub.packageType.toLowerCase() === this.selectedPackageType!.toLowerCase() &&
           sub.durationMonths === (this.isYearly ? 12 : 1),
       )
-      .sort((a, b) => (a.subscriptionType < b.subscriptionType ? -1 : 1)); // Sắp xếp theo SubscriptionType (TIER)
+      .sort((a, b) => (a.subscriptionType < b.subscriptionType ? -1 : 1));
   }
 
   handleSelectPlan(plan: Subscription): void {
@@ -71,7 +70,7 @@ export class SelectSubscriptionComponent implements OnInit {
   }
 
   getPrice(plan: Subscription): number {
-    return plan.basePrice; // 🔥 Chỉ dùng BasePrice
+    return plan.basePrice;
   }
 
   getSubscriptionValue(plan: Subscription, key: keyof Subscription): any {
