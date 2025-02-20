@@ -1,85 +1,165 @@
-<div class="container relative mx-auto p-6 text-foreground">
-  <h2 class="text-center text-3xl font-bold text-foreground">So sánh các gói đăng ký</h2>
-  <p class="text-center text-muted-foreground">Chọn gói phù hợp nhất với công ty của bạn.</p>
+<!-- Container -->
+<div class="container mx-auto px-4 md:px-6 py-12 md:py-16">
+  <!-- Header -->
+  <div class="text-center mb-16 animate-fade-in-down">
+    <h2 class="text-4xl md:text-5xl font-bold text-foreground mb-4 font-poppins">
+      So sánh các gói đăng ký
+    </h2>
+    <p class="text-lg text-muted-foreground font-nunito">
+      Chọn gói phù hợp nhất với công việc của bạn
+    </p>
+  </div>
 
-  <!-- Các loại gói -->
-  <div class="mt-6 flex justify-center space-x-4">
-    <button
+  <!-- Package Type Selection -->
+  <div class="flex flex-wrap justify-center gap-3 mb-12">
+    <button 
       *ngFor="let pkg of packageTypes"
       (click)="selectPackageType(pkg)"
-      class="rounded-md border border-muted-foreground bg-background px-6 py-2 text-muted-foreground transition hover:bg-primary hover:text-white hover:shadow-md"
-      [class.bg-red-500]="selectedPackageType === pkg"
-      [class.text-white]="selectedPackageType === pkg"
-      [class.shadow-lg]="selectedPackageType === pkg">
+      [class]="'px-8 py-3 rounded-full font-medium transition-all duration-300 transform hover:scale-105 ' + 
+        (selectedPackageType === pkg 
+          ? 'bg-primary text-primary-foreground shadow-lg scale-105 animate-fade-in-up' 
+          : 'bg-background text-muted-foreground border-2 border-border hover:border-primary/50 hover:text-primary')"
+    >
       {{ pkg }}
     </button>
   </div>
 
-  <!-- Bảng so sánh -->
-  <div class="mt-6 overflow-x-auto" *ngIf="!isLoading && !errorMsg">
-    <table class="w-full border-collapse border border-muted-foreground shadow-2xl">
-      <thead class="bg-primary text-background">
-        <tr>
-          <th class="w-1/4 p-4 text-left text-foreground">Tính năng</th>
-          <th class="border-l border-gray-500 p-4 text-center text-foreground" *ngFor="let plan of displayedPlans">
-            {{ plan.subscriptionName }}
-          </th>
-        </tr>
-      </thead>
-      <tbody class="bg-background text-foreground">
-        <tr
-          *ngFor="let feature of featureList; let i = index"
-          class="border-t border-muted-foreground"
-          [class.bg-gray-100]="i % 2 === 0"
-          [class.dark:bg-gray-800]="i % 2 === 0">
-          <td class="p-4 font-medium text-muted-foreground">{{ feature.label }}</td>
-          <td class="border-l border-gray-500 p-4 text-center font-semibold" *ngFor="let plan of displayedPlans">
-            <span *ngIf="getSubscriptionValue(plan, feature.key) !== undefined">
-              {{ getSubscriptionValue(plan, feature.key) ?? '-' }}
-            </span>
-          </td>
-        </tr>
+  <!-- Billing Toggle -->
+  <div class="flex flex-col items-center mb-12">
+    <!-- Toggle row -->
+    <div class="flex items-center gap-4 mb-2">
+      <span [class]="'transition-colors duration-300 text-lg ' + 
+        (!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')">
+        Thanh toán hàng tháng
+      </span>
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input
+          type="checkbox"
+          class="sr-only peer"
+          [(ngModel)]="isYearly"
+          (change)="toggleDuration()"
+        />
+        <div class="w-14 h-7 bg-muted peer-focus:ring-4 peer-focus:ring-primary/20 
+                    rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-primary 
+                    after:content-[''] after:absolute after:top-0.5 after:left-0.5 
+                    after:bg-background after:rounded-full after:h-6 after:w-6 
+                    after:transition-all after:duration-300 hover:bg-primary/20">
+        </div>
+      </label>
+      <span [class]="'transition-colors duration-300 text-lg ' + 
+        (isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')">
+        Thanh toán hàng năm
+      </span>
+    </div>
+    
+    <!-- Savings text -->
+    <div *ngIf="isYearly" class="animate-fade-in-up">
+      <span class="bg-primary/10 text-primary text-sm px-3 py-1 rounded-full">
+        Tiết kiệm 10%
+      </span>
+    </div>
+  </div>
 
-        <!-- Chuyển đổi chu kỳ thanh toán -->
-        <tr class="border-t border-muted-foreground bg-background text-foreground">
-          <td class="p-4 font-semibold text-muted-foreground">Chu kỳ thanh toán</td>
-          <td class="border-l border-muted-foreground p-4 text-center" [attr.colspan]="displayedPlans.length">
-            <div class="flex items-center justify-center">
-              <span class="text-sm text-muted-foreground">1 tháng</span>
-              <label class="relative mx-3 inline-flex cursor-pointer items-center">
-                <input type="checkbox" class="peer sr-only" [(ngModel)]="isYearly" (change)="toggleDuration()" />
-                <div
-                  class="peer h-6 w-11 rounded-full bg-muted after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary-foreground"></div>
-              </label>
-              <span class="text-sm text-muted-foreground">12 tháng</span>
-            </div>
-          </td>
-        </tr>
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="text-center py-12 animate-fade-in-up">
+    <div class="animate-spin rounded-full h-16 w-16 border-4 border-primary/20 border-t-primary mx-auto"></div>
+    <p class="text-muted-foreground mt-6 text-lg">Đang tải dữ liệu...</p>
+  </div>
 
-        <!-- Giá -->
-        <tr class="border-t border-muted-foreground bg-background text-foreground">
-          <td class="p-4 font-semibold text-muted-foreground">Giá</td>
-          <td class="border-l border-muted-foreground p-4 text-center" *ngFor="let plan of displayedPlans">
-            <div class="text-lg font-bold text-foreground">
-              {{ getPrice(plan) | currency : 'VND' : 'symbol' }}
-            </div>
-          </td>
-        </tr>
+  <!-- Error State -->
+  <div *ngIf="errorMsg" 
+       class="text-center py-12 text-destructive bg-destructive/5 rounded-lg animate-fade-in-up">
+    <p class="text-lg">{{ errorMsg }}</p>
+  </div>
 
-        <!-- Chọn gói -->
-        <tr class="border-t border-muted-foreground bg-muted text-foreground">
-          <td class="p-4 font-semibold text-muted-foreground">Chọn gói</td>
-          <td class="border-l border-muted-foreground p-4 text-center" *ngFor="let plan of displayedPlans">
-            <button
-              (click)="handleSelectPlan(plan)"
-              class="group relative overflow-hidden rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition-all hover:shadow-xl">
-              <span class="relative z-10">Chọn gói</span>
-              <div
-                class="absolute inset-0 -z-0 bg-primary-foreground/10 opacity-0 transition-opacity group-hover:opacity-100"></div>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- Pricing Table -->
+  <div *ngIf="!isLoading && !errorMsg" class="overflow-x-auto animate-fade-in-up">
+    <div class="inline-block min-w-full align-middle">
+      <div class="overflow-hidden border border-border rounded-xl shadow-lg">
+        <table class="min-w-full divide-y divide-border">
+          <!-- Table Header -->
+          <thead class="bg-card">
+            <tr>
+              <th scope="col" class="py-8 px-8 text-left text-lg font-medium text-muted-foreground">
+                Tính năng
+              </th>
+              <th scope="col" *ngFor="let plan of displayedPlans" 
+                  class="py-8 px-8 text-center group animate-fade-in-up">
+                <div class="mb-4">
+                  <h3 class="text-2xl font-bold text-foreground font-poppins">
+                    {{ plan.subscriptionName }}
+                  </h3>
+                </div>
+                <div class="mb-6">
+                  <div class="text-4xl font-bold text-foreground font-nunito">
+                    {{ getPrice(plan) | currency:'VND':'symbol' }}
+                  </div>
+                  <div class="text-base text-muted-foreground mt-2">
+                    {{ isYearly ? '/năm' : '/tháng' }}
+                  </div>
+                </div>
+                <button (click)="handleSelectPlan(plan)"
+                        class="w-full bg-primary text-primary-foreground rounded-lg py-3 px-6 
+                               text-base font-medium transition-all duration-300 
+                               hover:bg-primary/90 hover:shadow-lg hover:scale-[1.02] 
+                               active:scale-[0.98] focus:ring-4 focus:ring-primary/20">
+                  Chọn gói
+                </button>
+              </th>
+            </tr>
+          </thead>
+
+          <!-- Table Body -->
+          <tbody class="divide-y divide-border bg-background">
+            <!-- Feature Rows -->
+            <tr *ngFor="let feature of featureList" 
+                class="hover:bg-muted/5 transition-colors duration-200">
+              <td class="py-6 px-8 text-base font-medium text-foreground">
+                {{ feature.label }}
+              </td>
+              <td *ngFor="let plan of displayedPlans" 
+                  class="py-6 px-8 text-center">
+                <div class="flex items-center justify-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" 
+                       class="h-5 w-5 text-primary flex-shrink-0" 
+                       viewBox="0 0 20 20" 
+                       fill="currentColor">
+                    <path fill-rule="evenodd" 
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" 
+                          clip-rule="evenodd" />
+                  </svg>
+                  <span class="text-muted-foreground">
+                    {{ getSubscriptionValue(plan, feature.key) }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Additional Features Section -->
+            <tr class="bg-card/50">
+              <td colspan="100%" class="py-6 px-8 text-center text-base font-medium text-foreground">
+                Các tính năng khác
+              </td>
+            </tr>
+            <!-- Add more feature rows as needed -->
+            <tr class="hover:bg-muted/5 transition-colors duration-200">
+              <td class="py-6 px-8 text-base font-medium text-foreground">
+                Hỗ trợ 24/7
+              </td>
+              <td *ngFor="let plan of displayedPlans" class="py-6 px-8 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" 
+                     class="h-5 w-5 text-primary mx-auto" 
+                     viewBox="0 0 20 20" 
+                     fill="currentColor">
+                  <path fill-rule="evenodd" 
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" 
+                        clip-rule="evenodd" />
+                </svg>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>

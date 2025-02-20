@@ -24,7 +24,6 @@ export class SelectSubscriptionComponent implements OnInit {
 
   featureList: { label: string; key: keyof Subscription }[] = [
     { label: 'Số lượng thiết bị', key: 'deviceCount' },
-    { label: 'Số nhân viên tối thiểu', key: 'minEmployees' },
     { label: 'Số nhân viên tối đa', key: 'maxEmployees' },
   ];
 
@@ -33,17 +32,16 @@ export class SelectSubscriptionComponent implements OnInit {
   ngOnInit(): void {
     this.fetchSubscriptions();
 
-    const subId = this.route.snapshot.queryParams['subscriptionId'];
-    if (subId) {
-      this.selectedSubscription = subId;
+    // const subId = this.route.snapshot.queryParams['subscriptionId'];
+    // if (subId) {
+    //   this.selectedSubscription = subId;
 
-      this.subscriptionService.getSubscriptionById(this.selectedSubscription).subscribe({
-        next: (response) => {
-          this.subscriptionSelected.emit(response.data);
-        }
-      });
-    }
-
+    //   this.subscriptionService.getSubscriptionById(this.selectedSubscription).subscribe({
+    //     next: (response) => {
+    //       this.subscriptionSelected.emit(response.data);
+    //     }
+    //   });
+    // }
   }
 
   fetchSubscriptions(): void {

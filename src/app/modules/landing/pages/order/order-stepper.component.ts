@@ -10,6 +10,11 @@ import { UserService } from 'src/app/core/services/user.service';
 import { Guid } from 'guid-typescript';
 import { Component, ViewChild } from '@angular/core';
 
+interface Step {
+  id: number;
+  label: string;
+  description?: string;
+}
 @Component({
   selector: 'app-order-stepper',
   templateUrl: './order-stepper.component.html',
@@ -27,10 +32,22 @@ export class OrderStepperComponent {
 
   @ViewChild(PaymentComponent) paymentComponent!: PaymentComponent;
 
-  steps = [
-    { id: 1, label: 'Chọn Subscription' },
-    { id: 2, label: 'Thông Tin Cần Thiết' },
-    { id: 3, label: 'Thanh toán' },
+  steps: Step[] = [
+    {
+      id: 1,
+      label: 'Chọn Subscription',
+      description: 'Chọn gói dịch vụ phù hợp', // optional
+    },
+    {
+      id: 2,
+      label: 'Thông Tin Cần Thiết',
+      description: 'Điền thông tin công ty', // optional
+    },
+    {
+      id: 3,
+      label: 'Thanh toán',
+      description: 'Hoàn tất thanh toán', // optional
+    },
   ];
 
   constructor(
@@ -38,8 +55,7 @@ export class OrderStepperComponent {
     private organizationService: OrganizationService,
     private companyService: CompanyService,
     private userService: UserService,
-  ) {
-  }
+  ) {}
 
   prevStep(): void {
     if (this.currentStep > 1) {
@@ -92,7 +108,6 @@ export class OrderStepperComponent {
 
     this.orderService.getOrderById(orderId).subscribe({
       next: (res) => {
-
         if (res.success && res.data) {
           this.createdOrder = res.data;
 

@@ -1,52 +1,91 @@
 <div class="container relative mx-auto max-w-7xl rounded-2xl p-8">
-  <!-- Stepper Navigation -->
-  <div class="relative mb-8 w-full">
-    <!-- Dynamic Progress Line -->
-    <div class="absolute left-0 right-0 top-[22px] h-1 bg-muted">
-      <div class="h-full bg-primary transition-all duration-300" [style.width.%]="calculateProgressLineWidth()"></div>
+  <!-- Enhanced Stepper Navigation -->
+  <div class="relative mb-12 w-full">
+    <!-- Improved Progress Line with Gradient -->
+    <div class="absolute left-0 right-0 top-[22px] h-1.5 rounded-full bg-muted/30 backdrop-blur-sm">
+      <div 
+        class="h-full rounded-full bg-gradient-to-r from-primary/80 to-primary transition-all duration-500 ease-in-out" 
+        [style.width.%]="calculateProgressLineWidth()"
+        [style.filter]="'drop-shadow(0 0 6px rgba(var(--primary), 0.3))'">
+      </div>
     </div>
 
     <ol class="relative flex w-full items-center justify-between">
       <ng-container *ngFor="let step of steps; let i = index">
         <li class="relative z-10 flex flex-1 flex-col items-center">
-          <!-- Step Circle Container -->
-          <div class="relative flex w-full justify-center">
+          <!-- Enhanced Step Circle Container -->
+          <div class="relative flex w-full justify-center group">
+            <!-- Step Circle -->
             <div
-              class="relative flex h-12 w-12 items-center justify-center rounded-full border-2 text-lg font-semibold shadow-md transition-all duration-300"
+              class="relative flex h-14 w-14 items-center justify-center rounded-full border-2 text-lg font-semibold transition-all duration-300 transform group-hover:scale-105"
+              [class.border-primary]="currentStep >= step.id"
               [class.bg-primary]="currentStep >= step.id"
               [class.text-primary-foreground]="currentStep >= step.id"
-              [class.border-primary]="currentStep < step.id"
-              [class.bg-muted]="currentStep < step.id"
-              [class.border-muted-foreground]="currentStep < step.id">
-              {{ step.id }}
-              <!-- Progress Indicator -->
-              <div
-                *ngIf="currentStep > step.id"
-                class="absolute inset-0 animate-ping rounded-full border-4 border-primary"></div>
+              [class.border-muted]="currentStep < step.id"
+              [class.bg-background]="currentStep < step.id"
+              [class.text-muted-foreground]="currentStep < step.id"
+              [class.shadow-lg]="currentStep >= step.id"
+              [ngStyle]="{'box-shadow': currentStep >= step.id ? '0 0 15px rgba(var(--primary), 0.2)' : 'none'}">
+              
+              <!-- Step Number or Check Mark -->
+              <ng-container *ngIf="currentStep <= step.id">
+                <span class="relative z-10">{{ step.id }}</span>
+                
+                <!-- Active Step Glow Effect -->
+                <div *ngIf="currentStep === step.id"
+                     class="absolute inset-0 rounded-full bg-primary opacity-20 animate-pulse">
+                </div>
+              </ng-container>
+              
+              <!-- Completed Step Check Mark -->
+              <ng-container *ngIf="currentStep > step.id">
+                <svg class="w-6 h-6 text-primary-foreground animate-fade-in-up" 
+                     fill="none" 
+                     viewBox="0 0 24 24" 
+                     stroke="currentColor">
+                  <path stroke-linecap="round" 
+                        stroke-linejoin="round" 
+                        stroke-width="2.5" 
+                        d="M5 13l4 4L19 7"/>
+                </svg>
+              </ng-container>
             </div>
           </div>
 
-          <!-- Step Label -->
-          <span
-            class="mt-2 text-xs transition-colors duration-300 sm:text-sm"
-            [class.text-primary]="currentStep >= step.id"
-            [class.text-muted-foreground]="currentStep < step.id">
-            {{ step.label }}
-          </span>
+          <!-- Enhanced Step Label -->
+          <div class="mt-4 flex flex-col items-center">
+            <span
+              class="text-sm font-medium transition-all duration-300 transform group-hover:scale-105 sm:text-base"
+              [class.text-primary]="currentStep >= step.id"
+              [class.text-muted-foreground]="currentStep < step.id">
+              {{ step.label }}
+            </span>
+
+          </div>
         </li>
+
+        <!-- Connector between steps -->
+        <div *ngIf="i < steps.length - 1" 
+             class="flex-1 transition-all duration-300"
+             [class.opacity-50]="currentStep <= step.id">
+        </div>
       </ng-container>
     </ol>
   </div>
 
-  <!-- Step Content -->
-  <div class="mt-6">
+  <!-- Step Content with Enhanced Transitions -->
+  <div class="mt-8 min-h-[400px]">
     <!-- Step 1: Select Subscription -->
-    <div *ngIf="currentStep === 1" class="animate-fade-in">
-      <app-select-subscription (subscriptionSelected)="onSubscriptionSelected($event)"></app-select-subscription>
+    <div *ngIf="currentStep === 1" 
+         class="transform transition-all duration-500 animate-fade-in">
+      <app-select-subscription 
+        (subscriptionSelected)="onSubscriptionSelected($event)">
+      </app-select-subscription>
     </div>
 
     <!-- Step 2: Essential Information -->
-    <div *ngIf="currentStep === 2" class="animate-fade-in">
+    <div *ngIf="currentStep === 2" 
+         class="transform transition-all duration-500 animate-fade-in">
       <app-order-info
         [selectedSubscription]="selectedSubscription"
         [selectedOrganization]="selectedOrganization"
@@ -57,31 +96,46 @@
     </div>
 
     <!-- Step 3: Payment -->
-    <div *ngIf="currentStep === 3" class="animate-fade-in">
-      <app-payment [order]="createdOrder" (paymentCompleted)="onPaymentCompleted($event)"> </app-payment>
+    <div *ngIf="currentStep === 3" 
+         class="transform transition-all duration-500 animate-fade-in">
+      <app-payment 
+        [order]="createdOrder" 
+        (paymentCompleted)="onPaymentCompleted($event)">
+      </app-payment>
     </div>
 
-    <!-- Button điều hướng -->
-    <div class="mt-8 flex justify-between">
+    <!-- Enhanced Navigation Buttons -->
+    <div class="mt-12 flex justify-between items-center">
       <button
         *ngIf="currentStep > 1"
         (click)="prevStep()"
-        class="rounded-lg bg-muted px-6 py-2 text-foreground transition-colors duration-300 hover:bg-muted-foreground">
-        Quay lại
+        class="group flex items-center gap-2 rounded-lg border-2 border-muted px-6 py-3 text-foreground transition-all duration-300 hover:border-primary hover:text-primary">
+        <svg class="w-5 h-5 transform transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span>Quay lại</span>
       </button>
 
       <button
         *ngIf="currentStep < 4"
         (click)="confirmAction()"
         [disabled]="!canProceed() || isLoading"
-        class="rounded-lg bg-primary px-6 py-2 text-primary-foreground transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-muted-foreground hover:bg-primary/80">
-        {{ currentStep === 3 ? 'Thanh toán' : 'Tiếp tục' }}
+        class="group flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-primary-foreground transition-all duration-300 
+               hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/20 
+               disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground">
+        <span>{{ currentStep === 3 ? 'Thanh toán' : 'Tiếp tục' }}</span>
+        <svg class="w-5 h-5 transform transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
       </button>
     </div>
   </div>
 </div>
 
-<app-order-confirmation-dialog *ngIf="isConfirmDialogOpen" title="Chuyển sang thanh toán"
+<!-- Enhanced Confirmation Dialog -->
+<app-order-confirmation-dialog 
+  *ngIf="isConfirmDialogOpen" 
+  title="Chuyển sang thanh toán"
   message="Bạn có chắc thanh toán gói dịch vụ cho công ty này không?"
   (dialogClosed)="handleConfirmDialogClosed($event)">
 </app-order-confirmation-dialog>

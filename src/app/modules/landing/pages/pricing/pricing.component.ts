@@ -14,10 +14,10 @@ export class PricingComponent implements OnInit {
   @Output() subscriptionSelected = new EventEmitter<PricingPlan>();
 
   pricing = {
-    subtitle: 'Pricing',
-    title: 'Choose the right plan for you',
+    subtitle: 'Giá gói dịch vụ',
+    title: 'Chọn phương án phù hợp với bạn',
     description:
-      "Choose an affordable plan that's packed with the best features for engaging your audience, creating customer loyalty, and driving sales.",
+      'Hãy chọn một loại dịch vụ phù hợp với công ty của bạn, chúng tôi sẽ liên hệ bạn ngay sau khi mua gói',
   };
 
   plans: PricingPlan[] = [];
