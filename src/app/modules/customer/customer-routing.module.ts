@@ -7,6 +7,7 @@ import { EmployeeComponent } from './pages/employee/employee.component';
 import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
 import { RoomComponent } from './pages/employee/room/room.component';
 import { GateComponent } from './pages/employee/gate/gate.component';
+import { AccessLogComponent } from './pages/employee/access-log/access-log.component';
 
 const routes: Routes = [
   {
@@ -25,6 +26,8 @@ const routes: Routes = [
       { path: 'room/:companyId', component: RoomComponent },
       { path: 'gate', component: GateComponent },
       { path: 'gate/:roomId', component: GateComponent },
+      { path: 'access-log', component: AccessLogComponent},
+      { path: 'access-log/:gateId', component: AccessLogComponent},
       { path: '**', redirectTo: 'errors/404' },
     ],
   },

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { toast } from 'ngx-sonner';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { Gate, GateStatus } from 'src/app/core/models/gate.model';
@@ -24,6 +24,7 @@ export class GateComponent implements OnInit {
   isLoading: boolean = false;
   roomId: string = '';
   searchForm!: FormGroup;
+  gateId: string = '';
 
   // Pagination
   currentPage = 1;
@@ -38,8 +39,13 @@ export class GateComponent implements OnInit {
   constructor(
     private gateService: GateService,
     private route: ActivatedRoute,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private router: Router
   ) {
+    this.route.params.subscribe(params => {
+      this.gateId = params['gateId'];
+    });
+
     this.initializeForms();
   }
 
@@ -136,5 +142,9 @@ export class GateComponent implements OnInit {
 
   getGateStatusLabel(status: GateStatus): string {
     return this.gateStatusLabels[status] || status;
+  }
+
+  navigateToAccessLog(gate: Gate): void {
+    this.router.navigate(['/my-organization/access-log'], { queryParams: { gateId: gate.gateID } });
   }
 }

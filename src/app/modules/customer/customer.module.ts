@@ -35,6 +35,7 @@ import { NZ_I18N, vi_VN } from 'ng-zorro-antd/i18n';
 import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedule/work-schedule-calendar.component';
 import { RoomComponent } from './pages/employee/room/room.component';
 import { GateComponent } from './pages/employee/gate/gate.component';
+import { AccessLogComponent } from './pages/employee/access-log/access-log.component';
 
 @NgModule({
   declarations: [
@@ -52,7 +53,8 @@ import { GateComponent } from './pages/employee/gate/gate.component';
     WorkScheduleCalendarComponent,
     CompanyDetailsDialogComponent,
     RoomComponent,
-    GateComponent
+    GateComponent,
+    AccessLogComponent
   ],
   imports: [
     CommonModule,

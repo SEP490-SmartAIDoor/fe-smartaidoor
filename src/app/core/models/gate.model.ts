@@ -1,5 +1,5 @@
 export interface Gate {
-    gateId: string;
+    gateID: string;
     gateName: string;
     gateStatus: GateStatus;
     price: number;
