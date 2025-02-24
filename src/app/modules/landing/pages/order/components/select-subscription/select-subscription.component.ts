@@ -79,7 +79,8 @@ export class SelectSubscriptionComponent implements OnInit {
   }
 
   handleSelectPlan(plan: Subscription): void {
-    this.subscriptionSelected.emit(plan);
+    console.log('🎯 Gói Subscription đã chọn:', plan);
+    this.subscriptionSelected.emit(plan); // ✅ Gửi gói đã chọn đến OrderStepper
   }
 
   getPrice(plan: Subscription): number {

@@ -1,14 +1,16 @@
 import { Subscription } from 'src/app/core/models/subscription.model';
 import { Organization } from 'src/app/core/models/organization.model';
 import { Company } from 'src/app/core/models/company.model';
-import { Order } from 'src/app/core/models/order.model';
+import { Order, OrderRequest } from 'src/app/core/models/order.model';
 import { PaymentComponent } from './components/payment/payment.component';
 import { OrderService } from 'src/app/core/services/order.service';
 import { OrganizationService } from 'src/app/core/services/organization.service';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { UserService } from 'src/app/core/services/user.service';
 import { Guid } from 'guid-typescript';
-import { Component, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { SubscriptionService } from 'src/app/core/services/subscription.service';
 
 interface Step {
   id: number;
@@ -19,7 +21,7 @@ interface Step {
   selector: 'app-order-stepper',
   templateUrl: './order-stepper.component.html',
 })
-export class OrderStepperComponent {
+export class OrderStepperComponent implements OnInit {
   currentStep = 1;
   selectedSubscription: Subscription | null = null;
   selectedOrganization: Organization | null = null;
@@ -31,7 +33,7 @@ export class OrderStepperComponent {
   isLoading = false;
 
   @ViewChild(PaymentComponent) paymentComponent!: PaymentComponent;
-
+  @Input() selectedSubscriptions: Subscription[] = [];
   steps: Step[] = [
     {
       id: 1,
@@ -54,8 +56,33 @@ export class OrderStepperComponent {
     private orderService: OrderService,
     private organizationService: OrganizationService,
     private companyService: CompanyService,
+    private route: ActivatedRoute,
     private userService: UserService,
+    private subscriptionService: SubscriptionService,
   ) {}
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      if (params['subscriptionId']) {
+        const subscriptionId = Guid.parse(params['subscriptionId']);
+
+        // Fetch subscription details before pushing to selectedSubscriptions
+        this.subscriptionService.getSubscriptionById(subscriptionId).subscribe({
+          next: (subscription) => {
+            console.log('✅ Subscription loaded:', subscription);
+            if (subscription.data) {
+              this.selectedSubscriptions.push(subscription.data);
+            } else {
+              console.error('❌ Subscription data is missing:', subscription);
+            }
+          },
+          error: (err) => {
+            console.error('❌ Lỗi tải Subscription:', err);
+          },
+        });
+      }
+    });
+  }
 
   prevStep(): void {
     if (this.currentStep > 1) {
@@ -64,15 +91,41 @@ export class OrderStepperComponent {
   }
 
   onSubscriptionSelected(subscription: Subscription): void {
-    this.selectedSubscription = subscription;
-    this.nextStep();
+    if (!this.selectedSubscriptions.some((sub) => sub.id === subscription.id)) {
+      this.selectedSubscriptions.push(subscription);
+    }
+
+    console.log('✅ Danh sách Subscription:', this.selectedSubscriptions);
+
+    // 🔍 Kiểm tra xem đã chọn Subscription mẹ hoặc con chưa
+    const hasAnySubscription = this.selectedSubscriptions.length > 0;
+    console.log('📌 Có Subscription mẹ hoặc con?', hasAnySubscription);
+
+    // ✅ Nếu có Subscription, tự động chuyển sang bước 2
+    if (hasAnySubscription) {
+      this.nextStep();
+    }
   }
 
   async confirmAction(): Promise<void> {
+    if (this.currentStep === 1) {
+      // ✅ Kiểm tra nếu có ít nhất 1 Subscription mẹ hoặc Subscription con
+      const hasAnySubscription = this.selectedSubscriptions.length > 0;
+
+      if (!hasAnySubscription) {
+        console.warn('⚠️ Chưa chọn Subscription, không thể chuyển bước.');
+        return; // ❌ Không chuyển bước nếu chưa chọn Subscription nào
+      }
+
+      this.nextStep(); // ✅ Nếu có Subscription, chuyển sang bước 2
+      return;
+    }
+
     if (this.currentStep === 2) {
       this.isConfirmDialogOpen = true;
       return;
     }
+
     if (this.currentStep === 3) {
       this.confirmPayment();
     }
@@ -82,8 +135,8 @@ export class OrderStepperComponent {
     this.isConfirmDialogOpen = false;
     this.isLoading = true;
 
-    const orderRequest = {
-      subscriptionIDs: [this.selectedSubscription!.id as Guid],
+    const orderRequest: OrderRequest = {
+      subscriptionIDs: this.selectedSubscriptions.map((sub) => sub.id as Guid),
       companyId: this.selectedCompany!.id as Guid,
     };
 
@@ -163,7 +216,7 @@ export class OrderStepperComponent {
 
   canProceed(): boolean {
     if (this.currentStep === 1) {
-      return !!this.selectedSubscription;
+      return this.selectedSubscriptions.length > 0;
     }
     if (this.currentStep === 2) {
       return !!this.selectedOrganization && !!this.selectedCompany;

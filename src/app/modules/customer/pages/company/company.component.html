@@ -35,11 +35,11 @@
 
     <div class="overflow-x-auto rounded-lg border border-border">
       <table class="w-full text-left text-sm">
-        <thead class="bg-muted">
+        <thead class="bg-muted/50">
           <tr>
-            <th class="px-4 py-3 font-medium">No.</th>
-            <th class="px-4 py-3 font-medium">
-              <button class="flex items-center gap-2" (click)="onSort('companyName')">
+            <th class="px-4 py-3 text-foreground font-bold">No.</th>
+            <th class="px-4 py-3 font-bold">
+              <button class="flex items-center gap-2 text-foreground" (click)="onSort('companyName')">
                 Tên công ty
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -70,7 +70,7 @@
               </button>
             </th>
             <th class="px-4 py-3 font-medium">
-              <button class="flex items-center gap-2" (click)="onSort('companyTypeID')">
+              <button class="flex items-center gap-2 text-foreground font-bold" (click)="onSort('companyTypeID')">
                 Loại công ty
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -101,7 +101,7 @@
               </button>
             </th>
             <th class="px-4 py-3 font-medium">
-              <button class="flex items-center gap-2" (click)="onSort('location.city')">
+              <button class="flex items-center gap-2 text-foreground font-bold" (click)="onSort('location.city')">
                 Vị trí
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -132,7 +132,7 @@
               </button>
             </th>
             <th class="px-4 py-3 font-medium">
-              <button class="flex items-center gap-2" (click)="onSort('createdDate')">
+              <button class="flex items-center gap-2 text-foreground font-bold" (click)="onSort('createdDate')">
                 Ngày tạo
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -162,11 +162,11 @@
                 </svg>
               </button>
             </th>
-            <th class="px-4 py-3 font-medium">Hành động</th>
+            <th class="px-4 py-3 text-foreground font-bold">Hành động</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
-          <tr *ngFor="let company of filteredCompanies; let i = index" class="bg-card hover:bg-muted/50">
+          <tr *ngFor="let company of filteredCompanies; let i = index" class="bg-card text-foreground hover:bg-muted/50">
             <td class="px-4 py-3">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
             <td class="px-4 py-3">{{ company.companyName }}</td>
             <td class="px-4 py-3">{{ getCompanyTypeName(company.companyTypeID) }}</td>
@@ -232,10 +232,10 @@
 
     <!-- Pagination Controls -->
     <div class="mt-4 flex items-center justify-between">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center space-x-2">
         <span class="text-sm text-muted-foreground">Hiển thị</span>
         <select
-          class="rounded-md border border-border bg-background px-2 py-1"
+          class="rounded-md border border-border bg-background px-2 py-1 w-12"
           [(ngModel)]="pageSize"
           (ngModelChange)="onPageSizeChange($event)">
           <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
@@ -245,14 +245,14 @@
 
       <div class="flex items-center gap-2">
         <button
-          class="rounded-lg border border-border px-3 py-1 text-sm disabled:opacity-50"
+          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
           [disabled]="currentPage === 1"
           (click)="onPageChange(currentPage - 1)">
           Trước
         </button>
-        <span class="text-sm"> Trang {{ currentPage }} / {{ getTotalPages() }} </span>
+        <span class="text-sm text-muted-foreground"> Trang {{ currentPage }} / {{ getTotalPages() }} </span>
         <button
-          class="rounded-lg border border-border px-3 py-1 text-sm disabled:opacity-50"
+          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
           [disabled]="currentPage >= getTotalPages()"
           (click)="onPageChange(currentPage + 1)">
           Sau

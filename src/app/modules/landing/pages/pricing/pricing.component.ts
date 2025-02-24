@@ -16,8 +16,7 @@ export class PricingComponent implements OnInit {
   pricing = {
     subtitle: 'Giá gói dịch vụ',
     title: 'Chọn phương án phù hợp với bạn',
-    description:
-      'Hãy chọn một loại dịch vụ phù hợp với công ty của bạn, chúng tôi sẽ liên hệ bạn ngay sau khi mua gói',
+    description: 'Hãy chọn một loại dịch vụ phù hợp với công ty của bạn, chúng tôi sẽ liên hệ bạn ngay sau khi mua gói',
   };
 
   plans: PricingPlan[] = [];
@@ -85,7 +84,6 @@ export class PricingComponent implements OnInit {
     return `${baseClasses} max-w-lg grid-cols-1 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3`;
   }
   navigateToOrderStepper(plan: PricingPlan): void {
-    this.selectedPackage = plan.tier; // Cập nhật gói khi nhấn "Get Started Today"
     this.router.navigate(['/landing/order-stepper'], {
       queryParams: { subscriptionId: plan.id },
     });

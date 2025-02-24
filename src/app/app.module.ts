@@ -9,12 +9,14 @@ import { jwtInterceptor } from './core/interceptor/jwt.interceptor';
 import { errorInterceptor } from './core/interceptor/error.interceptor';
 import { AuthenticationService } from './core/services/authentication.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgClass } from '@angular/common';
+import { NgClass, registerLocaleData } from '@angular/common';
+import localeVi from '@angular/common/locales/vi';
 import { ResponsiveHelperComponent } from './shared/components/responsive-helper/responsive-helper.component';
 import { NgxSonnerToaster } from 'ngx-sonner';
 import { ThemeService } from './core/services/theme.service';
 import { RouterOutlet } from '@angular/router';
 import { jwtGoogleInterceptor } from './core/interceptor/jwt-google.interceptor';
+registerLocaleData(localeVi, 'vi-VN');
 
 @NgModule({
   declarations: [

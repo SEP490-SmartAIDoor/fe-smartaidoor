@@ -42,9 +42,16 @@ export class SignInComponent implements OnInit {
     private readonly _route: ActivatedRoute,
     private readonly _authService: AuthenticationService,
     private readonly _cdr: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    document.addEventListener('keypress', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        this.onSubmit();
+      }
+    });
+
     if (this._authService.isAuthenticated) {
       const userRole = this._authService.getRoleFromToken();
       void this.handleRedirection(userRole);

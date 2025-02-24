@@ -16,6 +16,7 @@ export class OrderInfoComponent implements OnInit {
   @Input() selectedCompany: Company | null = null;
   @Output() organizationSelected = new EventEmitter<Organization | null>();
   @Output() companySelected = new EventEmitter<Company | null>();
+  @Input() selectedSubscriptions: Subscription[] = [];
 
   organizations: Organization[] = [];
   filteredOrganizations: Organization[] = [];
@@ -31,6 +32,7 @@ export class OrderInfoComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadOrganizations();
+    console.log('📌 Nhận danh sách Subscription từ OrderStepper:', this.selectedSubscriptions);
   }
 
   loadOrganizations(): void {
@@ -69,7 +71,7 @@ export class OrderInfoComponent implements OnInit {
     console.log('🔍 Fetching companies for organization:', organizationId);
 
     this.isLoadingCompanies = true;
-    this.companyService.getCompanyByOrganizationId(Guid.parse(organizationId)).subscribe({
+    this.companyService.getCompaniesWithExpiringOrders(Guid.parse(organizationId)).subscribe({
       next: (response) => {
         console.log('✅ Companies loaded:', response.data);
         this.filteredCompanies = response.data;

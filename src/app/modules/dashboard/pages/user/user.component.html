@@ -82,7 +82,7 @@
     <!-- Table Section -->
     <div class="relative">
       <!-- Thêm dark:bg-black để container có nền đen khi bật dark mode -->
-      <div class="overflow-hidden rounded-lg bg-card shadow dark:bg-black" [class.opacity-50]="isRefreshing">
+      <div class="overflow-hidden rounded-lg bg-card shadow dark:bg-black dark:border dark:border-white/20" [class.opacity-50]="isRefreshing">
         <div class="overflow-x-auto">
           <!-- Áp dụng dark:bg-black cho table nếu cần -->
           <table class="w-full dark:bg-black">
@@ -284,7 +284,7 @@
             <div class="space-y-2">
               <label for="gender" class="text-sm font-medium dark:text-gray-400">Giới tính</label>
               <select id="gender" formControlName="gender"
-                class="w-full rounded-lg border-gray-300 p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+                class="w-full rounded-lg border-gray-300 p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300">
                 <option value="Nam">Nam</option>
                 <option value="Nữ">Nữ</option>
                 <option value="Khác">Khác</option>

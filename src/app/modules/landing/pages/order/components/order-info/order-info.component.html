@@ -2,48 +2,41 @@
   <div class="container mx-auto max-w-6xl">
     <!-- Header -->
     <header class="mb-6 text-center">
-      <h1 class="animate-fade-in-down text-3xl font-bold text-foreground">
-        Hoàn thành nội dung cần thiết
-      </h1>
-      <p class="mt-2 text-lg text-muted-foreground">
-        Xem lại đăng ký của bạn và điền các chi tiết cần thiết.
-      </p>
+      <h1 class="animate-fade-in-down text-3xl font-bold text-foreground">Hoàn thành nội dung cần thiết</h1>
+      <p class="mt-2 text-lg text-muted-foreground">Xem lại đăng ký của bạn và điền các chi tiết cần thiết.</p>
     </header>
 
     <div class="grid items-start gap-12 md:grid-cols-[1fr_auto_1fr]">
-      <!-- Subscription Details -->
-      <section
-        class="w-full animate-fade-in-down rounded-2xl border border-border/5 bg-card/50 p-6 shadow-lg backdrop-blur-sm transition-all hover:border-primary/50 hover:bg-card hover:shadow-xl">
-        <h2 class="mb-4 text-xl font-semibold text-card-foreground text-muted-foreground">Gói đã được chọn</h2>
+      <!-- Subscription Details - Hiển thị theo hàng dọc -->
+      <section class="flex flex-col gap-6">
+        <div
+          *ngFor="let subscription of selectedSubscriptions"
+          class="w-full animate-fade-in-down rounded-2xl border border-border/5 bg-card/50 p-6 shadow-lg backdrop-blur-sm transition-all hover:border-primary/50 hover:bg-card hover:shadow-xl">
+          <h2 class="mb-4 text-xl font-semibold text-muted-foreground">Gói đã được chọn</h2>
 
-        <h3 class="text-2xl font-bold text-primary">{{ selectedSubscription?.subscriptionName }}</h3>
-        <p class="mt-2 text-muted-foreground">{{ selectedSubscription?.description }}</p>
+          <h3 class="text-2xl font-bold text-primary">{{ subscription.subscriptionName }}</h3>
+          <p class="mt-2 text-muted-foreground">{{ subscription.description }}</p>
 
-        <div class="mt-6 grid grid-cols-2 gap-4 text-card-foreground">
-          <div>
-            <p class="font-medium text-muted-foreground">Price</p>
-            <p class="text-xl font-bold text-muted-foreground text-primary">
-              {{ selectedSubscription?.basePrice | currency : 'VND' }}
-              <span class="text-base font-normal text-muted-foreground"
-                >/ {{ selectedSubscription?.durationMonths }} months</span
-              >
-            </p>
-          </div>
-          <div>
-            <p class="font-medium text-muted-foreground">Số lượng thiết bị</p>
-            <p class="text-lg text-muted-foreground text-primary">{{ selectedSubscription?.deviceCount }}</p>
-          </div>
-          <div class="col-span-2">
-            <p class="font-medium text-muted-foreground">Số lượng nhân viên</p>
-            <p class="text-lg text-muted-foreground text-primary">
-              {{ selectedSubscription?.minEmployees }} - {{ selectedSubscription?.maxEmployees }}
-            </p>
+          <div class="mt-6 grid grid-cols-2 gap-4 text-card-foreground">
+            <div>
+              <p class="font-medium text-muted-foreground">Price</p>
+              <p class="text-xl font-bold text-primary">
+                {{ subscription.basePrice | currency : 'VND' }}
+                <span class="text-base font-normal text-muted-foreground">
+                  / {{ subscription.durationMonths }} months
+                </span>
+              </p>
+            </div>
+            <div>
+              <p class="font-medium text-muted-foreground">Số lượng thiết bị</p>
+              <p class="text-lg text-primary">{{ subscription.deviceCount }}</p>
+            </div>
+            <div class="col-span-2">
+              <p class="font-medium text-muted-foreground">Số lượng nhân viên</p>
+              <p class="text-lg text-primary">{{ subscription.minEmployees }} - {{ subscription.maxEmployees }}</p>
+            </div>
           </div>
         </div>
-
-        <!-- Hover effect overlay -->
-        <div
-          class="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-primary/5 to-primary/10 opacity-0 transition-opacity hover:opacity-100"></div>
       </section>
 
       <!-- Separator -->
