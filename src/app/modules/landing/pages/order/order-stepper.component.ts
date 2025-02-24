@@ -163,7 +163,7 @@ export class OrderStepperComponent implements OnInit {
       next: (res) => {
         if (res.success && res.data) {
           this.createdOrder = res.data;
-
+          console.log('✅ Dữ liệu đơn hàng:', res.data);
           if (res.data.subscriptions && res.data.subscriptions.length > 0) {
             this.createdOrder.subscriptions = res.data.subscriptions;
           } else {
@@ -187,9 +187,20 @@ export class OrderStepperComponent implements OnInit {
           }
 
           // ✅ Lấy tên người đặt hàng
-          if (res.data.userId) {
-            this.userService.getUserById(res.data.userId.toString()).subscribe((userRes) => {
-              this.userName = userRes.success ? userRes.data.personName : 'Chưa cập nhật';
+          if (res.data.userID) {
+            this.userService.getUserById(res.data.userID.toString()).subscribe({
+              next: (userRes) => {
+                console.log('✅ Người đại diện:', userRes.data);
+                if (this.createdOrder) {
+                  this.createdOrder.user = {
+                    ...userRes.data,
+                    id: Guid.parse(userRes.data.id),
+                  };
+                }
+              },
+              error: (err) => {
+                console.error('❌ Lỗi khi lấy thông tin người đại diện:', err);
+              },
             });
           }
 

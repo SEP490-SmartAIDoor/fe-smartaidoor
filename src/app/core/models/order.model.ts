@@ -1,6 +1,4 @@
 import { Guid } from 'guid-typescript';
-import { Company } from './company.model';
-import { Organization } from './organization.model';
 import { Subscription } from './subscription.model';
 
 export enum OrderType {
@@ -11,7 +9,7 @@ export enum OrderType {
 
 export interface Order {
   id?: Guid;
-  userId?: Guid;
+  userID?: Guid;
   user?: UserDetailResponse;
   subscriptionIds: Guid[];
   subscriptions?: Subscription[];
@@ -19,9 +17,9 @@ export interface Order {
   orderStatus?: string;
   code?: string;
   companyId: string;
-  organizationId?: string;
-  company?: Company;
-  organization?: Organization;
+  organizationId: string;
+  companyName: string;
+  organizationName: string;
   startDate: Date;
   endDate: Date;
 }

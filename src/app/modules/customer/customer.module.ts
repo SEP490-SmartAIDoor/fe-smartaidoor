@@ -81,4 +81,4 @@ import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedul
   { provide: NZ_I18N, useValue: vi_VN }],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CustomerModule { }
+export class CustomerModule {}

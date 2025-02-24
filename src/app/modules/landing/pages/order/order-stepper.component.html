@@ -109,11 +109,11 @@
       </button>
 
       <button
-        *ngIf="currentStep < 4"
+        *ngIf="currentStep < 3"
         (click)="confirmAction()"
         [disabled]="!canProceed() || isLoading"
         class="group flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-primary-foreground transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground hover:bg-primary/90">
-        <span>{{ currentStep === 3 ? 'Thanh toán' : 'Tiếp tục' }}</span>
+        <span>Tiếp tục</span>
         <svg
           class="h-5 w-5 transform transition-transform group-hover:translate-x-1"
           fill="none"
