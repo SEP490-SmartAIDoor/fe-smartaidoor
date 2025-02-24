@@ -27,6 +27,7 @@ export class PricingComponent implements OnInit {
   isLoading = false;
   error: string | null = null;
   selectedPackage: string | null = null;
+
   constructor(
     private subscriptionService: SubscriptionService,
     private cdr: ChangeDetectorRef,
@@ -52,10 +53,13 @@ export class PricingComponent implements OnInit {
       )
       .subscribe({
         next: (subscriptions) => {
-          const parentSubscriptions = subscriptions.filter((sub) => sub.subscriptionType === null);
+          // Filter for parent subscriptions and monthly plans only
+          const monthlySubscriptions = subscriptions.filter(
+            (sub) => sub.subscriptionType === null && sub.durationMonths === 1
+          );
 
-          this.plans = this.subscriptionService.mapToPricingPlans(parentSubscriptions);
-          this.tableData = this.subscriptionService.mapToPricingTableData(parentSubscriptions);
+          this.plans = this.subscriptionService.mapToPricingPlans(monthlySubscriptions);
+          this.tableData = this.subscriptionService.mapToPricingTableData(monthlySubscriptions);
           this.cdr.markForCheck();
         },
         error: (error) => {
@@ -84,12 +88,14 @@ export class PricingComponent implements OnInit {
     // If 3 or more plans: default layout
     return `${baseClasses} max-w-lg grid-cols-1 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3`;
   }
+
   navigateToOrderStepper(plan: PricingPlan): void {
-    this.selectedPackage = plan.tier; // Cập nhật gói khi nhấn "Get Started Today"
+    this.selectedPackage = plan.tier;
     this.router.navigate(['/landing/order-stepper'], {
       queryParams: { subscriptionId: plan.id },
     });
   }
+
   handleKeydown(event: KeyboardEvent, plan: PricingPlan): void {
     if (event.key === 'Enter' || event.key === ' ') {
       this.navigateToOrderStepper(plan);

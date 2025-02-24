@@ -48,6 +48,7 @@
     <div class="form__group">
       <div class="relative">
         <input [type]="passwordTextType ? 'text' : 'password'" id="password"
+          (keydown.enter)="onSubmit()"
           [ngClass]="{ 'is__invalid-input': submitted && f['email'].errors }"
           class="light:[&:-webkit-autofill]:!text-black light:[&:-webkit-autofill]:!shadow-[inset_0_0_0_9999px_white] peer block w-full rounded-lg border border-muted bg-transparent px-4 py-2.5 text-foreground placeholder:text-transparent focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:[&:-webkit-autofill]:!text-white dark:[&:-webkit-autofill]:!shadow-[inset_0_0_0_9999px_rgb(23,23,23)]"
           placeholder=" " formControlName="password" />
@@ -96,7 +97,7 @@
 
   <!-- Submit Button -->
   <div>
-    <app-button full impact="bold" tone="primary" shape="rounded" size="medium" [disabled]="loading"
+    <app-button type="submit" full impact="bold" tone="primary" shape="rounded" size="medium" [disabled]="loading"
       [disabled]="googleLoading">
       <div class="flex items-center justify-center">
         <svg *ngIf="loading" class="-ml-1 mr-3 h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg"

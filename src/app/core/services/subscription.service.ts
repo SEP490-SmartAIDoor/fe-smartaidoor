@@ -8,17 +8,32 @@ import { BaseResponse } from '../models/base-response.model';
 import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
 import { Guid } from 'guid-typescript';
 
+// Define package type enum
+export enum PackageType {
+  Standard = 'STANDARD',
+  Premium = 'PREMIUM',
+  Small = 'SMALL',
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class SubscriptionService {
   private apiUrl = `${environment.BACKEND_API_URL}/api/subscriptions`;
 
+  // Define package order priority with proper typing
+  private readonly packageOrder: Record<PackageType, number> = {
+    [PackageType.Standard]: 1,
+    [PackageType.Premium]: 2,
+    [PackageType.Small]: 3,
+  };
+
   constructor(private http: HttpClient) {}
 
   getSubscriptions(): Observable<Subscription[]> {
     return this.http.get<BaseResponse<Subscription[]>>(this.apiUrl).pipe(map((response) => response.data));
   }
+
   getSubscriptionById(id: Guid): Observable<BaseResponse<Subscription>> {
     return this.http.get<BaseResponse<Subscription>>(`${this.apiUrl}/${id}`);
   }
@@ -34,9 +49,11 @@ export class SubscriptionService {
         description: sub.description || '',
         features: this.getFeatures(sub),
         buttonText: 'Get started today',
-        isPopular: sub.packageType === 'PREMIUM',
+        isPopular: sub.packageType === PackageType.Premium,
         code: sub.code,
-      }));
+        orderPriority: this.getPackageOrder(sub.packageType),
+      }))
+      .sort((a, b) => a.orderPriority - b.orderPriority);
   }
 
   mapToPricingTableData(subscriptions: Subscription[]): PricingTableData[] {
@@ -47,7 +64,13 @@ export class SubscriptionService {
         price: this.formatPrice(sub.basePrice),
         period: this.formatPeriod(sub.durationMonths),
         features: this.getFeaturesList(sub),
-      }));
+        orderPriority: this.getPackageOrder(sub.packageType),
+      }))
+      .sort((a, b) => a.orderPriority - b.orderPriority);
+  }
+
+  private getPackageOrder(packageType: string): number {
+    return this.packageOrder[packageType as PackageType] || 999;
   }
 
   private formatPrice(price: number): string {

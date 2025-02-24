@@ -141,49 +141,49 @@ export class EmployeeComponent implements OnInit {
       this.searchTerm,
       this.companyId
     )
-    .pipe(finalize(() => { this.loading = false; }))
-    .subscribe({
-      next: (response: BaseListResponse<EmployeeResponse>) => {
-        if (response.success) {
-          let processedData = [...response.data];
-          if (this.filterConfig.employeeName) {
-            processedData = processedData.filter(e =>
-              e.employeeName.toLowerCase().includes(this.filterConfig.employeeName.toLowerCase())
-            );
+      .pipe(finalize(() => { this.loading = false; }))
+      .subscribe({
+        next: (response: BaseListResponse<EmployeeResponse>) => {
+          if (response.success) {
+            let processedData = [...response.data];
+            if (this.filterConfig.employeeName) {
+              processedData = processedData.filter(e =>
+                e.employeeName.toLowerCase().includes(this.filterConfig.employeeName.toLowerCase())
+              );
+            }
+            if (this.filterConfig.employeeEmail) {
+              processedData = processedData.filter(e =>
+                e.employeeEmail.toLowerCase().includes(this.filterConfig.employeeEmail.toLowerCase())
+              );
+            }
+            if (this.filterConfig.phoneNumber) {
+              processedData = processedData.filter(e =>
+                e.phoneNumber?.toLowerCase().includes(this.filterConfig.phoneNumber.toLowerCase())
+              );
+            }
+            if (this.filterConfig.status) {
+              processedData = processedData.filter(e =>
+                e.status?.toLowerCase() === this.filterConfig.status.toLowerCase()
+              );
+            }
+            if (this.filterConfig.position) {
+              processedData = processedData.filter(e =>
+                e.position?.toLowerCase() === this.filterConfig.position.toLowerCase()
+              );
+            }
+            this.employees = processedData;
+            this.totalCount = processedData.length;
+            this.totalPages = Math.ceil(this.totalCount / this.pageSize);
+          } else {
+            console.error('API error:', response.message);
+            toast.error(response.message);
           }
-          if (this.filterConfig.employeeEmail) {
-            processedData = processedData.filter(e =>
-              e.employeeEmail.toLowerCase().includes(this.filterConfig.employeeEmail.toLowerCase())
-            );
-          }
-          if (this.filterConfig.phoneNumber) {
-            processedData = processedData.filter(e =>
-              e.phoneNumber?.toLowerCase().includes(this.filterConfig.phoneNumber.toLowerCase())
-            );
-          }
-          if (this.filterConfig.status) {
-            processedData = processedData.filter(e =>
-              e.status?.toLowerCase() === this.filterConfig.status.toLowerCase()
-            );
-          }
-          if (this.filterConfig.position) {
-            processedData = processedData.filter(e =>
-              e.position?.toLowerCase() === this.filterConfig.position.toLowerCase()
-            );
-          }
-          this.employees = processedData;
-          this.totalCount = processedData.length;
-          this.totalPages = Math.ceil(this.totalCount / this.pageSize);
-        } else {
-          console.error('API error:', response.message);
-          toast.error(response.message);
+        },
+        error: (err) => {
+          console.error('Error fetching employees:', err);
+          toast.error(err.message);
         }
-      },
-      error: (err) => {
-        console.error('Error fetching employees:', err);
-        toast.error(err.message);
-      }
-    });
+      });
   }
 
   viewEmployee(employee: EmployeeResponse): void {

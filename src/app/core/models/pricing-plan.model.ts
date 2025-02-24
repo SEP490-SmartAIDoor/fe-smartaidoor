@@ -10,6 +10,7 @@ export interface PricingPlan {
   features: Feature[];
   buttonText: string;
   isPopular?: boolean;
+  orderPriority?: number;
 }
 
 export interface PricingTableData {
@@ -17,4 +18,5 @@ export interface PricingTableData {
   price: string;
   period: string;
   features: string[];
+  orderPriority?: number;
 }
