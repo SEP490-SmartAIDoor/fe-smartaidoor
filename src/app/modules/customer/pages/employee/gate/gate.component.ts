@@ -14,6 +14,12 @@ import { GateService } from 'src/app/core/services/gate.service';
 export class GateComponent implements OnInit {
   // Lists and core data
   gates: Gate[] = [];
+  searchTerm: string = '';
+  showFilters: boolean = false;
+  filterConfig: any = {
+    gateName: '',
+    gateStatus: ''
+  };
   gateStatusLabels: Record<GateStatus, string> = {
     [GateStatus.Active]: 'Hoạt động',
     [GateStatus.Inactive]: 'Không hoạt động',
@@ -72,7 +78,8 @@ export class GateComponent implements OnInit {
         debounceTime(300),
         distinctUntilChanged()
       )
-      .subscribe(() => {
+      .subscribe((value) => {
+        this.searchTerm = value;
         this.currentPage = 1;
         this.loadData();
       });
@@ -82,7 +89,7 @@ export class GateComponent implements OnInit {
     if (!this.roomId) return;
 
     this.isLoading = true;
-    const searchTerm = this.searchForm.get('searchTerm')?.value || '';
+    const searchTerm = this.searchTerm;
 
     this.gateService.getGatesByRoom(
       this.roomId,
@@ -94,8 +101,23 @@ export class GateComponent implements OnInit {
     ).subscribe({
       next: (response) => {
         if (response.success) {
-          this.gates = response.data;
-          this.totalItems = response.totalCount;
+          let filteredData = response.data;
+
+          // Áp dụng filter theo tên cửa nếu có
+          if (this.filterConfig.gateName) {
+            filteredData = filteredData.filter(gate =>
+              gate.gateName.toLowerCase().includes(this.filterConfig.gateName.toLowerCase())
+            );
+          }
+          // Áp dụng filter theo trạng thái cửa nếu có
+          if (this.filterConfig.gateStatus) {
+            filteredData = filteredData.filter(gate =>
+              gate.gateStatus.toLowerCase() === this.filterConfig.gateStatus.toLowerCase()
+            );
+          }
+
+          this.gates = filteredData;
+          this.totalItems = response.totalCount; // hoặc filteredData.length nếu dữ liệu không có phân trang sau filter
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách cửa');
         }
@@ -106,6 +128,32 @@ export class GateComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  onSearch(event: any): void {
+    this.searchTerm = event.target.value;
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  // Hàm toggle ẩn/hiện bộ lọc
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  // Áp dụng bộ lọc
+  applyFilters(): void {
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  // Đặt lại bộ lọc
+  resetFilters(): void {
+    this.filterConfig = {
+      gateName: '',
+      gateStatus: ''
+    };
+    this.loadData();
   }
 
   // Pagination handlers

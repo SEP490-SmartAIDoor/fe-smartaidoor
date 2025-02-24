@@ -39,10 +39,16 @@ export class RoomComponent implements OnInit {
   pageSize = 10;
   totalItems = 0;
   pageSizeOptions = [5, 10, 25];
+  searchTerm: string = '';
 
   // Sorting
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
+  showFilters: boolean = false;
+  filterConfig: any = {
+    roomNumber: '',
+    roomType: ''
+  };
 
   constructor(
     private roomService: RoomService,
@@ -89,7 +95,8 @@ export class RoomComponent implements OnInit {
         debounceTime(300),
         distinctUntilChanged()
       )
-      .subscribe(() => {
+      .subscribe((value) => {
+        this.searchTerm = value;
         this.currentPage = 1;
         this.loadData();
       });
@@ -99,7 +106,7 @@ export class RoomComponent implements OnInit {
     if (!this.companyId) return;
 
     this.isLoading = true;
-    const searchTerm = this.searchForm.get('searchTerm')?.value || '';
+    const searchTerm = this.searchTerm;
 
     this.roomService.getRooms({
       pageNumber: this.currentPage,
@@ -111,7 +118,23 @@ export class RoomComponent implements OnInit {
     }).subscribe({
       next: (response) => {
         if (response.success) {
-          this.rooms = response.data;
+          let filteredData = response.data;
+
+          // Áp dụng bộ lọc theo số phòng nếu có
+          if (this.filterConfig.roomNumber) {
+            filteredData = filteredData.filter(room =>
+              room.roomNumber.toLowerCase().includes(this.filterConfig.roomNumber.toLowerCase())
+            );
+          }
+          // Áp dụng bộ lọc theo loại phòng nếu có
+          if (this.filterConfig.roomType) {
+            filteredData = filteredData.filter(room =>
+              room.roomType.toLowerCase() === this.filterConfig.roomType.toLowerCase()
+            );
+          }
+
+          this.rooms = filteredData;
+          // Nếu API đã trả về tổng số, bạn có thể giữ nguyên hoặc cập nhật lại theo filteredData.length
           this.totalItems = response.totalCount;
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách phòng');
@@ -123,6 +146,12 @@ export class RoomComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  onSearch(event: any): void {
+    this.searchTerm = event.target.value;
+    this.currentPage = 1;
+    this.loadData();
   }
 
   // Pagination handlers
@@ -234,5 +263,22 @@ export class RoomComponent implements OnInit {
 
   navigateToGate(room: RoomResponse): void {
     this.router.navigate(['/my-organization/gate'], { queryParams: { roomId: room.id } });
+  }
+
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  applyFilters(): void {
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  resetFilters(): void {
+    this.filterConfig = {
+      roomNumber: '',
+      roomType: ''
+    };
+    this.loadData();
   }
 }

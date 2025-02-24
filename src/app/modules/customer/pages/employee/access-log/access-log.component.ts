@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Guid } from 'guid-typescript';
 import { toast } from 'ngx-sonner';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AccessLog } from 'src/app/core/models/access-log.model';
 import { AccessLogService } from 'src/app/core/services/access-log.service';
 
@@ -16,12 +16,24 @@ export class AccessLogComponent implements OnInit {
   isLoading: boolean = false;
   gateId: string = '';
   searchForm!: FormGroup;
+  searchTerm: string = '';
   currentPage = 1;
   pageSize = 10;
   totalItems = 0;
   pageSizeOptions = [5, 10, 25];
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
+  showFilters: boolean = false;
+  filterConfig = {
+    employeeName: '',
+    employeeEmail: '',
+    accessType: '',
+    accessGranted: ''
+  };
+  isModalOpen: boolean = false;
+  isModalLoading: boolean = false;
+  selectedAccessLog?: AccessLog;
+  selectedTab: 'accessInfo' | 'employeeInfo' = 'accessInfo';
 
   constructor(
     private accessLogService: AccessLogService,
@@ -38,8 +50,6 @@ export class AccessLogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.setupSearch();
-
     this.route.queryParams.subscribe(params => {
       if (params['gateId']) {
         this.gateId = params['gateId'];
@@ -48,24 +58,17 @@ export class AccessLogComponent implements OnInit {
     });
   }
 
-  setupSearch(): void {
-    this.searchForm.get('searchTerm')?.valueChanges
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged()
-      )
-      .subscribe(() => {
-        this.currentPage = 1;
-        this.loadData();
-      });
+  onSearch(event: any): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.searchTerm = value;
+    this.currentPage = 1;
+    this.loadData();
   }
 
   loadData(): void {
     if (!this.gateId) return;
-
     this.isLoading = true;
-    const searchTerm = this.searchForm.get('searchTerm')?.value || '';
-
+    const searchTerm = this.searchTerm;
     this.accessLogService.getGatesByRoom(
       this.gateId,
       this.currentPage,
@@ -76,8 +79,31 @@ export class AccessLogComponent implements OnInit {
     ).subscribe({
       next: (response) => {
         if (response.success) {
-          this.accessLogs = response.data;
-          this.totalItems = response.totalCount;
+          let filteredData = response.data;
+
+          if (this.filterConfig.employeeName) {
+            filteredData = filteredData.filter(log =>
+              log.employee?.employeeName.toLowerCase().includes(this.filterConfig.employeeName.toLowerCase())
+            );
+          }
+          if (this.filterConfig.employeeEmail) {
+            filteredData = filteredData.filter(log =>
+              log.employee?.employeeEmail.toLowerCase().includes(this.filterConfig.employeeEmail.toLowerCase())
+            );
+          }
+          if (this.filterConfig.accessType) {
+            filteredData = filteredData.filter(log =>
+              log.accessGranted === (this.filterConfig.accessType.toLowerCase() === 'true')
+            );
+          }
+          if (this.filterConfig.accessGranted) {
+            filteredData = filteredData.filter(log =>
+              String(log.accessGranted) === this.filterConfig.accessGranted
+            );
+          }
+
+          this.accessLogs = filteredData;
+          this.totalItems = filteredData.length;
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách nhật ký truy cập');
         }
@@ -118,5 +144,50 @@ export class AccessLogComponent implements OnInit {
   getSortIcon(column: string): string {
     if (this.sortColumn !== column) return 'sort';
     return this.sortDirection === 'asc' ? 'sort-up' : 'sort-down';
+  }
+
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  applyFilters(): void {
+    this.currentPage = 1;
+    this.loadData();
+  }
+
+  resetFilters(): void {
+    this.filterConfig = {
+      employeeName: '',
+      employeeEmail: '',
+      accessType: '',
+      accessGranted: ''
+    };
+    this.loadData();
+  }
+
+  openModal(accessLogId: Guid): void {
+    this.isModalOpen = true;
+    this.isModalLoading = true;
+    this.selectedTab = 'accessInfo';
+    this.selectedAccessLog = undefined;
+    this.accessLogService.getAccessLogDetail(accessLogId.toString()).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.selectedAccessLog = response.data;
+        } else {
+          toast.error(response.message || 'Không lấy được chi tiết nhật ký truy cập');
+        }
+        this.isModalLoading = false;
+      },
+      error: () => {
+        toast.error('Đã có lỗi xảy ra khi tải chi tiết nhật ký truy cập');
+        this.isModalLoading = false;
+      }
+    });
+  }
+
+  closeModal(): void {
+    this.isModalOpen = false;
+    this.selectedAccessLog = undefined;
   }
 }

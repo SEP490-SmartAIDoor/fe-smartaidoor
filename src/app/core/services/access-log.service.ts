@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { BaseListResponse } from '../models/base-response.model';
+import { BaseListResponse, BaseResponse } from '../models/base-response.model';
 import { Observable } from 'rxjs';
 import { AccessLog } from '../models/access-log.model';
 
@@ -31,4 +31,8 @@ export class AccessLogService {
 
         return this.http.get<BaseListResponse<AccessLog>>(`${this.apiUrl}/gate`, { params });
     }
+
+    getAccessLogDetail(accessLogId: string): Observable<BaseResponse<AccessLog>> {
+        return this.http.get<BaseResponse<AccessLog>>(`${this.apiUrl}/${accessLogId}`);
+      }
 }
