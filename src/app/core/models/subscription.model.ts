@@ -21,4 +21,5 @@ export interface Subscription {
   description?: string;
   code?: string;
   companyType?: CompanyType;
+  features?: string[];
 }

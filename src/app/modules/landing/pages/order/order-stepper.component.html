@@ -70,10 +70,11 @@
 
   <!-- Step Content with Enhanced Transitions -->
   <div class="mt-8 min-h-[400px]">
-    <!-- Step 1: Select Subscription -->
-    <div *ngIf="currentStep === 1" class="animate-fade-in transform transition-all duration-500">
-      <app-select-subscription (subscriptionSelected)="onSubscriptionSelected($event)"> </app-select-subscription>
-    </div>
+    <app-select-subscription
+      *ngIf="currentStep === 1"
+      [parentSubscription]="selectedPricingPlan"
+      (subscriptionSelected)="onSubscriptionsSelected($event)">
+    </app-select-subscription>
 
     <!-- Step 2: Essential Information -->
     <div *ngIf="currentStep === 2" class="animate-fade-in transform transition-all duration-500">

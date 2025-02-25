@@ -1,159 +1,280 @@
 <!-- Container -->
 <div class="container mx-auto px-4 py-12 md:px-6 md:py-16">
   <!-- Header -->
-  <div class="mb-16 animate-fade-in-down text-center">
-    <h2 class="mb-4 font-poppins text-4xl font-bold text-foreground md:text-5xl">So sánh các gói đăng ký</h2>
-    <p class="font-nunito text-lg text-muted-foreground">Chọn gói phù hợp nhất với công việc của bạn</p>
+  <div class="mb-12 text-center">
+    <h2 class="text-3xl font-bold text-primary">Chọn Gói Dịch Vụ</h2>
+    <p class="mt-2 text-lg text-muted-foreground">Chọn các gói dịch vụ phụ phù hợp.</p>
   </div>
 
-  <!-- Package Type Selection -->
-  <div class="mb-12 flex flex-wrap justify-center gap-3">
+  <!-- Bộ lọc PackageType -->
+  <div class="mb-6 flex justify-center gap-4">
     <button
       *ngFor="let pkg of packageTypes"
-      (click)="selectPackageType(pkg)"
+      (click)="selectedPackageType = pkg; updateDisplayedChildSubscriptions()"
       [class]="
-        'px-8 py-3 rounded-full font-medium transition-all duration-300 transform hover:scale-105 ' +
+        'px-6 py-2 rounded-full font-medium transition-all ' +
         (selectedPackageType === pkg
-          ? 'bg-primary text-primary-foreground shadow-lg scale-105 animate-fade-in-up'
-          : 'bg-background text-muted-foreground border-2 border-border hover:border-primary/50 hover:text-primary')
+          ? 'bg-primary text-white shadow-lg'
+          : 'bg-background text-muted-foreground border border-border hover:border-primary hover:text-primary')
       ">
       {{ pkg }}
     </button>
   </div>
 
-  <!-- Billing Toggle -->
-  <div class="mb-12 flex flex-col items-center">
-    <!-- Toggle row -->
-    <div class="mb-2 flex items-center gap-4">
-      <span
-        [class]="
-          'transition-colors duration-300 text-lg ' +
-          (!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')
-        ">
-        Thanh toán hàng tháng
-      </span>
-      <label class="relative inline-flex cursor-pointer items-center">
-        <input
-          type="checkbox"
-          class="peer sr-only"
-          [(ngModel)]="isYearly"
-          (change)="toggleDuration()"
-          [disabled]="true" />
+  <div class="grid gap-12 md:grid-cols-[1fr_auto_1fr]">
+    <!-- Left Column: Parent Subscription Details -->
+    <section class="flex flex-col gap-6">
+      <div class="relative w-full rounded-2xl border border-primary bg-card p-6 shadow-lg">
+        <!-- Selection indicator tick -->
+        <div class="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <h2 class="mb-4 text-xl font-semibold text-muted-foreground">Gói Dịch Vụ Chính</h2>
+        <h3 class="text-2xl font-bold text-primary">{{ parentSubscription?.subscriptionName }}</h3>
+        <p class="mt-2 text-muted-foreground">{{ parentSubscription?.description }}</p>
+
+        <div class="mt-6 grid grid-cols-2 gap-4 text-card-foreground">
+          <div>
+            <p class="font-medium text-muted-foreground">Số tiền</p>
+            <p class="text-xl font-bold text-primary">
+              {{ parentSubscription?.basePrice | currency : 'VND' }}
+              <span class="text-base font-normal text-muted-foreground">
+                / {{ parentSubscription?.durationMonths }} tháng
+              </span>
+            </p>
+          </div>
+          <div>
+            <p class="font-medium text-muted-foreground">Số lượng thiết bị</p>
+            <p class="text-lg text-primary">{{ parentSubscription?.deviceCount }}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="font-medium text-muted-foreground">Số lượng nhân viên</p>
+            <p class="text-lg text-primary">
+              {{ parentSubscription?.minEmployees }} - {{ parentSubscription?.maxEmployees }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Separator -->
+    <div class="hidden items-center justify-center md:flex">
+      <div class="h-full w-px bg-primary"></div>
+    </div>
+
+    <!-- Right Column: Child Subscriptions -->
+    <section class="flex flex-col gap-6">
+      <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 class="text-xl font-semibold text-primary">Gói Dịch Vụ Con</h2>
+        <div class="relative w-full sm:w-64">
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="filterChildSubscriptions()"
+            placeholder="Tìm kiếm gói con..."
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div
+        *ngIf="displayedChildSubscriptions.length === 0"
+        class="flex flex-col items-center justify-center rounded-lg border border-dashed border-muted p-8 text-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-12 w-12 text-muted-foreground opacity-50"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4M12 4v16" />
+        </svg>
+        <p class="mt-4 text-muted-foreground">Không tìm thấy gói dịch vụ phù hợp</p>
+        <button
+          (click)="clearFilters()"
+          class="mt-4 rounded-full border border-primary px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/5">
+          Xóa bộ lọc
+        </button>
+      </div>
+
+      <!-- Subscription cards -->
+      <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
         <div
-          class="peer h-7 w-14 rounded-full bg-muted after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-background after:transition-all after:duration-300 after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus:ring-4 peer-focus:ring-primary/20 hover:bg-primary/20"></div>
-      </label>
-      <span
-        [class]="
-          'transition-colors duration-300 text-lg ' +
-          (isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')
-        ">
-        Thanh toán hàng năm
-      </span>
-    </div>
+          *ngFor="let child of displayedChildSubscriptions"
+          class="group relative overflow-hidden rounded-xl border bg-card transition-all hover:border-primary hover:shadow-lg"
+          [class.border-primary]="selectedChildren.includes(child)"
+          [class.shadow-lg]="selectedChildren.includes(child)"
+          (click)="toggleChildSubscription(child)"
+          (keyup.enter)="toggleChildSubscription(child)"
+          tabindex="0">
+          <!-- Selection indicator -->
+          <div
+            *ngIf="isSelectedChild(child)"
+            class="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
 
-    <!-- Savings text -->
-    <div *ngIf="isYearly" class="animate-fade-in-up">
-      <span class="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"> Tiết kiệm 10% </span>
-    </div>
-  </div>
+          <div class="p-5">
+            <!-- Package type badge -->
+            <span
+              class="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+              {{ child.packageType }}
+            </span>
 
-  <!-- Loading State -->
-  <div *ngIf="isLoading" class="animate-fade-in-up py-12 text-center">
-    <div class="mx-auto h-16 w-16 animate-spin rounded-full border-4 border-primary/20 border-t-primary"></div>
-    <p class="mt-6 text-lg text-muted-foreground">Đang tải dữ liệu...</p>
-  </div>
+            <h3 class="mt-3 text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
+              {{ child.subscriptionName }}
+            </h3>
 
-  <!-- Error State -->
-  <div *ngIf="errorMsg" class="animate-fade-in-up rounded-lg bg-destructive/5 py-12 text-center text-destructive">
-    <p class="text-lg">{{ errorMsg }}</p>
-  </div>
+            <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
+              {{ child.description || 'Gói dịch vụ bổ sung cho nhu cầu cụ thể của doanh nghiệp' }}
+            </p>
 
-  <!-- Pricing Table -->
-  <div *ngIf="!isLoading && !errorMsg" class="animate-fade-in-up overflow-x-auto">
-    <div class="inline-block min-w-full align-middle">
-      <div class="overflow-hidden rounded-xl border border-border shadow-lg">
-        <table class="min-w-full divide-y divide-border">
-          <!-- Table Header -->
-          <thead class="bg-card">
-            <tr>
-              <th scope="col" class="px-8 py-8 text-left text-lg font-medium text-muted-foreground">Tính năng</th>
-              <th
-                scope="col"
-                *ngFor="let plan of displayedPlans"
-                class="group animate-fade-in-up px-8 py-8 text-center">
-                <div class="mb-4">
-                  <h3 class="font-poppins text-2xl font-bold text-foreground">
-                    {{ plan.subscriptionName }}
-                  </h3>
-                </div>
-                <div class="mb-6">
-                  <div class="font-nunito text-4xl font-bold text-foreground">
-                    {{ getPrice(plan) | currency : 'VND' : 'symbol' }}
-                  </div>
-                  <div class="mt-2 text-base text-muted-foreground">
-                    {{ isYearly ? '/năm' : '/tháng' }}
-                  </div>
-                </div>
-                <button
-                  (click)="handleSelectPlan(plan)"
-                  class="w-full rounded-lg bg-primary px-6 py-3 text-base font-medium text-primary-foreground transition-all duration-300 focus:ring-4 focus:ring-primary/20 active:scale-[0.98] hover:scale-[1.02] hover:bg-primary/90 hover:shadow-lg">
-                  Chọn gói
-                </button>
-              </th>
-            </tr>
-          </thead>
-
-          <!-- Table Body -->
-          <tbody class="divide-y divide-border bg-background">
-            <!-- Feature Rows -->
-            <tr *ngFor="let feature of featureList" class="transition-colors duration-200 hover:bg-muted/5">
-              <td class="px-8 py-6 text-base font-medium text-foreground">
-                {{ feature.label }}
-              </td>
-              <td *ngFor="let plan of displayedPlans" class="px-8 py-6 text-center">
-                <div class="flex items-center justify-center gap-2">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5 flex-shrink-0 text-primary"
-                    viewBox="0 0 20 20"
-                    fill="currentColor">
-                    <path
-                      fill-rule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clip-rule="evenodd" />
-                  </svg>
-                  <span class="text-muted-foreground">
-                    {{ getSubscriptionValue(plan, feature.key) }}
-                  </span>
-                </div>
-              </td>
-            </tr>
-
-            <!-- Additional Features Section -->
-            <tr class="bg-card/50">
-              <td colspan="100%" class="px-8 py-6 text-center text-base font-medium text-foreground">
-                Các tính năng khác
-              </td>
-            </tr>
-            <!-- Add more feature rows as needed -->
-            <tr class="transition-colors duration-200 hover:bg-muted/5">
-              <td class="px-8 py-6 text-base font-medium text-foreground">Hỗ trợ 24/7</td>
-              <td *ngFor="let plan of displayedPlans" class="px-8 py-6 text-center">
+            <div class="mt-4 flex flex-wrap gap-y-2">
+              <div class="flex w-full items-center space-x-2">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="mx-auto h-5 w-5 text-primary"
-                  viewBox="0 0 20 20"
-                  fill="currentColor">
+                  class="h-5 w-5 text-primary"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
                   <path
-                    fill-rule="evenodd"
-                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                    clip-rule="evenodd" />
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <p class="text-lg font-bold text-primary">
+                  {{ child.basePrice | currency : 'VND' : 'symbol' : '1.0-0' }}
+                </p>
+              </div>
+
+              <div class="flex w-1/2 items-center space-x-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 text-muted-foreground"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <p class="text-sm text-muted-foreground">{{ child.deviceCount }} thiết bị</p>
+              </div>
+
+              <div class="flex w-1/2 items-center space-x-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 text-muted-foreground"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <p class="text-sm text-muted-foreground">{{ child.maxEmployees }} nhân viên</p>
+              </div>
+            </div>
+
+            <!-- Only show if needed, add a check for featureList in your component -->
+            <ng-container *ngIf="hasFeatures(child)">
+              <div class="mt-4 space-y-1.5">
+                <div *ngFor="let feature of getFeatures(child).slice(0, 3)" class="flex items-center">
+                  <svg
+                    class="mr-2 h-4 w-4 flex-shrink-0 text-primary"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"></path>
+                  </svg>
+                  <span class="text-xs text-muted-foreground">{{ feature }}</span>
+                </div>
+                <p
+                  *ngIf="getFeatureCount(child) > 3"
+                  class="cursor-pointer text-xs text-primary hover:underline"
+                  tabindex="0">
+                  Xem thêm {{ getFeatureCount(child) - 3 }} tính năng
+                </p>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- Bottom action bar -->
+          <div class="flex items-center justify-between border-t p-4">
+            <!-- <span class="text-xs text-muted-foreground"> {{ child.durationMonths || 12 }} tháng </span>-->
+            <button
+              class="rounded-lg bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary ring-offset-background transition-all hover:bg-primary hover:text-white"
+              (click)="toggleChildSubscription(child); $event.stopPropagation()"
+              (keydown.enter)="toggleChildSubscription(child); $event.stopPropagation()"
+              (keyup.space)="toggleChildSubscription(child); $event.stopPropagation()"
+              tabindex="0">
+              {{ isSelectedChild(child) ? 'Đã chọn' : 'Chọn gói' }}
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <!-- Pagination -->
+      <div *ngIf="totalPages > 1" class="mt-6 flex items-center justify-center space-x-2">
+        <button
+          [disabled]="currentPage === 1"
+          (click)="changePage(currentPage - 1)"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-sm disabled:opacity-50">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button
+          *ngFor="let page of getPageNumbers()"
+          (click)="changePage(page)"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md border text-sm"
+          [class.bg-primary]="currentPage === page"
+          [class.text-white]="currentPage === page"
+          [class.border-primary]="currentPage === page"
+          [class.bg-background]="currentPage !== page"
+          [class.border-border]="currentPage !== page">
+          {{ page }}
+        </button>
+
+        <button
+          [disabled]="currentPage === totalPages"
+          (click)="changePage(currentPage + 1)"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-sm disabled:opacity-50">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
   </div>
 </div>

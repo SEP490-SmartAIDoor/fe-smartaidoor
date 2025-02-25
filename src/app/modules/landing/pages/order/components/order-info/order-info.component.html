@@ -47,10 +47,12 @@
       <!-- Organization & Company Selection -->
       <section class="mx-auto w-full animate-fade-in-up space-y-6">
         <!-- Organization Dropdown -->
+        <!-- Organization Selection -->
         <div class="relative">
           <label for="organizationSelect" class="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
             <button
               class="nav-icon-button group relative text-muted-foreground transition-colors duration-200 hover:text-primary">
+              <!-- Icon tùy chọn -->
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -61,50 +63,66 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3" />
               </svg>
             </button>
             Chọn Tổ chức
           </label>
 
-          <button
-            type="button"
-            (click)="toggleDropdown('org-dropdown')"
-            class="flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-2.5 text-left text-sm text-foreground shadow-sm transition duration-300 ease-in-out focus:outline-none focus:ring hover:bg-muted">
-            {{ selectedOrganization?.organizationName || '-- Chọn Tổ chức --' }}
-            <svg
-              class="h-4 w-4 text-foreground"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor">
-              <path fill-rule="evenodd" d="M10 14l6-6H4l6 6z" clip-rule="evenodd" />
-            </svg>
-          </button>
+          <!-- Nếu đã chọn tổ chức thì hiển thị dropdown -->
+          <ng-container *ngIf="organizations.length > 0; else noOrganizationTemplate">
+            <button
+              type="button"
+              (click)="toggleDropdown('org-dropdown')"
+              class="flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-2.5 text-left text-sm text-foreground shadow-sm transition duration-300 ease-in-out focus:outline-none focus:ring hover:bg-muted">
+              {{ selectedOrganization?.organizationName || '-- Chọn Tổ chức --' }}
+            </button>
+            <div
+              id="org-dropdown"
+              class="absolute left-0 z-20 mt-1 hidden w-full animate-fade-in-down rounded-md bg-background p-3 shadow-lg">
+              <input
+                type="search"
+                [(ngModel)]="orgSearchTerm"
+                (input)="filterOrganizations()"
+                class="block w-full rounded-md border border-border bg-background py-2 pl-10 pr-3 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:ring-primary"
+                placeholder="Tìm các tổ chức..." />
+              <ul class="max-h-48 w-full overflow-y-auto">
+                <li
+                  *ngFor="let org of filteredOrganizations"
+                  class="cursor-pointer select-none px-4 py-2 text-foreground transition duration-200 ease-in-out hover:bg-muted"
+                  tabindex="0"
+                  (click)="onOrganizationSelected(org)"
+                  (keydown.enter)="onOrganizationSelected(org)">
+                  {{ org.organizationName }}
+                </li>
+              </ul>
+            </div>
+          </ng-container>
 
-          <div
-            id="org-dropdown"
-            class="absolute left-0 z-20 mt-1 hidden w-full animate-fade-in-down rounded-md bg-background p-3 shadow-lg">
-            <input
-              type="search"
-              [(ngModel)]="orgSearchTerm"
-              (input)="filterOrganizations()"
-              class="block w-full rounded-md border border-border bg-background py-2 pl-10 pr-3 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:ring-primary"
-              placeholder="Tìm các tổ chức..." />
-            <ul class="max-h-48 w-full overflow-y-auto">
-              <li
-                *ngFor="let org of filteredOrganizations"
-                class="cursor-pointer select-none px-4 py-2 text-foreground transition duration-200 ease-in-out hover:bg-muted"
-                tabindex="0"
-                (click)="onOrganizationSelected(org)"
-                (keydown.enter)="onOrganizationSelected(org)">
-                {{ org.organizationName }}
-              </li>
-            </ul>
-          </div>
+          <!-- Template khi chưa có tổ chức: hiển thị nút với dấu + -->
+          <ng-template #noOrganizationTemplate>
+            <button
+              type="button"
+              [routerLink]="['/my-organization/dashboard']"
+              class="flex w-full items-center justify-between rounded-lg border border-dashed border-muted px-4 py-2.5 text-left text-sm text-primary shadow-sm transition duration-300 ease-in-out hover:bg-primary/5">
+              <span>-- Chọn Tổ chức --</span>
+              <span class="flex items-center gap-1">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Tạo mới</span>
+              </span>
+            </button>
+          </ng-template>
         </div>
 
-        <!-- Company Dropdown -->
-        <div class="relative">
+        <!-- Company Dropdown: chỉ hiển thị khi selectedOrganization khác null -->
+        <div *ngIf="selectedOrganization" class="relative">
           <label for="companySelect" class="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
             <svg
               xmlns="http://www.w3.org/2000/svg"

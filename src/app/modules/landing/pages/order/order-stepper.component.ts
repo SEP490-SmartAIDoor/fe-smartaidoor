@@ -31,6 +31,7 @@ export class OrderStepperComponent implements OnInit {
   selectedPaymentMethod: 'MOMO' | 'VNPAY' | null = null;
   isConfirmDialogOpen = false;
   isLoading = false;
+  selectedPricingPlan: Subscription | null = null;
 
   @ViewChild(PaymentComponent) paymentComponent!: PaymentComponent;
   @Input() selectedSubscriptions: Subscription[] = [];
@@ -64,20 +65,15 @@ export class OrderStepperComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       if (params['subscriptionId']) {
-        const subscriptionId = Guid.parse(params['subscriptionId']);
+        const subscriptionId = params['subscriptionId'];
 
-        // Fetch subscription details before pushing to selectedSubscriptions
         this.subscriptionService.getSubscriptionById(subscriptionId).subscribe({
           next: (subscription) => {
-            console.log('✅ Subscription loaded:', subscription);
-            if (subscription.data) {
-              this.selectedSubscriptions.push(subscription.data);
-            } else {
-              console.error('❌ Subscription data is missing:', subscription);
-            }
+            console.log('✅ Gói cha được chọn:', subscription);
+            this.selectedPricingPlan = subscription.data;
           },
           error: (err) => {
-            console.error('❌ Lỗi tải Subscription:', err);
+            console.error('❌ Lỗi khi lấy gói cha:', err);
           },
         });
       }
@@ -109,15 +105,18 @@ export class OrderStepperComponent implements OnInit {
 
   async confirmAction(): Promise<void> {
     if (this.currentStep === 1) {
-      // ✅ Kiểm tra nếu có ít nhất 1 Subscription mẹ hoặc Subscription con
-      const hasAnySubscription = this.selectedSubscriptions.length > 0;
+      const hasAnySubscription = !!this.selectedPricingPlan || this.selectedSubscriptions.length > 0;
 
       if (!hasAnySubscription) {
         console.warn('⚠️ Chưa chọn Subscription, không thể chuyển bước.');
-        return; // ❌ Không chuyển bước nếu chưa chọn Subscription nào
+        return;
       }
 
-      this.nextStep(); // ✅ Nếu có Subscription, chuyển sang bước 2
+      if (this.selectedSubscriptions.length === 0 && this.selectedPricingPlan) {
+        this.selectedSubscriptions.push(this.selectedPricingPlan);
+      }
+
+      this.nextStep();
       return;
     }
 
@@ -163,14 +162,12 @@ export class OrderStepperComponent implements OnInit {
       next: (res) => {
         if (res.success && res.data) {
           this.createdOrder = res.data;
-          console.log('✅ Dữ liệu đơn hàng:', res.data);
           if (res.data.subscriptions && res.data.subscriptions.length > 0) {
             this.createdOrder.subscriptions = res.data.subscriptions;
           } else {
             this.createdOrder.subscriptions = [];
           }
 
-          // ✅ Lấy thông tin tổ chức
           if (res.data.organizationId) {
             this.organizationService.getOrganization(Guid.parse(res.data.organizationId)).subscribe((orgRes) => {
               this.selectedOrganization = orgRes.success
@@ -179,14 +176,12 @@ export class OrderStepperComponent implements OnInit {
             });
           }
 
-          // ✅ Lấy thông tin công ty
           if (res.data.companyId) {
             this.companyService.getCompanyById(Guid.parse(res.data.companyId)).subscribe((compRes) => {
               this.selectedCompany = compRes.success ? compRes.data : ({ companyName: 'Chưa cập nhật' } as Company);
             });
           }
 
-          // ✅ Lấy tên người đặt hàng
           if (res.data.userID) {
             this.userService.getUserById(res.data.userID.toString()).subscribe({
               next: (userRes) => {
@@ -227,7 +222,7 @@ export class OrderStepperComponent implements OnInit {
 
   canProceed(): boolean {
     if (this.currentStep === 1) {
-      return this.selectedSubscriptions.length > 0;
+      return !!this.selectedPricingPlan || this.selectedSubscriptions.length > 0;
     }
     if (this.currentStep === 2) {
       return !!this.selectedOrganization && !!this.selectedCompany;
@@ -268,5 +263,8 @@ export class OrderStepperComponent implements OnInit {
       this.confirmCreateOrder();
     }
     this.isConfirmDialogOpen = false;
+  }
+  onSubscriptionsSelected(selectedSubscriptions: Subscription[]): void {
+    this.selectedSubscriptions = selectedSubscriptions;
   }
 }

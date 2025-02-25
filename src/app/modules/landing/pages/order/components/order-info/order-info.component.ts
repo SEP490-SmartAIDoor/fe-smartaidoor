@@ -90,7 +90,7 @@ export class OrderInfoComponent implements OnInit {
     this.selectedCompany = selectedComp;
     this.companySelected.emit(selectedComp);
 
-    this.toggleDropdown('company-dropdown'); // Đóng dropdown sau khi chọn
+    this.toggleDropdown('company-dropdown');
   }
 
   filterOrganizations(): void {
