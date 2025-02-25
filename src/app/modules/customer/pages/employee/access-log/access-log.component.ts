@@ -28,12 +28,13 @@ export class AccessLogComponent implements OnInit {
     employeeName: '',
     employeeEmail: '',
     accessType: '',
-    accessGranted: ''
+    timestamp: ''
   };
   isModalOpen: boolean = false;
   isModalLoading: boolean = false;
   selectedAccessLog?: AccessLog;
   selectedTab: 'accessInfo' | 'employeeInfo' = 'accessInfo';
+  today: Date = new Date();
 
   constructor(
     private accessLogService: AccessLogService,
@@ -93,17 +94,24 @@ export class AccessLogComponent implements OnInit {
           }
           if (this.filterConfig.accessType) {
             filteredData = filteredData.filter(log =>
-              log.accessGranted === (this.filterConfig.accessType.toLowerCase() === 'true')
-            );
-          }
-          if (this.filterConfig.accessGranted) {
-            filteredData = filteredData.filter(log =>
-              String(log.accessGranted) === this.filterConfig.accessGranted
+              log.accessType === this.filterConfig.accessType
             );
           }
 
+          if (this.filterConfig.timestamp) {
+            filteredData = filteredData.filter(log => {
+              const logDateObj = new Date(log.timestamp);
+              // Lấy định dạng YYYY-MM-DD theo giờ địa phương
+              const year = logDateObj.getFullYear();
+              const month = ('0' + (logDateObj.getMonth() + 1)).slice(-2);
+              const day = ('0' + logDateObj.getDate()).slice(-2);
+              const formattedLogDate = `${year}-${month}-${day}`;
+              return formattedLogDate === this.filterConfig.timestamp;
+            });
+          }
+
           this.accessLogs = filteredData;
-          this.totalItems = filteredData.length;
+          this.totalItems = response.totalCount;
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách nhật ký truy cập');
         }
@@ -160,7 +168,7 @@ export class AccessLogComponent implements OnInit {
       employeeName: '',
       employeeEmail: '',
       accessType: '',
-      accessGranted: ''
+      timestamp: ''
     };
     this.loadData();
   }

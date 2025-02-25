@@ -134,7 +134,6 @@ export class RoomComponent implements OnInit {
           }
 
           this.rooms = filteredData;
-          // Nếu API đã trả về tổng số, bạn có thể giữ nguyên hoặc cập nhật lại theo filteredData.length
           this.totalItems = response.totalCount;
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách phòng');

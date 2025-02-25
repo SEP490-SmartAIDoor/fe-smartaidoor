@@ -106,8 +106,9 @@ export class UserManagerComponent implements OnInit {
               );
             }
             this.users = processedData;
-            this.totalCount = processedData.length;
+            this.totalCount = response.totalCount;
             this.totalPages = Math.ceil(this.totalCount / this.pageSize);
+
             if (!this.isRefreshing) {
               toast.success('Tải danh sách người dùng thành công');
             }

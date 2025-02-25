@@ -7,6 +7,7 @@ export interface AccessLog{
     employeeFaceId: Guid,
     employeeId: Guid,
     accessGranted: boolean,
+    accessType: string,
     timestamp: Date,
     employee: EmployeeDetailResponse
 }
