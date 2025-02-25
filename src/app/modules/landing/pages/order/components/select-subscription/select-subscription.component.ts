@@ -10,12 +10,12 @@ import { Guid } from 'guid-typescript';
 })
 export class SelectSubscriptionComponent implements OnInit {
   @Input() selectedPackageType: string | null = null;
+  @Input() isYearly: boolean = false;
   @Output() subscriptionSelected = new EventEmitter<Subscription>();
 
   subscriptions: Subscription[] = [];
   displayedPlans: Subscription[] = [];
   packageTypes: string[] = ['Basic', 'Standard', 'Premium'];
-  isYearly: boolean = false;
 
   errorMsg: string | null = null;
   isLoading: boolean = false;
@@ -32,16 +32,11 @@ export class SelectSubscriptionComponent implements OnInit {
   ngOnInit(): void {
     this.fetchSubscriptions();
 
-    // const subId = this.route.snapshot.queryParams['subscriptionId'];
-    // if (subId) {
-    //   this.selectedSubscription = subId;
-
-    //   this.subscriptionService.getSubscriptionById(this.selectedSubscription).subscribe({
-    //     next: (response) => {
-    //       this.subscriptionSelected.emit(response.data);
-    //     }
-    //   });
-    // }
+    this.route.queryParams.subscribe((params) => {
+      if (params['isYearly'] !== undefined) {
+        this.isYearly = params['isYearly'] === 'true';
+      }
+    });
   }
 
   fetchSubscriptions(): void {
@@ -61,6 +56,8 @@ export class SelectSubscriptionComponent implements OnInit {
   }
 
   toggleDuration(): void {
+    if (this.isYearly) return;
+    this.isYearly = !this.isYearly;
     this.updateDisplayedPlans();
   }
 
