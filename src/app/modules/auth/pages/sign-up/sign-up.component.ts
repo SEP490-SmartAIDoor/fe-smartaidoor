@@ -10,7 +10,6 @@ import { NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
-import { finalize } from 'rxjs/operators';
 
 declare let google: any;
 
@@ -33,6 +32,7 @@ export class SignUpComponent implements OnInit {
   userEmail: string = '';
   open: boolean = false;
   errorMessage: string = '';
+  passwordStrength: number = 0;
 
   constructor(
     private fb: FormBuilder,
@@ -64,6 +64,26 @@ export class SignUpComponent implements OnInit {
       },
     );
     this.initGoogleLogin();
+  }
+
+  onPasswordInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.passwordStrength = this.calculatePasswordStrength(target.value);
+  }
+
+  calculatePasswordStrength(password: string): number {
+    if (!password) {
+      return 0;
+    }
+
+    let strength = 0;
+    if (password.length >= 8) {
+      if (/[a-z]/.test(password)) strength++;
+      if (/[A-Z]/.test(password)) strength++;
+      if (/\d/.test(password)) strength++;
+      if (/[\W_]/.test(password)) strength++;
+    }
+    return strength;
   }
 
   passwordMatchValidator(form: FormGroup): { [key: string]: boolean } | null {
