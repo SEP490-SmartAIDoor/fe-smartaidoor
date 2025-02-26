@@ -38,7 +38,11 @@ export class SubscriptionService {
     return this.http.get<BaseResponse<Subscription>>(`${this.apiUrl}/${id}`);
   }
 
-  mapToPricingPlans(subscriptions: Subscription[]): PricingPlan[] {
+  mapToPricingPlans(
+    subscriptions: Subscription[],
+    companyId: string | null,
+    organizationId: string | null,
+  ): PricingPlan[] {
     return subscriptions
       .filter((sub) => !sub.isDeleted)
       .map((sub) => ({
@@ -53,6 +57,8 @@ export class SubscriptionService {
         isPopular: sub.packageType === PackageType.Premium,
         code: sub.code,
         orderPriority: this.getPackageOrder(sub.packageType),
+        companyId: companyId ? Guid.parse(companyId) : undefined,
+        organizationId: organizationId ? Guid.parse(organizationId) : undefined,
       }))
       .sort((a, b) => a.orderPriority - b.orderPriority);
   }

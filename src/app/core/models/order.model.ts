@@ -13,6 +13,8 @@ export interface Order {
   user?: UserDetailResponse;
   subscriptionIds: Guid[];
   subscriptions?: Subscription[];
+  totalMaxEmployees?: number;
+  totalDevices?: number;
   totalPrice?: number;
   orderStatus?: string;
   code?: string;

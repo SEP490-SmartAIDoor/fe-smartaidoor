@@ -9,7 +9,7 @@ import { CompanyService } from 'src/app/core/services/company.service';
 import { UserService } from 'src/app/core/services/user.service';
 import { Guid } from 'guid-typescript';
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 
 interface Step {
@@ -32,6 +32,8 @@ export class OrderStepperComponent implements OnInit {
   isConfirmDialogOpen = false;
   isLoading = false;
   selectedPricingPlan: Subscription | null = null;
+  showDialog = false;
+  dialogAction: 'create-org' | 'other' = 'other';
 
   @ViewChild(PaymentComponent) paymentComponent!: PaymentComponent;
   @Input() selectedSubscriptions: Subscription[] = [];
@@ -60,6 +62,7 @@ export class OrderStepperComponent implements OnInit {
     private route: ActivatedRoute,
     private userService: UserService,
     private subscriptionService: SubscriptionService,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -83,6 +86,9 @@ export class OrderStepperComponent implements OnInit {
   prevStep(): void {
     if (this.currentStep > 1) {
       this.currentStep--;
+      if (this.currentStep === 1) {
+        this.selectedSubscriptions = this.selectedPricingPlan ? [this.selectedPricingPlan] : [];
+      }
     }
   }
 
@@ -266,5 +272,21 @@ export class OrderStepperComponent implements OnInit {
   }
   onSubscriptionsSelected(selectedSubscriptions: Subscription[]): void {
     this.selectedSubscriptions = selectedSubscriptions;
+  }
+  showCreateOrgDialog(): void {
+    this.dialogAction = 'create-org';
+    this.showDialog = true;
+  }
+
+  onDialogClosed(confirmed: boolean): void {
+    this.showDialog = false;
+
+    if (confirmed && this.dialogAction === 'create-org') {
+      // Navigate to organization creation page
+      this.router.navigate(['/my-organization/dashboard']);
+    }
+
+    // Reset dialog action
+    this.dialogAction = 'other';
   }
 }

@@ -5,6 +5,7 @@ import { environment } from 'src/environments/environment';
 import { Order, OrderRequest } from '../models/order.model';
 import { BaseListResponse, BaseResponse } from '../models/base-response.model';
 import { OrderResponse } from 'src/app/modules/uikit/pages/table/model/responses/order-response';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -56,5 +57,9 @@ export class OrderService {
 
   getOrderDetails(id: string): Observable<BaseResponse<OrderResponse>> {
     return this.http.get<BaseResponse<OrderResponse>>(`${this.apiUrl}/manager/${id}`);
+  }
+
+  getActiveOrdersByCompanyId(companyId: Guid): Observable<BaseResponse<OrderResponse[]>> {
+    return this.http.get<BaseResponse<OrderResponse[]>>(`${this.apiUrl}/${companyId}`);
   }
 }

@@ -47,12 +47,10 @@
       <!-- Organization & Company Selection -->
       <section class="mx-auto w-full animate-fade-in-up space-y-6">
         <!-- Organization Dropdown -->
-        <!-- Organization Selection -->
         <div class="relative">
           <label for="organizationSelect" class="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
             <button
               class="nav-icon-button group relative text-muted-foreground transition-colors duration-200 hover:text-primary">
-              <!-- Icon tùy chọn -->
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -69,13 +67,20 @@
             Chọn Tổ chức
           </label>
 
-          <!-- Nếu đã chọn tổ chức thì hiển thị dropdown -->
-          <ng-container *ngIf="organizations.length > 0; else noOrganizationTemplate">
+          <!-- If we have a query parameter (hasOrgParam) or there are organizations in the list, show the dropdown button -->
+          <ng-container *ngIf="hasOrgParam || (organizations && organizations.length > 0); else noOrgTemplate">
             <button
               type="button"
               (click)="toggleDropdown('org-dropdown')"
               class="flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-2.5 text-left text-sm text-foreground shadow-sm transition duration-300 ease-in-out focus:outline-none focus:ring hover:bg-muted">
               {{ selectedOrganization?.organizationName || '-- Chọn Tổ chức --' }}
+              <svg
+                class="h-4 w-4 text-foreground"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd" d="M10 14l6-6H4l6 6z" clip-rule="evenodd" />
+              </svg>
             </button>
             <div
               id="org-dropdown"
@@ -99,25 +104,39 @@
             </div>
           </ng-container>
 
-          <!-- Template khi chưa có tổ chức: hiển thị nút với dấu + -->
-          <ng-template #noOrganizationTemplate>
-            <button
-              type="button"
-              [routerLink]="['/my-organization/dashboard']"
-              class="flex w-full items-center justify-between rounded-lg border border-dashed border-muted px-4 py-2.5 text-left text-sm text-primary shadow-sm transition duration-300 ease-in-out hover:bg-primary/5">
-              <span>-- Chọn Tổ chức --</span>
-              <span class="flex items-center gap-1">
+          <!-- Template for when there are no organizations and no organization query parameter -->
+          <ng-template #noOrgTemplate>
+            <div class="rounded-lg border border-border/50 bg-card/30 p-4 shadow-sm backdrop-blur-sm">
+              <div class="flex flex-col items-center justify-center py-2 text-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="h-5 w-5"
                   fill="none"
                   viewBox="0 0 24 24"
-                  stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="mb-2 h-8 w-8 text-muted-foreground">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1" />
                 </svg>
-                <span>Tạo mới</span>
-              </span>
-            </button>
+                <p class="mb-3 text-sm text-muted-foreground">Bạn chưa có tổ chức nào</p>
+                <button
+                  type="button"
+                  (click)="showCreateOrgDialog()"
+                  class="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>Tạo tổ chức mới</span>
+                </button>
+              </div>
+            </div>
           </ng-template>
         </div>
 

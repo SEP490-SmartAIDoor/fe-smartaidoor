@@ -11,6 +11,8 @@ export interface PricingPlan {
   buttonText: string;
   isPopular?: boolean;
   orderPriority?: number;
+  companyId?: Guid;
+  organizationId?: Guid;
 }
 
 export interface PricingTableData {

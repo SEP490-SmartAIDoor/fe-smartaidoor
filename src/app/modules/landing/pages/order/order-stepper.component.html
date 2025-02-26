@@ -84,7 +84,8 @@
         [selectedOrganization]="selectedOrganization"
         [selectedCompany]="selectedCompany"
         (organizationSelected)="onOrganizationSelected($event)"
-        (companySelected)="onCompanySelected($event)">
+        (companySelected)="onCompanySelected($event)"
+        (createOrganization)="showCreateOrgDialog()">
       </app-order-info>
     </div>
 
@@ -95,20 +96,21 @@
 
     <!-- Enhanced Navigation Buttons -->
     <div class="mt-12 flex items-center justify-between">
-      <button
-        *ngIf="currentStep > 1"
-        (click)="prevStep()"
-        class="group flex items-center gap-2 rounded-lg border-2 border-muted px-6 py-3 text-foreground transition-all duration-300 hover:border-primary hover:text-primary">
-        <svg
-          class="h-5 w-5 transform transition-transform group-hover:-translate-x-1"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-        <span>Quay lại</span>
-      </button>
-
+      <div class="mt-12 flex justify-end">
+        <button
+          *ngIf="currentStep > 1"
+          (click)="prevStep()"
+          class="group flex items-center gap-2 rounded-lg border-2 border-muted px-6 py-3 text-foreground transition-all duration-300 hover:border-primary hover:text-primary">
+          <svg
+            class="h-5 w-5 transform transition-transform group-hover:-translate-x-1"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Quay lại</span>
+        </button>
+      </div>
       <button
         *ngIf="currentStep < 3"
         (click)="confirmAction()"
@@ -133,4 +135,11 @@
   title="Chuyển sang thanh toán"
   message="Bạn có chắc thanh toán gói dịch vụ cho công ty này không?"
   (dialogClosed)="handleConfirmDialogClosed($event)">
+</app-order-confirmation-dialog>
+<!-- Confirmation Dialog -->
+<app-order-confirmation-dialog
+  *ngIf="showDialog"
+  [title]="'Chuyển sang quản lí tổ chức'"
+  [message]="'Bạn sẽ được chuyển đến trang quản lí tổ chức. Tiếp tục?'"
+  (dialogClosed)="onDialogClosed($event)">
 </app-order-confirmation-dialog>

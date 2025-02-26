@@ -1,10 +1,12 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OrganizationService } from 'src/app/core/services/organization.service';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Subscription } from 'src/app/core/models/subscription.model';
 import { Organization } from 'src/app/core/models/organization.model';
 import { Company } from 'src/app/core/models/company.model';
 import { Guid } from 'guid-typescript';
+import { SubscriptionService } from 'src/app/core/services/subscription.service';
 
 @Component({
   selector: 'app-order-info',
@@ -17,6 +19,7 @@ export class OrderInfoComponent implements OnInit {
   @Output() organizationSelected = new EventEmitter<Organization | null>();
   @Output() companySelected = new EventEmitter<Company | null>();
   @Input() selectedSubscriptions: Subscription[] = [];
+  @Output() createOrganization = new EventEmitter<void>();
 
   organizations: Organization[] = [];
   filteredOrganizations: Organization[] = [];
@@ -27,11 +30,69 @@ export class OrderInfoComponent implements OnInit {
 
   orgSearchTerm = '';
   companySearchTerm = '';
+  showDialog: boolean = false;
+  hasOrgParam: boolean = false;
 
-  constructor(private organizationService: OrganizationService, private companyService: CompanyService) {}
+  constructor(
+    private organizationService: OrganizationService,
+    private companyService: CompanyService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private subscriptionService: SubscriptionService,
+  ) {}
 
   ngOnInit(): void {
-    this.loadOrganizations();
+    this.route.queryParams.subscribe((params) => {
+      if (params['organizationId']) {
+        this.hasOrgParam = true;
+        const orgId = Guid.parse(params['organizationId']);
+        this.organizationService.getOrganization(orgId).subscribe({
+          next: (orgRes) => {
+            this.selectedOrganization = orgRes.success
+              ? orgRes.data
+              : ({ organizationName: 'Chưa cập nhật' } as Organization);
+            this.organizationSelected.emit(this.selectedOrganization);
+          },
+          error: (err) => {
+            console.error('❌ Lỗi khi tải thông tin tổ chức:', err);
+          },
+        });
+      } else {
+        this.loadOrganizations();
+      }
+
+      if (params['subscriptionId']) {
+        const subscriptionId = Guid.parse(params['subscriptionId']);
+        this.subscriptionService.getSubscriptionById(subscriptionId).subscribe({
+          next: (subscription) => {
+            console.log('✅ Subscription loaded:', subscription);
+            if (subscription.data) {
+              this.selectedSubscriptions.push(subscription.data);
+            } else {
+              console.error('❌ Subscription data is missing:', subscription);
+            }
+          },
+          error: (err) => {
+            console.error('❌ Lỗi tải Subscription:', err);
+          },
+        });
+      }
+
+      // Load company info if provided via query params.
+      if (params['companyId']) {
+        const companyId = Guid.parse(params['companyId']);
+        this.companyService.getCompanyById(companyId).subscribe({
+          next: (compRes) => {
+            this.selectedCompany = compRes.success ? compRes.data : ({ companyName: 'Chưa cập nhật' } as Company);
+            this.companySelected.emit(this.selectedCompany);
+          },
+          error: (err) => {
+            console.error('❌ Lỗi khi tải thông tin công ty:', err);
+          },
+        });
+      }
+    });
+
     console.log('📌 Nhận danh sách Subscription từ OrderStepper:', this.selectedSubscriptions);
   }
 
@@ -41,7 +102,7 @@ export class OrderInfoComponent implements OnInit {
       next: (response) => {
         console.log('🏢 Organizations loaded:', response.data);
         this.organizations = response.data;
-        this.filteredOrganizations = [...this.organizations]; // Sao chép dữ liệu gốc
+        this.filteredOrganizations = [...this.organizations];
         this.isLoading = false;
       },
       error: (err) => {
@@ -56,9 +117,7 @@ export class OrderInfoComponent implements OnInit {
     console.log('🏢 Selected Organization:', selectedOrg);
     this.selectedOrganization = selectedOrg;
     this.organizationSelected.emit(selectedOrg);
-
-    this.toggleDropdown('org-dropdown'); // Đóng dropdown sau khi chọn
-
+    this.toggleDropdown('org-dropdown'); // Close dropdown after selection
     if (selectedOrg?.id) {
       this.loadCompanies(selectedOrg.id.toString());
     } else {
@@ -69,7 +128,6 @@ export class OrderInfoComponent implements OnInit {
 
   loadCompanies(organizationId: string): void {
     console.log('🔍 Fetching companies for organization:', organizationId);
-
     this.isLoadingCompanies = true;
     this.companyService.getCompaniesWithExpiringOrders(Guid.parse(organizationId)).subscribe({
       next: (response) => {
@@ -89,7 +147,6 @@ export class OrderInfoComponent implements OnInit {
     console.log('🏭 Company selected:', selectedComp);
     this.selectedCompany = selectedComp;
     this.companySelected.emit(selectedComp);
-
     this.toggleDropdown('company-dropdown');
   }
 
@@ -110,5 +167,9 @@ export class OrderInfoComponent implements OnInit {
     if (dropdown) {
       dropdown.classList.toggle('hidden');
     }
+  }
+
+  showCreateOrgDialog(): void {
+    this.createOrganization.emit();
   }
 }

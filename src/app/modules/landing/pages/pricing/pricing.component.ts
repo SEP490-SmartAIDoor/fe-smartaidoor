@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PricingPlan, PricingTableData } from 'src/app/core/models/pricing-plan.model';
 import { Subscription } from 'src/app/core/models/subscription.model';
@@ -28,14 +28,21 @@ export class PricingComponent implements OnInit {
   isLoading = false;
   error: string | null = null;
   isYearly: boolean = false;
+  companyId: string | null = null;
+  organizationId: string | null = null;
 
   constructor(
     private subscriptionService: SubscriptionService,
     private cdr: ChangeDetectorRef,
     private router: Router,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      this.companyId = params['companyId'] || null;
+      this.organizationId = params['organizationId'] || null;
+    });
     this.loadSubscriptions();
   }
 
@@ -96,7 +103,7 @@ export class PricingComponent implements OnInit {
       (sub) => sub.durationMonths === (this.isYearly ? 12 : 1),
     );
 
-    this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions);
+    this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions, this.companyId, this.organizationId);
     this.tableData = this.subscriptionService.mapToPricingTableData(filteredSubscriptions);
 
     this.cdr.detectChanges(); // ✅ Đảm bảo UI cập nhật ngay lập tức
@@ -107,7 +114,12 @@ export class PricingComponent implements OnInit {
    */
   navigateToOrderStepper(plan: PricingPlan): void {
     this.router.navigate(['/landing/order-stepper'], {
-      queryParams: { subscriptionId: plan.id, isYearly: this.isYearly ? 'true' : 'false' },
+      queryParams: {
+        subscriptionId: plan.id,
+        isYearly: this.isYearly ? 'true' : 'false',
+        companyId: plan.companyId,
+        organizationId: plan.organizationId,
+      },
     });
   }
 

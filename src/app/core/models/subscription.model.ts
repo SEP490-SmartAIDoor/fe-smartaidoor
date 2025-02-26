@@ -22,4 +22,6 @@ export interface Subscription {
   code?: string;
   companyType?: CompanyType;
   features?: string[];
+  CompanyId?: Guid;
+  OrganizationId?: Guid;
 }
