@@ -1,4 +1,3 @@
-type PaymentMethod = 'VNPAY' | 'MOMO';
 export interface TransactionResponse {
   id: string;
   amount: number;
@@ -6,8 +5,8 @@ export interface TransactionResponse {
   orderId: string;
   orderInfo: string;
   paymentId: string;
-  status: string;
-  paymentMethod: string;
+  status: 'SUCCESSFUL' | 'FAILED';
+  paymentMethod: 'VNPAY' | 'MOMO';
   companyId?: string;
   companyName?: string;
   organizationId?: string;

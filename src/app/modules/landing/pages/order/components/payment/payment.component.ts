@@ -33,6 +33,8 @@ export class PaymentComponent implements OnInit {
       toast.error('❌ Không tìm thấy đơn hàng!');
       this.errorMessage = 'Không tìm thấy thông tin đơn hàng. Vui lòng kiểm tra lại.';
     }
+    console.log('✅ Order nhận được:', this.order);
+    console.log('✅ Người đại diện:', this.order?.user?.personName);
   }
 
   selectPaymentMethod(method: 'MOMO' | 'VNPAY'): void {

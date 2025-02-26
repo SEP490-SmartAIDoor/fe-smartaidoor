@@ -1,14 +1,16 @@
 import { Subscription } from 'src/app/core/models/subscription.model';
 import { Organization } from 'src/app/core/models/organization.model';
 import { Company } from 'src/app/core/models/company.model';
-import { Order } from 'src/app/core/models/order.model';
+import { Order, OrderRequest } from 'src/app/core/models/order.model';
 import { PaymentComponent } from './components/payment/payment.component';
 import { OrderService } from 'src/app/core/services/order.service';
 import { OrganizationService } from 'src/app/core/services/organization.service';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { UserService } from 'src/app/core/services/user.service';
 import { Guid } from 'guid-typescript';
-import { Component, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { SubscriptionService } from 'src/app/core/services/subscription.service';
 
 interface Step {
   id: number;
@@ -19,7 +21,7 @@ interface Step {
   selector: 'app-order-stepper',
   templateUrl: './order-stepper.component.html',
 })
-export class OrderStepperComponent {
+export class OrderStepperComponent implements OnInit {
   currentStep = 1;
   selectedSubscription: Subscription | null = null;
   selectedOrganization: Organization | null = null;
@@ -29,9 +31,10 @@ export class OrderStepperComponent {
   selectedPaymentMethod: 'MOMO' | 'VNPAY' | null = null;
   isConfirmDialogOpen = false;
   isLoading = false;
+  selectedPricingPlan: Subscription | null = null;
 
   @ViewChild(PaymentComponent) paymentComponent!: PaymentComponent;
-
+  @Input() selectedSubscriptions: Subscription[] = [];
   steps: Step[] = [
     {
       id: 1,
@@ -54,8 +57,28 @@ export class OrderStepperComponent {
     private orderService: OrderService,
     private organizationService: OrganizationService,
     private companyService: CompanyService,
+    private route: ActivatedRoute,
     private userService: UserService,
+    private subscriptionService: SubscriptionService,
   ) {}
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      if (params['subscriptionId']) {
+        const subscriptionId = params['subscriptionId'];
+
+        this.subscriptionService.getSubscriptionById(subscriptionId).subscribe({
+          next: (subscription) => {
+            console.log('✅ Gói cha được chọn:', subscription);
+            this.selectedPricingPlan = subscription.data;
+          },
+          error: (err) => {
+            console.error('❌ Lỗi khi lấy gói cha:', err);
+          },
+        });
+      }
+    });
+  }
 
   prevStep(): void {
     if (this.currentStep > 1) {
@@ -64,15 +87,44 @@ export class OrderStepperComponent {
   }
 
   onSubscriptionSelected(subscription: Subscription): void {
-    this.selectedSubscription = subscription;
-    this.nextStep();
+    if (!this.selectedSubscriptions.some((sub) => sub.id === subscription.id)) {
+      this.selectedSubscriptions.push(subscription);
+    }
+
+    console.log('✅ Danh sách Subscription:', this.selectedSubscriptions);
+
+    // 🔍 Kiểm tra xem đã chọn Subscription mẹ hoặc con chưa
+    const hasAnySubscription = this.selectedSubscriptions.length > 0;
+    console.log('📌 Có Subscription mẹ hoặc con?', hasAnySubscription);
+
+    // ✅ Nếu có Subscription, tự động chuyển sang bước 2
+    if (hasAnySubscription) {
+      this.nextStep();
+    }
   }
 
   async confirmAction(): Promise<void> {
+    if (this.currentStep === 1) {
+      const hasAnySubscription = !!this.selectedPricingPlan || this.selectedSubscriptions.length > 0;
+
+      if (!hasAnySubscription) {
+        console.warn('⚠️ Chưa chọn Subscription, không thể chuyển bước.');
+        return;
+      }
+
+      if (this.selectedSubscriptions.length === 0 && this.selectedPricingPlan) {
+        this.selectedSubscriptions.push(this.selectedPricingPlan);
+      }
+
+      this.nextStep();
+      return;
+    }
+
     if (this.currentStep === 2) {
       this.isConfirmDialogOpen = true;
       return;
     }
+
     if (this.currentStep === 3) {
       this.confirmPayment();
     }
@@ -82,8 +134,8 @@ export class OrderStepperComponent {
     this.isConfirmDialogOpen = false;
     this.isLoading = true;
 
-    const orderRequest = {
-      subscriptionIDs: [this.selectedSubscription!.id as Guid],
+    const orderRequest: OrderRequest = {
+      subscriptionIDs: this.selectedSubscriptions.map((sub) => sub.id as Guid),
       companyId: this.selectedCompany!.id as Guid,
     };
 
@@ -110,14 +162,12 @@ export class OrderStepperComponent {
       next: (res) => {
         if (res.success && res.data) {
           this.createdOrder = res.data;
-
           if (res.data.subscriptions && res.data.subscriptions.length > 0) {
             this.createdOrder.subscriptions = res.data.subscriptions;
           } else {
             this.createdOrder.subscriptions = [];
           }
 
-          // ✅ Lấy thông tin tổ chức
           if (res.data.organizationId) {
             this.organizationService.getOrganization(Guid.parse(res.data.organizationId)).subscribe((orgRes) => {
               this.selectedOrganization = orgRes.success
@@ -126,17 +176,26 @@ export class OrderStepperComponent {
             });
           }
 
-          // ✅ Lấy thông tin công ty
           if (res.data.companyId) {
             this.companyService.getCompanyById(Guid.parse(res.data.companyId)).subscribe((compRes) => {
               this.selectedCompany = compRes.success ? compRes.data : ({ companyName: 'Chưa cập nhật' } as Company);
             });
           }
 
-          // ✅ Lấy tên người đặt hàng
-          if (res.data.userId) {
-            this.userService.getUserById(res.data.userId.toString()).subscribe((userRes) => {
-              this.userName = userRes.success ? userRes.data.personName : 'Chưa cập nhật';
+          if (res.data.userID) {
+            this.userService.getUserById(res.data.userID.toString()).subscribe({
+              next: (userRes) => {
+                console.log('✅ Người đại diện:', userRes.data);
+                if (this.createdOrder) {
+                  this.createdOrder.user = {
+                    ...userRes.data,
+                    id: Guid.parse(userRes.data.id),
+                  };
+                }
+              },
+              error: (err) => {
+                console.error('❌ Lỗi khi lấy thông tin người đại diện:', err);
+              },
             });
           }
 
@@ -163,7 +222,7 @@ export class OrderStepperComponent {
 
   canProceed(): boolean {
     if (this.currentStep === 1) {
-      return !!this.selectedSubscription;
+      return !!this.selectedPricingPlan || this.selectedSubscriptions.length > 0;
     }
     if (this.currentStep === 2) {
       return !!this.selectedOrganization && !!this.selectedCompany;
@@ -204,5 +263,8 @@ export class OrderStepperComponent {
       this.confirmCreateOrder();
     }
     this.isConfirmDialogOpen = false;
+  }
+  onSubscriptionsSelected(selectedSubscriptions: Subscription[]): void {
+    this.selectedSubscriptions = selectedSubscriptions;
   }
 }

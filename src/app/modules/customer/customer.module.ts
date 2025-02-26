@@ -77,10 +77,8 @@ import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedul
     NzSelectModule,
     NzTimePickerModule,
   ],
-  providers: [
-    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
-    { provide: NZ_I18N, useValue: vi_VN },
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
+  { provide: NZ_I18N, useValue: vi_VN }],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CustomerModule {}

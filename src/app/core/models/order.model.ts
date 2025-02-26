@@ -9,7 +9,7 @@ export enum OrderType {
 
 export interface Order {
   id?: Guid;
-  userId?: Guid;
+  userID?: Guid;
   user?: UserDetailResponse;
   subscriptionIds: Guid[];
   subscriptions?: Subscription[];
@@ -19,7 +19,7 @@ export interface Order {
   companyId: string;
   organizationId: string;
   companyName: string;
-  organizationName: string
+  organizationName: string;
   startDate: Date;
   endDate: Date;
 }

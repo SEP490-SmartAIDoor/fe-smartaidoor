@@ -39,20 +39,32 @@ export class PaymentCallbackComponent implements OnInit {
   processPayment(queryString: string): void {
     this.paymentService.processPaymentCallback(queryString).subscribe(
       (response: BaseResponse<TransactionResponse>) => {
-        if (response.success) {
-          this.status = 'success';
-          this.message = 'Thanh toán thành công!';
+        console.log('🛠 API Response:', response); // 🟢 Debug toàn bộ dữ liệu từ API
+
+        if (response.success && response.data) {
           this.transaction = response.data;
-          this.fetchOrder(this.transaction.orderId);
-        } else {
-          this.status = 'failed';
+
+          // 🛠 Kiểm tra nếu transaction có orderId
+          if (this.transaction.orderId) {
+            console.log('✅ Lấy được Order ID:', this.transaction.orderId);
+            this.fetchOrder(this.transaction.orderId); // 🔥 Gọi API lấy thông tin đơn hàng
+          } else {
+            console.warn('⚠️ Không tìm thấy Order ID trong transaction');
+          }
+
+          // ✅ Cập nhật trạng thái giao dịch
+          this.status = this.transaction.status ?? 'FAILED';
           this.message = response.message || 'Giao dịch thất bại!';
-          this.transaction = response.data ?? null; // ✅ Lưu transaction để retry nếu có
+          console.log('🔍 Trạng thái giao dịch:', this.status);
+        } else {
+          this.status = 'FAILED';
+          this.message = response.message || 'Giao dịch thất bại!';
+          this.transaction = response.data ?? null;
         }
       },
       (error) => {
-        console.error('Lỗi xác nhận giao dịch:', error);
-        this.status = 'failed';
+        console.error('❌ Lỗi xác nhận giao dịch:', error);
+        this.status = 'FAILED';
         this.message = 'Giao dịch thất bại!';
       },
     );

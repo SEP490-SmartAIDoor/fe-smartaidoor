@@ -34,7 +34,7 @@
             </div>
             <div class="group rounded-lg border border-border p-3 transition-colors hover:bg-gray-50/50">
               <p class="text-xs text-muted-foreground">Người đại diện</p>
-              <p class="mt-1 text-sm font-medium text-foreground">{{ order.user?.personName }}</p>
+              <p class="mt-1 text-sm font-medium text-foreground">{{ order?.user?.personName || 'Chưa cập nhật' }}</p>
             </div>
           </div>
         </div>
@@ -94,9 +94,11 @@
               <div *ngFor="let sub of order.subscriptions" class="border-b border-border pb-4 last:border-0 last:pb-0">
                 <div class="flex items-center justify-between">
                   <h4 class="text-sm font-medium text-foreground">{{ sub.subscriptionName }}</h4>
-                  <span class="rounded-full border border-primary/20 px-2 py-0.5 text-xs text-primary"
-                    >{{ sub.durationMonths }} tháng</span
-                  >
+                  <span
+                    *ngIf="sub.durationMonths"
+                    class="rounded-full border border-primary/20 px-2 py-0.5 text-xs text-primary">
+                    {{ sub.durationMonths }} tháng
+                  </span>
                 </div>
                 <div class="mt-2 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                   <p>{{ sub.deviceCount }} thiết bị</p>

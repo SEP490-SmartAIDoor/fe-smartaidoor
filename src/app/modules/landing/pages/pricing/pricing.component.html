@@ -47,6 +47,36 @@
             );
           "></div>
       </div>
+      <div class="mb-12 flex flex-col items-center">
+        <!-- Toggle row -->
+        <div class="mb-2 flex items-center gap-4">
+          <span
+            [class]="
+              'transition-colors duration-300 text-lg ' +
+              (!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')
+            ">
+            Thanh toán hàng tháng
+          </span>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="isYearly" (click)="toggleDuration()" />
+            <div
+              class="peer h-7 w-14 rounded-full bg-muted after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-background after:transition-all after:duration-300 after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus:ring-4 peer-focus:ring-primary/20 hover:bg-primary/20"></div>
+          </label>
+
+          <span
+            [class]="
+              'transition-colors duration-300 text-lg ' +
+              (isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')
+            ">
+            Thanh toán hàng năm
+          </span>
+        </div>
+
+        <!-- Savings text -->
+        <div *ngIf="isYearly" class="animate-fade-in-up">
+          <span class="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"> Tiết kiệm 10% </span>
+        </div>
+      </div>
 
       <!-- Plans grid with premium package larger -->
       <div class="mt-16 grid items-center gap-8 lg:grid-cols-3 lg:gap-x-8">
