@@ -5,6 +5,7 @@ import { Guid } from 'guid-typescript';
 import { toast } from 'ngx-sonner';
 import { AccessLog } from 'src/app/core/models/access-log.model';
 import { AccessLogService } from 'src/app/core/services/access-log.service';
+import { SignalRService } from 'src/app/core/services/signalr.service';
 
 @Component({
   selector: 'app-access-log',
@@ -39,7 +40,8 @@ export class AccessLogComponent implements OnInit {
   constructor(
     private accessLogService: AccessLogService,
     private route: ActivatedRoute,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private signalRService: SignalRService
   ) {
     this.initializeForm();
   }
@@ -51,6 +53,11 @@ export class AccessLogComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.signalRService.startConnection();
+    this.signalRService.addAccessLogListener((data: any) => {
+      console.log('New access log received:', data);
+      this.accessLogs.push(data);
+    });
     this.route.queryParams.subscribe(params => {
       if (params['gateId']) {
         this.gateId = params['gateId'];

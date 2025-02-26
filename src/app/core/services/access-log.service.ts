@@ -35,4 +35,23 @@ export class AccessLogService {
     getAccessLogDetail(accessLogId: string): Observable<BaseResponse<AccessLog>> {
         return this.http.get<BaseResponse<AccessLog>>(`${this.apiUrl}/${accessLogId}`);
       }
+
+    getGatesByCompany(
+        companyId: string,
+        pageNumber: number = 1,
+        pageSize: number = 10,
+        sortBy: string = '',
+        sortDirection: string = 'asc',
+        searchTerm: string = ''
+    ): Observable<BaseListResponse<AccessLog>> {
+        const params = new HttpParams()
+            .set('pageNumber', pageNumber.toString())
+            .set('pageSize', pageSize.toString())
+            .set('sortBy', sortBy)
+            .set('sortDirection', sortDirection)
+            .set('searchTerm', searchTerm)
+            .set('companyId', companyId);
+
+        return this.http.get<BaseListResponse<AccessLog>>(`${this.apiUrl}/company`, { params });
+    }
 }

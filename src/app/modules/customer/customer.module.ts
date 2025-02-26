@@ -36,6 +36,8 @@ import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedul
 import { RoomComponent } from './pages/employee/room/room.component';
 import { GateComponent } from './pages/employee/gate/gate.component';
 import { AccessLogComponent } from './pages/employee/access-log/access-log.component';
+import { AccessLogComponent as PageAccessLog } from './pages/access-log/access-log.component';
+import { AccessLogCompanyComponent } from './pages/access-log/access-log-company/access-log-company.component';
 
 @NgModule({
   declarations: [
@@ -54,7 +56,9 @@ import { AccessLogComponent } from './pages/employee/access-log/access-log.compo
     CompanyDetailsDialogComponent,
     RoomComponent,
     GateComponent,
-    AccessLogComponent
+    AccessLogComponent,
+    PageAccessLog,
+    AccessLogCompanyComponent
   ],
   imports: [
     CommonModule,
