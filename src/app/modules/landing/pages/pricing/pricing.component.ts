@@ -9,7 +9,7 @@ import { SubscriptionService } from 'src/app/core/services/subscription.service'
   selector: 'app-pricing',
   templateUrl: './pricing.component.html',
   styleUrl: './pricing.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush, // 🚀 OnPush giúp tối ưu performance, nhưng cần detectChanges đúng cách
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PricingComponent implements OnInit {
   @Output() subscriptionSelected = new EventEmitter<PricingPlan>();
