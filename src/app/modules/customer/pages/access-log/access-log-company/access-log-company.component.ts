@@ -7,6 +7,14 @@ import { AccessLog } from 'src/app/core/models/access-log.model';
 import { AccessLogService } from 'src/app/core/services/access-log.service';
 import { SignalRService } from 'src/app/core/services/signalr.service';
 
+interface DayGroup {
+  date: Date;
+  label: string;
+  logs: AccessLog[];
+}
+
+type RangeType = 'TUAN' | 'THANG';
+
 @Component({
   selector: 'app-access-log-company',
   templateUrl: './access-log-company.component.html',
@@ -14,6 +22,7 @@ import { SignalRService } from 'src/app/core/services/signalr.service';
 })
 export class AccessLogCompanyComponent implements OnInit {
   accessLogs: AccessLog[] = [];
+  groupedLogs: DayGroup[] = [];
   isLoading: boolean = false;
   companyId: string = '';
   searchForm!: FormGroup;
@@ -36,6 +45,7 @@ export class AccessLogCompanyComponent implements OnInit {
   selectedAccessLog?: AccessLog;
   selectedTab: 'accessInfo' | 'employeeInfo' = 'accessInfo';
   today: Date = new Date();
+  currentRange: RangeType = 'TUAN';
 
   constructor(
     private accessLogService: AccessLogService,
@@ -59,6 +69,7 @@ export class AccessLogCompanyComponent implements OnInit {
         console.log('Adding to company view:', data);
         this.accessLogs.unshift(data);
         this.totalItems++;
+        this.groupAccessLogsByDate();
       }
       console.log(data);
     });
@@ -70,6 +81,14 @@ export class AccessLogCompanyComponent implements OnInit {
     });
   }
 
+  changeRange(range: RangeType): void {
+    if (this.currentRange !== range) {
+      this.currentRange = range;
+      this.currentPage = 1;
+      this.loadData();
+    }
+  }
+
   onSearch(event: any): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm = value;
@@ -77,9 +96,20 @@ export class AccessLogCompanyComponent implements OnInit {
     this.loadData();
   }
 
+  getAllLogsCount(): number {
+    return this.groupedLogs.reduce((total, group) => total + group.logs.length, 0);
+  }
+
   loadData(): void {
     if (!this.companyId) return;
     this.isLoading = true;
+    const endDate = new Date();
+    let startDate = new Date();
+    if (this.currentRange === 'TUAN') {
+      startDate.setDate(startDate.getDate() - 7);
+    } else {
+      startDate = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+    }
     const searchTerm = this.searchTerm;
     this.accessLogService.getGatesByCompany(
       this.companyId,
@@ -121,8 +151,14 @@ export class AccessLogCompanyComponent implements OnInit {
             });
           }
 
+          filteredData = filteredData.filter(log => {
+            const logDate = new Date(log.timestamp);
+            return logDate >= startDate && logDate <= endDate;
+          });
+
           this.accessLogs = filteredData;
           this.totalItems = response.totalCount;
+          this.groupAccessLogsByDate();
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách nhật ký truy cập');
         }
@@ -133,6 +169,76 @@ export class AccessLogCompanyComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  groupAccessLogsByDate(): void {
+    // Reset groups
+    this.groupedLogs = [];
+
+    if (!this.accessLogs.length) return;
+
+    // Sort logs by date (newest first)
+    const sortedLogs = [...this.accessLogs].sort((a, b) =>
+      new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    );
+
+    // Group by date
+    const groups: { [key: string]: AccessLog[] } = {};
+
+    sortedLogs.forEach(log => {
+      const date = new Date(log.timestamp);
+      const dateKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+
+      if (!groups[dateKey]) {
+        groups[dateKey] = [];
+      }
+
+      groups[dateKey].push(log);
+    });
+
+    // Create day groups with formatted labels
+    const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Reset time to start of day
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const twoDaysAgo = new Date(today);
+    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+
+    Object.keys(groups).forEach(dateKey => {
+      const [year, month, day] = dateKey.split('-').map(Number);
+      const date = new Date(year, month, day);
+      let label = '';
+
+      // Format the date nicely
+      const dayFormatted = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+      const weekday = weekdays[date.getDay()];
+
+      // Today, Yesterday, 2 days ago, or weekday + date
+      if (date.getTime() === today.getTime()) {
+        label = `HÔM NAY - ${dayFormatted}`;
+      } else if (date.getTime() === yesterday.getTime()) {
+        label = `HÔM QUA - ${dayFormatted}`;
+      } else if (date.getTime() === twoDaysAgo.getTime()) {
+        label = `2 NGÀY TRƯỚC - ${dayFormatted}`;
+      } else {
+        const daysAgo = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+        if (daysAgo > 2 && daysAgo <= 7) {
+          label = `${daysAgo} NGÀY TRƯỚC - ${dayFormatted}`;
+        } else {
+          label = `${weekday} ${dayFormatted}`;
+        }
+      }
+
+      this.groupedLogs.push({
+        date,
+        label,
+        logs: groups[dateKey]
+      });
+    });
+
+    // Sort groups by date (newest first)
+    this.groupedLogs.sort((a, b) => b.date.getTime() - a.date.getTime());
   }
 
   onPageChange(page: number): void {
@@ -210,4 +316,3 @@ export class AccessLogCompanyComponent implements OnInit {
     this.selectedAccessLog = undefined;
   }
 }
-
