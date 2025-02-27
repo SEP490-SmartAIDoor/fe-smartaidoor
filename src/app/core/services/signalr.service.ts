@@ -8,7 +8,6 @@ import { environment } from 'src/environments/environment';
 export class SignalRService {
   private hubConnection!: signalR.HubConnection;
 
-  // Khởi tạo kết nối tới hub
   public startConnection(): void {
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(environment.signalRHubUrl + '/accessLogHub', {

@@ -55,8 +55,12 @@ export class AccessLogCompanyComponent implements OnInit {
   ngOnInit(): void {
     this.signalRService.startConnection();
     this.signalRService.addAccessLogListener((data: any) => {
-      console.log('New access log received:', data);
-      this.accessLogs.push(data);
+      if (data.companyId && data.companyId.toString().toLowerCase() === this.companyId.toString().toLowerCase()) {
+        console.log('Adding to company view:', data);
+        this.accessLogs.unshift(data);
+        this.totalItems++;
+      }
+      console.log(data);
     });
     this.route.queryParams.subscribe(params => {
       if (params['companyId']) {

@@ -55,8 +55,11 @@ export class AccessLogComponent implements OnInit {
   ngOnInit(): void {
     this.signalRService.startConnection();
     this.signalRService.addAccessLogListener((data: any) => {
-      console.log('New access log received:', data);
-      this.accessLogs.push(data);
+      if (data.gateID && data.gateID.toString().toLowerCase() === this.gateId.toString().toLowerCase()) {
+        console.log('Adding to gate view:', data);
+        this.accessLogs.unshift(data);
+        this.totalItems++;
+      }
     });
     this.route.queryParams.subscribe(params => {
       if (params['gateId']) {

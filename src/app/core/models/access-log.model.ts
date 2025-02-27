@@ -3,7 +3,8 @@ import { EmployeeDetailResponse } from 'src/app/modules/uikit/pages/table/model/
 
 export interface AccessLog{
     id: Guid,
-    gateId: string,
+    gateID: string,
+    companyId: string,
     employeeFaceId: Guid,
     employeeId: Guid,
     accessGranted: boolean,
