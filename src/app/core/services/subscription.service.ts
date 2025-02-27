@@ -95,16 +95,16 @@ export class SubscriptionService {
 
   private getFeatures(subscription: Subscription): { text: string }[] {
     const features = [
-      { text: `Up to ${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}` },
-      { text: `${subscription.minEmployees}-${subscription.maxEmployees} employees` },
+      { text: `Có ${subscription.deviceCount} thiết bị` },
+      { text: `Tối đa ${subscription.maxEmployees} nhân viên` },
     ];
 
     if (subscription.description) {
       features.push({ text: subscription.description });
     }
 
-    if (subscription.companyType) {
-      features.push({ text: `Suitable for ${subscription.companyType.typeName} companies` });
+    if (subscription.companyType && subscription.packageType === 'PREMIUM') {
+      features.push({ text: `Dịch vụ hỗ trợ 24/7` });
     }
 
     return features;
@@ -112,16 +112,16 @@ export class SubscriptionService {
 
   private getFeaturesList(subscription: Subscription): string[] {
     const features = [
-      `Up to ${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}`,
-      `${subscription.minEmployees}-${subscription.maxEmployees} employees`,
+      `Có ${subscription.deviceCount} thiết bị'}`,
+      `Tối đa ${subscription.maxEmployees} nhân viên`,
     ];
 
     if (subscription.description) {
       features.push(subscription.description);
     }
 
-    if (subscription.companyType) {
-      features.push(`Suitable for ${subscription.companyType.typeName} companies`);
+    if (subscription.companyType && subscription.packageType === 'PREMIUM') {
+      features.push(`Dịch vụ hỗ trợ 24/7`);
     }
 
     return features;

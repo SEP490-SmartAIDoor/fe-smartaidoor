@@ -22,7 +22,7 @@ export class PricingComponent implements OnInit {
 
   plans: PricingPlan[] = [];
   tableData: PricingTableData[] = [];
-  allSubscriptions: Subscription[] = []; // ✅ Lưu danh sách đầy đủ để lọc nhanh
+  allSubscriptions: Subscription[] = [];
   protected readonly columns = ['tier', 'price', 'period', 'features'];
 
   isLoading = false;
@@ -46,9 +46,6 @@ export class PricingComponent implements OnInit {
     this.loadSubscriptions();
   }
 
-  /**
-   * ✅ Load toàn bộ subscriptions từ API
-   */
   private loadSubscriptions(): void {
     this.isLoading = true;
     this.error = null;
@@ -64,16 +61,14 @@ export class PricingComponent implements OnInit {
       )
       .subscribe({
         next: (subscriptions) => {
-          // ✅ Lưu tất cả subscriptions để toggle nhanh
           this.allSubscriptions = subscriptions.filter((sub) => sub.subscriptionType === null);
 
-          // ✅ Áp dụng bộ lọc theo trạng thái toggle ngay khi dữ liệu load xong
           this.filterSubscriptions();
 
           this.cdr.detectChanges();
         },
         error: (error) => {
-          console.error('❌ Lỗi tải danh sách gói đăng ký:', error);
+          console.error('Lỗi tải danh sách gói đăng ký:', error);
           this.error = 'Không thể tải danh sách gói đăng ký. Vui lòng thử lại sau.';
           this.plans = [];
           this.tableData = [];
@@ -83,21 +78,14 @@ export class PricingComponent implements OnInit {
   }
 
   toggleDuration(): void {
-    this.isYearly = !this.isYearly; // ✅ Cập nhật toggle ngay lập tức
-    this.cdr.detectChanges(); // ✅ Đảm bảo UI đổi ngay lập tức
+    this.isYearly = !this.isYearly;
+    this.cdr.detectChanges();
 
-    // 🚀 Chờ 200ms rồi mới load dữ liệu để tạo hiệu ứng tự nhiên
     setTimeout(() => {
       this.filterSubscriptions();
     }, 200);
   }
 
-  /**
-   * ✅ Lọc danh sách gói theo toggle (1 tháng hoặc 12 tháng)
-   */
-  /**
-   * ✅ Lọc danh sách gói theo toggle (1 tháng hoặc 12 tháng)
-   */
   private filterSubscriptions(): void {
     const filteredSubscriptions = this.allSubscriptions.filter(
       (sub) => sub.durationMonths === (this.isYearly ? 12 : 1),
@@ -106,14 +94,11 @@ export class PricingComponent implements OnInit {
     this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions, this.companyId, this.organizationId);
     this.tableData = this.subscriptionService.mapToPricingTableData(filteredSubscriptions);
 
-    this.cdr.detectChanges(); // ✅ Đảm bảo UI cập nhật ngay lập tức
+    this.cdr.detectChanges();
   }
 
-  /**
-   * ✅ Điều hướng đến trang đặt hàng với trạng thái gói đã chọn
-   */
   navigateToOrderStepper(plan: PricingPlan): void {
-    this.router.navigate(['/landing/order-stepper'], {
+    this.router.navigate(['/landing/order'], {
       queryParams: {
         subscriptionId: plan.id,
         isYearly: this.isYearly ? 'true' : 'false',

@@ -11,6 +11,7 @@ import { SubscriptionService } from 'src/app/core/services/subscription.service'
 @Component({
   selector: 'app-order-info',
   templateUrl: './order-info.component.html',
+  styleUrls: ['./order-info.component.scss'],
 })
 export class OrderInfoComponent implements OnInit {
   @Input() selectedSubscription: Subscription | null = null;
@@ -32,6 +33,8 @@ export class OrderInfoComponent implements OnInit {
   companySearchTerm = '';
   showDialog: boolean = false;
   hasOrgParam: boolean = false;
+
+  dropdownOpen: { [key: string]: boolean } = {};
 
   constructor(
     private organizationService: OrganizationService,
@@ -74,15 +77,12 @@ export class OrderInfoComponent implements OnInit {
         });
       }
     });
-
-    console.log('📌 Nhận danh sách Subscription từ OrderStepper:', this.selectedSubscriptions);
   }
 
   loadOrganizations(): void {
     this.isLoading = true;
     this.organizationService.getOrganizations().subscribe({
       next: (response) => {
-        console.log('🏢 Organizations loaded:', response.data);
         this.organizations = response.data;
         this.filteredOrganizations = [...this.organizations];
         this.isLoading = false;
@@ -113,7 +113,6 @@ export class OrderInfoComponent implements OnInit {
     this.isLoadingCompanies = true;
     this.companyService.getCompaniesWithExpiringOrders(Guid.parse(organizationId)).subscribe({
       next: (response) => {
-        console.log('✅ Companies loaded:', response.data);
         this.filteredCompanies = response.data;
         this.isLoadingCompanies = false;
       },
@@ -126,7 +125,6 @@ export class OrderInfoComponent implements OnInit {
   }
 
   onCompanySelected(selectedComp: Company | null): void {
-    console.log('🏭 Company selected:', selectedComp);
     this.selectedCompany = selectedComp;
     this.companySelected.emit(selectedComp);
     this.toggleDropdown('company-dropdown');
@@ -145,9 +143,15 @@ export class OrderInfoComponent implements OnInit {
   }
 
   toggleDropdown(dropdownId: string): void {
+    this.dropdownOpen[dropdownId] = !this.dropdownOpen[dropdownId];
+
     const dropdown = document.getElementById(dropdownId);
     if (dropdown) {
-      dropdown.classList.toggle('hidden');
+      if (this.dropdownOpen[dropdownId]) {
+        dropdown.classList.remove('hidden');
+      } else {
+        dropdown.classList.add('hidden');
+      }
     }
   }
 

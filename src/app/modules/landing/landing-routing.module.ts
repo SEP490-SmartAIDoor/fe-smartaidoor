@@ -15,7 +15,7 @@ const routes: Routes = [
       { path: 'pricing', component: PricingComponent },
       { path: 'payment-callback', component: PaymentCallbackComponent },
       {
-        path: 'order-stepper',
+        path: 'order',
         loadChildren: () => import('./pages/order/order-stepper.module').then((m) => m.OrderStepperModule),
       },
       { path: '**', redirectTo: 'errors/404' },

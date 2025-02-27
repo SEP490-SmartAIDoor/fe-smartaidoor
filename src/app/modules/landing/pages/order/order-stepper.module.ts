@@ -2,10 +2,8 @@ import { NgModule } from '@angular/core';
 import { AsyncPipe, CommonModule, NgForOf } from '@angular/common';
 import { OrderStepperComponent } from './order-stepper.component';
 import { SelectSubscriptionComponent } from './components/select-subscription/select-subscription.component';
-import { SelectCompanyComponent } from './components/select-company/select-company.component';
 import { ConfirmOrderComponent } from './components/confirm-order/confirm-order.component';
 import { PaymentComponent } from './components/payment/payment.component';
-import { SelectOrganizationComponent } from './components/select-organization/select-organization.component';
 import { OrderStepperRoutingModule } from './order-stepper-routing.module';
 import { PaymentCallbackComponent } from './components/payment-callback/payment-callback.component';
 import { RouterLink, RouterOutlet } from '@angular/router';
@@ -29,8 +27,6 @@ import { OrderConfirmationDialogComponent } from './components/confirmation-dial
   declarations: [
     OrderStepperComponent,
     SelectSubscriptionComponent,
-    SelectOrganizationComponent,
-    SelectCompanyComponent,
     ConfirmOrderComponent,
     PaymentComponent,
     PaymentCallbackComponent,
@@ -57,8 +53,6 @@ import { OrderConfirmationDialogComponent } from './components/confirmation-dial
   exports: [
     OrderStepperComponent,
     SelectSubscriptionComponent,
-    SelectOrganizationComponent,
-    SelectCompanyComponent,
     ConfirmOrderComponent,
     PaymentComponent,
     OrderInfoComponent,

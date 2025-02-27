@@ -71,7 +71,6 @@ export class SelectSubscriptionComponent implements OnInit {
     } else {
       this.selectedChildren.push(child);
     }
-    // Emit luôn danh sách gói đã chọn gồm gói cha và các gói con
     if (this.parentSubscription) {
       this.subscriptionSelected.emit([this.parentSubscription, ...this.selectedChildren]);
     } else {
@@ -92,7 +91,6 @@ export class SelectSubscriptionComponent implements OnInit {
   }
 
   getFeatures(subscription: Subscription): string[] {
-    // Safely access features if they exist
     return Object.prototype.hasOwnProperty.call(subscription, 'features') ? subscription.features || [] : [];
   }
 
@@ -112,16 +110,13 @@ export class SelectSubscriptionComponent implements OnInit {
     const maxVisiblePages = 5;
 
     if (this.totalPages <= maxVisiblePages) {
-      // Show all pages if there are few
       for (let i = 1; i <= this.totalPages; i++) {
         pages.push(i);
       }
     } else {
-      // Show a subset of pages with current page in the middle
       let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
       const endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
 
-      // Adjust if we're near the end
       if (endPage - startPage + 1 < maxVisiblePages) {
         startPage = Math.max(1, endPage - maxVisiblePages + 1);
       }

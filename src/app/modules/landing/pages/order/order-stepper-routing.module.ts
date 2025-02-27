@@ -10,9 +10,9 @@ const routes: Routes = [
     path: '',
     component: OrderStepperComponent,
     children: [
-      { path: '', redirectTo: 'buy-subscription', pathMatch: 'full' },
-      { path: 'buy-subscription', component: SelectSubscriptionComponent },
-      { path: 'buy-subscription/:subscriptionId', component: SelectSubscriptionComponent },
+      { path: '', redirectTo: 'subscription', pathMatch: 'full' },
+      { path: 'subscription', component: SelectSubscriptionComponent },
+      { path: 'subscription/:subscriptionId', component: SelectSubscriptionComponent },
       { path: 'payment', component: PaymentComponent },
       { path: 'order-info', component: OrderInfoComponent },
     ],
