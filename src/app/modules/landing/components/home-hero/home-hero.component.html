@@ -1,5 +1,4 @@
-<div
-  class="relative min-h-screen w-full overflow-hidden rounded-2xl from-background to-background/95">
+<div class="relative min-h-screen w-full overflow-hidden rounded-2xl from-background to-background/95">
   <!-- Main Content Grid -->
   <div class="container mx-auto grid h-full w-full grid-cols-1 gap-8 px-4 pt-24 lg:grid-cols-2 lg:px-8">
     <!-- Left Content -->
@@ -21,9 +20,15 @@
 
       <!-- Main Heading with Animated Text -->
       <h1 class="mb-6 font-bold tracking-tight text-foreground" @fadeInUp>
-        <span class="block text-4xl sm:text-5xl lg:text-6xl">
-          {{ heroTexts[currentTextIndex] }}
-        </span>
+        <div
+          class="block text-4xl sm:text-5xl lg:text-6xl"
+          appTypewriter
+          [text]="heroTexts[currentTextIndex]"
+          [delay]="150"
+          [initialDelay]="500"
+          [eraseDelay]="100"
+          [loop]="true"
+          (typewritingComplete)="onTypewritingComplete()"></div>
         <span class="mt-4 block text-xl text-primary">Kiểm Soát Văn Phòng</span>
       </h1>
 
@@ -36,12 +41,14 @@
       <!-- CTA Buttons with Enhanced Styling -->
       <div class="flex flex-wrap gap-4" @fadeInUp>
         <button
+          onclick="window.location.href='/auth/sign-up'"
           class="group relative overflow-hidden rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition-all hover:shadow-xl">
           <span class="relative z-10">Bắt đầu ngay!</span>
           <div
             class="absolute inset-0 -z-0 bg-primary-foreground/10 opacity-0 transition-opacity group-hover:opacity-100"></div>
         </button>
         <button
+          onclick="window.location.href='/auth/pricing'"
           class="group rounded-lg border border-border bg-background/80 px-6 py-3 text-base font-semibold text-foreground backdrop-blur-sm transition-all hover:border-primary hover:text-primary">
           Xem thêm
           <span class="ml-2 inline-block transition-transform group-hover:translate-x-1">→</span>
@@ -49,7 +56,7 @@
       </div>
 
       <!-- Features Grid -->
-      <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 pb-12" @fadeInUp>
+      <div class="mt-12 grid grid-cols-2 gap-4 pb-12 sm:grid-cols-3" @fadeInUp>
         <div class="rounded-lg border border-border bg-background/50 p-4 backdrop-blur-sm">
           <div class="mb-2 text-primary">🔒</div>
           <h3 class="text-sm font-semibold text-foreground">Nâng cấp an ninh</h3>
@@ -112,7 +119,7 @@
   <!-- Scroll Indicator -->
   <div class="absolute bottom-0 left-0 right-0 z-10 flex justify-center pb-8">
     <div class="group flex flex-col items-center">
-      <span class="mb-2 text-sm text-muted-foreground/80">Scroll to Explore</span>
+      <span class="mb-2 text-sm text-muted-foreground/80">Lăn xuống để khám phá</span>
       <div class="relative h-6 w-4">
         <div
           class="absolute inset-0 rounded-full border-2 border-muted transition-colors group-hover:border-primary"></div>

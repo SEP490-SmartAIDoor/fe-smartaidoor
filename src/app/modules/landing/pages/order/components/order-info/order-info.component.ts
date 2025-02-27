@@ -61,24 +61,6 @@ export class OrderInfoComponent implements OnInit {
         this.loadOrganizations();
       }
 
-      if (params['subscriptionId']) {
-        const subscriptionId = Guid.parse(params['subscriptionId']);
-        this.subscriptionService.getSubscriptionById(subscriptionId).subscribe({
-          next: (subscription) => {
-            console.log('✅ Subscription loaded:', subscription);
-            if (subscription.data) {
-              this.selectedSubscriptions.push(subscription.data);
-            } else {
-              console.error('❌ Subscription data is missing:', subscription);
-            }
-          },
-          error: (err) => {
-            console.error('❌ Lỗi tải Subscription:', err);
-          },
-        });
-      }
-
-      // Load company info if provided via query params.
       if (params['companyId']) {
         const companyId = Guid.parse(params['companyId']);
         this.companyService.getCompanyById(companyId).subscribe({

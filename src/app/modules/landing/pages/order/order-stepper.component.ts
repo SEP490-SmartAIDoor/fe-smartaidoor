@@ -40,7 +40,7 @@ export class OrderStepperComponent implements OnInit {
   steps: Step[] = [
     {
       id: 1,
-      label: 'Chọn Subscription',
+      label: 'Chọn Gói Đăng Ký',
       description: 'Chọn gói dịch vụ phù hợp', // optional
     },
     {
@@ -50,7 +50,7 @@ export class OrderStepperComponent implements OnInit {
     },
     {
       id: 3,
-      label: 'Thanh toán',
+      label: 'Thanh Toán',
       description: 'Hoàn tất thanh toán', // optional
     },
   ];
