@@ -80,7 +80,7 @@ export class HomeHeroComponent implements OnInit, OnDestroy {
     return this.themeService.isDark;
   }
 
-  heroTexts = ['Truy cập an toàn, tương lai thông minh hơn', 'Kiểm soát cửa bằng AI nhận diện FaceID', 'Biến đổi không gian làm việc của bạn'];
+  heroTexts = ['Kiểm soát cửa văn phòng bạn bằng AI nhận diện FaceID', 'Biến đổi không gian làm việc của bạn'];
 
   ngOnInit(): void {
     this.startTextAnimation();
@@ -104,5 +104,12 @@ export class HomeHeroComponent implements OnInit, OnDestroy {
     if (gif) {
       gif.style.filter = 'contrast(1.2) brightness(1.1)';
     }
+  }
+
+  onTypewritingComplete(): void {
+    if (this.currentTextIndex === 0) {
+      this.currentTextIndex = 1;
+    }
+    this.currentTextIndex = 0;
   }
 }
