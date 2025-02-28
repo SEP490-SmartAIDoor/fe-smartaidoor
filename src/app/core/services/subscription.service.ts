@@ -6,6 +6,14 @@ import { environment } from 'src/environments/environment';
 import { Subscription } from '../models/subscription.model';
 import { BaseResponse } from '../models/base-response.model';
 import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
+import { Guid } from 'guid-typescript';
+
+// Define package type enum
+export enum PackageType {
+  Standard = 'STANDARD',
+  Premium = 'PREMIUM',
+  Small = 'SMALL',
+}
 
 @Injectable({
   providedIn: 'root',
@@ -13,40 +21,63 @@ import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
 export class SubscriptionService {
   private apiUrl = `${environment.BACKEND_API_URL}/api/subscriptions`;
 
+  // Define package order priority with proper typing
+  private readonly packageOrder: Record<PackageType, number> = {
+    [PackageType.Standard]: 1,
+    [PackageType.Premium]: 2,
+    [PackageType.Small]: 3,
+  };
+
   constructor(private http: HttpClient) {}
 
   getSubscriptions(): Observable<Subscription[]> {
-    return this.http
-      .get<BaseResponse<Subscription[]>>(this.apiUrl)
-      .pipe(map(response => response.data));
+    return this.http.get<BaseResponse<Subscription[]>>(this.apiUrl).pipe(map((response) => response.data));
   }
 
-  mapToPricingPlans(subscriptions: Subscription[]): PricingPlan[] {
+  getSubscriptionById(id: Guid): Observable<BaseResponse<Subscription>> {
+    return this.http.get<BaseResponse<Subscription>>(`${this.apiUrl}/${id}`);
+  }
+
+  mapToPricingPlans(
+    subscriptions: Subscription[],
+    companyId: string | null,
+    organizationId: string | null,
+  ): PricingPlan[] {
     return subscriptions
-      .filter(sub => !sub.isDeleted)
-      .sort((a, b) => a.level - b.level)
-      .map(sub => ({
+      .filter((sub) => !sub.isDeleted)
+      .map((sub) => ({
+        id: sub.id as Guid,
         tier: sub.subscriptionName,
-        price: this.formatPrice(sub.totalPrice),
+        price: this.formatPrice(sub.basePrice),
         period: this.formatPeriod(sub.durationMonths),
+        durationMonths: sub.durationMonths,
         description: sub.description || '',
         features: this.getFeatures(sub),
-        buttonText: 'Get started today',
-        isPopular: sub.packageType === 'PREMIUM',
+        buttonText: 'Chọn gói',
+        isPopular: sub.packageType === PackageType.Premium,
         code: sub.code,
-      }));
+        orderPriority: this.getPackageOrder(sub.packageType),
+        companyId: companyId ? Guid.parse(companyId) : undefined,
+        organizationId: organizationId ? Guid.parse(organizationId) : undefined,
+      }))
+      .sort((a, b) => a.orderPriority - b.orderPriority);
   }
 
   mapToPricingTableData(subscriptions: Subscription[]): PricingTableData[] {
     return subscriptions
-      .filter(sub => !sub.isDeleted)
-      .sort((a, b) => a.level - b.level)
-      .map(sub => ({
+      .filter((sub) => !sub.isDeleted)
+      .map((sub) => ({
         tier: sub.subscriptionName,
-        price: this.formatPrice(sub.totalPrice),
+        price: this.formatPrice(sub.basePrice),
         period: this.formatPeriod(sub.durationMonths),
-        features: this.getFeaturesList(sub)
-      }));
+        features: this.getFeaturesList(sub),
+        orderPriority: this.getPackageOrder(sub.packageType),
+      }))
+      .sort((a, b) => a.orderPriority - b.orderPriority);
+  }
+
+  private getPackageOrder(packageType: string): number {
+    return this.packageOrder[packageType as PackageType] || 999;
   }
 
   private formatPrice(price: number): string {
@@ -54,7 +85,7 @@ export class SubscriptionService {
       style: 'currency',
       currency: 'VND',
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     }).format(price);
   }
 
@@ -64,17 +95,16 @@ export class SubscriptionService {
 
   private getFeatures(subscription: Subscription): { text: string }[] {
     const features = [
-      { text: `Up to ${subscription.faceCount.toLocaleString()} faces` },
-      { text: `${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}` },
-      { text: `${subscription.minEmployees}-${subscription.maxEmployees} employees` }
+      { text: `Có ${subscription.deviceCount} thiết bị` },
+      { text: `Tối đa ${subscription.maxEmployees} nhân viên` },
     ];
 
     if (subscription.description) {
       features.push({ text: subscription.description });
     }
 
-    if (subscription.companyType) {
-      features.push({ text: `Suitable for ${subscription.companyType.typeName} companies` });
+    if (subscription.companyType && subscription.packageType === 'PREMIUM') {
+      features.push({ text: `Dịch vụ hỗ trợ 24/7` });
     }
 
     return features;
@@ -82,17 +112,16 @@ export class SubscriptionService {
 
   private getFeaturesList(subscription: Subscription): string[] {
     const features = [
-      `Up to ${subscription.faceCount.toLocaleString()} faces`,
-      `${subscription.deviceCount} ${subscription.deviceCount === 1 ? 'device' : 'devices'}`,
-      `${subscription.minEmployees}-${subscription.maxEmployees} employees`
+      `Có ${subscription.deviceCount} thiết bị'}`,
+      `Tối đa ${subscription.maxEmployees} nhân viên`,
     ];
 
     if (subscription.description) {
       features.push(subscription.description);
     }
 
-    if (subscription.companyType) {
-      features.push(`Suitable for ${subscription.companyType.typeName} companies`);
+    if (subscription.companyType && subscription.packageType === 'PREMIUM') {
+      features.push(`Dịch vụ hỗ trợ 24/7`);
     }
 
     return features;

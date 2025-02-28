@@ -38,6 +38,7 @@ import { GateComponent } from './pages/employee/gate/gate.component';
 import { AccessLogComponent } from './pages/employee/access-log/access-log.component';
 import { AccessLogComponent as PageAccessLog } from './pages/access-log/access-log.component';
 import { AccessLogCompanyComponent } from './pages/access-log/access-log-company/access-log-company.component';
+import { OrderDetailsDialogComponent } from './components/company/order-details-dialog.component';
 
 @NgModule({
   declarations: [
@@ -58,7 +59,8 @@ import { AccessLogCompanyComponent } from './pages/access-log/access-log-company
     GateComponent,
     AccessLogComponent,
     PageAccessLog,
-    AccessLogCompanyComponent
+    AccessLogCompanyComponent,
+    OrderDetailsDialogComponent,
   ],
   imports: [
     CommonModule,
@@ -87,8 +89,10 @@ import { AccessLogCompanyComponent } from './pages/access-log/access-log-company
     NzSelectModule,
     NzTimePickerModule,
   ],
-  providers: [provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
-  { provide: NZ_I18N, useValue: vi_VN }],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  providers: [
+    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
+    { provide: NZ_I18N, useValue: vi_VN },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class CustomerModule { }
+export class CustomerModule {}

@@ -4,7 +4,7 @@ import { Company } from 'src/app/core/models/company.model';
 
 @Component({
   selector: 'app-company-details-dialog',
-  templateUrl: './company-details-dialog.component.html'
+  templateUrl: './company-details-dialog.component.html',
 })
 export class CompanyDetailsDialogComponent {
   @Input() company!: Company;

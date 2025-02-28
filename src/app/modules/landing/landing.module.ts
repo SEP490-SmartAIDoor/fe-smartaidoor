@@ -3,26 +3,33 @@ import { AsyncPipe, CommonModule, NgForOf } from '@angular/common';
 import { HomeComponent } from './pages/home/home.component';
 import { LandingComponent } from './landing.component';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { TuiButton, TuiLink } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiLink } from '@taiga-ui/core';
 import { LandingRoutingModule } from './landing-routing.module';
 import { HomeFooterComponent } from './components/home-footer/home-footer.component';
 import { HomeHeaderComponent } from './components/home-header/home-header.component';
-import { PricingComponent } from './pages/pricing/pricing.component';
 import { TypewriterDirective } from './directive/typewriter.directive';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HomeSolutionsComponent } from './components/home-solutions/home-solutions.component';
-import { Activity, Brain, Building, Calendar, Headphones, LucideAngularModule, ScanFace } from 'lucide-angular';
+import {
+  Activity,
+  Brain,
+  Building,
+  Calendar,
+  CheckCircle,
+  Headphones,
+  LucideAngularModule,
+  ScanFace,
+} from 'lucide-angular';
 import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.component';
-
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 @NgModule({
   declarations: [
     HomeComponent,
     LandingComponent,
     HomeFooterComponent,
     HomeHeaderComponent,
-    PricingComponent,
     TypewriterDirective,
     HomeHeroComponent,
     HomeSolutionsComponent,
@@ -37,9 +44,14 @@ import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.c
     LandingRoutingModule,
     AsyncPipe,
     NgForOf,
-    LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones }),
+    ReactiveFormsModule,
+    CommonModule,
+    FormsModule,
+    TuiIcon,
+    LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones, CheckCircle }),
   ],
   providers: [SubscriptionService, provideHttpClient()],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  exports: [],
 })
 export class LandingModule {}
