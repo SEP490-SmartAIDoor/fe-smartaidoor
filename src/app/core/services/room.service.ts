@@ -16,8 +16,7 @@ export class RoomService {
     getRooms(params: RoomPagedRequest): Observable<BasePagedResponse<RoomResponse[]>> {
         let httpParams = new HttpParams()
             .set('pageNumber', params.pageNumber.toString())
-            .set('pageSize', params.pageSize.toString())
-            .set('companyId', params.companyId.toString());
+            .set('pageSize', params.pageSize.toString());
 
         if (params.searchTerm) {
             httpParams = httpParams.set('searchTerm', params.searchTerm);
@@ -31,6 +30,9 @@ export class RoomService {
             httpParams = httpParams.set('sortDirection', params.sortDirection);
         }
 
-        return this.http.get<BasePagedResponse<RoomResponse[]>>(`${this.apiUrl}/company`, { params: httpParams });
+        return this.http.get<BasePagedResponse<RoomResponse[]>>(
+            `${this.apiUrl}/company/${params.companyId}`,
+            { params: httpParams }
+        );
     }
 }

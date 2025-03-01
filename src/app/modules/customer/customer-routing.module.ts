@@ -9,6 +9,7 @@ import { RoomComponent } from './pages/employee/room/room.component';
 import { GateComponent } from './pages/employee/gate/gate.component';
 import { AccessLogComponent } from './pages/access-log/access-log.component';
 import { AccessLogCompanyComponent } from './pages/access-log/access-log-company/access-log-company.component';
+import { AccessLogComponent as AccessLogByGate } from './pages/employee/access-log/access-log.component';
 
 const routes: Routes = [
   {
@@ -29,8 +30,8 @@ const routes: Routes = [
       { path: 'room/:companyId', component: RoomComponent },
       { path: 'gate', component: GateComponent },
       { path: 'gate/:roomId', component: GateComponent },
-      { path: 'access-log', component: AccessLogComponent},
-      { path: 'access-log/:gateId', component: AccessLogComponent},
+      { path: 'access-log', component: AccessLogByGate },
+      { path: 'access-log/:gateId', component: AccessLogByGate},
       { path: '**', redirectTo: 'errors/404' },
     ],
   },

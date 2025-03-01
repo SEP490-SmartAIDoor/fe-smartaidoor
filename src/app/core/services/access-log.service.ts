@@ -13,7 +13,7 @@ export class AccessLogService {
 
     constructor(private http: HttpClient) { }
 
-    getGatesByRoom(
+    getAccessLogByGate(
         gateId: string,
         pageNumber: number = 1,
         pageSize: number = 10,
@@ -26,17 +26,16 @@ export class AccessLogService {
             .set('pageSize', pageSize.toString())
             .set('sortBy', sortBy)
             .set('sortDirection', sortDirection)
-            .set('searchTerm', searchTerm)
-            .set('gateId', gateId);
+            .set('searchTerm', searchTerm);
 
-        return this.http.get<BaseListResponse<AccessLog>>(`${this.apiUrl}/gate`, { params });
+        return this.http.get<BaseListResponse<AccessLog>>(`${this.apiUrl}/gate/${gateId}`, { params });
     }
 
     getAccessLogDetail(accessLogId: string): Observable<BaseResponse<AccessLog>> {
         return this.http.get<BaseResponse<AccessLog>>(`${this.apiUrl}/${accessLogId}`);
       }
 
-    getGatesByCompany(
+    getAccessLogByCompany(
         companyId: string,
         pageNumber: number = 1,
         pageSize: number = 10,
@@ -49,9 +48,8 @@ export class AccessLogService {
             .set('pageSize', pageSize.toString())
             .set('sortBy', sortBy)
             .set('sortDirection', sortDirection)
-            .set('searchTerm', searchTerm)
-            .set('companyId', companyId);
+            .set('searchTerm', searchTerm);
 
-        return this.http.get<BaseListResponse<AccessLog>>(`${this.apiUrl}/company`, { params });
+        return this.http.get<BaseListResponse<AccessLog>>(`${this.apiUrl}/company/${companyId}`, { params });
     }
 }

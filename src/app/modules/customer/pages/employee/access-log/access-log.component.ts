@@ -110,7 +110,7 @@ export class AccessLogComponent implements OnInit {
       startDate = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
     }
     const searchTerm = this.searchTerm;
-    this.accessLogService.getGatesByRoom(
+    this.accessLogService.getAccessLogByGate(
       this.gateId,
       this.currentPage,
       this.pageSize,

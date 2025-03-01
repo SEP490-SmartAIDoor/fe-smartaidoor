@@ -26,9 +26,8 @@ export class GateService {
             .set('pageSize', pageSize.toString())
             .set('sortBy', sortBy)
             .set('sortDirection', sortDirection)
-            .set('searchTerm', searchTerm)
-            .set('roomId', roomId);
+            .set('searchTerm', searchTerm);
 
-        return this.http.get<BaseListResponse<Gate>>(`${this.apiUrl}/room`, { params });
+        return this.http.get<BaseListResponse<Gate>>(`${this.apiUrl}/room/${roomId}`, { params });
     }
 }

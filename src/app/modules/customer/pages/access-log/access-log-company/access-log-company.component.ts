@@ -111,7 +111,7 @@ export class AccessLogCompanyComponent implements OnInit {
       startDate = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
     }
     const searchTerm = this.searchTerm;
-    this.accessLogService.getGatesByCompany(
+    this.accessLogService.getAccessLogByCompany(
       this.companyId,
       this.currentPage,
       this.pageSize,
