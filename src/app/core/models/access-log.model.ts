@@ -1,7 +1,7 @@
 import { Guid } from 'guid-typescript';
 import { EmployeeDetailResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-detail-response';
 
-export interface AccessLog{
+export interface AccessLog {
     id: Guid,
     gateID: string,
     companyId: string,
