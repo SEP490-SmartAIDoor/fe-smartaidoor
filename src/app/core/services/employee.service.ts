@@ -15,24 +15,20 @@ private baseUrl = `${environment.BACKEND_API_URL}/api/employees`;
   constructor(private http: HttpClient) {}
 
   getEmployees(
+    companyId: string,
     pageNumber: number = 1,
     pageSize: number = 10,
     sortBy: string = 'EmployeeName',
     sortDirection: string = 'asc',
-    searchTerm: string = '',
-    companyId: string = ''
+    searchTerm: string = ''
   ): Observable<BaseListResponse<EmployeeResponse>> {
-    let params = new HttpParams()
+    const params = new HttpParams()
         .set('pageNumber', pageNumber.toString())
         .set('pageSize', pageSize.toString())
         .set('sortBy', sortBy)
         .set('sortDirection', sortDirection)
         .set('searchTerm', searchTerm);
-
-        if (companyId && companyId.trim() !== '') {
-          params = params.set('companyId', companyId);
-        }
-    return this.http.get<BaseListResponse<EmployeeResponse>>(this.baseUrl, { params });
+    return this.http.get<BaseListResponse<EmployeeResponse>>(`${this.baseUrl}/company/${companyId}`, { params });
   }
 
   getEmployeeById(id: string): Observable<BaseResponse<EmployeeDetailResponse>> {
