@@ -102,6 +102,63 @@
     }
   }
 
+  /* Chỉnh sửa kích thước chữ cho ngày tháng */
+  .fc .fc-toolbar-title {
+    font-size: 1rem !important; // Giảm kích thước chữ
+    line-height: 1.75rem !important;
+    text-align: center !important;
+    padding: 0 1rem !important;
+  }
+
+  .fc .fc-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 1rem !important;
+
+    .fc-toolbar-chunk {
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.5rem !important;
+    }
+
+    /* Căn giữa phần title */
+    .fc-toolbar-chunk:nth-child(2) {
+      flex-grow: 1 !important;
+      text-align: center !important;
+      justify-content: center !important;
+    }
+  }
+
+  .fc-list-view {
+    .fc-list-table {
+      th,
+      td {
+        font-size: 0.875rem !important; // Giảm kích thước chữ trong list view
+      }
+    }
+  }
+
+  .fc .fc-button {
+    font-size: 0.875rem !important; // Giảm kích thước chữ của nút
+    padding: 0.5rem 1rem !important; // Giảm padding của nút
+    height: auto !important;
+    min-height: 2.5rem !important;
+  }
+
+  @media (max-width: 768px) {
+    .fc .fc-toolbar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+
+      .fc-toolbar-chunk {
+        justify-content: center !important;
+        margin-bottom: 0.5rem !important;
+      }
+    }
+  }
+
   /* Custom Create Batch Button */
   .fc .fc-createBatch-button {
     @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;

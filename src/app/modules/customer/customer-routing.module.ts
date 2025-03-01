@@ -5,6 +5,11 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { CompanyComponent } from './pages/company/company.component';
 import { EmployeeComponent } from './pages/employee/employee.component';
 import { EmployeeDetailComponent } from './pages/employee/employee-detail/employee-detail.component';
+import { RoomComponent } from './pages/employee/room/room.component';
+import { GateComponent } from './pages/employee/gate/gate.component';
+import { AccessLogComponent } from './pages/access-log/access-log.component';
+import { AccessLogCompanyComponent } from './pages/access-log/access-log-company/access-log-company.component';
+import { AccessLogComponent as AccessLogByGate } from './pages/employee/access-log/access-log.component';
 
 const routes: Routes = [
   {
@@ -14,11 +19,19 @@ const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: DashboardComponent },
       { path: 'companies', component: CompanyComponent },
+      { path: 'access-logs', component: AccessLogComponent },
+      { path: 'access-log-company', component: AccessLogCompanyComponent },
       { path: 'companies/:organizationId', component: CompanyComponent },
       { path: 'employee', component: EmployeeComponent },
       { path: 'employees/:companyId', component: EmployeeComponent },
       { path: 'employee-details', component: EmployeeDetailComponent },
       { path: 'employee-details/:employeeId', component: EmployeeDetailComponent },
+      { path: 'room', component: RoomComponent },
+      { path: 'room/:companyId', component: RoomComponent },
+      { path: 'gate', component: GateComponent },
+      { path: 'gate/:roomId', component: GateComponent },
+      { path: 'access-log', component: AccessLogByGate },
+      { path: 'access-log/:gateId', component: AccessLogByGate},
       { path: '**', redirectTo: 'errors/404' },
     ],
   },
@@ -27,4 +40,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class CustomerRoutingModule {}
+export class CustomerRoutingModule { }

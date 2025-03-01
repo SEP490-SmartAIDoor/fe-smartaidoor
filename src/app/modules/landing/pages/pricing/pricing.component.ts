@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PricingPlan, PricingTableData } from 'src/app/core/models/pricing-plan.model';
+import { Subscription } from 'src/app/core/models/subscription.model';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 
 @Component({
@@ -10,23 +12,37 @@ import { SubscriptionService } from 'src/app/core/services/subscription.service'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PricingComponent implements OnInit {
+  @Output() subscriptionSelected = new EventEmitter<PricingPlan>();
+
   pricing = {
-    subtitle: 'Pricing',
-    title: 'Choose the right plan for you',
-    description:
-      "Choose an affordable plan that's packed with the best features for engaging your audience, creating customer loyalty, and driving sales.",
+    subtitle: 'Giá gói dịch vụ',
+    title: 'Chọn phương án phù hợp với bạn',
+    description: 'Hãy chọn một loại dịch vụ phù hợp với công ty của bạn, chúng tôi sẽ liên hệ bạn ngay sau khi mua gói',
   };
 
   plans: PricingPlan[] = [];
   tableData: PricingTableData[] = [];
+  allSubscriptions: Subscription[] = [];
   protected readonly columns = ['tier', 'price', 'period', 'features'];
 
   isLoading = false;
   error: string | null = null;
+  isYearly: boolean = false;
+  companyId: string | null = null;
+  organizationId: string | null = null;
 
-  constructor(private subscriptionService: SubscriptionService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private subscriptionService: SubscriptionService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private route: ActivatedRoute,
+  ) {}
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      this.companyId = params['companyId'] || null;
+      this.organizationId = params['organizationId'] || null;
+    });
     this.loadSubscriptions();
   }
 
@@ -45,34 +61,56 @@ export class PricingComponent implements OnInit {
       )
       .subscribe({
         next: (subscriptions) => {
-          this.plans = this.subscriptionService.mapToPricingPlans(subscriptions);
-          this.tableData = this.subscriptionService.mapToPricingTableData(subscriptions);
-          this.cdr.markForCheck();
+          this.allSubscriptions = subscriptions.filter((sub) => sub.subscriptionType === null);
+
+          this.filterSubscriptions();
+
+          this.cdr.detectChanges();
         },
         error: (error) => {
-          console.error('Error loading subscriptions:', error);
-          this.error = 'Failed to load subscription plans. Please try again later.';
+          console.error('Lỗi tải danh sách gói đăng ký:', error);
+          this.error = 'Không thể tải danh sách gói đăng ký. Vui lòng thử lại sau.';
           this.plans = [];
           this.tableData = [];
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
       });
   }
 
-  get gridContainerClasses(): string {
-    const baseClasses = 'mt-16 grid items-center gap-y-8 sm:mt-20';
+  toggleDuration(): void {
+    this.isYearly = !this.isYearly;
+    this.cdr.detectChanges();
 
-    // If 1 plan: center single column
-    if (this.plans.length === 1) {
-      return `${baseClasses} max-w-lg mx-auto`;
+    setTimeout(() => {
+      this.filterSubscriptions();
+    }, 200);
+  }
+
+  private filterSubscriptions(): void {
+    const filteredSubscriptions = this.allSubscriptions.filter(
+      (sub) => sub.durationMonths === (this.isYearly ? 12 : 1),
+    );
+
+    this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions, this.companyId, this.organizationId);
+    this.tableData = this.subscriptionService.mapToPricingTableData(filteredSubscriptions);
+
+    this.cdr.detectChanges();
+  }
+
+  navigateToOrderStepper(plan: PricingPlan): void {
+    this.router.navigate(['/landing/order'], {
+      queryParams: {
+        subscriptionId: plan.id,
+        isYearly: this.isYearly ? 'true' : 'false',
+        companyId: plan.companyId,
+        organizationId: plan.organizationId,
+      },
+    });
+  }
+
+  handleKeydown(event: KeyboardEvent, plan: PricingPlan): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      this.navigateToOrderStepper(plan);
     }
-
-    // If 2 plans: center two columns
-    if (this.plans.length === 2) {
-      return `${baseClasses} md:max-w-3xl lg:max-w-4xl grid-cols-1 lg:grid-cols-2 gap-x-8 mx-auto`;
-    }
-
-    // If 3 or more plans: default layout
-    return `${baseClasses} max-w-lg grid-cols-1 md:max-w-4xl gap-y-4 sm:gap-y-0 lg:max-w-6xl lg:grid-cols-3`;
   }
 }

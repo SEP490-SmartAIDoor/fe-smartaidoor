@@ -10,6 +10,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { AuthRoutingModule } from './auth-routing.module';
 import { TwoStepsComponent } from './pages/two-steps/two-steps.component';
+import { RouterLink } from '@angular/router';
 
 @NgModule({
   declarations: [TwoStepsComponent],
@@ -24,7 +25,8 @@ import { TwoStepsComponent } from './pages/two-steps/two-steps.component';
     ForgotPasswordComponent,
     NewPasswordComponent,
     ButtonComponent,
+    RouterLink,
   ],
-  providers: [provideHttpClient(withInterceptorsFromDi())]
+  providers: [provideHttpClient(withInterceptorsFromDi())],
 })
 export class AuthModule {}

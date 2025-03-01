@@ -134,12 +134,12 @@ export class EmployeeComponent implements OnInit {
   loadEmployees(): void {
     this.loading = true;
     this.employeeService.getEmployees(
+      this.companyId,
       this.pageNumber,
       this.pageSize,
       this.sortBy,
       this.sortDirection,
       this.searchTerm,
-      this.companyId
     )
       .pipe(finalize(() => { this.loading = false; }))
       .subscribe({
