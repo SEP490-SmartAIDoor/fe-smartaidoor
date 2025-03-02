@@ -6,6 +6,7 @@ import { BaseResponse } from 'src/app/core/models/base-response.model';
 import { TransactionResponse } from 'src/app/core/models/transaction.model';
 import { Order } from 'src/app/core/models/order.model';
 import { toast } from 'ngx-sonner'; // ✅ Thông báo toast
+import { InvoiceService } from 'src/app/core/services/invoice.service';
 
 @Component({
   selector: 'app-payment-callback',
@@ -24,6 +25,7 @@ export class PaymentCallbackComponent implements OnInit {
     private paymentService: PaymentService,
     private orderService: OrderService,
     private router: Router,
+    private invoiceService: InvoiceService,
   ) {}
 
   ngOnInit(): void {
@@ -96,8 +98,41 @@ export class PaymentCallbackComponent implements OnInit {
       toast.error('Không tìm thấy đơn hàng để tải hóa đơn.');
       return;
     }
-    console.log('Downloading invoice for Order ID:', this.transaction.orderId);
-    alert('Invoice download feature will be implemented soon.');
+
+    // Hiển thị loading toast
+    const loadingId = toast.loading('Đang tải hóa đơn...');
+
+    this.invoiceService.downloadInvoice(this.transaction.orderId).subscribe({
+      next: (blob: Blob) => {
+        // Tạo URL cho blob
+        const url = window.URL.createObjectURL(blob);
+
+        // Tạo thẻ a tạm thời để tải file
+        const link = document.createElement('a');
+        link.href = url;
+
+        // Tên file: invoice_mã-đơn-hàng.pdf hoặc sử dụng mã hóa đơn nếu có
+        const fileName = `invoice_${this.order?.code || this.transaction?.orderId}.pdf`;
+        link.download = fileName;
+
+        // Thêm vào document, click, và xóa
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // Giải phóng URL
+        window.URL.revokeObjectURL(url);
+
+        // Cập nhật toast
+        toast.dismiss(loadingId);
+        toast.success('Tải hóa đơn thành công!');
+      },
+      error: (error) => {
+        console.error('Lỗi khi tải hóa đơn:', error);
+        toast.dismiss(loadingId);
+        toast.error('Không thể tải hóa đơn. Vui lòng thử lại sau.');
+      },
+    });
   }
 
   /**
