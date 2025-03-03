@@ -64,6 +64,7 @@
     "@fullcalendar/interaction": "^6.1.15",
     "@fullcalendar/list": "^6.1.15",
     "@fullcalendar/timegrid": "^6.1.15",
+    "@microsoft/signalr": "^8.0.7",
     "@taiga-ui/addon-charts": "^4.24.0",
     "@taiga-ui/addon-commerce": "^4.24.0",
     "@taiga-ui/addon-doc": "^4.24.0",

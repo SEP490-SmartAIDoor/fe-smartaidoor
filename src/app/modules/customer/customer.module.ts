@@ -33,6 +33,11 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTimePickerModule } from 'ng-zorro-antd/time-picker';
 import { NZ_I18N, vi_VN } from 'ng-zorro-antd/i18n';
 import { WorkScheduleCalendarComponent } from './pages/employee/employee-schedule/work-schedule-calendar.component';
+import { RoomComponent } from './pages/employee/room/room.component';
+import { GateComponent } from './pages/employee/gate/gate.component';
+import { AccessLogComponent } from './pages/employee/access-log/access-log.component';
+import { AccessLogComponent as PageAccessLog } from './pages/access-log/access-log.component';
+import { AccessLogCompanyComponent } from './pages/access-log/access-log-company/access-log-company.component';
 import { OrderDetailsDialogComponent } from './components/company/order-details-dialog.component';
 
 @NgModule({
@@ -50,6 +55,11 @@ import { OrderDetailsDialogComponent } from './components/company/order-details-
     OrganizationDetailsDialogComponent,
     WorkScheduleCalendarComponent,
     CompanyDetailsDialogComponent,
+    RoomComponent,
+    GateComponent,
+    AccessLogComponent,
+    PageAccessLog,
+    AccessLogCompanyComponent,
     OrderDetailsDialogComponent,
   ],
   imports: [
