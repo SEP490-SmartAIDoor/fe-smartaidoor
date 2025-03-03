@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { Router } from '@angular/router';
+import { Notification } from 'src/app/core/models/notification.model';
+import { NotificationService } from 'src/app/core/services/notification.service';
+import { BaseListResponse } from 'src/app/core/models/base-response.model';
 
 @Component({
   selector: 'app-home',
@@ -39,6 +42,33 @@ import { Router } from '@angular/router';
     ]),
   ],
 })
-export class HomeComponent {
-  constructor(public authService: AuthenticationService, private router: Router) {}
+export class HomeComponent implements OnInit {
+  showNotificationModal = false;
+  notifications: Notification[] = [];
+
+  constructor(public authService: AuthenticationService, private router: Router, private notificationService: NotificationService) {}
+
+  ngOnInit(): void {
+    if (this.authService.isAuthenticated) {
+      this.openNotificationModal();
+    }
+  }
+
+  openNotificationModal(): void {
+    this.notificationService.getPopUpNotifications().subscribe(
+      (response: BaseListResponse<Notification>) => {
+        if (response.success) {
+          this.notifications = response.data;
+          this.showNotificationModal = true;
+        }
+      },
+      error => {
+        console.error('Error fetching notifications', error);
+      }
+    );
+  }
+
+  closeNotificationModal(): void {
+    this.showNotificationModal = false;
+  }
 }

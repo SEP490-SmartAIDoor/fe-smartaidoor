@@ -20,18 +20,21 @@
           class="border-input focus-visible:ring-ring h-9 w-64 rounded-md border bg-background pl-8 text-sm text-muted-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50" />
       </div>
 
-      <!-- Thông báo -->
+      <!-- Thông báo (icon chuông) -->
       <button
-        class="border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring relative inline-flex h-9 w-9 items-center justify-center bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50">
+        *ngIf="isAuthenticated"
+        class="border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring relative inline-flex h-9 w-9 items-center justify-center bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50"
+        (click)="toggleNotificationsPopover()">
         <svg-icon
           src="assets/icons/heroicons/outline/bell.svg"
           [svgClass]="'h-7 w-7'"
           class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
         </svg-icon>
+        <!-- Hiển thị badge nếu có thông báo -->
         <span
-          class="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
-          3
-        </span>
+    *ngIf="notifications.length > 0"
+    class="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-600"
+  ></span>
       </button>
 
       <!-- Phần Profile -->
@@ -73,3 +76,28 @@
     </div>
   </div>
 </nav>
+
+<div
+  *ngIf="showNotificationPopover"
+  class="absolute right-4 top-20 w-80 rounded-md bg-white py-2 shadow-lg ring-1 ring-black ring-opacity-5 z-50"
+>
+  <div *ngIf="notifications && notifications.length > 0; else noNotification">
+    <div
+      *ngFor="let notification of notifications"
+      class="px-4 py-2 hover:bg-gray-100 border-b border-gray-200"
+    >
+      <div class="text-sm font-semibold">
+        {{ notification.title }}
+      </div>
+      <div class="text-xs">{{ notification.message }}</div>
+      <div class="text-xs text-gray-500">
+        {{ notification.createdAt | date:'short' }}
+      </div>
+    </div>
+  </div>
+  <ng-template #noNotification>
+    <div class="px-4 py-2 text-sm text-gray-500">
+      Không có thông báo
+    </div>
+  </ng-template>
+</div>

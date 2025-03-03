@@ -24,6 +24,7 @@ import {
 } from 'lucide-angular';
 import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NotificationModalComponent } from './pages/notification-modal/notification-modal.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -34,6 +35,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     HomeHeroComponent,
     HomeSolutionsComponent,
     HomeAboutUsComponent,
+    NotificationModalComponent
   ],
   imports: [
     CommonModule,

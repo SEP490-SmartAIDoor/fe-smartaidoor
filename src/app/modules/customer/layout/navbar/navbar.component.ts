@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MenuService } from '../services/menu.service';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { Notification } from 'src/app/core/models/notification.model';
+import { NotificationService } from 'src/app/core/services/notification.service';
+import { BaseListResponse } from 'src/app/core/models/base-response.model';
 
 interface Route {
   path: string;
@@ -14,14 +17,29 @@ interface Route {
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.scss']
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   isDropdownOpen = false;
+  showNotificationPopover = false;
+  notifications: Notification[] = [];
 
   constructor(
     public menuService: MenuService,
     private authService: AuthenticationService,
-    private router: Router
-  ) {}
+    private router: Router,
+    private notificationService: NotificationService
+  ) {
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.updateActiveRoute(event.urlAfterRedirects);
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    if (this.isAuthenticated) {
+      this.fetchNotificationsInBackground();
+    }
+  }
 
   // Kiểm tra trạng thái xác thực
   get isAuthenticated(): boolean {
@@ -64,6 +82,11 @@ export class NavbarComponent {
     ];
   }
 
+  updateActiveRoute(currentPath: string): void {
+    // Cập nhật trạng thái active cho các mục navigation
+    // (Ví dụ: bạn có thể duyệt qua navigationItems và set active theo currentPath)
+  }
+
   // Mở/đóng dropdown
   toggleDropdown(): void {
     this.isDropdownOpen = !this.isDropdownOpen;
@@ -77,5 +100,22 @@ export class NavbarComponent {
       void this.router.navigate([route.path]);
     }
     this.isDropdownOpen = false;
+  }
+
+  private fetchNotificationsInBackground(): void {
+    this.notificationService.getPopUpNotifications().subscribe({
+      next: (response: BaseListResponse<Notification>) => {
+        if (response.success) {
+          this.notifications = response.data;
+        }
+      },
+      error: error => {
+        console.error('Error fetching notifications in background', error);
+      }
+    });
+  }
+
+  toggleNotificationsPopover(): void {
+    this.showNotificationPopover = !this.showNotificationPopover;
   }
 }

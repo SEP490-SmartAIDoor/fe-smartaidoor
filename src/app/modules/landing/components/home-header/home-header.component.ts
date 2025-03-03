@@ -1,7 +1,10 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { NotificationService } from 'src/app/core/services/notification.service';
+import { Notification } from 'src/app/core/models/notification.model';
 
 interface Route {
   path: string;
@@ -49,11 +52,13 @@ interface Route {
     ]),
   ],
 })
-export class HomeHeaderComponent {
+export class HomeHeaderComponent implements OnInit {
   isMobileMenuOpen = false;
   isDropdownOpen = false;
   isHeaderVisible = true;
   lastScrollPosition = 0;
+  notifications: Notification[] = [];
+  showNotificationPopover = false;
 
   navigationItems = [
     { label: 'Trang chủ', path: '/landing/home', active: false },
@@ -109,12 +114,18 @@ export class HomeHeaderComponent {
     return menuItems.filter((item) => !item.role || item.role.includes(this.userRole || ''));
   }
 
-  constructor(private authService: AuthenticationService, private router: Router) {
+  constructor(private authService: AuthenticationService, private router: Router, private notificationService: NotificationService) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.updateActiveRoute(event.urlAfterRedirects);
       }
     });
+  }
+
+  ngOnInit(): void {
+    if (this.isAuthenticated) {
+      this.fetchNotificationsInBackground();
+    }
   }
 
   private updateActiveRoute(currentPath: string): void {
@@ -153,5 +164,22 @@ export class HomeHeaderComponent {
       void this.router.navigate([route.path]);
     }
     this.isDropdownOpen = false;
+  }
+
+  private fetchNotificationsInBackground(): void {
+    this.notificationService.getPopUpNotifications().subscribe({
+      next: (response: BaseListResponse<Notification>) => {
+        if (response.success) {
+          this.notifications = response.data;
+        }
+      },
+      error: error => {
+        console.error('Error fetching notifications in background', error);
+      }
+    });
+  }
+
+  toggleNotificationsPopover(): void {
+    this.showNotificationPopover = !this.showNotificationPopover;
   }
 }
