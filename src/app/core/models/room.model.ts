@@ -11,6 +11,15 @@ export interface RoomResponse {
     floor: string;
 }
 
+export interface RoomRequest {
+    locationID: Guid;
+    roomNumber: string;
+    description: string;
+    roomType: RoomType;
+    capacity: number;
+    floor: string;
+}
+
 export interface RoomPagedRequest {
     pageNumber: number;
     pageSize: number;

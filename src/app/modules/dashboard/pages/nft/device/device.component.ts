@@ -167,7 +167,13 @@ export class DeviceComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading devices:', error);
-          toast.error(this.translateError(error.error?.message || 'Đã xảy ra lỗi khi tải danh sách thiết bị'));
+          if (typeof error === 'object' && error.message) {
+            toast.error(this.translateError(error.message));
+          } else if (error.error && error.error.message) {
+            toast.error(this.translateError(error.error.message));
+          } else {
+            toast.error('Đã xảy ra lỗi khi tải danh sách thiết bị');
+          }
         },
         complete: () => {
           this.loading = false;
@@ -260,9 +266,15 @@ export class DeviceComponent implements OnInit, OnDestroy {
       } else {
         toast.error('Không thể tải danh sách cổng khả dụng');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading available gates:', error);
-      toast.error('Đã xảy ra lỗi khi tải danh sách cổng khả dụng');
+      if (typeof error === 'object' && error.message) {
+        toast.error(error.message);
+      } else if (error.error && error.error.message) {
+        toast.error(error.error.message);
+      } else {
+        toast.error('Đã xảy ra lỗi khi tải danh sách cổng khả dụng');
+      }
     }
   }
 
@@ -327,9 +339,15 @@ export class DeviceComponent implements OnInit, OnDestroy {
       } else {
         toast.error('Không thể tải thông tin thiết bị');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading device details:', error);
-      toast.error('Đã xảy ra lỗi khi tải thông tin thiết bị');
+      if (typeof error === 'object' && error.message) {
+        toast.error(error.message);
+      } else if (error.error && error.error.message) {
+        toast.error(error.error.message);
+      } else {
+        toast.error('Đã xảy ra lỗi khi tải thông tin thiết bị');
+      }
     }
   }
 
@@ -342,9 +360,15 @@ export class DeviceComponent implements OnInit, OnDestroy {
       } else {
         toast.error('Không thể tải thông tin thiết bị');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading device details:', error);
-      toast.error('Đã xảy ra lỗi khi tải thông tin thiết bị');
+      if (typeof error === 'object' && error.message) {
+        toast.error(error.message);
+      } else if (error.error && error.error.message) {
+        toast.error(error.error.message);
+      } else {
+        toast.error('Đã xảy ra lỗi khi tải thông tin thiết bị');
+      }
     }
   }
 
@@ -395,7 +419,14 @@ export class DeviceComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        this.handleServerErrors(error, 'Đã xảy ra lỗi khi thêm thiết bị');
+        console.error('Error creating device:', error);
+        if (typeof error === 'object' && error.message) {
+          toast.error(this.translateError(error.message));
+        } else if (error.error && error.error.message) {
+          toast.error(this.translateError(error.error.message));
+        } else {
+          toast.error('Đã xảy ra lỗi khi thêm thiết bị');
+        }
         this.loading = false;
       },
       complete: () => {
@@ -421,7 +452,14 @@ export class DeviceComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        this.handleServerErrors(error, 'Đã xảy ra lỗi khi cập nhật thiết bị');
+        console.error('Error updating device:', error);
+        if (typeof error === 'object' && error.message) {
+          toast.error(this.translateError(error.message));
+        } else if (error.error && error.error.message) {
+          toast.error(this.translateError(error.error.message));
+        } else {
+          toast.error('Đã xảy ra lỗi khi cập nhật thiết bị');
+        }
         this.loading = false;
       },
       complete: () => {
@@ -448,7 +486,14 @@ export class DeviceComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        this.handleServerErrors(error, 'Đã xảy ra lỗi khi xoá thiết bị');
+        console.error('Error deleting device:', error);
+        if (typeof error === 'object' && error.message) {
+          toast.error(this.translateError(error.message));
+        } else if (error.error && error.error.message) {
+          toast.error(this.translateError(error.error.message));
+        } else {
+          toast.error('Đã xảy ra lỗi khi xoá thiết bị');
+        }
         this.loading = false;
       },
       complete: () => {
@@ -495,16 +540,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        const errorMessage = error.error?.message;
-        if (errorMessage) {
-          // Check for specific error cases
-          if (errorMessage.includes('Gate') && errorMessage.includes('has insufficient capacity')) {
-            const matches = errorMessage.match(/Available: (\d+)/);
-            const availableCapacity = matches ? matches[1] : 'unknown';
-            toast.error(`Cổng không đủ dung lượng. Số lượng có thể cấp phát: ${availableCapacity}`);
-          } else {
-            toast.error(this.translateError(errorMessage));
-          }
+        console.error('Error assigning devices:', error);
+        if (typeof error === 'object' && error.message) {
+          toast.error(this.translateError(error.message));
+        } else if (error.error && error.error.message) {
+          toast.error(this.translateError(error.error.message));
         } else {
           toast.error('Đã xảy ra lỗi khi cấp phát thiết bị');
         }
@@ -562,7 +602,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'Last maintenance date cannot be in the future': 'Ngày bảo trì cuối cùng không thể có trong tương lai',
       'Last maintenance date cannot be earlier than manufacture date': 'Ngày bảo trì cuối cùng không thể sớm hơn ngày sản xuất',
       'Year must be 4 digits': 'Năm phải là 4 chữ số',
-      'Year cannot exceed 9999': 'Năm không thể vượt quá 9999'
+      'Year cannot exceed 9999': 'Năm không thể vượt quá 9999',
     };
 
     // Xử lý lỗi có serial number động

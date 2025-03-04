@@ -56,8 +56,14 @@ export class EmployeeComponent implements OnInit {
     this.employeeForm = this.fb.group({
       companyId: ['', Validators.required],
       employeeName: ['', [Validators.required, Validators.maxLength(100)]],
-      employeeEmail: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?\d{7,15}$/)]],
+      employeeEmail: ['', [
+        Validators.required,
+        Validators.email
+      ]],
+      phoneNumber: ['', [
+        Validators.required,
+        Validators.pattern(/^0\d{9}$/)
+      ]],
       status: ['ACTIVE', Validators.required],
       position: ['OFFICER', Validators.required]
     });
@@ -85,7 +91,13 @@ export class EmployeeComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading company info:', error);
-        toast.error('Đã xảy ra lỗi khi tải thông tin công ty');
+        if (typeof error === 'object' && error.message) {
+          toast.error(error.message);
+        } else if (error.error && error.error.message) {
+          toast.error(error.error.message);
+        } else {
+          toast.error('Đã xảy ra lỗi khi tải thông tin công ty');
+        }
       }
     });
   }
@@ -179,9 +191,15 @@ export class EmployeeComponent implements OnInit {
             toast.error(response.message);
           }
         },
-        error: (err) => {
-          console.error('Error fetching employees:', err);
-          toast.error(err.message);
+        error: (error) => {
+          console.error('Error fetching employees:', error);
+          if (typeof error === 'object' && error.message) {
+            toast.error(error.message);
+          } else if (error.error && error.error.message) {
+            toast.error(error.error.message);
+          } else {
+            toast.error('Đã xảy ra lỗi khi tải danh sách nhân viên');
+          }
         }
       });
   }
@@ -252,12 +270,18 @@ export class EmployeeComponent implements OnInit {
           });
           this.showEditModal = true;
         } else {
-          toast.error(response.message);
+          toast.error(response.message || 'Không thể tải thông tin nhân viên');
         }
       },
       error: (error) => {
         console.error('Error fetching employee details:', error);
-        toast.error('Lỗi tải chi tiết employee');
+        if (typeof error === 'object' && error.message) {
+          toast.error(error.message);
+        } else if (error.error && error.error.message) {
+          toast.error(error.error.message);
+        } else {
+          toast.error('Lỗi tải chi tiết nhân viên');
+        }
       }
     });
   }
@@ -283,16 +307,22 @@ export class EmployeeComponent implements OnInit {
         .subscribe({
           next: (response) => {
             if (response.success) {
-              toast.success('Cập nhật employee thành công');
+              toast.success('Cập nhật nhân viên thành công');
               this.closeModals();
               this.loadEmployees();
             } else {
-              toast.error(response.message);
+              toast.error(response.message || 'Cập nhật nhân viên thất bại');
             }
           },
           error: (error) => {
             console.error('Error updating employee:', error);
-            toast.error('Đã xảy ra lỗi khi cập nhật employee');
+            if (typeof error === 'object' && error.message) {
+              toast.error(error.message);
+            } else if (error.error && error.error.message) {
+              toast.error(error.error.message);
+            } else {
+              toast.error('Đã xảy ra lỗi khi cập nhật nhân viên');
+            }
           },
         });
     } else {
@@ -301,16 +331,22 @@ export class EmployeeComponent implements OnInit {
         .subscribe({
           next: (response) => {
             if (response.success) {
-              toast.success('Tạo employee thành công');
+              toast.success('Tạo nhân viên thành công');
               this.closeModals();
               this.loadEmployees();
             } else {
-              toast.error(response.message);
+              toast.error(response.message || 'Tạo nhân viên thất bại');
             }
           },
           error: (error) => {
             console.error('Error creating employee:', error);
-            toast.error('Đã xảy ra lỗi khi tạo employee');
+            if (typeof error === 'object' && error.message) {
+              toast.error(error.message);
+            } else if (error.error && error.error.message) {
+              toast.error(error.error.message);
+            } else {
+              toast.error('Đã xảy ra lỗi khi tạo nhân viên');
+            }
           },
         });
     }
@@ -323,20 +359,29 @@ export class EmployeeComponent implements OnInit {
 
   confirmDeleteEmployee(): void {
     if (!this.employeeToDelete) return;
-    this.employeeService.deleteEmployee(this.employeeToDelete.id).subscribe({
-      next: (response) => {
-        if (response.success) {
-          toast.success(response.message);
-          this.loadEmployees();
-        } else {
-          toast.error(response.message);
+    this.loading = true;
+    this.employeeService.deleteEmployee(this.employeeToDelete.id)
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            toast.success(response.message || 'Xóa nhân viên thành công');
+            this.loadEmployees();
+          } else {
+            toast.error(response.message || 'Xóa nhân viên thất bại');
+          }
+        },
+        error: (error) => {
+          console.error('Error deleting employee:', error);
+          if (typeof error === 'object' && error.message) {
+            toast.error(error.message);
+          } else if (error.error && error.error.message) {
+            toast.error(error.error.message);
+          } else {
+            toast.error('Đã xảy ra lỗi khi xóa nhân viên');
+          }
         }
-      },
-      error: (err) => {
-        console.error('Error deleting employee:', err);
-        toast.error(err.message);
-      }
-    });
+      });
     this.closeDeleteModal();
   }
 
