@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RoomService } from 'src/app/core/services/room.service';
-import { RoomResponse, RoomType } from 'src/app/core/models/room.model';
+import { RoomRequest, RoomResponse, RoomType } from 'src/app/core/models/room.model';
 import { toast } from 'ngx-sonner';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { Guid } from 'guid-typescript';
@@ -25,7 +25,14 @@ export class RoomComponent implements OnInit {
   companyId: string = '';
   searchForm!: FormGroup;
   roomForm!: FormGroup;
+  loading = false;
   roomId: Guid | null = null;
+  showCreateModal = false;
+  showEditModal = false;
+  showDetailsModal = false;
+  showAssignmentsModal = false;
+  showDeleteModal = false;
+  searchTermControl: FormControl = new FormControl('');
 
   // Dialog control flags
   showCreateDialog = false;
@@ -33,6 +40,7 @@ export class RoomComponent implements OnInit {
   showDeleteDialog = false;
   showDetailsDialog = false;
   selectedRoom: RoomResponse | null = null;
+  roomToDelete: string | null = null;
 
   // Pagination
   currentPage = 1;
@@ -56,7 +64,6 @@ export class RoomComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router
   ) {
-
     this.route.params.subscribe(params => {
       this.roomId = params['roomId'];
     });
@@ -70,8 +77,9 @@ export class RoomComponent implements OnInit {
     });
 
     this.roomForm = this.fb.group({
+      companyID: ['', [Validators.required]],
       roomNumber: ['', [Validators.required]],
-      description: [''],
+      description: [''], // Không bắt buộc
       roomType: [RoomType.OFFICE, [Validators.required]],
       capacity: [0, [Validators.required, Validators.min(1)]],
       floor: ['', [Validators.required]]
@@ -80,10 +88,12 @@ export class RoomComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupSearch();
+    this.searchTermControl = this.searchForm.get('searchTerm') as FormControl;
 
     this.route.queryParams.subscribe(params => {
       if (params['companyId']) {
         this.companyId = params['companyId'];
+        this.roomForm.patchValue({ companyID: Guid.parse(this.companyId) });
         this.loadData();
       }
     });
@@ -129,7 +139,7 @@ export class RoomComponent implements OnInit {
           // Áp dụng bộ lọc theo loại phòng nếu có
           if (this.filterConfig.roomType) {
             filteredData = filteredData.filter(room =>
-              room.roomType.toLowerCase() === this.filterConfig.roomType.toLowerCase()
+              room.roomType === this.filterConfig.roomType
             );
           }
 
@@ -169,6 +179,20 @@ export class RoomComponent implements OnInit {
     this.loadData();
   }
 
+  closeModals(): void {
+    this.showCreateModal = false;
+    this.showEditModal = false;
+    this.showDetailsModal = false;
+    this.showDeleteModal = false;
+    this.selectedRoom = null;
+    this.roomToDelete = null;
+    this.roomForm.reset({
+      companyID: Guid.parse(this.companyId),
+      roomType: RoomType.OFFICE,
+      capacity: 0
+    });
+  }
+
   // Sorting handlers
   onSort(column: string): void {
     if (this.sortColumn === column) {
@@ -192,8 +216,12 @@ export class RoomComponent implements OnInit {
   // Dialog handlers
   openCreateDialog(): void {
     this.roomForm.reset({
+      companyID: Guid.parse(this.companyId),
+      roomNumber: '',
+      description: '',
       roomType: RoomType.OFFICE,
-      capacity: 0
+      capacity: 1,
+      floor: ''
     });
     this.showCreateDialog = true;
   }
@@ -201,6 +229,7 @@ export class RoomComponent implements OnInit {
   openUpdateDialog(room: RoomResponse): void {
     this.selectedRoom = room;
     this.roomForm.patchValue({
+      companyID: room.companyID,
       roomNumber: room.roomNumber,
       description: room.description,
       roomType: room.roomType,
@@ -227,36 +256,114 @@ export class RoomComponent implements OnInit {
     this.showDetailsDialog = false;
     this.selectedRoom = null;
     this.roomForm.reset({
+      companyID: Guid.parse(this.companyId),
       roomType: RoomType.OFFICE,
       capacity: 0
     });
   }
 
-  handleCreate(): void {
-    if (this.roomForm.valid) {
-      // TODO: Implement create API call
-      toast.success('Tính năng đang được phát triển');
-      this.closeDialogs();
-    } else {
-      this.roomForm.markAllAsTouched();
-    }
+  onSubmitCreate(): void {
+    if (this.roomForm.invalid) return;
+
+    this.loading = true;
+    const formValue = this.roomForm.value;
+    const roomRequest: RoomRequest = {
+      companyID: typeof formValue.companyID === 'object' ? formValue.companyID.toString() : formValue.companyID,
+      roomNumber: formValue.roomNumber,
+      description: formValue.description || '',
+      roomType: formValue.roomType,
+      capacity: formValue.capacity,
+      floor: formValue.floor
+    };
+
+    this.roomService.createRoom(roomRequest).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Thêm phòng thành công');
+          this.closeDialogs();
+          this.loadData();
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi thêm phòng');
+          this.loading = false;
+        }
+      },
+      error: (error) => {
+        this.loading = false;
+        if (typeof error === 'object' && error.message) {
+          toast.error(error.message);
+        } else if (error.error && error.error.message) {
+          toast.error(error.error.message);
+        } else {
+          toast.error('Đã xảy ra lỗi khi thêm phòng');
+        }
+      },
+      complete: () => {
+        this.loading = false;
+      },
+    });
   }
 
-  handleUpdate(): void {
-    if (this.roomForm.valid && this.selectedRoom) {
-      // TODO: Implement update API call
-      toast.success('Tính năng đang được phát triển');
-      this.closeDialogs();
-    } else {
-      this.roomForm.markAllAsTouched();
-    }
+  onSubmitUpdate(): void {
+    if (this.roomForm.invalid || !this.selectedRoom) return;
+
+    this.loading = true;
+    const roomRequest: RoomRequest = this.roomForm.value;
+
+    this.roomService.updateRoom(this.selectedRoom.id, roomRequest).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Cập nhật phòng thành công');
+          this.closeDialogs();
+          this.loadData();
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi cập nhật phòng');
+          this.loading = false;
+        }
+      },
+      error: (error) => {
+        this.loading = false;
+        if (typeof error === 'object' && error.message) {
+          toast.error(error.message);
+        } else if (error.error && error.error.message) {
+          toast.error(error.error.message);
+        } else {
+          toast.error('Đã xảy ra lỗi khi cập nhật phòng');
+        }
+      },
+      complete: () => {
+        this.loading = false;
+      },
+    });
   }
 
   handleDelete(): void {
     if (this.selectedRoom) {
-      // TODO: Implement delete API call
-      toast.success('Tính năng đang được phát triển');
-      this.closeDialogs();
+      this.loading = true;
+      this.roomService.deleteRoom(this.selectedRoom.id).subscribe({
+        next: (response) => {
+          if (response.success) {
+            toast.success('Xóa phòng thành công');
+            this.closeDialogs();
+            this.loadData();
+          } else {
+            toast.error(response.message || 'Đã có lỗi xảy ra khi xóa phòng');
+            this.loading = false;
+          }
+        },
+        error: (error) => {
+          this.loading = false;
+          if (typeof error === 'object' && error.message) {
+            toast.error(error.message);
+          } else if (error.error && error.error.message) {
+            toast.error(error.error.message);
+          } else {
+            toast.error('Đã xảy ra lỗi khi xóa phòng');
+          }
+        },
+        complete: () => {
+          this.loading = false;
+        },
+      });
     }
   }
 
