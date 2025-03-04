@@ -25,4 +25,8 @@ import { Notification } from '../models/notification.model';
     getPopUpNotifications(): Observable<BaseListResponse<Notification>> {
       return this.http.get<BaseListResponse<Notification>>(`${this.apiUrl}/popup`);
     }
+
+    dismissNotifications(): Observable<any> {
+      return this.http.post<any>(`${this.apiUrl}/dismiss`, {});
+    }
   }

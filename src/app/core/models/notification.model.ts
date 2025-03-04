@@ -3,7 +3,7 @@ export interface Notification {
     notificationType: string;
     title: string;
     message: string;
-    createdAt: string;
+    createdDate: string;
     isRead: boolean;
     isDismissed: boolean;
   }

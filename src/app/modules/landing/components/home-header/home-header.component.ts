@@ -167,7 +167,7 @@ export class HomeHeaderComponent implements OnInit {
   }
 
   private fetchNotificationsInBackground(): void {
-    this.notificationService.getPopUpNotifications().subscribe({
+    this.notificationService.getAllNotifications().subscribe({
       next: (response: BaseListResponse<Notification>) => {
         if (response.success) {
           this.notifications = response.data;

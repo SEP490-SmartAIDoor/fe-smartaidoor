@@ -21,7 +21,7 @@
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ notifications[0].title }}</h3>
                     <p class="text-xs text-gray-600 dark:text-gray-300">{{ notifications[0].message }}</p>
                     <span class="block text-xs text-gray-500 dark:text-gray-400">
-                        {{ notifications[0].createdAt | date:'short' }}
+                        {{ notifications[0].createdDate | date:'short' }}
                     </span>
                 </div>
             </ng-container>
@@ -30,13 +30,16 @@
             </ng-template>
         </div>
 
-
         <!-- Footer -->
-        <div class="mt-4 flex justify-end">
-            <button (click)="onClose()"
-                class="px-4 py-2 text-sm font-medium text-white bg-primary rounded hover:bg-primary/90">
-                Đóng
+        <div class="mt-4 flex justify-end space-x-2">
+            <button (click)="dismissNotification()"
+              class="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded hover:bg-gray-200">
+              Không nhắc lại
             </button>
-        </div>
+            <button (click)="onClose()"
+              class="px-4 py-2 text-sm font-medium text-white bg-primary rounded hover:bg-primary/90">
+              Đóng
+            </button>
+          </div>
     </div>
 </div>

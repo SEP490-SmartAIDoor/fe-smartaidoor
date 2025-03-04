@@ -57,9 +57,11 @@ export class HomeComponent implements OnInit {
   openNotificationModal(): void {
     this.notificationService.getPopUpNotifications().subscribe(
       (response: BaseListResponse<Notification>) => {
-        if (response.success) {
+        if (response.success && response.data && response.data.length > 0) {
           this.notifications = response.data;
           this.showNotificationModal = true;
+        } else {
+          this.showNotificationModal = false;
         }
       },
       error => {
