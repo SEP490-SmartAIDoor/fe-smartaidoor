@@ -33,3 +33,18 @@ input:-webkit-autofill:focus {
 .dark input:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 30px rgb(23, 23, 23) inset !important;
 }
+
+input:-webkit-autofill + label {
+  background-color: transparent !important;
+}
+
+input:not(:placeholder-shown) + label::before {
+  content: "";
+  position: absolute;
+  left: -4px; /* điều chỉnh tùy thuộc vào padding/margin của bạn */
+  right: -4px;
+  top: -2px;  /* điều chỉnh để che phần border trên */
+  bottom: -2px; /* điều chỉnh để che phần border dưới */
+  background-color: var(--background); /* màu nền khớp với label/container */
+  z-index: -1;
+}

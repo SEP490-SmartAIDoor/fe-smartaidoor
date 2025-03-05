@@ -30,14 +30,13 @@ export class HomeSolutionsComponent {
       ]
     },
     {
-      title: 'Chấm Công Thông Minh',
-      description: 'Hệ thống theo dõi chấm công tích hợp AI với giám sát và phân tích tự động',
+      title: 'Ghi Công Thông Minh',
+      description: 'Hệ thống theo dõi ghi công tích hợp AI với giám sát và phân tích tự động',
       icon: 'activity',
       features: [
         'Phát hiện hiện diện tự động',
-        'Xác minh chấm công bằng AI',
+        'Ghi nhận ra vào bằng AI',
         'Bảng điều khiển phân tích thời gian thực',
-        'Tích hợp với hệ thống HR'
       ]
     }
   ];

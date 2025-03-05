@@ -38,7 +38,12 @@ export class CompanyService {
     return this.http.get<BaseResponse<Company[]>>(`${this.apiUrl}/${organizationId}/organization`);
   }
 
-  getPagedCompanies(pageIndex: number = 1, pageSize: number = 10, searchTerm: string = '', orderBy: string = ''): Observable<BaseListResponse<Company>> {
+  getPagedCompanies(
+    pageIndex: number = 1,
+    pageSize: number = 10,
+    searchTerm: string = '',
+    orderBy: string = '',
+  ): Observable<BaseListResponse<Company>> {
     const params = new HttpParams()
       .set('pageIndex', pageIndex.toString())
       .set('pageSize', pageSize.toString())
@@ -48,7 +53,13 @@ export class CompanyService {
     return this.http.get<BaseListResponse<Company>>(`${this.apiUrl}/paged`, { params });
   }
 
-  getPagedCompaniesByOrganization(organizationId: Guid, pageIndex: number = 1, pageSize: number = 10, searchTerm: string = '', orderBy: string = ''): Observable<BaseListResponse<Company>> {
+  getPagedCompaniesByOrganization(
+    organizationId: Guid,
+    pageIndex: number = 1,
+    pageSize: number = 10,
+    searchTerm: string = '',
+    orderBy: string = '',
+  ): Observable<BaseListResponse<Company>> {
     const params = new HttpParams()
       .set('pageIndex', pageIndex.toString())
       .set('pageSize', pageSize.toString())
@@ -56,5 +67,10 @@ export class CompanyService {
       .set('orderBy', orderBy);
 
     return this.http.get<BaseListResponse<Company>>(`${this.apiUrl}/organization/${organizationId}/paged`, { params });
+  }
+  getCompaniesWithExpiringOrders(organizationId: Guid): Observable<BaseResponse<Company[]>> {
+    const params = new HttpParams().set('organizationId', organizationId.toString());
+
+    return this.http.get<BaseResponse<Company[]>>(`${this.apiUrl}/expiry`, { params });
   }
 }

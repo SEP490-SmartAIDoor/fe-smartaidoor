@@ -114,7 +114,7 @@ export class UserComponent implements OnInit {
             }
             // Gán dữ liệu đã được xử lý vào biến hiển thị và cập nhật tổng số, tổng trang
             this.users = processedData;
-            this.totalCount = processedData.length;
+            this.totalCount = response.totalCount;
             this.totalPages = Math.ceil(this.totalCount / this.pageSize);
             if (!this.isRefreshing) {
               toast.success('Tải danh sách người dùng thành công');

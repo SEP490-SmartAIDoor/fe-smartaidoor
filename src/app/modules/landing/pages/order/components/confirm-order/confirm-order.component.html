@@ -1,0 +1,28 @@
+<div class="rounded-lg bg-background p-6 shadow-md">
+  <h2 class="text-center text-2xl font-bold text-primary-foreground">Xác nhận & Tạo Order</h2>
+
+  <div *ngIf="subscription && company; else noSelectionTemplate">
+    <p class="mt-4 text-lg text-muted-foreground">
+      <strong class="text-primary">Subscription:</strong> {{ subscription.subscriptionName }}
+    </p>
+    <p class="text-lg text-muted-foreground">
+      <strong class="text-primary">Công ty:</strong> {{ company.companyName }}
+    </p>
+
+    <!-- Hiển thị trạng thái loading khi tạo đơn hàng -->
+    <div class="mt-6 flex justify-center">
+      <button
+        (click)="createOrder()"
+        [disabled]="isLoading"
+        class="rounded-lg bg-primary px-6 py-3 text-white transition hover:bg-primary/90">
+        <span *ngIf="!isLoading">Tạo Order</span>
+        <span *ngIf="isLoading" class="flex items-center"> <i class="fas fa-spinner fa-spin"></i> Đang xử lý... </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Nếu chưa chọn subscription hoặc company -->
+  <ng-template #noSelectionTemplate>
+    <p class="text-center text-red-500">❌ Vui lòng chọn Subscription và Công ty!</p>
+  </ng-template>
+</div>

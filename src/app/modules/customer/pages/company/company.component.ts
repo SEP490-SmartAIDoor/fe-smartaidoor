@@ -10,6 +10,8 @@ import { BaseResponse } from 'src/app/core/models/base-response.model';
 import { Guid } from 'guid-typescript';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { OrganizationService } from 'src/app/core/services/organization.service';
+import { OrderService } from 'src/app/core/services/order.service';
+import { Order } from 'src/app/core/models/order.model';
 
 @Component({
   selector: 'app-company',
@@ -39,6 +41,9 @@ export class CompanyComponent implements OnInit {
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
 
+  showOrderDialog = false;
+  selectedOrder: Order | null = null;
+
   constructor(
     private organizationService: OrganizationService,
     private companyService: CompanyService,
@@ -46,6 +51,7 @@ export class CompanyComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private fb: FormBuilder,
+    private orderService: OrderService,
   ) {
     this.searchForm = this.fb.group({
       searchTerm: [''],
@@ -83,18 +89,13 @@ export class CompanyComponent implements OnInit {
 
     const request$ = this.organizationId
       ? this.companyService.getPagedCompaniesByOrganization(
-          this.organizationId,
-          this.currentPage,
-          this.pageSize,
-          searchTerm,
-          orderBy
-        )
-      : this.companyService.getPagedCompanies(
-          this.currentPage,
-          this.pageSize,
-          searchTerm,
-          orderBy
-        );
+        this.organizationId,
+        this.currentPage,
+        this.pageSize,
+        searchTerm,
+        orderBy,
+      )
+      : this.companyService.getPagedCompanies(this.currentPage, this.pageSize, searchTerm, orderBy);
 
     request$.subscribe({
       next: (response) => {
@@ -319,5 +320,39 @@ export class CompanyComponent implements OnInit {
 
   navigateToEmployee(company: Company): void {
     this.router.navigate(['/my-organization/employee'], { queryParams: { companyId: company.id } });
+  }
+
+  openOrderDialog(company: Company): void {
+    if (company.orders && company.orders.length > 0) {
+      // Filter orders to include only those that are active:
+      // OrderStatus must be COMPLETED and EndDate must be in the future.
+      const activeOrders = company.orders.filter(
+        (o) => new Date(o.endDate) > new Date() && o.orderStatus === 'COMPLETED',
+      );
+      if (activeOrders.length > 0) {
+        // For example, select the first active order
+        this.selectedOrder = activeOrders[0];
+        this.showOrderDialog = true;
+      } else {
+        toast.info('Không có đơn hàng hoạt động.');
+      }
+    } else {
+      toast.info('Không có đơn hàng.');
+    }
+  }
+
+  handleOrderDialogClosed(): void {
+    this.showOrderDialog = false;
+    this.selectedOrder = null;
+  }
+
+  navigateToSubscription(company: Company): void {
+    this.router.navigate(['/landing/pricing'], {
+      queryParams: { companyId: company.id, organizationId: company.organizationID },
+    });
+  }
+
+  navigateToRoom(company: Company): void {
+    this.router.navigate(['/my-organization/room'], { queryParams: { companyId: company.id } });
   }
 }
