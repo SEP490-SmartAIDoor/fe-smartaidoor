@@ -12,7 +12,7 @@ export class InvoiceService {
   constructor(private http: HttpClient) {}
 
   downloadInvoice(orderId: string): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/download?orderId=${orderId}`, {
+    return this.http.get(`${this.apiUrl}/?orderId=${orderId}`, {
       responseType: 'blob',
     });
   }
