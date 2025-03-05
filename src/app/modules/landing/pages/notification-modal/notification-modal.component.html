@@ -1,45 +1,53 @@
-<!-- Modal background -->
 <div class="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/50">
-    <!-- Modal container -->
-    <div class="relative w-full max-w-md p-6 bg-white rounded-lg shadow-lg dark:bg-gray-800">
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Thông báo</h2>
-            <button (click)="onClose()" class="text-gray-400 hover:text-gray-900 dark:hover:text-white" title="Đóng">
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd"
-                        d="M10 9.293l6.293-6.293a1 1 0 111.414 1.414L11.414 10l6.293 6.293a1 1 0 01-1.414 1.414L10 11.414l-6.293 6.293a1 1 0 01-1.414-1.414L8.586 10 2.293 3.707a1 1 0 011.414-1.414L10 8.586z"
-                        clip-rule="evenodd" />
-                </svg>
-            </button>
-        </div>
-
-        <!-- Notifications List -->
-        <div class="space-y-4 max-h-64 overflow-y-auto">
-            <ng-container *ngIf="notifications && notifications.length > 0; else noNotification">
-                <div class="p-3 border border-gray-200 rounded-md dark:border-gray-700">
-                    <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ notifications[0].title }}</h3>
-                    <p class="text-xs text-gray-600 dark:text-gray-300">{{ notifications[0].message }}</p>
-                    <span class="block text-xs text-gray-500 dark:text-gray-400">
-                        {{ notifications[0].createdDate | date:'short' }}
-                    </span>
-                </div>
-            </ng-container>
-            <ng-template #noNotification>
-                <p class="text-center text-sm text-gray-500 dark:text-gray-400">Không có thông báo</p>
-            </ng-template>
-        </div>
-
-        <!-- Footer -->
-        <div class="mt-4 flex justify-end space-x-2">
-            <button (click)="dismissNotification()"
-              class="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded hover:bg-gray-200">
-              Không nhắc lại
-            </button>
-            <button (click)="onClose()"
-              class="px-4 py-2 text-sm font-medium text-white bg-primary rounded hover:bg-primary/90">
-              Đóng
-            </button>
+    <!-- Modal container (không set bg-white ở đây) -->
+    <div class="relative w-full max-w-md rounded-lg shadow-lg">
+      
+      <!-- Header (màu đỏ) -->
+      <div class="flex items-center justify-between px-4 py-3 bg-red-700 dark:bg-red-700 rounded-t-lg">
+        <h2 class="text-lg font-bold text-white">Cảnh báo</h2>
+        <button (click)="onClose()" class="text-white hover:text-gray-200" title="Đóng">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd"
+                  d="M10 9.293l6.293-6.293a1 1 0 111.414 1.414L11.414 10l6.293 6.293a1 1 0 01-1.414 1.414L10 11.414l-6.293 6.293a1 1 0 01-1.414-1.414L8.586 10 2.293 3.707a1 1 0 011.414-1.414L10 8.586z"
+                  clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+  
+      <!-- Nội dung (màu trắng light mode / màu đen dark mode) -->
+      <div class="bg-white dark:bg-black p-4">
+        <ng-container *ngIf="notifications && notifications.length > 0; else noNotification">
+          <div class="mb-4">
+            <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+              {{ notifications[0].title }}
+            </h3>
+            <p class="text-xs text-gray-600 dark:text-gray-300">
+              {{ notifications[0].message }}
+            </p>
           </div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">
+            {{ notifications[0].createdDate | date:'short' }}
+          </div>
+        </ng-container>
+        <ng-template #noNotification>
+          <p class="text-center text-sm text-gray-500 dark:text-gray-400">Không có thông báo</p>
+        </ng-template>
+      </div>
+  
+      <!-- Footer (nằm trong cùng container, nhưng vẫn tách để bo tròn đáy) -->
+      <div class="bg-white dark:bg-black flex justify-end space-x-2 px-4 pb-4 rounded-b-lg">
+        <button (click)="dismissNotification()"
+                class="px-4 py-2 text-sm font-medium text-red-600 bg-red-100 rounded hover:bg-red-200
+                       dark:text-red-300 dark:bg-red-900 dark:hover:bg-red-800">
+          Không nhắc lại
+        </button>
+        <button (click)="onClose()"
+                class="px-4 py-2 text-sm font-medium text-white bg-gray-600 rounded hover:bg-gray-700
+                       dark:bg-gray-800 dark:hover:bg-gray-700">
+          Đóng
+        </button>
+      </div>
+  
     </div>
-</div>
+  </div>
+  

@@ -59,6 +59,9 @@ export class HomeHeaderComponent implements OnInit {
   lastScrollPosition = 0;
   notifications: Notification[] = [];
   showNotificationPopover = false;
+  selectedNotification: Notification | null = null;
+  showNotificationDetailModal = false;
+  totalCount: number = 0;
 
   navigationItems = [
     { label: 'Trang chủ', path: '/landing/home', active: false },
@@ -171,6 +174,7 @@ export class HomeHeaderComponent implements OnInit {
       next: (response: BaseListResponse<Notification>) => {
         if (response.success) {
           this.notifications = response.data;
+          this.totalCount = response.totalCount;
         }
       },
       error: error => {
@@ -181,5 +185,23 @@ export class HomeHeaderComponent implements OnInit {
 
   toggleNotificationsPopover(): void {
     this.showNotificationPopover = !this.showNotificationPopover;
+  }
+
+  onNotificationClick(notification: Notification): void {
+    this.notificationService.markNotificationAsRead(notification.id).subscribe({
+      next: () => {
+        notification.isRead = true;
+        this.selectedNotification = notification;
+        this.showNotificationDetailModal = true;
+      },
+      error: (err) => {
+        console.error('Error marking notification as read', err);
+      }
+    });
+  }
+
+  closeNotificationDetailModal(): void {
+    this.showNotificationDetailModal = false;
+    this.selectedNotification = null;
   }
 }

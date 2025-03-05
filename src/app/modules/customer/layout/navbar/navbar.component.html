@@ -20,22 +20,94 @@
           class="border-input focus-visible:ring-ring h-9 w-64 rounded-md border bg-background pl-8 text-sm text-muted-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50" />
       </div>
 
-      <!-- Thông báo (icon chuông) -->
-      <button
-        *ngIf="isAuthenticated"
-        class="border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring relative inline-flex h-9 w-9 items-center justify-center bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50"
-        (click)="toggleNotificationsPopover()">
-        <svg-icon
-          src="assets/icons/heroicons/outline/bell.svg"
-          [svgClass]="'h-7 w-7'"
-          class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
-        </svg-icon>
-        <!-- Hiển thị badge nếu có thông báo -->
-        <span
-    *ngIf="notifications.length > 0"
-    class="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-600"
-  ></span>
-      </button>
+      <!-- Thông báo + popover -->
+      <div class="relative" *ngIf="isAuthenticated">
+        <!-- Nút chuông thông báo -->
+        <button
+          class="nav-icon-button relative rounded-full p-1 text-muted-foreground hover:text-primary focus:outline-none"
+          (click)="toggleNotificationsPopover()"
+          tabindex="0"
+          (keyup.enter)="toggleNotificationsPopover()"
+        >
+          <svg
+            class="h-7 w-7 text-muted-foreground fill-none stroke-current"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75v-.7V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"
+            />
+          </svg>
+          <!-- Badge hiển thị số lượng thông báo chưa đọc -->
+          <span
+            *ngIf="notifications.length > 0"
+            class="absolute top-0 right-0 min-h-[16px] min-w-[16px] flex items-center justify-center rounded-full bg-red-600 text-[10px] font-medium text-white"
+          >
+            {{ totalCount }}
+          </span>
+        </button>
+
+        <!-- Popover Notifications -->
+        <div
+          *ngIf="showNotificationPopover"
+          class="absolute right-0 top-full mt-2 w-80 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 z-50 dark:bg-gray-800"
+        >
+          <!-- Tiêu đề popover -->
+          <div class="flex items-center justify-between px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-100">Thông báo</h2>
+            <button
+              class="text-gray-400 hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-200 focus:outline-none"
+              (click)="toggleNotificationsPopover()"
+              tabindex="0"
+              (keyup.enter)="toggleNotificationsPopover()"
+              title="Đóng"
+            >
+              <!-- X icon -->
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 
+                     1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 
+                     11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 
+                     4.293 5.707a1 1 0 010-1.414z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Danh sách thông báo -->
+          <div class="max-h-64 overflow-y-auto">
+            <div *ngIf="notifications && notifications.length > 0; else noNotification">
+              <div
+                *ngFor="let notification of notifications"
+                tabindex="0"
+                class="px-4 py-2 hover:bg-gray-100 border-b border-gray-200 cursor-pointer dark:border-gray-700 dark:hover:bg-gray-700"
+                (click)="onNotificationClick(notification)"
+                (keyup.enter)="onNotificationClick(notification)"
+              >
+                <div class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                  {{ notification.title }}
+                </div>
+                <div class="text-xs text-gray-600 dark:text-gray-300">
+                  {{ notification.message }}
+                </div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">
+                  {{ notification.createdDate | date:'short' }}
+                </div>
+              </div>
+            </div>
+            <ng-template #noNotification>
+              <div class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
+                Không có thông báo
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
 
       <!-- Phần Profile -->
       <div class="relative ml-2">
@@ -76,28 +148,3 @@
     </div>
   </div>
 </nav>
-
-<div
-  *ngIf="showNotificationPopover"
-  class="absolute right-4 top-20 w-80 rounded-md bg-white py-2 shadow-lg ring-1 ring-black ring-opacity-5 z-50"
->
-  <div *ngIf="notifications && notifications.length > 0; else noNotification">
-    <div
-      *ngFor="let notification of notifications"
-      class="px-4 py-2 hover:bg-gray-100 border-b border-gray-200"
-    >
-      <div class="text-sm font-semibold">
-        {{ notification.title }}
-      </div>
-      <div class="text-xs">{{ notification.message }}</div>
-      <div class="text-xs text-gray-500">
-        {{ notification.createdDate | date:'short' }}
-      </div>
-    </div>
-  </div>
-  <ng-template #noNotification>
-    <div class="px-4 py-2 text-sm text-gray-500">
-      Không có thông báo
-    </div>
-  </ng-template>
-</div>

@@ -21,6 +21,9 @@ export class NavbarComponent implements OnInit {
   isDropdownOpen = false;
   showNotificationPopover = false;
   notifications: Notification[] = [];
+  selectedNotification: Notification | null = null;
+  showNotificationDetailModal = false;
+  totalCount: number = 0;
 
   constructor(
     public menuService: MenuService,
@@ -107,6 +110,7 @@ export class NavbarComponent implements OnInit {
       next: (response: BaseListResponse<Notification>) => {
         if (response.success) {
           this.notifications = response.data;
+          this.totalCount = response.totalCount;
         }
       },
       error: error => {
@@ -117,5 +121,19 @@ export class NavbarComponent implements OnInit {
 
   toggleNotificationsPopover(): void {
     this.showNotificationPopover = !this.showNotificationPopover;
+  }
+
+  onNotificationClick(notification: Notification): void {
+    this.notificationService.markNotificationAsRead(notification.id).subscribe({
+      next: () => {
+        notification.isRead = true;
+        this.selectedNotification = notification;
+        this.showNotificationDetailModal = true;
+        this.showNotificationPopover = false;
+      },
+      error: (err) => {
+        console.error('Error marking notification as read', err);
+      }
+    });
   }
 }

@@ -29,4 +29,8 @@ import { Notification } from '../models/notification.model';
     dismissNotifications(): Observable<any> {
       return this.http.post<any>(`${this.apiUrl}/dismiss`, {});
     }
+
+    markNotificationAsRead(notificationId: string): Observable<any> {
+      return this.http.post<any>(`${this.apiUrl}/is-read/${notificationId}`, {});
+    }
   }
