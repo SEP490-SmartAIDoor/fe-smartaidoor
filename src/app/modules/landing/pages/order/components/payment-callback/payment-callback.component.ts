@@ -5,7 +5,7 @@ import { OrderService } from 'src/app/core/services/order.service';
 import { BaseResponse } from 'src/app/core/models/base-response.model';
 import { TransactionResponse } from 'src/app/core/models/transaction.model';
 import { Order } from 'src/app/core/models/order.model';
-import { toast } from 'ngx-sonner'; // ✅ Thông báo toast
+import { toast } from 'ngx-sonner';
 import { InvoiceService } from 'src/app/core/services/invoice.service';
 
 @Component({
@@ -18,7 +18,7 @@ export class PaymentCallbackComponent implements OnInit {
   message: string = 'Đang xử lý giao dịch...';
   transaction: TransactionResponse | null = null;
   order: Order | null = null;
-  selectedPaymentMethod: 'VNPAY' | 'MOMO' | null = null; // 🆕 Cho phép chọn lại phương thức thanh toán
+  selectedPaymentMethod: 'VNPAY' | 'MOMO' | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -41,20 +41,19 @@ export class PaymentCallbackComponent implements OnInit {
   processPayment(queryString: string): void {
     this.paymentService.processPaymentCallback(queryString).subscribe(
       (response: BaseResponse<TransactionResponse>) => {
-        console.log('🛠 API Response:', response); // 🟢 Debug toàn bộ dữ liệu từ API
+        console.log('🛠 API Response:', response);
 
         if (response.success && response.data) {
           this.transaction = response.data;
 
           // 🛠 Kiểm tra nếu transaction có orderId
           if (this.transaction.orderId) {
-            console.log('✅ Lấy được Order ID:', this.transaction.orderId);
-            this.fetchOrder(this.transaction.orderId); // 🔥 Gọi API lấy thông tin đơn hàng
+            console.log('Lấy được Order ID:', this.transaction.orderId);
+            this.fetchOrder(this.transaction.orderId);
           } else {
-            console.warn('⚠️ Không tìm thấy Order ID trong transaction');
+            console.warn('Không tìm thấy Order ID trong transaction');
           }
 
-          // ✅ Cập nhật trạng thái giao dịch
           this.status = this.transaction.status ?? 'FAILED';
           this.message = response.message || 'Giao dịch thất bại!';
           console.log('🔍 Trạng thái giao dịch:', this.status);
@@ -65,7 +64,7 @@ export class PaymentCallbackComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('❌ Lỗi xác nhận giao dịch:', error);
+        console.error('Lỗi xác nhận giao dịch:', error);
         this.status = 'FAILED';
         this.message = 'Giao dịch thất bại!';
       },
@@ -159,7 +158,7 @@ export class PaymentCallbackComponent implements OnInit {
       next: (response) => {
         if (response.success && response.data) {
           toast.success('Tạo thanh toán lại thành công!');
-          window.open(response.data, '_blank'); // ✅ Mở trang thanh toán mới
+          window.open(response.data, '_blank');
         } else {
           toast.error(response.message || 'Lỗi khi tạo thanh toán lại.');
         }
