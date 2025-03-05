@@ -3,7 +3,18 @@ import { Guid } from 'guid-typescript';
 
 export interface RoomResponse {
     id: Guid;
-    locationID: string;
+    locationID: Guid;
+    companyID: Guid;
+    organizationID: Guid;
+    roomNumber: string;
+    description: string;
+    roomType: RoomType;
+    capacity: number;
+    floor: string;
+}
+
+export interface RoomRequest {
+    companyID: string;
     roomNumber: string;
     description: string;
     roomType: RoomType;

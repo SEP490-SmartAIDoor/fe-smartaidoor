@@ -40,10 +40,33 @@ export class AuthenticationService {
     const user = this.currentUserValue;
     if (!user) return false;
 
-    // Check if token is expired
     const decodedToken: any = jwtDecode(user.token);
     const tokenExp = decodedToken.exp * 1000;
     return Date.now() < tokenExp;
+  }
+
+  public get isTokenExpired(): boolean {
+    const user = this.currentUserValue;
+    if (!user?.token) return true;
+
+    try {
+      const decodedToken: any = jwtDecode(user.token);
+      return (decodedToken.exp * 1000) < (Date.now() + 10000);
+    } catch {
+      return true;
+    }
+  }
+
+  public get isTokenExpiringSoon(): boolean {
+    const user = this.currentUserValue;
+    if (!user?.token) return true;
+
+    try {
+      const decodedToken: any = jwtDecode(user.token);
+      return (decodedToken.exp * 1000) - Date.now() < 30000;
+    } catch {
+      return true;
+    }
   }
 
   login(email: string, password: string): Observable<LoginResponse> {
@@ -92,7 +115,7 @@ export class AuthenticationService {
 
     if (!user?.refreshToken) {
       console.error('No refresh token found');
-      this.logOut();  // Log out if there is no refresh token
+      this.logOut();
       return throwError(() => new Error('No refresh token found'));
     }
 
@@ -113,7 +136,7 @@ export class AuthenticationService {
             };
             this.storeUserData(updatedUser);
             this.refreshTokenSubject.next(response);
-            // this.startRefreshTokenTimer();
+            this.startRefreshTokenTimer();
             return of(response);
           }
           this.logOut();
@@ -129,52 +152,76 @@ export class AuthenticationService {
   }
 
   private checkInitialTokenRefresh(): void {
-    const user = this.currentUserValue;
-    if (!user) return;
-
-    const decodedToken: any = jwtDecode(user.token);
-    const tokenExp = decodedToken.exp * 1000;
-
-    if (Date.now() >= tokenExp) {
-      // Token has already expired. Refresh it immediately.
+    if (this.isTokenExpired) {
       this.refreshToken().subscribe({
-        next: () => {
-          console.log('Token refreshed on app load');
-        },
+        next: () => console.log('Token refreshed on app load'),
         error: (error) => {
           console.error('Token refresh failed on app load:', error);
           this.logOut();
         },
       });
+    } else if (this.isTokenExpiringSoon) {
+      this.refreshToken().subscribe({
+        next: () => console.log('Token refreshed proactively on app load'),
+        error: (error) => {
+          console.error('Proactive token refresh failed:', error);
+          this.startRefreshTokenTimer();
+        },
+      });
     } else {
-      //Token is still valid.  Start the timer.
       this.startRefreshTokenTimer();
     }
   }
 
   private startRefreshTokenTimer(): void {
+    this.stopRefreshTokenTimer();
+
+    if (this.isTokenExpired) {
+      this.refreshToken().subscribe({
+        next: () => console.log('Token refreshed successfully'),
+        error: (error) => {
+          console.error('Token refresh failed:', error);
+          this.logOut();
+        }
+      });
+      return;
+    }
+
     const user = this.currentUserValue;
     if (!user?.token) return;
 
     try {
       const jwtToken: any = jwtDecode(user.token);
       const expires = new Date(jwtToken.exp * 1000);
-      const timeout = expires.getTime() - Date.now() - 60 * 1000; // 1 minute before expiry
-
-      if (timeout <= 0) {
-        this.refreshToken().subscribe();
+      if (this.isTokenExpiringSoon) {
+        this.refreshToken().subscribe({
+          next: () => console.log('Token refreshed successfully'),
+          error: (error) => {
+            console.error('Token refresh failed:', error);
+            const remainingTime = expires.getTime() - Date.now() - 5000;
+            if (remainingTime > 0) {
+              this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), remainingTime);
+            }
+          }
+        });
         return;
       }
 
-      this.stopRefreshTokenTimer();
+      const timeUntilExpiry = expires.getTime() - Date.now();
+      const refreshTime = Math.max(0, timeUntilExpiry - 60000);
+
       this.refreshTokenTimeout = setTimeout(() => {
         this.refreshToken().subscribe({
+          next: () => console.log('Token refreshed successfully via timer'),
           error: (error) => {
-            console.error('Token refresh failed:', error);
-            this.logOut();
-          },
+            console.error('Timer token refresh failed:', error);
+            const newRefreshTime = Math.max(0, (expires.getTime() - Date.now()) / 2);
+            if (newRefreshTime > 5000) {
+              this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), newRefreshTime);
+            }
+          }
         });
-      }, timeout);
+      }, refreshTime);
     } catch (error) {
       console.error('Error starting refresh timer:', error);
       this.logOut();

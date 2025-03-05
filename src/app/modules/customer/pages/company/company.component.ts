@@ -89,12 +89,12 @@ export class CompanyComponent implements OnInit {
 
     const request$ = this.organizationId
       ? this.companyService.getPagedCompaniesByOrganization(
-          this.organizationId,
-          this.currentPage,
-          this.pageSize,
-          searchTerm,
-          orderBy,
-        )
+        this.organizationId,
+        this.currentPage,
+        this.pageSize,
+        searchTerm,
+        orderBy,
+      )
       : this.companyService.getPagedCompanies(this.currentPage, this.pageSize, searchTerm, orderBy);
 
     request$.subscribe({
