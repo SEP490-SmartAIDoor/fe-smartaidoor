@@ -39,6 +39,7 @@ import { AccessLogComponent } from './pages/employee/access-log/access-log.compo
 import { AccessLogComponent as PageAccessLog } from './pages/access-log/access-log.component';
 import { AccessLogCompanyComponent } from './pages/access-log/access-log-company/access-log-company.component';
 import { OrderDetailsDialogComponent } from './components/company/order-details-dialog.component';
+import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
 
 @NgModule({
   declarations: [
@@ -61,6 +62,7 @@ import { OrderDetailsDialogComponent } from './components/company/order-details-
     PageAccessLog,
     AccessLogCompanyComponent,
     OrderDetailsDialogComponent,
+    FaceApprovalComponent
   ],
   imports: [
     CommonModule,
@@ -92,6 +94,7 @@ import { OrderDetailsDialogComponent } from './components/company/order-details-
   providers: [
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
     { provide: NZ_I18N, useValue: vi_VN },
+    DatePipe
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

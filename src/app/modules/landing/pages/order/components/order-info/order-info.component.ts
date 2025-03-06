@@ -158,4 +158,9 @@ export class OrderInfoComponent implements OnInit {
   showCreateOrgDialog(): void {
     this.createOrganization.emit();
   }
+  redirectToCreateCompany(): void {
+    if (this.selectedOrganization && this.selectedOrganization.id) {
+      this.router.navigate(['/my-organization/companies', this.selectedOrganization.id]);
+    }
+  }
 }

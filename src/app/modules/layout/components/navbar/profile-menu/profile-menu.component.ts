@@ -40,9 +40,9 @@ export class ProfileMenuComponent implements OnInit {
   public isOpen = false;
   public profileMenu = [
     {
-      title: 'Your Profile',
-      icon: './assets/icons/heroicons/outline/user-circle.svg',
-      link: '/profile',
+      title: 'Home Page',
+      icon: './assets/icons/heroicons/outline/home.svg',
+      link: '/landing/home',
     },
     {
       title: 'Settings',
@@ -52,7 +52,7 @@ export class ProfileMenuComponent implements OnInit {
     {
       title: 'Log out',
       icon: './assets/icons/heroicons/outline/logout.svg',
-      link: '/auth',
+      link: '/auth/sign-in',
     },
   ];
 
