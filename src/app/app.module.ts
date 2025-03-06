@@ -40,6 +40,7 @@ registerLocaleData(localeVi, 'vi-VN');
     provideHttpClient(
       withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])
     ),
+    { provide: localeVi, useValue: 'vi-VN' }
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
