@@ -30,7 +30,7 @@ export class Menu {
         {
           icon: 'assets/icons/heroicons/solid/identification.svg',
           label: 'Duyệt ảnh nhân viên',
-          route: '/my-organization/employee-photos',
+          route: '/my-organization/face-approval',
         },
         {
           icon: 'assets/icons/heroicons/solid/rocket-launch.svg',

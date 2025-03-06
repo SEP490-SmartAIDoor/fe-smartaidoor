@@ -125,7 +125,7 @@
       <div class="flex items-center">
         <img [src]="currentUser.avatar" alt="User Avatar" class="h-10 w-10 rounded-full">
         <div class="ml-3">
-          <p class="text-sm font-medium">{{ currentUser.name }}</p>
+          <p class="text-sm font-medium text-foreground">{{ currentUser.name }}</p>
           <p class="text-xs text-muted-foreground">{{ currentUser.role }}</p>
         </div>
       </div>
@@ -134,7 +134,7 @@
       <div class="mt-3 rounded-md bg-muted/50 p-2">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium">{{ weather.location }}</p>
+            <p class="text-sm font-medium text-foreground">{{ weather.location }}</p>
             <p class="text-xs text-muted-foreground">{{ weather.description }}</p>
           </div>
           <div class="flex items-center">
@@ -143,14 +143,14 @@
               [svgClass]="'h-5 w-5 mr-1'"
               class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
             </svg-icon>
-            <span class="text-sm">{{ weather.temperature }}°</span>
+            <span class="text-sm text-foreground">{{ weather.temperature }}°</span>
           </div>
         </div>
       </div>
       
       <!-- Clock -->
       <div class="mt-3 text-center">
-        <p class="text-sm">{{ currentTime | date:'shortTime' }}</p>
+        <p class="text-sm text-foreground">{{ currentTime | date:'shortTime' }}</p>
         <p class="text-xs text-muted-foreground">{{ currentTime | date:'fullDate':'':'vi-VN' }}</p>
       </div>
       
