@@ -276,11 +276,28 @@ export class CompanyComponent implements OnInit {
             this.currentPage = 1;
             this.loadData();
           } else {
-            toast.error(response.message || 'Dã có lỗi xảy ra khi xóa công ty');
+            toast.error(response.message || 'Đã có lỗi xảy ra khi xóa công ty');
           }
         },
-        error: () => {
-          toast.error('Dã có lỗi xảy ra khi xóa công ty');
+        error: (error) => {
+          console.error('Delete company error:', error);
+          let errorMessage = 'Đã có lỗi xảy ra khi xóa công ty';
+          // Nếu error.error là chuỗi JSON, bạn cần parse nó
+          if (typeof error.error === 'string') {
+            try {
+              const parsed = JSON.parse(error.error);
+              if (parsed && parsed.message) {
+                errorMessage = parsed.message;
+              }
+            } catch (e) {
+              errorMessage = 'Đã có lỗi xảy ra khi xóa công ty';
+            }
+          } else if (error.error && error.error.message) {
+            errorMessage = error.error.message;
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+          toast.error(errorMessage);
         },
       });
     }
