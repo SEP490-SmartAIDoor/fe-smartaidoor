@@ -95,12 +95,12 @@ export class CompanyComponent implements OnInit {
 
     const request$ = this.organizationId
       ? this.companyService.getPagedCompaniesByOrganization(
-        this.organizationId,
-        this.currentPage,
-        this.pageSize,
-        searchTerm,
-        orderBy,
-      )
+          this.organizationId,
+          this.currentPage,
+          this.pageSize,
+          searchTerm,
+          orderBy,
+        )
       : this.companyService.getPagedCompanies(this.currentPage, this.pageSize, searchTerm, orderBy);
 
     request$.subscribe({
@@ -282,8 +282,24 @@ export class CompanyComponent implements OnInit {
             toast.error(response.message || 'Dã có lỗi xảy ra khi xóa công ty');
           }
         },
-        error: () => {
-          toast.error('Dã có lỗi xảy ra khi xóa công ty');
+        error: (error) => {
+          console.error('Delete company error:', error);
+          let errorMessage = 'Đã có lỗi xảy ra khi xóa công ty';
+          if (typeof error.error === 'string') {
+            try {
+              const parsed = JSON.parse(error.error);
+              if (parsed && parsed.message) {
+                errorMessage = parsed.message;
+              }
+            } catch (e) {
+              errorMessage = 'Đã có lỗi xảy ra khi xóa công ty';
+            }
+          } else if (error.error && error.error.message) {
+            errorMessage = error.error.message;
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+          toast.error(errorMessage);
         },
       });
     }
