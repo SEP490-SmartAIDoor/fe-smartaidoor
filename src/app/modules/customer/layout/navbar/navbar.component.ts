@@ -1,19 +1,22 @@
-import { Component, HostListener } from '@angular/core';
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { MenuService } from '../services/menu.service';
 import { NavigationEnd, Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { Notification } from 'src/app/core/models/notification.model';
 import { NotificationService } from 'src/app/core/services/notification.service';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
+interface Route {
+  path: string;
+  label: string;
+  action?: () => void;
+}
 
 @Component({
   selector: 'app-customer-navbar',
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.scss'],
 })
-export class NavbarComponent {
-  isMobileMenuOpen = false;
+
 export class NavbarComponent implements OnInit {
   isDropdownOpen = false;
   showNotificationPopover = false;
@@ -21,8 +24,11 @@ export class NavbarComponent implements OnInit {
   selectedNotification: Notification | null = null;
   showNotificationDetailModal = false;
   totalCount: number = 0;
+  unreadCount = 0;
+  isMobileMenuOpen = false;
+  activeNotificationTab: 'all' | 'unread' = 'all';
+  filteredNotifications: Notification[] = [];
 
-  constructor(public menuService: MenuService, private authService: AuthenticationService, private router: Router) {}
   constructor(
     public menuService: MenuService,
     private authService: AuthenticationService,
@@ -66,50 +72,15 @@ export class NavbarComponent implements OnInit {
     }
   }
 
-  // Logout handler
+  updateActiveRoute(currentPath: string): void {
+    // Cập nhật trạng thái active cho các mục navigation
+    // (Ví dụ: bạn có thể duyệt qua navigationItems và set active theo currentPath)
+  }
+
   logout(): void {
     this.authService.logOut();
     this.router.navigate(['/auth/sign-in']);
     this.isMobileMenuOpen = false; // Close menu after logout
-  // Định nghĩa các menu item cho dropdown
-  get routes(): Route[] {
-    if (!this.isAuthenticated) {
-      return [
-        {
-          path: '/auth/sign-in',
-          label: 'Đăng nhập',
-          action: () => this.router.navigate(['/auth/sign-in']),
-        },
-      ];
-    }
-
-    return [
-      {
-        path: '/my-organization/dashboard',
-        label: 'Bảng quản lý',
-      },
-      {
-        path: '/profile',
-        label: 'Hồ sơ của bạn',
-      },
-      {
-        path: '/settings',
-        label: 'Cài đặt',
-      },
-      {
-        path: '/auth/sign-in',
-        label: 'Đăng xuất',
-        action: (): void => {
-          this.authService.logOut();
-          this.router.navigate(['/auth/sign-in']);
-        },
-      },
-    ];
-  }
-
-  updateActiveRoute(currentPath: string): void {
-    // Cập nhật trạng thái active cho các mục navigation
-    // (Ví dụ: bạn có thể duyệt qua navigationItems và set active theo currentPath)
   }
 
   // Mở/đóng dropdown
@@ -133,6 +104,8 @@ export class NavbarComponent implements OnInit {
         if (response.success) {
           this.notifications = response.data;
           this.totalCount = response.totalCount;
+          this.unreadCount = this.notifications.filter(n => !n.isRead).length;
+          this.filterNotifications();
         }
       },
       error: error => {
@@ -143,19 +116,46 @@ export class NavbarComponent implements OnInit {
 
   toggleNotificationsPopover(): void {
     this.showNotificationPopover = !this.showNotificationPopover;
+    if (this.showNotificationPopover) {
+      this.filterNotifications();
+    }
+  }
+
+  setActiveNotificationTab(tab: 'all' | 'unread'): void {
+    this.activeNotificationTab = tab;
+    this.filterNotifications();
+  }
+
+  filterNotifications(): void {
+    if (this.activeNotificationTab === 'all') {
+      this.filteredNotifications = this.notifications;
+    } else {
+      this.filteredNotifications = this.notifications.filter(notification => !notification.isRead);
+    }
   }
 
   onNotificationClick(notification: Notification): void {
     this.notificationService.markNotificationAsRead(notification.id).subscribe({
       next: () => {
         notification.isRead = true;
+        this.fetchNotificationsInBackground();
+        this.unreadCount = Math.max(0, this.unreadCount - 1);
         this.selectedNotification = notification;
         this.showNotificationDetailModal = true;
-        this.showNotificationPopover = false;
+        if (this.activeNotificationTab === 'unread') {
+          this.filterNotifications();
+        }
       },
       error: (err) => {
         console.error('Error marking notification as read', err);
       }
     });
   }
+
+  closeNotificationDetailModal(): void {
+    this.showNotificationDetailModal = false;
+    this.selectedNotification = null;
+  }
 }
+
+

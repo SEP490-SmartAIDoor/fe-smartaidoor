@@ -1,5 +1,5 @@
 <!-- Phần Header với tiêu đề và search, refresh -->
-<div class="min-h-screen rounded-lg bg-white/100 p-6 text-gray-800 dark:bg-black dark:text-gray-100">
+<div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
   <div class="mb-8 flex items-center justify-between">
     <h1 class="text-2xl font-semibold text-foreground">Danh sách cửa</h1>
   </div>
@@ -42,18 +42,18 @@
 
   <!-- Panel Bộ lọc (nếu cần) -->
   <div *ngIf="showFilters"
-    class="mb-4 rounded-lg border bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+    class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:text-gray-300">
     <!-- Ví dụ: một số filter cho cửa -->
     <div class="grid grid-cols-2 gap-4">
       <div class="space-y-2">
         <label for="filterGateName" class="text-sm font-medium dark:text-gray-400">Tên cửa</label>
         <input id="filterGateName" type="text" [(ngModel)]="filterConfig.gateName" placeholder="Nhập tên cửa"
-          class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
+          class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300" />
       </div>
       <div class="space-y-2">
         <label for="filterGateStatus" class="text-sm font-medium dark:text-gray-400">Trạng thái</label>
         <select id="filterGateStatus" [(ngModel)]="filterConfig.gateStatus"
-          class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+          class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300">
           <option value="">Tất cả</option>
           <option value="active">Hoạt động</option>
           <option value="inactive">Không hoạt động</option>

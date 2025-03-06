@@ -1,6 +1,5 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { Component, HostListener, OnInit } from '@angular/core';
-import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
@@ -81,7 +80,6 @@ interface UserData {
     ]),
   ],
 })
-export class HomeHeaderComponent implements OnInit {
 export class HomeHeaderComponent implements OnInit {
   isMobileMenuOpen = false;
   isDropdownOpen = false;
@@ -173,18 +171,12 @@ export class HomeHeaderComponent implements OnInit {
     return this.profileMenu.filter((item) => !item.role || item.role.includes(this.userRole || ''));
   }
 
-  constructor(private authService: AuthenticationService, private router: Router, public themeService: ThemeService) {
-  constructor(private authService: AuthenticationService, private router: Router, private notificationService: NotificationService) {
+  constructor(private authService: AuthenticationService, private router: Router, private notificationService: NotificationService, public themeService: ThemeService) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.updateActiveRoute(event.urlAfterRedirects);
       }
     });
-  }
-
-  ngOnInit(): void {
-    // Get current user data
-    this.getCurrentUser();
   }
 
   private getCurrentUser(): void {
@@ -208,6 +200,7 @@ export class HomeHeaderComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.getCurrentUser();
     if (this.isAuthenticated) {
       this.fetchNotificationsInBackground();
     }
