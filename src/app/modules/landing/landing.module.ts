@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { AsyncPipe, CommonModule, NgForOf } from '@angular/common';
+import { AsyncPipe, CommonModule, NgClass, NgForOf } from '@angular/common';
 import { HomeComponent } from './pages/home/home.component';
 import { LandingComponent } from './landing.component';
 import { RouterLink, RouterOutlet } from '@angular/router';
@@ -24,6 +24,8 @@ import {
 } from 'lucide-angular';
 import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { ClickOutsideDirective } from 'src/app/shared/directives/click-outside.directive';
 import { NotificationModalComponent } from './pages/notification-modal/notification-modal.component';
 @NgModule({
   declarations: [
@@ -50,6 +52,9 @@ import { NotificationModalComponent } from './pages/notification-modal/notificat
     CommonModule,
     FormsModule,
     TuiIcon,
+    AngularSvgIconModule.forRoot(),
+    NgClass,
+    ClickOutsideDirective,
     LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones, CheckCircle }),
   ],
   providers: [SubscriptionService, provideHttpClient()],

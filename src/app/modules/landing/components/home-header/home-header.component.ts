@@ -1,16 +1,25 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { ThemeService } from 'src/app/core/services/theme.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
 import { Notification } from 'src/app/core/models/notification.model';
 
 interface Route {
   path: string;
   label: string;
+  icon?: string;
   role?: string[];
   action?: () => void;
+}
+
+interface UserData {
+  name: string;
+  avatar: string;
+  role: string;
 }
 
 @Component({
@@ -36,6 +45,26 @@ interface Route {
       transition('visible => hidden', [animate('200ms ease-out')]),
       transition('hidden => visible', [animate('250ms ease-in')]),
     ]),
+    trigger('openClose', [
+      state(
+        'open',
+        style({
+          opacity: 1,
+          transform: 'translateY(0)',
+          visibility: 'visible',
+        }),
+      ),
+      state(
+        'closed',
+        style({
+          opacity: 0,
+          transform: 'translateY(-20px)',
+          visibility: 'hidden',
+        }),
+      ),
+      transition('open => closed', [animate('0.2s')]),
+      transition('closed => open', [animate('0.2s')]),
+    ]),
     trigger('dropdownAnimation', [
       transition(':enter', [
         style({ opacity: 0, transform: 'scale(0.95)' }),
@@ -53,10 +82,18 @@ interface Route {
   ],
 })
 export class HomeHeaderComponent implements OnInit {
+export class HomeHeaderComponent implements OnInit {
   isMobileMenuOpen = false;
   isDropdownOpen = false;
   isHeaderVisible = true;
   lastScrollPosition = 0;
+
+  // User information
+  currentUser: UserData = {
+    name: '',
+    avatar: '',
+    role: '',
+  };
   notifications: Notification[] = [];
   filteredNotifications: Notification[] = [];
   showNotificationPopover = false;
@@ -71,6 +108,46 @@ export class HomeHeaderComponent implements OnInit {
     { label: 'Sản phẩm', path: '/landing/products', active: false },
     { label: 'Phần mềm', path: '/landing/software', active: false },
     { label: 'Bảng giá', path: '/landing/pricing', active: false },
+  ];
+
+  // Theme colors and mode
+  themeColors = [
+    { name: 'base', code: '#e11d48' },
+    { name: 'yellow', code: '#f59e0b' },
+    { name: 'green', code: '#22c55e' },
+    { name: 'blue', code: '#3b82f6' },
+    { name: 'orange', code: '#ea580c' },
+    { name: 'red', code: '#cc0022' },
+    { name: 'violet', code: '#6d28d9' },
+  ];
+
+  // Profile menu items
+  profileMenu: Route[] = [
+    {
+      label: 'Bảng quản lý',
+      path: '/my-organization/dashboard',
+      icon: './assets/icons/heroicons/outline/home.svg',
+      role: ['CUSTOMER'],
+    },
+    {
+      label: 'Hồ sơ của bạn',
+      path: '/profile',
+      icon: './assets/icons/heroicons/outline/user.svg',
+    },
+    {
+      label: 'Cài đặt',
+      path: '/settings',
+      icon: './assets/icons/heroicons/outline/cog-6-tooth.svg',
+    },
+    {
+      label: 'Đăng xuất',
+      path: '/auth/sign-in',
+      icon: './assets/icons/heroicons/outline/logout.svg',
+      action: (): void => {
+        this.authService.logOut();
+        this.router.navigate(['/auth/sign-in']);
+      },
+    },
   ];
 
   get userRole(): string | null {
@@ -92,40 +169,42 @@ export class HomeHeaderComponent implements OnInit {
       ];
     }
 
-    const menuItems: Route[] = [
-      {
-        path: '/my-organization/dashboard',
-        label: 'Bảng quản lý',
-        role: ['CUSTOMER'],
-      },
-      {
-        path: '/profile',
-        label: 'Hồ sơ của bạn',
-      },
-      {
-        path: '/settings',
-        label: 'Cài đặt',
-      },
-      {
-        path: '/auth/sign-in',
-        label: 'Đăng xuất',
-        action: (): void => {
-          this.authService.logOut();
-          this.router.navigate(['/auth/sign-in']);
-        },
-      },
-    ];
-
     // Filter menu items based on user role
-    return menuItems.filter((item) => !item.role || item.role.includes(this.userRole || ''));
+    return this.profileMenu.filter((item) => !item.role || item.role.includes(this.userRole || ''));
   }
 
+  constructor(private authService: AuthenticationService, private router: Router, public themeService: ThemeService) {
   constructor(private authService: AuthenticationService, private router: Router, private notificationService: NotificationService) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.updateActiveRoute(event.urlAfterRedirects);
       }
     });
+  }
+
+  ngOnInit(): void {
+    // Get current user data
+    this.getCurrentUser();
+  }
+
+  private getCurrentUser(): void {
+    const user = this.authService.currentUserValue;
+    if (user) {
+      const email = this.authService.getEmailFromToken() || user.email || '';
+      const role = this.authService.getRoleFromToken() || user.role || '';
+
+      this.currentUser = {
+        name: email.split('@')[0],
+        avatar: 'assets/avatars/avt-01.jpg',
+        role: role,
+      };
+    } else {
+      this.currentUser = {
+        name: 'Guest',
+        avatar: 'assets/avatars/avt-01.jpg',
+        role: 'Guest',
+      };
+    }
   }
 
   ngOnInit(): void {
@@ -161,6 +240,19 @@ export class HomeHeaderComponent implements OnInit {
 
   toggleDropdown(): void {
     this.isDropdownOpen = !this.isDropdownOpen;
+  }
+
+  toggleThemeMode(): void {
+    this.themeService.theme.update((theme) => {
+      const mode = !this.themeService.isDark ? 'dark' : 'light';
+      return { ...theme, mode: mode };
+    });
+  }
+
+  toggleThemeColor(color: string): void {
+    this.themeService.theme.update((theme) => {
+      return { ...theme, color: color };
+    });
   }
 
   handleMenuItemClick(route: Route): void {

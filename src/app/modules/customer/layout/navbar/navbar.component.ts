@@ -1,3 +1,4 @@
+import { Component, HostListener } from '@angular/core';
 import { Component, OnInit } from '@angular/core';
 import { MenuService } from '../services/menu.service';
 import { NavigationEnd, Router } from '@angular/router';
@@ -6,17 +7,13 @@ import { Notification } from 'src/app/core/models/notification.model';
 import { NotificationService } from 'src/app/core/services/notification.service';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
 
-interface Route {
-  path: string;
-  label: string;
-  action?: () => void;
-}
-
 @Component({
   selector: 'app-customer-navbar',
   templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.scss']
+  styleUrls: ['./navbar.component.scss'],
 })
+export class NavbarComponent {
+  isMobileMenuOpen = false;
 export class NavbarComponent implements OnInit {
   isDropdownOpen = false;
   showNotificationPopover = false;
@@ -25,6 +22,7 @@ export class NavbarComponent implements OnInit {
   showNotificationDetailModal = false;
   totalCount: number = 0;
 
+  constructor(public menuService: MenuService, private authService: AuthenticationService, private router: Router) {}
   constructor(
     public menuService: MenuService,
     private authService: AuthenticationService,
@@ -44,11 +42,35 @@ export class NavbarComponent implements OnInit {
     }
   }
 
-  // Kiểm tra trạng thái xác thực
+  // Check authentication status
   get isAuthenticated(): boolean {
     return this.authService.isAuthenticated;
   }
 
+  // Toggle mobile menu
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  // Close mobile menu when clicking outside
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    // Check if click is outside the burger menu and its button
+    if (
+      this.isMobileMenuOpen &&
+      !target.closest('.mobile-menu') &&
+      !target.closest('button[aria-label="Toggle menu"]')
+    ) {
+      this.isMobileMenuOpen = false;
+    }
+  }
+
+  // Logout handler
+  logout(): void {
+    this.authService.logOut();
+    this.router.navigate(['/auth/sign-in']);
+    this.isMobileMenuOpen = false; // Close menu after logout
   // Định nghĩa các menu item cho dropdown
   get routes(): Route[] {
     if (!this.isAuthenticated) {

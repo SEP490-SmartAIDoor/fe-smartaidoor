@@ -33,16 +33,22 @@ export class CompanyComponent implements OnInit {
   showDetailsDialog = false;
   organizationName = '';
 
+  // Pagination settings
   currentPage = 1;
   pageSize = 10;
   totalItems = 0;
   pageSizeOptions = [5, 10, 25];
 
+  // Sorting settings
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
 
+  // Order dialog
   showOrderDialog = false;
   selectedOrder: Order | null = null;
+
+  // Drawer state
+  drawerOpen = false;
 
   constructor(
     private organizationService: OrganizationService,
@@ -151,49 +157,11 @@ export class CompanyComponent implements OnInit {
         if (response.success) {
           this.companyTypes = response.data;
         } else {
-          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách loại công ty');
+          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách loại công ty');
         }
       },
       error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách loại công ty');
-      },
-    });
-  }
-
-  loadCompanies(): void {
-    this.isLoading = true;
-    this.companyService.getCompanies().subscribe({
-      next: (response: BaseResponse<Company[]>) => {
-        if (response.success) {
-          this.companies = response.data;
-          this.filteredCompanies = response.data;
-        } else {
-          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách công ty');
-        }
-        this.isLoading = false;
-      },
-      error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách công ty');
-        this.isLoading = false;
-      },
-    });
-  }
-
-  loadCompaniesByOrganization(organizationId: Guid): void {
-    this.isLoading = true;
-    this.companyService.getCompanyByOrganizationId(organizationId).subscribe({
-      next: (response: BaseResponse<Company[]>) => {
-        if (response.success) {
-          this.companies = response.data;
-          this.filteredCompanies = response.data;
-        } else {
-          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách công ty theo tổ chức');
-        }
-        this.isLoading = false;
-      },
-      error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách công ty theo tổ chức');
-        this.isLoading = false;
+        toast.error('Đã có lỗi xảy ra khi tải danh sách loại công ty');
       },
     });
   }
@@ -208,6 +176,41 @@ export class CompanyComponent implements OnInit {
     return `${location.address}, ${location.district}, ${location.city}`;
   }
 
+  // Drawer Management
+  selectCompany(company: Company): void {
+    this.selectedCompany = company;
+
+    // Load organization name if available
+    if (company.organizationID) {
+      this.organizationService.getOrganization(company.organizationID).subscribe({
+        next: (response: any) => {
+          if (response.success) {
+            this.organizationName = response.data.organizationName;
+          } else {
+            this.organizationName = 'Không xác định';
+          }
+        },
+        error: () => {
+          this.organizationName = 'Không xác định';
+        },
+      });
+    }
+
+    this.drawerOpen = true;
+  }
+
+  closeDrawer(): void {
+    this.drawerOpen = false;
+    // Reset selected company after animation completes
+    setTimeout(() => {
+      if (!this.drawerOpen) {
+        this.selectedCompany = null;
+        this.organizationName = '';
+      }
+    }, 300);
+  }
+
+  // Dialog Management
   openCreateDialog(): void {
     this.showCreateDialog = true;
   }
@@ -250,16 +253,15 @@ export class CompanyComponent implements OnInit {
             this.sortDirection = 'desc';
             this.loadData();
           } else {
-            toast.error(response.message || 'Dã có lỗi xảy ra khi cập nhật công ty');
+            toast.error(response.message || 'Dã có lỗi xảy ra khi cập nhật công ty');
           }
         },
         error: () => {
-          toast.error('Dã có lỗi xảy ra khi cập nhật công ty');
+          toast.error('Dã có lỗi xảy ra khi cập nhật công ty');
         },
       });
     }
     this.showUpdateDialog = false;
-    this.selectedCompany = null;
   }
 
   confirmDelete(id: Guid): void {
@@ -275,12 +277,29 @@ export class CompanyComponent implements OnInit {
             toast.success('Công ty đã được xóa khỏi danh sách');
             this.currentPage = 1;
             this.loadData();
+            this.closeDrawer(); // Close drawer if open
           } else {
-            toast.error(response.message || 'Dã có lỗi xảy ra khi xóa công ty');
+            toast.error(response.message || 'Dã có lỗi xảy ra khi xóa công ty');
           }
         },
-        error: () => {
-          toast.error('Dã có lỗi xảy ra khi xóa công ty');
+        error: (error) => {
+          console.error('Delete company error:', error);
+          let errorMessage = 'Đã có lỗi xảy ra khi xóa công ty';
+          if (typeof error.error === 'string') {
+            try {
+              const parsed = JSON.parse(error.error);
+              if (parsed && parsed.message) {
+                errorMessage = parsed.message;
+              }
+            } catch (e) {
+              errorMessage = 'Đã có lỗi xảy ra khi xóa công ty';
+            }
+          } else if (error.error && error.error.message) {
+            errorMessage = error.error.message;
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+          toast.error(errorMessage);
         },
       });
     }
@@ -288,36 +307,11 @@ export class CompanyComponent implements OnInit {
     this.selectedCompanyId = null;
   }
 
-  showCompanyDetails(company: Company): void {
-    this.selectedCompany = company;
-
-    // Get organization name if not already loaded
-    if (company.organizationID) {
-      this.organizationService.getOrganization(company.organizationID).subscribe({
-        next: (response: any) => {
-          if (response.success) {
-            this.organizationName = response.data.organizationName;
-            this.showDetailsDialog = true;
-          } else {
-            toast.error('Không thể tải thông tin tổ chức');
-          }
-        },
-        error: () => {
-          toast.error('Không thể tải thông tin tổ chức');
-          this.showDetailsDialog = true;
-        },
-      });
-    } else {
-      this.showDetailsDialog = true;
-    }
-  }
-
   handleDetailsDialogClosed(): void {
     this.showDetailsDialog = false;
-    this.selectedCompany = null;
-    this.organizationName = '';
   }
 
+  // Navigation Methods
   navigateToEmployee(company: Company): void {
     this.router.navigate(['/my-organization/employee'], { queryParams: { companyId: company.id } });
   }
