@@ -58,10 +58,13 @@ export class HomeHeaderComponent implements OnInit {
   isHeaderVisible = true;
   lastScrollPosition = 0;
   notifications: Notification[] = [];
+  filteredNotifications: Notification[] = [];
   showNotificationPopover = false;
   selectedNotification: Notification | null = null;
   showNotificationDetailModal = false;
   totalCount: number = 0;
+  unreadCount: number = 0;
+  activeNotificationTab: 'all' | 'unread' = 'all';
 
   navigationItems = [
     { label: 'Trang chủ', path: '/landing/home', active: false },
@@ -175,6 +178,8 @@ export class HomeHeaderComponent implements OnInit {
         if (response.success) {
           this.notifications = response.data;
           this.totalCount = response.totalCount;
+          this.unreadCount = this.notifications.filter(n => !n.isRead).length;
+          this.filterNotifications();
         }
       },
       error: error => {
@@ -185,14 +190,35 @@ export class HomeHeaderComponent implements OnInit {
 
   toggleNotificationsPopover(): void {
     this.showNotificationPopover = !this.showNotificationPopover;
+    if (this.showNotificationPopover) {
+      this.filterNotifications();
+    }
+  }
+
+  setActiveNotificationTab(tab: 'all' | 'unread'): void {
+    this.activeNotificationTab = tab;
+    this.filterNotifications();
+  }
+
+  filterNotifications(): void {
+    if (this.activeNotificationTab === 'all') {
+      this.filteredNotifications = this.notifications;
+    } else {
+      this.filteredNotifications = this.notifications.filter(notification => !notification.isRead);
+    }
   }
 
   onNotificationClick(notification: Notification): void {
     this.notificationService.markNotificationAsRead(notification.id).subscribe({
       next: () => {
         notification.isRead = true;
+        this.fetchNotificationsInBackground();
+        this.unreadCount = Math.max(0, this.unreadCount - 1);
         this.selectedNotification = notification;
         this.showNotificationDetailModal = true;
+        if (this.activeNotificationTab === 'unread') {
+          this.filterNotifications();
+        }
       },
       error: (err) => {
         console.error('Error marking notification as read', err);
