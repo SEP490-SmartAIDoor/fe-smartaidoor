@@ -131,8 +131,7 @@ export class HomeHeaderComponent implements OnInit {
       path: '/auth/sign-in',
       icon: './assets/icons/heroicons/outline/logout.svg',
       action: (): void => {
-        this.authService.logOut();
-        this.router.navigate(['/auth/sign-in']);
+        this.authService.logOut(true);
       },
     },
   ];

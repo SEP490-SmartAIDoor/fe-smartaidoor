@@ -51,7 +51,7 @@ export class AuthenticationService {
 
     try {
       const decodedToken: any = jwtDecode(user.token);
-      return (decodedToken.exp * 1000) < (Date.now() + 10000);
+      return decodedToken.exp * 1000 < Date.now() + 10000;
     } catch {
       return true;
     }
@@ -63,7 +63,7 @@ export class AuthenticationService {
 
     try {
       const decodedToken: any = jwtDecode(user.token);
-      return (decodedToken.exp * 1000) - Date.now() < 30000;
+      return decodedToken.exp * 1000 - Date.now() < 30000;
     } catch {
       return true;
     }
@@ -115,7 +115,7 @@ export class AuthenticationService {
 
     if (!user?.refreshToken) {
       console.error('No refresh token found');
-      this.logOut();
+      this.logOut(false);
       return throwError(() => new Error('No refresh token found'));
     }
 
@@ -139,13 +139,13 @@ export class AuthenticationService {
             this.startRefreshTokenTimer();
             return of(response);
           }
-          this.logOut();
+          this.logOut(false);
           return throwError(() => new Error('Token refresh failed'));
         }),
         retryWhen((errors) => errors.pipe(delay(1000), take(3))),
         catchError((error) => {
           this.refreshingInProgress = false;
-          this.logOut();
+          this.logOut(false);
           return throwError(() => error);
         }),
       );
@@ -157,7 +157,7 @@ export class AuthenticationService {
         next: () => console.log('Token refreshed on app load'),
         error: (error) => {
           console.error('Token refresh failed on app load:', error);
-          this.logOut();
+          this.logOut(false);
         },
       });
     } else if (this.isTokenExpiringSoon) {
@@ -182,7 +182,7 @@ export class AuthenticationService {
         error: (error) => {
           console.error('Token refresh failed:', error);
           this.logOut();
-        }
+        },
       });
       return;
     }
@@ -202,7 +202,7 @@ export class AuthenticationService {
             if (remainingTime > 0) {
               this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), remainingTime);
             }
-          }
+          },
         });
         return;
       }
@@ -219,7 +219,7 @@ export class AuthenticationService {
             if (newRefreshTime > 5000) {
               this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), newRefreshTime);
             }
-          }
+          },
         });
       }, refreshTime);
     } catch (error) {
@@ -278,12 +278,17 @@ export class AuthenticationService {
     this.userSubject.next(user);
   }
 
-  logOut(): void {
+  logOut(redirectToSignIn: boolean = false): void {
     this.stopRefreshTokenTimer();
     localStorage.removeItem('user');
     localStorage.removeItem('tempToken');
     this.userSubject.next(null);
-    this.router.navigate(['/auth/sign-in']);
+
+    if (redirectToSignIn) {
+      this.router.navigate(['/auth/sign-in']);
+    } else {
+      this.router.navigate(['/']);
+    }
   }
 
   public getEmailFromToken(): string | null {
