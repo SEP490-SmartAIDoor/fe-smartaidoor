@@ -35,7 +35,7 @@ export class Menu {
         {
           icon: 'assets/icons/heroicons/solid/rocket-launch.svg',
           label: 'Huấn luyện AI',
-          route: '/my-organization/train-models',
+          route: '/my-organization/company-model',
         },
       ],
     },
