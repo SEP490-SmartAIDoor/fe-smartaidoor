@@ -144,7 +144,8 @@
             <span class="text-xs text-muted-foreground">Chọn công ty thuộc tổ chức</span>
           </div>
 
-          <ng-container *ngIf="filteredCompanies && filteredCompanies.length > 0; else noCompanyTemplate">
+          <!-- Thay đổi điều kiện trong template -->
+          <ng-container *ngIf="companies && companies.length > 0; else noCompanyTemplate">
             <button
               type="button"
               (click)="toggleDropdown('company-dropdown')"

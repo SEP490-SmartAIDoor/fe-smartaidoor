@@ -11,6 +11,7 @@ import { AccessLogComponent } from './pages/access-log/access-log.component';
 import { AccessLogCompanyComponent } from './pages/access-log/access-log-company/access-log-company.component';
 import { AccessLogComponent as AccessLogByGate } from './pages/employee/access-log/access-log.component';
 import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
+import { CompanyModelComponent } from './pages/company-models/company-models.component';
 
 const routes: Routes = [
   {
@@ -28,6 +29,7 @@ const routes: Routes = [
       { path: 'employee-details', component: EmployeeDetailComponent },
       { path: 'employee-details/:employeeId', component: EmployeeDetailComponent },
       { path: 'face-approval', component: FaceApprovalComponent },
+      { path: 'company-model', component: CompanyModelComponent },
       { path: 'room', component: RoomComponent },
       { path: 'room/:companyId', component: RoomComponent },
       { path: 'gate', component: GateComponent },

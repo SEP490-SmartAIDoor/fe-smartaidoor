@@ -27,7 +27,7 @@ const routes: Routes = [
   },
   {
     path: 'manager',
-    loadChildren: () => import('./modules/manager/manager.module').then((m) => m.ManagerModule),
+    loadChildren: () => import('./modules/manager/layout/manager-layout.module').then((m) => m.ManagerLayoutModule),
     canActivate: [AuthGuard],
     data: { role: 'MANAGER' },
   },
