@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { MenuService } from '../services/menu.service';
-import { NavigationEnd, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { Notification } from 'src/app/core/models/notification.model';
 import { NotificationService } from 'src/app/core/services/notification.service';
@@ -34,13 +34,7 @@ export class NavbarComponent implements OnInit {
     private authService: AuthenticationService,
     private router: Router,
     private notificationService: NotificationService
-  ) {
-    this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
-        this.updateActiveRoute(event.urlAfterRedirects);
-      }
-    });
-  }
+  ) {}
 
   ngOnInit(): void {
     if (this.isAuthenticated) {
@@ -70,11 +64,6 @@ export class NavbarComponent implements OnInit {
     ) {
       this.isMobileMenuOpen = false;
     }
-  }
-
-  updateActiveRoute(currentPath: string): void {
-    // Cập nhật trạng thái active cho các mục navigation
-    // (Ví dụ: bạn có thể duyệt qua navigationItems và set active theo currentPath)
   }
 
   logout(): void {
@@ -157,5 +146,3 @@ export class NavbarComponent implements OnInit {
     this.selectedNotification = null;
   }
 }
-
-
