@@ -13,7 +13,7 @@
   <!-- Content when data is loaded -->
   <ng-container *ngIf="!isLoading && !error && plans.length > 0">
     <div class="mx-auto max-w-4xl text-center">
-      <h2 class="text-base/7 font-semibold text-rose-500">{{ pricing.subtitle }}</h2>
+      <h2 class="text-base/7 font-semibold text-primary">{{ pricing.subtitle }}</h2>
       <p class="mt-2 text-balance text-5xl font-semibold tracking-tight text-foreground sm:text-6xl">
         {{ pricing.title }}
       </p>
@@ -85,12 +85,12 @@
             [class]="
               'rounded-3xl p-8 sm:p-10 relative ' +
               (plan.isPopular
-                ? 'bg-rose-500/10 ring-2 ring-rose-500 shadow-2xl dark:bg-rose-900/25 lg:-mt-8 lg:-mb-8 lg:p-12 transform lg:scale-110 z-10'
+                ? 'bg-primary/10 ring-2 ring-primary shadow-2xl dark:bg-rose-900/25 lg:-mt-8 lg:-mb-8 lg:p-12 transform lg:scale-110 z-10'
                 : 'bg-card ring-1 ring-border')
             ">
             <h3
               [id]="'tier-' + plan.tier.toLowerCase()"
-              [class]="'font-semibold text-rose-500 ' + (plan.isPopular ? 'text-lg' : 'text-base/7')">
+              [class]="'font-semibold text-primary ' + (plan.isPopular ? 'text-lg' : 'text-base/7')">
               {{ plan.tier }}
             </h3>
             <p class="mt-4 flex items-baseline gap-x-2">
@@ -106,7 +106,7 @@
             <ul role="list" class="mt-8 space-y-3 text-sm/6 sm:mt-10">
               <li *ngFor="let feature of plan.features" class="flex gap-x-3">
                 <svg
-                  [class]="'flex-none text-rose-500 ' + (plan.isPopular ? 'h-7 w-6' : 'h-6 w-5')"
+                  [class]="'flex-none text-primary ' + (plan.isPopular ? 'h-7 w-6' : 'h-6 w-5')"
                   viewBox="0 0 20 20"
                   fill="currentColor"
                   aria-hidden="true"
@@ -130,8 +130,8 @@
               [class]="
                 'mt-8 block rounded-md px-3.5 py-2.5 text-center font-semibold transition-colors sm:mt-10 ' +
                 (plan.isPopular
-                  ? 'bg-rose-500 text-white hover:bg-rose-400 text-base py-3'
-                  : 'bg-background text-rose-500 ring-1 ring-inset ring-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-sm')
+                  ? 'bg-primary text-white hover:bg-rose-400 text-base py-3'
+                  : 'bg-background text-primary ring-1 ring-inset ring-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-sm')
               ">
               {{ plan.buttonText }}
             </a>
@@ -148,7 +148,7 @@
         [class.max-w-3xl]="plans.length === 2"
         [class.max-w-4xl]="plans.length >= 3">
         <div class="text-center">
-          <h2 class="text-xl font-semibold text-rose-500">So sánh gói dịch vụ</h2>
+          <h2 class="text-xl font-semibold text-primary">So sánh gói dịch vụ</h2>
         </div>
 
         <table class="mt-4 w-full overflow-hidden rounded-lg">
