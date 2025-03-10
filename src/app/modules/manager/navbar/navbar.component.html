@@ -1,0 +1,137 @@
+<nav class="border-b border-border bg-background">
+  <div class="flex h-16 items-center px-4 md:px-6">
+    <!-- Left section -->
+    <div class="flex items-center space-x-4">
+      <h2 class="text-lg font-semibold hidden sm:block text-foreground">Bảng quản lý</h2>
+      <h2 class="text-lg font-semibold sm:hidden text-foreground">Dashboard</h2>
+    </div>
+
+    <!-- Right section -->
+    <div class="ml-auto flex items-center space-x-2 md:space-x-4">
+      <!-- Search - hidden on small screens -->
+      <div class="relative hidden md:block">
+        <svg-icon
+          src="assets/icons/heroicons/outline/magnifying-glass.svg"
+          [svgClass]="'h-4 w-4 absolute left-2.5 top-2.5'"
+          class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+        </svg-icon>
+        <input
+          type="search"
+          placeholder="Tìm kiếm..."
+          class="border-input focus-visible:ring-ring h-9 w-40 lg:w-64 rounded-md border bg-background pl-8 text-sm text-muted-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50" />
+      </div>
+
+      <!-- Search button on small screens -->
+      <button
+        class="border-input hover:bg-muted hover:text-accent-foreground focus-visible:ring-ring md:hidden inline-flex h-9 w-9 items-center justify-center rounded-md bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50">
+        <svg-icon
+          src="assets/icons/heroicons/outline/magnifying-glass.svg"
+          [svgClass]="'h-5 w-5'"
+          class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+        </svg-icon>
+      </button>
+
+      <!-- Notifications -->
+      <button
+        class="border-input hover:bg-muted hover:text-accent-foreground focus-visible:ring-ring relative inline-flex h-9 w-9 items-center justify-center rounded-md bg-background text-sm font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50">
+        <svg-icon
+          src="assets/icons/heroicons/outline/bell.svg"
+          [svgClass]="'h-5 w-5'"
+          class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+        </svg-icon>
+        <span
+          class="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-primary text-[10px] font-medium text-primary-foreground flex items-center justify-center">
+          3
+        </span>
+      </button>
+
+      <!-- Burger Menu Button (Moved to right) -->
+      <div class="relative">
+        <button 
+          (click)="toggleMobileMenu()" 
+          aria-label="Toggle menu"
+          class="flex flex-col justify-center items-center w-10 h-10 rounded-md hover:bg-accent transition-all duration-300 group"
+          [class.active]="isMobileMenuOpen">
+          <span 
+            class="block w-5 h-0.5 bg-foreground rounded-full transition-all duration-300 mb-1 group-hover:bg-primary"
+            [class.translate-y-1.5]="isMobileMenuOpen" 
+            [class.rotate-45]="isMobileMenuOpen">
+          </span>
+          <span 
+            class="block w-5 h-0.5 bg-foreground rounded-full transition-all duration-300 mb-1 group-hover:bg-primary"
+            [class.opacity-0]="isMobileMenuOpen">
+          </span>
+          <span 
+            class="block w-5 h-0.5 bg-foreground rounded-full transition-all duration-300 group-hover:bg-primary"
+            [class.-translate-y-1.5]="isMobileMenuOpen" 
+            [class.-rotate-45]="isMobileMenuOpen">
+          </span>
+        </button>
+        
+        <!-- Mobile Menu (anchored to right) -->
+        <div 
+          *ngIf="isMobileMenuOpen" 
+          class="mobile-menu absolute top-12 right-0 w-64 bg-card rounded-lg shadow-custom border border-border z-50 animate-fade-in-down">
+          <div class="p-4">
+            <div class="space-y-2">
+              <a 
+                [routerLink]="['/landing/home']" 
+                class="flex items-center space-x-2 px-3 py-2 rounded-md hover:bg-accent transition-colors hover:bg-muted">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/home.svg"
+                  [svgClass]="'h-5 w-5'"
+                  class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+                </svg-icon>
+                <span class="text-sm font-medium text-foreground">Trang chủ</span>
+              </a>
+              <a 
+                [routerLink]="['/profile']" 
+                class="flex items-center space-x-2 px-3 py-2 rounded-md hover:bg-accent transition-colors hover:bg-muted">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/user.svg"
+                  [svgClass]="'h-5 w-5'"
+                  class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+                </svg-icon>
+                <span class="text-sm font-medium text-foreground">Hồ sơ</span>
+              </a>
+              <a 
+                [routerLink]="['/settings']" 
+                class="flex items-center space-x-2 px-3 py-2 rounded-md hover:bg-accent transition-colors hover:bg-muted">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/cog.svg"
+                  [svgClass]="'h-5 w-5'"
+                  class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+                </svg-icon>
+                <span class="text-sm font-medium text-foreground">Cài đặt</span>
+              </a>
+              <div class="h-px bg-border my-2"></div>
+              <button 
+                *ngIf="isAuthenticated"
+                (click)="logout()"
+                (keyup.enter)="logout()"
+                class="flex w-full items-center space-x-2 px-3 py-2 rounded-md hover:bg-destructive/10 text-destructive transition-colors cursor-pointer hover:bg-primary/10">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-left-on-rectangle.svg"
+                  [svgClass]="'h-5 w-5'"
+                  class="text-destructive [&>svg]:fill-none [&>svg]:stroke-current">
+                </svg-icon>
+                <span class="text-sm font-medium">Đăng xuất</span>
+              </button>
+              <a 
+                *ngIf="!isAuthenticated"
+                [routerLink]="['/auth/sign-in']" 
+                class="flex items-center space-x-2 px-3 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-right-on-rectangle.svg"
+                  [svgClass]="'h-5 w-5'"
+                  class="text-primary-foreground [&>svg]:fill-none [&>svg]:stroke-current">
+                </svg-icon>
+                <span class="text-sm font-medium">Đăng nhập</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
