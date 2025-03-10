@@ -42,7 +42,7 @@
         <h3 class="text-lg font-semibold text-foreground">Chi tiết đơn hàng</h3>
         <div class="mt-4 space-y-2">
           <p>
-            <strong class="text-muted-foreground">Mã đơn hàng:</strong>
+            <strong class="text-muted-foreground">Mã đơn hàng: </strong>
             <span class="text-primary">{{ order?.code }}</span>
           </p>
           <p><strong class="text-muted-foreground">Trạng thái:</strong> {{ transaction?.status || 'Đang xử lý' }}</p>
@@ -69,7 +69,7 @@
             <span class="text-muted-foreground">Tạm tính</span>
             <span class="font-medium">{{ transaction?.amount | currency : 'VND' }}</span>
           </div>
-        <!--  <div class="flex justify-between text-sm">
+          <!--  <div class="flex justify-between text-sm">
             <span class="text-muted-foreground">Phí giao hàng</span>
             <span class="font-medium">đ0</span>
           </div>-->
@@ -108,12 +108,20 @@
         </button>
       </div>
 
-      <button
-        *ngIf="selectedPaymentMethod"
-        (click)="retryPayment()"
-        class="mt-4 rounded-lg bg-red-500 px-6 py-3 text-white transition hover:bg-red-600">
-        Thanh toán lại
-      </button>
+      <div class="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <button
+          *ngIf="selectedPaymentMethod"
+          (click)="retryPayment()"
+          class="w-full rounded-lg bg-primary px-8 py-3 font-medium text-primary-foreground shadow-md transition-all hover:bg-primary/90 sm:w-auto">
+          Thanh toán lại
+        </button>
+
+        <button
+          (click)="navigateToPricing()"
+          class="w-full rounded-lg border border-primary bg-transparent px-8 py-3 font-medium text-primary shadow-md transition-all hover:bg-primary/10 sm:w-auto">
+          Mua lại gói dịch vụ
+        </button>
+      </div>
     </div>
   </div>
 </div>
