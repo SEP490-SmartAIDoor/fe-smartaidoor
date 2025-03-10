@@ -169,4 +169,7 @@ export class PaymentCallbackComponent implements OnInit {
       },
     });
   }
+  navigateToPricing(): void {
+    this.router.navigate(['/landing/pricing']);
+  }
 }

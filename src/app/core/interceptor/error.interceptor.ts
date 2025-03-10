@@ -14,9 +14,8 @@ export function errorInterceptor(request: HttpRequest<unknown>, next: HttpHandle
       }
 
       if ([401, 403].includes(error.status)) {
-        // Auto logout if 401 or 403 response returned from api
         localStorage.removeItem('user');
-        void router.navigate(['/auth/sign-in']);
+        void router.navigate(['/']);
       }
 
       if (error.status === 400 && error.error?.errors) {
