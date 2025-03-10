@@ -51,7 +51,9 @@ export class FaceApprovalComponent implements OnInit {
     { label: 'Tất cả', value: 'all', count: 0 },
     { label: 'Chờ duyệt', value: 'WaitingApproval', count: 0 },
     { label: 'Đã duyệt', value: 'Active', count: 0 },
+    { label: 'Hết hạn', value: 'Inactive', count: 0 },
     { label: 'Từ chối', value: 'Failed', count: 0 },
+    { label: 'Đang huấn luyện', value: 'PendingTraining', count: 0 },
   ];
   currentStatusFilter: string = 'all';
 
@@ -339,6 +341,10 @@ export class FaceApprovalComponent implements OnInit {
         return 'Đã duyệt';
       case 'Failed':
         return 'Đã từ chối';
+      case 'PendingTraining':
+        return 'Đang huấn luyện';
+      case 'Inactive':
+        return 'Hết hạn';
       default:
         return status;
     }
