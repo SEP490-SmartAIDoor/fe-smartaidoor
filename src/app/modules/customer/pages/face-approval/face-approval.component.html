@@ -253,8 +253,9 @@
                   class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
                   [ngClass]="{
                     'bg-yellow-100 text-yellow-800': item.face.status.toUpperCase() === 'WAITINGAPPROVAL',
+                    'bg-orange-100 text-orange-800': item.face.status.toUpperCase() === 'PENDINGTRAINING',
                     'bg-green-100 text-green-800': item.face.status.toUpperCase() === 'ACTIVE',
-                    'bg-red-100 text-red-800': item.face.status.toUpperCase() === 'FAILED'
+                    'bg-red-100 text-red-800': item.face.status.toUpperCase() === 'FAILED',
                   }">
                   {{ getStatusLabel(item.face.status) }}
                 </span>
