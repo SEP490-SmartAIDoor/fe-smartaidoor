@@ -35,6 +35,7 @@ export class SignInComponent implements OnInit {
   open: boolean = false;
   errorMessage: string = '';
   returnUrl: string = '/';
+  forgotPasswordLoading = false;
 
   constructor(
     private readonly _formBuilder: FormBuilder,
@@ -42,7 +43,7 @@ export class SignInComponent implements OnInit {
     private readonly _route: ActivatedRoute,
     private readonly _authService: AuthenticationService,
     private readonly _cdr: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     document.addEventListener('keypress', (event) => {
@@ -249,25 +250,21 @@ export class SignInComponent implements OnInit {
       email: email,
     };
     this.loading = true;
-    this._authService
-      .setPassword(authRequest)
-      .subscribe(
-        {
-          next: () => {
-            toast.success('Đặt mật khẩu thành công!');
-            this.closePasswordDialog();
-            setTimeout(() => {
-              this.loading = false;
-              const role = this._authService.getRoleFromToken();
-              this.handleRedirection(role);
-            }, 3000);
-          },
-          error: (error): void => {
-            toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
-            console.error('Failed to set password:', error);
-          },
-        }
-      );
+    this._authService.setPassword(authRequest).subscribe({
+      next: () => {
+        toast.success('Đặt mật khẩu thành công!');
+        this.closePasswordDialog();
+        setTimeout(() => {
+          this.loading = false;
+          const role = this._authService.getRoleFromToken();
+          this.handleRedirection(role);
+        }, 3000);
+      },
+      error: (error): void => {
+        toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
+        console.error('Failed to set password:', error);
+      },
+    });
   }
   openPasswordDialog(): void {
     this.open = true;
@@ -277,5 +274,17 @@ export class SignInComponent implements OnInit {
     this.open = false;
     this.setPasswordForm.reset();
     this.submitted = false;
+  }
+
+  forgotPassword(event: Event): void {
+    event.preventDefault();
+    if (this.forgotPasswordLoading) return;
+
+    this.forgotPasswordLoading = true;
+
+    setTimeout(() => {
+      this.forgotPasswordLoading = false;
+      void this._router.navigate(['/auth/forgot-password']);
+    }, 1000);
   }
 }

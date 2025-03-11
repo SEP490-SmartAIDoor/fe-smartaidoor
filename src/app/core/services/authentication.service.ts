@@ -14,6 +14,7 @@ import { Users } from 'src/app/modules/uikit/pages/table/model/users.model';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
+import { SetForgotPasswordRequest } from '../models/set-forgot-password-request';
 
 @Injectable({
   providedIn: 'root',
@@ -365,5 +366,17 @@ export class AuthenticationService {
 
   setPassword(authRequest: SetPasswordRequest): Observable<any> {
     return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/password`, authRequest);
+  }
+
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password`, { email });
+  }
+
+  verifyForgotPasswordOtp(email: string, otp: string): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password/otp`, { email, otp });
+  }
+
+  resetForgotPassword(request: SetForgotPasswordRequest): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password/reset`, request);
   }
 }
