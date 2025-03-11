@@ -19,6 +19,8 @@ interface ScheduleFormValue {
   endTime: string;
   dateRangeStart: string | null;
   dateRangeEnd: string | null;
+  startDate: Date | null;
+  endDate: Date | null;
 }
 
 @Component({
@@ -167,7 +169,21 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
       startTime: ['09:00', [Validators.required]],
       endTime: ['17:00', [Validators.required]],
       dateRangeStart: [null],
-      dateRangeEnd: [null]
+      dateRangeEnd: [null],
+      startDate: [null],
+      endDate: [null]
+    });
+
+    this.scheduleForm.get('dateRangeStart')?.valueChanges.subscribe(value => {
+      if (value) {
+        this.scheduleForm.patchValue({ startDate: new Date(value) }, { emitEvent: false });
+      }
+    });
+
+    this.scheduleForm.get('dateRangeEnd')?.valueChanges.subscribe(value => {
+      if (value) {
+        this.scheduleForm.patchValue({ endDate: new Date(value) }, { emitEvent: false });
+      }
     });
 
     // Subscribe to form changes
@@ -262,20 +278,19 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
     const end = new Date(selectInfo.end);
     end.setDate(end.getDate() - 1); // Trừ 1 ngày vì FullCalendar trả về ngày kết thúc là ngày tiếp theo
 
-    const selectedDates = this.getDatesInRange(start, end);
-    this.showDateRangePicker = false;
+    const allSelectedDates = this.getDatesInRange(start, end);
 
-    // Check for weekend days
-    this.hasWeekendDays = selectedDates.some(date =>
-      date.getDay() === 0 || date.getDay() === 6
+    const selectedDates = allSelectedDates.filter(date =>
+      date.getDay() !== 0 && date.getDay() !== 6
     );
 
-    if (this.hasWeekendDays) {
-      toast.error('Không thể tạo lịch làm việc vào ngày cuối tuần');
+    this.showDateRangePicker = false;
+
+    if (selectedDates.length === 0) {
+      toast.error('Không có ngày làm việc hợp lệ trong khoảng thời gian đã chọn (sau khi loại bỏ cuối tuần)');
       return;
     }
 
-    // Kiểm tra existing schedules
     const hasExistingSchedule = selectedDates.some(date =>
       this.schedules.some(existingSchedule => {
         const existingDate = new Date(existingSchedule.timestamp);
@@ -293,7 +308,19 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
 
     this.isEditMode = false;
     this.selectedDates = selectedDates;
+
+    const minDate = new Date(Math.min(...selectedDates.map(d => d.getTime())));
+    const maxDate = new Date(Math.max(...selectedDates.map(d => d.getTime())));
+
     this.resetForm();
+
+    setTimeout(() => {
+      this.scheduleForm.patchValue({
+        startDate: minDate,
+        endDate: maxDate
+      });
+    }, 0);
+
     this.openModal();
   }
 
@@ -328,7 +355,9 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
             title: scheduleData.title,
             scheduleType: scheduleData.scheduleType,
             startTime: scheduleData.startTime.substring(0, 5),
-            endTime: scheduleData.endTime.substring(0, 5)
+            endTime: scheduleData.endTime.substring(0, 5),
+            startDate: scheduleData.startDate,
+            endDate: scheduleData.endDate
           });
           this.openModal();
         } else {
@@ -390,6 +419,13 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
       if (!this.validateDateRange()) {
         return;
       }
+
+      if (!formValue.startDate && formValue.dateRangeStart) {
+        formValue.startDate = new Date(formValue.dateRangeStart);
+      }
+      if (!formValue.endDate && formValue.dateRangeEnd) {
+        formValue.endDate = new Date(formValue.dateRangeEnd);
+      }
     }
 
     const workingHours = this.calculateWorkingHours(formValue.startTime, formValue.endTime);
@@ -423,7 +459,9 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
       startTime: formValue.startTime + ':00',
       endTime: formValue.endTime + ':00',
       title: formValue.title,
-      scheduleType: formValue.scheduleType
+      scheduleType: formValue.scheduleType,
+      startDate: formValue.startDate,
+      endDate: formValue.endDate
     };
 
     this.scheduleService.update(this.selectedSchedule.scheduleID, updateRequest)
@@ -451,33 +489,65 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
     let datesToSchedule: Date[] = [];
 
     if (this.selectedDates.length > 0) {
+      // Use the pre-filtered dates (already excludes weekends)
       datesToSchedule = this.selectedDates;
     } else if (formValue.dateRangeStart && formValue.dateRangeEnd) {
+      // Get all dates in range
       const start = new Date(formValue.dateRangeStart);
       const end = new Date(formValue.dateRangeEnd);
-      datesToSchedule = this.getDatesInRange(start, end);
+      const allDates = this.getDatesInRange(start, end);
+
+      // Filter out weekends
+      datesToSchedule = allDates.filter(date =>
+        date.getDay() !== 0 && date.getDay() !== 6
+      );
+
+      if (datesToSchedule.length === 0) {
+        toast.error('Không có ngày làm việc hợp lệ trong khoảng thời gian đã chọn (sau khi loại bỏ cuối tuần)');
+        this.loading = false;
+        return;
+      }
     }
 
-    const requests: CreateEmployeeScheduleRequest[] = datesToSchedule
-      .filter(date => date.getDay() !== 0 && date.getDay() !== 6)
-      .map(date => {
-        const localDate = new Date(date);
-        localDate.setHours(12, 0, 0, 0);
-
-        return {
-          employeeID: this.employeeId,
-          timestamp: localDate,
-          startTime: formValue.startTime + ':00',
-          endTime: formValue.endTime + ':00',
-          title: formValue.title,
-          scheduleType: formValue.scheduleType
-        };
-      });
-
-    if (requests.length === 0) {
+    if (datesToSchedule.length === 0) {
       toast.error('Không có ngày nào được chọn để tạo lịch');
+      this.loading = false;
       return;
     }
+
+    // Important: Make sure the time is set properly to match the timestamp time
+    // This is what's causing your issue
+    const startDateWithTime = new Date(Math.min(...datesToSchedule.map(d => d.getTime())));
+    startDateWithTime.setHours(0, 0, 0, 0);  // Set to midnight exactly
+
+    const endDateWithTime = new Date(Math.max(...datesToSchedule.map(d => d.getTime())));
+    endDateWithTime.setHours(23, 59, 59, 999);  // Set to end of day
+
+    // Create requests with exact timestamp match
+    const requests: CreateEmployeeScheduleRequest[] = datesToSchedule.map(date => {
+      // Make sure timestamp is exactly at noon
+      const localDate = new Date(date);
+      localDate.setHours(12, 0, 0, 0);
+
+      return {
+        employeeID: this.employeeId,
+        timestamp: localDate,
+        startTime: formValue.startTime + ':00',
+        endTime: formValue.endTime + ':00',
+        title: formValue.title,
+        scheduleType: formValue.scheduleType,
+        // Use precise date range to satisfy validator
+        startDate: startDateWithTime,
+        endDate: endDateWithTime
+      };
+    });
+
+    // Debug log to see what's being sent
+    console.log('Sending requests:', requests.map(r => ({
+      timestamp: r.timestamp,
+      startDate: r.startDate,
+      endDate: r.endDate
+    })));
 
     this.scheduleService.createBatch(requests)
       .pipe(finalize(() => { this.loading = false; }))
@@ -589,7 +659,9 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
       startTime: '09:00',
       endTime: '17:00',
       dateRangeStart: null,
-      dateRangeEnd: null
+      dateRangeEnd: null,
+      startDate: null,
+      endDate: null
     });
     this.showOvertimeWarning = false;
     this.showDateRangeWarning = false;
@@ -628,12 +700,16 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
         return false;
       }
 
-      const dates = this.getDatesInRange(start, end);
+      // Get all dates in range
+      const allDates = this.getDatesInRange(start, end);
 
-      // Kiểm tra cuối tuần
-      const hasWeekends = dates.some(date => date.getDay() === 0 || date.getDay() === 6);
-      if (hasWeekends) {
-        toast.error('Không thể tạo lịch làm việc vào ngày cuối tuần');
+      // Filter out weekends to get only weekdays
+      const dates = allDates.filter(date =>
+        date.getDay() !== 0 && date.getDay() !== 6
+      );
+
+      if (dates.length === 0) {
+        toast.error('Không có ngày làm việc hợp lệ trong khoảng thời gian đã chọn (sau khi loại bỏ cuối tuần)');
         return false;
       }
 
@@ -653,7 +729,15 @@ export class WorkScheduleCalendarComponent implements OnInit, OnChanges {
         return false;
       }
 
+      // Save the filtered dates (excludes weekends)
       this.selectedDates = dates;
+
+      // Update startDate and endDate in the form
+      this.scheduleForm.patchValue({
+        startDate: start,
+        endDate: end
+      }, { emitEvent: false });
+
       this.showDateRangeWarning = false;
       return true;
     }
