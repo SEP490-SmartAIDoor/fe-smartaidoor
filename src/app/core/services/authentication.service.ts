@@ -14,6 +14,7 @@ import { Users } from 'src/app/modules/uikit/pages/table/model/users.model';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
+import { SetForgotPasswordRequest } from '../models/set-forgot-password-request';
 
 @Injectable({
   providedIn: 'root',
@@ -51,7 +52,7 @@ export class AuthenticationService {
 
     try {
       const decodedToken: any = jwtDecode(user.token);
-      return (decodedToken.exp * 1000) < (Date.now() + 10000);
+      return decodedToken.exp * 1000 < Date.now() + 10000;
     } catch {
       return true;
     }
@@ -63,7 +64,7 @@ export class AuthenticationService {
 
     try {
       const decodedToken: any = jwtDecode(user.token);
-      return (decodedToken.exp * 1000) - Date.now() < 30000;
+      return decodedToken.exp * 1000 - Date.now() < 30000;
     } catch {
       return true;
     }
@@ -182,7 +183,7 @@ export class AuthenticationService {
         error: (error) => {
           console.error('Token refresh failed:', error);
           this.logOut();
-        }
+        },
       });
       return;
     }
@@ -202,7 +203,7 @@ export class AuthenticationService {
             if (remainingTime > 0) {
               this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), remainingTime);
             }
-          }
+          },
         });
         return;
       }
@@ -219,7 +220,7 @@ export class AuthenticationService {
             if (newRefreshTime > 5000) {
               this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), newRefreshTime);
             }
-          }
+          },
         });
       }, refreshTime);
     } catch (error) {
@@ -360,5 +361,17 @@ export class AuthenticationService {
 
   setPassword(authRequest: SetPasswordRequest): Observable<any> {
     return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/password`, authRequest);
+  }
+
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password`, { email });
+  }
+
+  verifyForgotPasswordOtp(email: string, otp: string): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password/otp`, { email, otp });
+  }
+
+  resetForgotPassword(request: SetForgotPasswordRequest): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password/reset`, request);
   }
 }
