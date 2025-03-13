@@ -6,3 +6,9 @@
 <app-pricing></app-pricing>
 <!-- About Us -->
 <app-home-about-us></app-home-about-us>
+<!-- Modal Notification -->
+<app-notification-modal 
+  *ngIf="showNotificationModal"
+  [notifications]="notifications"
+  (closeModal)="closeNotificationModal()">
+</app-notification-modal>

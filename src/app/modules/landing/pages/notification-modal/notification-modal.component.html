@@ -1,0 +1,62 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <!-- Modal container -->
+  <div class="bg-background rounded-xl shadow-2xl w-full max-w-lg overflow-hidden dark:border dark:border-white/20">
+    <!-- Content Area -->
+    <div class="p-6">
+      <div class="flex flex-col items-center">
+        <!-- Icon with gradient background based on notification type -->
+        <div class="w-20 h-20 rounded-full flex items-center justify-center mb-4"
+             [ngClass]="{
+               'bg-yellow-500 dark:bg-yellow-700': isExpiringSoon,
+               'bg-red-500 dark:bg-red-700': isExpired,
+               'bg-blue-500 dark:bg-blue-700': isGeneral
+             }">
+          <svg *ngIf="isExpiringSoon" class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <!-- Expiring Soon Icon (ví dụ biểu tượng cảnh báo) -->
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+          </svg>
+          <svg *ngIf="isExpired" class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <!-- Expired Icon (ví dụ biểu tượng x) -->
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+          </svg>
+          <svg *ngIf="isGeneral" class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <!-- General Icon (ví dụ biểu tượng thông tin) -->
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">
+          <ng-container *ngIf="notifications && notifications.length > 0; else noNotification">
+            {{ notifications[0].title }}
+          </ng-container>
+          <ng-template #noNotification>Thông báo</ng-template>
+        </h2>
+        <!-- Content -->
+        <p class="text-center text-gray-600 dark:text-gray-300 mb-1">
+          <ng-container *ngIf="notifications && notifications.length > 0; else noNotificationContent">
+            {{ notifications[0].message }}
+          </ng-container>
+          <ng-template #noNotificationContent>
+            Không có thông báo
+          </ng-template>
+        </p>
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          <ng-container *ngIf="notifications && notifications.length > 0">
+            {{ notifications[0].createdDate | date:'dd/MM/yyyy HH:mm' }}
+          </ng-container>
+        </p>
+      </div>
+    </div>
+    <!-- Buttons Area (Horizontal) -->
+    <div class="flex border-t border-gray-200 dark:border-gray-700">
+      <button (click)="onClose()"
+              class="flex-1 p-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+        Đóng
+      </button>
+      <button (click)="dismissNotification()"
+              class="flex-1 p-4 text-center text-sm font-semibold text-primary hover:bg-blue-50 dark:text-primary dark:hover:bg-gray-700">
+        Không nhắc lại
+      </button>
+    </div>
+  </div>
+</div>

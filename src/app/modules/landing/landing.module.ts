@@ -26,6 +26,7 @@ import { HomeAboutUsComponent } from './components/home-about-us/home-about-us.c
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ClickOutsideDirective } from 'src/app/shared/directives/click-outside.directive';
+import { NotificationModalComponent } from './pages/notification-modal/notification-modal.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -36,6 +37,7 @@ import { ClickOutsideDirective } from 'src/app/shared/directives/click-outside.d
     HomeHeroComponent,
     HomeSolutionsComponent,
     HomeAboutUsComponent,
+    NotificationModalComponent
   ],
   imports: [
     CommonModule,
