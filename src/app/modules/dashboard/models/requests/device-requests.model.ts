@@ -8,14 +8,14 @@ export interface CreateOrUpdateDeviceRequest {
   model: string;
   price: number;
   status?: DeviceStatus;
-  lastMaintenanceDate?: Date;
   quantity: number;
   createdBy?: string;
 }
 
 export interface AssignDeviceBatchRequest {
   gateID: string;
-  installDate: Date;
+  startDate: Date;
+  endDate: Date;
   quantity: number;
   createdBy?: string;
 }

@@ -6,5 +6,6 @@ export interface DeviceAssignment {
   companyName: string;
   organizationName: string;
   assignedQuantity: number;
-  installDate: Date;
+  startDate: Date;
+  endDate: Date;
 }

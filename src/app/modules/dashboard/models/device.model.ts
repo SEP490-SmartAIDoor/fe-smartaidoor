@@ -10,7 +10,6 @@ export interface Device {
   status: DeviceStatus;
   price: number;
   manufactureDate: Date;
-  lastMaintenanceDate?: Date;
   totalQuantity: number;
   totalAssigned: number;
   deviceAssignments?: DeviceAssignment[];
