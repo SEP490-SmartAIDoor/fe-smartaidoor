@@ -310,7 +310,7 @@ export class EmployeeComponent implements OnInit {
           },
           error: (error) => {
             console.error('Error creating employee:', error);
-            toast.error('Đã xảy ra lỗi khi tạo employee');
+            toast.error(error.message);
           },
         });
     }

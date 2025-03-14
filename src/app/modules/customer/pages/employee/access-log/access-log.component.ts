@@ -1,10 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import saveAs from 'file-saver';
+import * as XLSX from 'xlsx';
 import { Guid } from 'guid-typescript';
 import { toast } from 'ngx-sonner';
 import { AccessLog } from 'src/app/core/models/access-log.model';
 import { AccessLogService } from 'src/app/core/services/access-log.service';
+import { GateService } from 'src/app/core/services/gate.service';
 import { SignalRService } from 'src/app/core/services/signalr.service';
 
 interface DayGroup {
@@ -25,6 +28,7 @@ export class AccessLogComponent implements OnInit {
   groupedLogs: DayGroup[] = [];
   isLoading: boolean = false;
   gateId: string = '';
+  gateName: string = '';
   searchForm!: FormGroup;
   searchTerm: string = '';
   currentPage = 1;
@@ -49,6 +53,7 @@ export class AccessLogComponent implements OnInit {
 
   constructor(
     private accessLogService: AccessLogService,
+    private gateService: GateService,
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private signalRService: SignalRService
@@ -77,6 +82,13 @@ export class AccessLogComponent implements OnInit {
         this.gateId = params['gateId'];
         this.loadData();
       }
+    });
+    this.gateService.getGateById(Guid.parse(this.gateId)).subscribe({
+      next: (resp) => {
+        if (resp.success) {
+          this.gateName = resp.data.gateName;
+        }
+      },
     });
   }
 
@@ -316,5 +328,82 @@ export class AccessLogComponent implements OnInit {
   closeModal(): void {
     this.isModalOpen = false;
     this.selectedAccessLog = undefined;
+  }
+
+  exportToExcelFancy(): void {
+    const aoa: any[][] = [];
+    const merges: XLSX.Range[] = [];
+    let currentRow = 0;
+
+    for (const dayGroup of this.groupedLogs) {
+      aoa[currentRow] = [dayGroup.label, null, null, null, null];
+      merges.push({
+        s: { r: currentRow, c: 0 },
+        e: { r: currentRow, c: 4 }
+      });
+      currentRow++;
+      aoa[currentRow] = ['Họ và Tên', 'Email', 'Ngày', 'Giờ', 'Loại truy cập'];
+      currentRow++;
+
+      for (const log of dayGroup.logs) {
+        const dateObj = new Date(log.timestamp);
+        const dateStr = this.formatDateDDMMYYYY(dateObj);
+        const timeStr = this.formatTimeHHMM(dateObj);
+
+        aoa[currentRow] = [
+          log.employee?.employeeName || '',
+          log.employee?.employeeEmail || '',
+          dateStr,
+          timeStr,
+          log.accessType
+        ];
+        currentRow++;
+      }
+    }
+    const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(aoa);
+
+    worksheet['!merges'] = merges;
+
+    worksheet['!cols'] = [
+      { wch: 20 },
+      { wch: 25 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 15 }
+    ];
+
+    const workbook: XLSX.WorkBook = {
+      SheetNames: ['AccessLogs'],
+      Sheets: {
+        'AccessLogs': worksheet
+      }
+    };
+    const fileName = `AccessLogs_${this.gateName}`;
+    const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    this.saveAsExcelFile(excelBuffer, fileName);
+  }
+
+  private saveAsExcelFile(buffer: any, fileName: string): void {
+    const EXCEL_TYPE =
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
+    const EXCEL_EXTENSION = '.xlsx';
+    const data: Blob = new Blob([buffer], { type: EXCEL_TYPE });
+    saveAs(
+      data,
+      fileName + '_' + new Date().getTime() + EXCEL_EXTENSION
+    );
+  }
+
+  private formatDateDDMMYYYY(date: Date): string {
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const yyyy = date.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  private formatTimeHHMM(date: Date): string {
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
   }
 }
