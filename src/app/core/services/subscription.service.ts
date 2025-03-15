@@ -112,7 +112,7 @@ export class SubscriptionService {
 
   private getFeaturesList(subscription: Subscription): string[] {
     const features = [
-      `Có ${subscription.deviceCount} thiết bị'}`,
+      `Có ${subscription.deviceCount} thiết bị`,
       `Tối đa ${subscription.maxEmployees} nhân viên`,
     ];
 

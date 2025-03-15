@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Device, DeviceStatus } from '../../../models/device.model';
+import { Device, DeviceStatus } from '../../models/device.model';
 import { DeviceManagementService } from 'src/app/core/services/device-management.service';
 import { toast } from 'ngx-sonner';
 import { CommonModule } from '@angular/common';
@@ -8,8 +8,8 @@ import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModu
 import * as _ from 'lodash';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { finalize } from 'rxjs';
-import { AssignDeviceBatchRequest } from '../../../models/requests/device-requests.model';
-import { DevicePagedRequest, FilterConfig, SortConfig } from '../../../models/requests/device-paged-requests.model';
+import { AssignDeviceBatchRequest } from '../../models/requests/device-requests.model';
+import { DevicePagedRequest, FilterConfig, SortConfig } from '../../models/requests/device-paged-requests.model';
 
 @Component({
   selector: 'app-device',
