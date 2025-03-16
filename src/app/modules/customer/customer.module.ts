@@ -41,6 +41,7 @@ import { AccessLogCompanyComponent } from './pages/access-log/access-log-company
 import { OrderDetailsDialogComponent } from './components/company/order-details-dialog.component';
 import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
+import { OrderComponent } from './pages/order/order.component';
 
 @NgModule({
   declarations: [
@@ -64,7 +65,8 @@ import { CompanyModelComponent } from './pages/company-models/company-models.com
     AccessLogCompanyComponent,
     OrderDetailsDialogComponent,
     FaceApprovalComponent,
-    CompanyModelComponent
+    CompanyModelComponent,
+    OrderComponent
   ],
   imports: [
     CommonModule,
