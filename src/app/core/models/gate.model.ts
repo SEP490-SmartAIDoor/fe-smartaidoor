@@ -1,43 +1,60 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 export interface Gate {
     gateID: string;
     gateName: string;
     gateStatus: GateStatus;
     price: number;
     model: string;
-    lastMaintenanceDate: Date | null;
     totalQuantity: number;
     totalAssigned: number;
-    gateAssignments: GateAssignment[];
+    createdDate: Date;
+    gateAssignments: RoomGate[] | null;
 }
 
-export interface GateAssignment {
-    roomId: string;
+export interface RoomGate {
+    roomID: string;
     roomNumber: string;
-    floor: number;
-    address: string;
+    floor: string;
+    locationName: string;
     companyName: string;
     organizationName: string;
     installDate: Date;
     assignedQuantity: number;
-    assignedPermissionLevel: string;
-    assignedGateDirection: string;
+    permissionLevel: PermissionLevel;
+    gateDirection: GateDirection;
+}
+
+export interface CreateOrUpdateGateRequest {
+    gateName: string;
+    price: number;
+    model: string;
+    gateStatus?: GateStatus;
+    quantity: number;
+}
+
+export interface AssignGateBatchRequest {
+    roomID: string;
+    quantity: number;
+    direction: GateDirection;
+    permissionLevel: PermissionLevel;
+    installDate: Date;
 }
 
 export enum GateStatus {
-    Active = 'Active',
-    Inactive = 'Inactive',
-    Maintenance = 'Maintenance'
+    ACTIVE = 'ACTIVE',
+    INACTIVE = 'INACTIVE',
+    MAINTENANCE = 'MAINTENANCE'
 }
 
 export enum PermissionLevel {
-    Basic = 'Basic',
-    Advanced = 'Advanced',
-    Full = 'Full',
-    Retricted = 'Retricted'
+    BASIC = 'BASIC',
+    ADVANCED = 'ADVANCED',
+    FULL = 'FULL',
+    RETRICTED = 'RETRICTED'
 }
 
 export enum GateDirection {
-    In = 'In',
-    Out = 'Out',
-    Both = 'Both'
+    IN = 'IN',
+    OUT = 'OUT',
+    BOTH = 'BOTH'
 }
