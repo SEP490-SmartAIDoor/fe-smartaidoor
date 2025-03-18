@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService } from 'src/app/core/services/payment.service';
 import { OrderService } from 'src/app/core/services/order.service';
 import { BaseResponse } from 'src/app/core/models/base-response.model';
-import { TransactionResponse } from 'src/app/core/models/transaction.model';
+import { PaymentCallBackResponse } from 'src/app/core/models/payment-callback-response.model';
 import { Order } from 'src/app/core/models/order.model';
 import { toast } from 'ngx-sonner';
 import { InvoiceService } from 'src/app/core/services/invoice.service';
@@ -14,9 +14,9 @@ import { InvoiceService } from 'src/app/core/services/invoice.service';
   styleUrls: ['./payment-callback.component.scss'],
 })
 export class PaymentCallbackComponent implements OnInit {
-  status: string = 'pending';
+  status: string = 'PENDING';
   message: string = 'Đang xử lý giao dịch...';
-  transaction: TransactionResponse | null = null;
+  paymentCallback: PaymentCallBackResponse | null = null;
   order: Order | null = null;
   selectedPaymentMethod: 'VNPAY' | 'MOMO' | null = null;
 
@@ -35,32 +35,29 @@ export class PaymentCallbackComponent implements OnInit {
     });
   }
 
-  /**
-   * Xử lý callback thanh toán từ query parameters
-   */
   processPayment(queryString: string): void {
     this.paymentService.processPaymentCallback(queryString).subscribe(
-      (response: BaseResponse<TransactionResponse>) => {
+      (response: BaseResponse<PaymentCallBackResponse>) => {
         console.log('🛠 API Response:', response);
 
         if (response.success && response.data) {
-          this.transaction = response.data;
+          this.paymentCallback = response.data;
 
-          // 🛠 Kiểm tra nếu transaction có orderId
-          if (this.transaction.orderId) {
-            console.log('Lấy được Order ID:', this.transaction.orderId);
-            this.fetchOrder(this.transaction.orderId);
+          // Kiểm tra nếu paymentCallback có orderId
+          if (this.paymentCallback.orderId) {
+            console.log('Lấy được Order ID:', this.paymentCallback.orderId);
+            this.fetchOrder(this.paymentCallback.orderId);
           } else {
-            console.warn('Không tìm thấy Order ID trong transaction');
+            console.warn('Không tìm thấy Order ID trong paymentCallback');
           }
 
-          this.status = this.transaction.status ?? 'FAILED';
+          this.status = this.paymentCallback.paymentStatus ?? 'FAILED';
           this.message = response.message || 'Giao dịch thất bại!';
           console.log('🔍 Trạng thái giao dịch:', this.status);
         } else {
           this.status = 'FAILED';
           this.message = response.message || 'Giao dịch thất bại!';
-          this.transaction = response.data ?? null;
+          this.paymentCallback = response.data ?? null;
         }
       },
       (error) => {
@@ -71,9 +68,6 @@ export class PaymentCallbackComponent implements OnInit {
     );
   }
 
-  /**
-   * Lấy thông tin đơn hàng từ API
-   */
   fetchOrder(orderId: string): void {
     this.orderService.getOrderById(orderId).subscribe(
       (response: BaseResponse<Order>) => {
@@ -89,11 +83,8 @@ export class PaymentCallbackComponent implements OnInit {
     );
   }
 
-  /**
-   * Xử lý tải hóa đơn
-   */
   downloadInvoice(): void {
-    if (!this.transaction?.orderId) {
+    if (!this.paymentCallback?.orderId) {
       toast.error('Không tìm thấy đơn hàng để tải hóa đơn.');
       return;
     }
@@ -101,7 +92,7 @@ export class PaymentCallbackComponent implements OnInit {
     // Hiển thị loading toast
     const loadingId = toast.loading('Đang tải hóa đơn...');
 
-    this.invoiceService.downloadInvoice(this.transaction.orderId).subscribe({
+    this.invoiceService.downloadInvoice(this.paymentCallback.orderId).subscribe({
       next: (blob: Blob) => {
         // Tạo URL cho blob
         const url = window.URL.createObjectURL(blob);
@@ -110,8 +101,8 @@ export class PaymentCallbackComponent implements OnInit {
         const link = document.createElement('a');
         link.href = url;
 
-        // Tên file: invoice_mã-đơn-hàng.pdf hoặc sử dụng mã hóa đơn nếu có
-        const fileName = `invoice_${this.order?.code || this.transaction?.orderId}.pdf`;
+        // Tên file: invoice_mã-đơn-hàng.pdf hoặc sử dụng mã đơn hàng nếu không có code
+        const fileName = `invoice_${this.order?.code || this.paymentCallback?.orderId}.pdf`;
         link.download = fileName;
 
         // Thêm vào document, click, và xóa
@@ -134,19 +125,13 @@ export class PaymentCallbackComponent implements OnInit {
     });
   }
 
-  /**
-   * Chọn phương thức thanh toán để retry
-   */
   selectPaymentMethod(method: 'VNPAY' | 'MOMO'): void {
     this.selectedPaymentMethod = method;
     toast.info(`Bạn đã chọn ${method} để thanh toán lại.`);
   }
 
-  /**
-   * Xử lý Thanh toán lại
-   */
   retryPayment(): void {
-    const orderId = this.transaction?.orderId;
+    const orderId = this.paymentCallback?.orderId;
     const paymentMethod = this.selectedPaymentMethod;
 
     if (!orderId || !paymentMethod) {
@@ -169,6 +154,7 @@ export class PaymentCallbackComponent implements OnInit {
       },
     });
   }
+
   navigateToPricing(): void {
     this.router.navigate(['/landing/pricing']);
   }

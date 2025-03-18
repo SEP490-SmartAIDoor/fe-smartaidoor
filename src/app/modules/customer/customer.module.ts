@@ -41,6 +41,8 @@ import { AccessLogCompanyComponent } from './pages/access-log/access-log-company
 import { OrderDetailsDialogComponent } from './components/company/order-details-dialog.component';
 import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
+import { InvoiceComponent } from './pages/invoice/invoice.component';
+import { InvoiceDetailsDialogComponent } from './components/company/invoice-details-dialog.component';
 
 @NgModule({
   declarations: [
@@ -64,7 +66,9 @@ import { CompanyModelComponent } from './pages/company-models/company-models.com
     AccessLogCompanyComponent,
     OrderDetailsDialogComponent,
     FaceApprovalComponent,
-    CompanyModelComponent
+    CompanyModelComponent,
+    InvoiceComponent,
+    InvoiceDetailsDialogComponent,
   ],
   imports: [
     CommonModule,
@@ -96,7 +100,7 @@ import { CompanyModelComponent } from './pages/company-models/company-models.com
   providers: [
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
     { provide: NZ_I18N, useValue: vi_VN },
-    DatePipe
+    DatePipe,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
