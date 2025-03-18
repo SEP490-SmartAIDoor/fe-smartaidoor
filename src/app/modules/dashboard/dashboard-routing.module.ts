@@ -5,6 +5,7 @@ import { NftComponent } from './pages/nft/nft.component';
 import { UserComponent } from './pages/user/user.component';
 import { DeviceComponent } from './pages/device/device.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
+import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
 
 const routes: Routes = [
   {
@@ -17,6 +18,7 @@ const routes: Routes = [
       { path: 'user', component: UserComponent },
       { path: 'devices', component: DeviceComponent },
       { path: 'models', component: CompanyModelComponent },
+      { path: 'admin-dashboard', component: AdminDashboardComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },
