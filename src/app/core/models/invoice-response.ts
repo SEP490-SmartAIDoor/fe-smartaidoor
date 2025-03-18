@@ -1,4 +1,5 @@
 import { Guid } from 'guid-typescript';
+import { SubscriptionResponse } from './subscription-response';
 
 export interface InvoiceResponse {
   orderId: Guid;
@@ -16,13 +17,4 @@ export interface InvoiceResponse {
   subscriptions: SubscriptionResponse[];
   companyName: string;
   organizationName: string;
-}
-
-export interface SubscriptionResponse {
-  subscriptionName: string;
-  packageType: string;
-  maxEmployees: number;
-  deviceCount: number;
-  description: string;
-  durationMonths: number;
 }
