@@ -12,8 +12,24 @@ import { CounterDirective } from './counter.directive';
 })
 export class AdminDashboardComponent implements OnInit {
   isDataReady = false;
+  revenueView = 'weekly';
 
   dashboardData = {
+    dailyRevenueDay: [
+      { date: '2025-03-15', totalRevenue: 310000 },
+      { date: '2025-03-16', totalRevenue: 315000 },
+      { date: '2025-03-17', totalRevenue: 320100 },
+      { date: '2025-03-18', totalRevenue: 325000 },
+      { date: '2025-03-19', totalRevenue: 330000 },
+      { date: '2025-03-20', totalRevenue: 335000 },
+      { date: '2025-03-21', totalRevenue: 340000 },
+    ],
+    weeklyRevenue: [
+      { week: 'Tuần 1', totalRevenue: 250000 },
+      { week: 'Tuần 2', totalRevenue: 270000 },
+      { week: 'Tuần 3', totalRevenue: 300000 },
+      { week: 'Tuần 4', totalRevenue: 320000 },
+    ],
     monthlyRevenue: [
       { year: 2025, month: 1, totalRevenue: 280000 },
       { year: 2025, month: 2, totalRevenue: 305000 },
@@ -66,6 +82,8 @@ export class AdminDashboardComponent implements OnInit {
 
       setTimeout(() => {
         this.initSubscriptionChart();
+        this.initRevenueMonthChart();
+        this.initWeeklyRevenueChart();
         this.initRevenueChart();
       }, 500);
     }, 1000);
@@ -139,7 +157,7 @@ export class AdminDashboardComponent implements OnInit {
     }
   }
 
-  initRevenueChart(): void {
+  initRevenueMonthChart(): void {
     const ctx = document.getElementById('revenueChart') as HTMLCanvasElement;
 
     if (ctx) {
@@ -217,6 +235,151 @@ export class AdminDashboardComponent implements OnInit {
     }
   }
 
+  toggleRevenueView(view: string): void {
+    this.revenueView = view;
+    this.initRevenueChart();
+  }
+
+  initWeeklyRevenueChart(): void {
+    const ctx = document.getElementById('weeklyRevenueChart') as HTMLCanvasElement;
+
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: this.dashboardData.weeklyRevenue.map((item) => item.week),
+          datasets: [
+            {
+              label: 'Doanh thu theo tuần',
+              data: this.dashboardData.weeklyRevenue.map((item) => item.totalRevenue),
+              backgroundColor: 'rgba(80, 114, 242, 0.7)', // Màu cho các cột
+              borderColor: 'rgba(80, 114, 242, 1)',
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function (value): string {
+                  return new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND',
+                    maximumFractionDigits: 0,
+                  }).format(value as number);
+                },
+              },
+            },
+            x: {
+              grid: {
+                display: false,
+              },
+            },
+          },
+          plugins: {
+            tooltip: {
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              titleColor: '#333',
+              bodyColor: '#666',
+              borderColor: '#ddd',
+              borderWidth: 1,
+              padding: 12,
+              callbacks: {
+                label: function (context): string {
+                  const value = context.raw as number;
+                  return new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND',
+                    maximumFractionDigits: 0,
+                  }).format(value);
+                },
+              },
+            },
+          },
+          animation: {
+            duration: 2000,
+            easing: 'easeOutQuart',
+          },
+        },
+      });
+    }
+  }
+  initRevenueChart(): void {
+    const ctx = document.getElementById('revenueChart') as HTMLCanvasElement;
+
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels:
+            this.revenueView === 'daily'
+              ? this.dashboardData.dailyRevenue.map((item) => item.date)
+              : this.dashboardData.weeklyRevenue.map((item) => item.week),
+          datasets: [
+            {
+              label: this.revenueView === 'daily' ? 'Doanh thu theo ngày' : 'Doanh thu theo tuần',
+              data:
+                this.revenueView === 'daily'
+                  ? this.dashboardData.dailyRevenue.map((item) => item.totalRevenue)
+                  : this.dashboardData.weeklyRevenue.map((item) => item.totalRevenue),
+              backgroundColor: 'rgba(80, 114, 242, 0.7)', // Màu cho các cột
+              borderColor: 'rgba(80, 114, 242, 1)',
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function (value): string {
+                  return new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND',
+                    maximumFractionDigits: 0,
+                  }).format(value as number);
+                },
+              },
+            },
+            x: {
+              grid: {
+                display: false,
+              },
+            },
+          },
+          plugins: {
+            tooltip: {
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              titleColor: '#333',
+              bodyColor: '#666',
+              borderColor: '#ddd',
+              borderWidth: 1,
+              padding: 12,
+              callbacks: {
+                label: function (context): string {
+                  const value = context.raw as number;
+                  return new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND',
+                    maximumFractionDigits: 0,
+                  }).format(value);
+                },
+              },
+            },
+          },
+          animation: {
+            duration: 2000,
+            easing: 'easeOutQuart',
+          },
+        },
+      });
+    }
+  }
   formatCurrency(value: number): string {
     return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
