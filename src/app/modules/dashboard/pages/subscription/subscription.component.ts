@@ -263,12 +263,10 @@ export class SubscriptionComponent implements OnInit {
     const rawValue = input.value.replace(/\./g, '');
     let numeric = parseInt(rawValue, 10);
 
-    // Nếu không phải số, gán tạm = 0
     if (isNaN(numeric)) {
       numeric = 0;
     }
 
-    // Hiện cảnh báo nếu < 5tr hoặc > 50tr (KHÔNG ép cứng ở đây)
     if (numeric < 5000000 && numeric !== 0) {
       this.errorMessages[subscriptionId] = 'Giá hiện nhỏ hơn 5.000.000';
     } else if (numeric > 50000000) {
@@ -277,13 +275,10 @@ export class SubscriptionComponent implements OnInit {
       this.errorMessages[subscriptionId] = null;
     }
 
-    // Format lại để hiển thị (dùng toLocaleString)
-    // Nếu numeric=0 mà user đang gõ thì có thể cho hiển thị rỗng "" (tuỳ ý)
     this.individualDisplayPrices[subscriptionId] = numeric > 0
       ? numeric.toLocaleString('vi-VN')
       : '';
 
-    // Cập nhật ngay vào ô input
     input.value = this.individualDisplayPrices[subscriptionId];
   }
 
@@ -296,21 +291,17 @@ export class SubscriptionComponent implements OnInit {
       numeric = 0;
     }
 
-    // Tại bước blur, mới ép cứng về 5.000.000 ~ 50.000.000
     if (numeric < 5000000) {
       numeric = 5000000;
     } else if (numeric > 50000000) {
       numeric = 50000000;
     }
 
-    // Lưu vào model để lát nữa gọi API
     this.individualPrices[subscriptionId] = numeric;
 
-    // Format lại để hiển thị
     this.individualDisplayPrices[subscriptionId] = numeric.toLocaleString('vi-VN');
     input.value = this.individualDisplayPrices[subscriptionId];
 
-    // Nếu cần hiển thị thông báo ép cứng
     if (numeric === 5000000 || numeric === 50000000) {
       this.errorMessages[subscriptionId] = 'Giá đã được ép về trong khoảng 5.000.000 - 50.000.000';
     } else {
