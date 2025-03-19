@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
 import { Subscription } from 'src/app/core/models/subscription.model';
 import { PackageType, SubscriptionService, SubscriptionType } from 'src/app/core/services/subscription.service';
 import { toast } from 'ngx-sonner';
@@ -9,7 +8,7 @@ import { toast } from 'ngx-sonner';
 @Component({
   selector: 'app-subscription',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, HttpClientModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './subscription.component.html',
   styleUrl: './subscription.component.scss'
 })
