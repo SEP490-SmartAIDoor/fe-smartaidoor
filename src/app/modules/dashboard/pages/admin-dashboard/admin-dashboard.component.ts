@@ -1,8 +1,10 @@
-import { CommonModule, DatePipe, NgClass, NgFor, NgIf } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { CommonModule, DatePipe, NgClass, NgFor, NgIf } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Chart } from 'chart.js/auto';
 import { CounterDirective } from './counter.directive';
+import { DashboardService } from 'src/app/core/services/dashboard.service';
+import { DailyRevenueDto, DashboardOverviewDto, MonthlyRevenueDto } from 'src/app/core/models/dashboard-overview.dto';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -12,86 +14,60 @@ import { CounterDirective } from './counter.directive';
 })
 export class AdminDashboardComponent implements OnInit {
   isDataReady = false;
+  isLoading = true;
   revenueView = 'weekly';
+  Math = Math;
+  private monthlyChart: Chart | null = null;
+  private weeklyChart: Chart | null = null;
 
-  dashboardData = {
-    dailyRevenueDay: [
-      { date: '2025-03-15', totalRevenue: 310000 },
-      { date: '2025-03-16', totalRevenue: 315000 },
-      { date: '2025-03-17', totalRevenue: 320100 },
-      { date: '2025-03-18', totalRevenue: 325000 },
-      { date: '2025-03-19', totalRevenue: 330000 },
-      { date: '2025-03-20', totalRevenue: 335000 },
-      { date: '2025-03-21', totalRevenue: 340000 },
-    ],
-    weeklyRevenue: [
-      { week: 'Tuần 1', totalRevenue: 250000 },
-      { week: 'Tuần 2', totalRevenue: 270000 },
-      { week: 'Tuần 3', totalRevenue: 300000 },
-      { week: 'Tuần 4', totalRevenue: 320000 },
-    ],
-    monthlyRevenue: [
-      { year: 2025, month: 1, totalRevenue: 280000 },
-      { year: 2025, month: 2, totalRevenue: 305000 },
-      { year: 2025, month: 3, totalRevenue: 320100 },
-    ],
-    dailyRevenue: [
-      { date: '2025-03-15T00:00:00', totalRevenue: 310000, changePercent: -2.1 },
-      { date: '2025-03-16T00:00:00', totalRevenue: 315000, changePercent: 1.6 },
-      { date: '2025-03-17T00:00:00', totalRevenue: 320100, changePercent: 1.6 },
-    ],
-    activeOrganizations: 1,
-    totalDevices: 54,
-    assignedDevices: 42,
-    totalCompanies: 4,
-    subscriptionPurchasePercentages: [
-      {
-        subscriptionId: '59bc8aad-948c-47c6-871a-aba7c00f27cd',
-        subscriptionName: 'Son12345',
-        purchaseCount: 1,
-        purchasePercentage: 33.33,
-      },
-      {
-        subscriptionId: '997e4d1f-77d9-4f8f-aefe-a4b5c543fd89',
-        subscriptionName: 'Son123',
-        purchaseCount: 2,
-        purchasePercentage: 66.66,
-      },
-    ],
+  dashboardData: DashboardOverviewDto = {
+    monthlyRevenue: [],
+    dailyRevenue: [],
+    activeOrganizations: 0,
+    totalDevices: 0,
+    assignedDevices: 0,
+    totalCompanies: 0,
+    subscriptionPurchasePercentages: [],
+    recentOrders: [],
+    weeklyRevenue: [],
   };
 
-  dateRange = '01/03/2025 - 17/03/2025';
-
-  themeOptions = [
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
-    { value: 'violet', label: 'Violet' },
-    { value: 'blue', label: 'Blue' },
-  ];
-
-  selectedTheme = 'light';
-
-  Math = Math;
-
-  isLoading = true;
+  constructor(private dashboardService: DashboardService) {}
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.isLoading = false;
-      this.isDataReady = true;
-
-      setTimeout(() => {
-        this.initSubscriptionChart();
-        this.initRevenueMonthChart();
-        this.initWeeklyRevenueChart();
-        this.initRevenueChart();
-      }, 500);
-    }, 1000);
+    // Gọi API lấy dữ liệu dashboard
+    this.dashboardService.getDashboardOverview().subscribe(
+      (res) => {
+        setTimeout(() => {
+          // Giả sử API trả về đúng cấu trúc DashboardOverviewDto
+          this.dashboardData = res.data;
+          this.isDataReady = true;
+          setTimeout(() => {
+            this.initSubscriptionChart();
+            this.initRevenueMonthChart();
+            this.initWeeklyRevenueChart();
+          }, 500);
+          this.isLoading = false;
+        }, 1000);
+      },
+      (error) => {
+        console.error(error);
+        this.isLoading = false;
+      },
+    );
   }
-
+  get latestDailyRevenue(): DailyRevenueDto {
+    return this.dashboardData.dailyRevenue.length
+      ? this.dashboardData.dailyRevenue[this.dashboardData.dailyRevenue.length - 1]
+      : { date: new Date(), totalRevenue: 0, changePercent: 0 };
+  }
+  get latestMonthlyRevenue(): MonthlyRevenueDto {
+    return this.dashboardData.monthlyRevenue && this.dashboardData.monthlyRevenue.length
+      ? this.dashboardData.monthlyRevenue[this.dashboardData.monthlyRevenue.length - 1]
+      : { month: 0, year: 0, totalRevenue: 0 };
+  }
   initSubscriptionChart(): void {
     const ctx = document.getElementById('subscriptionChart') as HTMLCanvasElement;
-
     if (ctx) {
       new Chart(ctx, {
         type: 'pie',
@@ -123,11 +99,7 @@ export class AdminDashboardComponent implements OnInit {
           plugins: {
             legend: {
               position: 'right',
-              labels: {
-                padding: 20,
-                usePointStyle: true,
-                pointStyle: 'circle',
-              },
+              labels: { padding: 20, usePointStyle: true, pointStyle: 'circle' },
             },
             tooltip: {
               backgroundColor: 'rgba(255, 255, 255, 0.9)',
@@ -148,237 +120,154 @@ export class AdminDashboardComponent implements OnInit {
             },
           },
           cutout: '60%',
-          animation: {
-            animateScale: true,
-            animateRotate: true,
-          },
+          animation: { animateScale: true, animateRotate: true },
         },
       });
     }
   }
 
   initRevenueMonthChart(): void {
-    const ctx = document.getElementById('revenueChart') as HTMLCanvasElement;
+    const ctx = document.getElementById('monthlyRevenueChart') as HTMLCanvasElement;
+    if (!ctx) return;
 
-    if (ctx) {
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: this.dashboardData.monthlyRevenue.map((item) => `Tháng ${item.month}`),
-          datasets: [
-            {
-              label: 'Doanh thu hàng tháng',
-              data: this.dashboardData.monthlyRevenue.map((item) => item.totalRevenue),
-              fill: true,
-              backgroundColor: 'rgba(80, 114, 242, 0.1)',
-              borderColor: 'rgb(80, 114, 242)',
-              tension: 0.4,
-              borderWidth: 2,
-              pointBackgroundColor: 'rgb(80, 114, 242)',
-              pointBorderColor: '#fff',
-              pointRadius: 4,
-              pointHoverRadius: 6,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          scales: {
-            y: {
-              beginAtZero: false,
-              grid: {
-                display: true,
-                color: 'rgba(0, 0, 0, 0.05)',
-              },
-              ticks: {
-                callback: function (value): string {
-                  return new Intl.NumberFormat('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND',
-                    maximumFractionDigits: 0,
-                  }).format(value as number);
-                },
-              },
-            },
-            x: {
-              grid: {
-                display: false,
-              },
-            },
-          },
-          plugins: {
-            tooltip: {
-              backgroundColor: 'rgba(255, 255, 255, 0.9)',
-              titleColor: '#333',
-              bodyColor: '#666',
-              borderColor: '#ddd',
-              borderWidth: 1,
-              padding: 12,
-              callbacks: {
-                label: function (context): string {
-                  const value = context.raw as number;
-                  return new Intl.NumberFormat('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND',
-                    maximumFractionDigits: 0,
-                  }).format(value);
-                },
-              },
-            },
-          },
-          animation: {
-            duration: 2000,
-            easing: 'easeOutQuart',
-          },
-        },
-      });
+    // Nếu đã có chart cũ, hủy nó (tránh lỗi "Canvas is already in use")
+    if (this.monthlyChart) {
+      this.monthlyChart.destroy();
     }
-  }
 
-  toggleRevenueView(view: string): void {
-    this.revenueView = view;
-    this.initRevenueChart();
+    this.monthlyChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: this.dashboardData.monthlyRevenue.map((item) => `Tháng ${item.month}`),
+        datasets: [
+          {
+            label: 'Doanh thu hàng tháng',
+            data: this.dashboardData.monthlyRevenue.map((item) => item.totalRevenue),
+            fill: true,
+            backgroundColor: 'rgba(80, 114, 242, 0.1)',
+            borderColor: 'rgb(80, 114, 242)',
+            tension: 0.4,
+            borderWidth: 2,
+            pointBackgroundColor: 'rgb(80, 114, 242)',
+            pointBorderColor: '#fff',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: false,
+            grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' },
+            ticks: {
+              callback: (value: number | string): string => {
+                return new Intl.NumberFormat('vi-VN', {
+                  style: 'currency',
+                  currency: 'VND',
+                  maximumFractionDigits: 0,
+                }).format(value as number);
+              },
+            },
+          },
+          x: { grid: { display: false } },
+        },
+        plugins: {
+          tooltip: {
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            titleColor: '#333',
+            bodyColor: '#666',
+            borderColor: '#ddd',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: {
+              label: (context): string => {
+                const value = context.raw as number;
+                return new Intl.NumberFormat('vi-VN', {
+                  style: 'currency',
+                  currency: 'VND',
+                  maximumFractionDigits: 0,
+                }).format(value);
+              },
+            },
+          },
+        },
+        animation: { duration: 2000, easing: 'easeOutQuart' },
+      },
+    });
   }
 
   initWeeklyRevenueChart(): void {
     const ctx = document.getElementById('weeklyRevenueChart') as HTMLCanvasElement;
+    if (!ctx) return;
 
-    if (ctx) {
-      new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: this.dashboardData.weeklyRevenue.map((item) => item.week),
-          datasets: [
-            {
-              label: 'Doanh thu theo tuần',
-              data: this.dashboardData.weeklyRevenue.map((item) => item.totalRevenue),
-              backgroundColor: 'rgba(80, 114, 242, 0.7)', // Màu cho các cột
-              borderColor: 'rgba(80, 114, 242, 1)',
-              borderWidth: 1,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                callback: function (value): string {
-                  return new Intl.NumberFormat('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND',
-                    maximumFractionDigits: 0,
-                  }).format(value as number);
-                },
-              },
-            },
-            x: {
-              grid: {
-                display: false,
-              },
-            },
-          },
-          plugins: {
-            tooltip: {
-              backgroundColor: 'rgba(255, 255, 255, 0.9)',
-              titleColor: '#333',
-              bodyColor: '#666',
-              borderColor: '#ddd',
-              borderWidth: 1,
-              padding: 12,
-              callbacks: {
-                label: function (context): string {
-                  const value = context.raw as number;
-                  return new Intl.NumberFormat('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND',
-                    maximumFractionDigits: 0,
-                  }).format(value);
-                },
-              },
-            },
-          },
-          animation: {
-            duration: 2000,
-            easing: 'easeOutQuart',
-          },
-        },
-      });
+    // Hủy chart cũ nếu có
+    if (this.weeklyChart) {
+      this.weeklyChart.destroy();
     }
-  }
-  initRevenueChart(): void {
-    const ctx = document.getElementById('revenueChart') as HTMLCanvasElement;
 
-    if (ctx) {
-      new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels:
-            this.revenueView === 'daily'
-              ? this.dashboardData.dailyRevenue.map((item) => item.date)
-              : this.dashboardData.weeklyRevenue.map((item) => item.week),
-          datasets: [
-            {
-              label: this.revenueView === 'daily' ? 'Doanh thu theo ngày' : 'Doanh thu theo tuần',
-              data:
-                this.revenueView === 'daily'
-                  ? this.dashboardData.dailyRevenue.map((item) => item.totalRevenue)
-                  : this.dashboardData.weeklyRevenue.map((item) => item.totalRevenue),
-              backgroundColor: 'rgba(80, 114, 242, 0.7)', // Màu cho các cột
-              borderColor: 'rgba(80, 114, 242, 1)',
-              borderWidth: 1,
+    this.weeklyChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: this.dashboardData.weeklyRevenue.map((item) => `Tuần ${item.weekNumber}`),
+        datasets: [
+          {
+            label: 'Doanh thu theo tuần',
+            data: this.dashboardData.weeklyRevenue.map((item) => item.totalRevenue),
+            fill: true,
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            borderColor: 'rgba(255, 99, 132, 1)',
+            tension: 0.4,
+            borderWidth: 2,
+            pointBackgroundColor: 'rgba(255, 99, 132, 1)',
+            pointBorderColor: '#fff',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' },
+            ticks: {
+              callback: (value: number | string): string => {
+                return new Intl.NumberFormat('vi-VN', {
+                  style: 'currency',
+                  currency: 'VND',
+                  maximumFractionDigits: 0,
+                }).format(value as number);
+              },
             },
-          ],
+          },
+          x: { grid: { display: false } },
         },
-        options: {
-          responsive: true,
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                callback: function (value): string {
-                  return new Intl.NumberFormat('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND',
-                    maximumFractionDigits: 0,
-                  }).format(value as number);
-                },
+        plugins: {
+          tooltip: {
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            titleColor: '#333',
+            bodyColor: '#666',
+            borderColor: '#ddd',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: {
+              label: (context): string => {
+                const value = context.raw as number;
+                return new Intl.NumberFormat('vi-VN', {
+                  style: 'currency',
+                  currency: 'VND',
+                  maximumFractionDigits: 0,
+                }).format(value);
               },
             },
-            x: {
-              grid: {
-                display: false,
-              },
-            },
-          },
-          plugins: {
-            tooltip: {
-              backgroundColor: 'rgba(255, 255, 255, 0.9)',
-              titleColor: '#333',
-              bodyColor: '#666',
-              borderColor: '#ddd',
-              borderWidth: 1,
-              padding: 12,
-              callbacks: {
-                label: function (context): string {
-                  const value = context.raw as number;
-                  return new Intl.NumberFormat('vi-VN', {
-                    style: 'currency',
-                    currency: 'VND',
-                    maximumFractionDigits: 0,
-                  }).format(value);
-                },
-              },
-            },
-          },
-          animation: {
-            duration: 2000,
-            easing: 'easeOutQuart',
           },
         },
-      });
-    }
+        animation: { duration: 2000, easing: 'easeOutQuart' },
+      },
+    });
   }
   formatCurrency(value: number): string {
     return new Intl.NumberFormat('vi-VN', {
@@ -394,10 +283,6 @@ export class AdminDashboardComponent implements OnInit {
 
   getDailyRevenueChangeIcon(percent: number): string {
     return percent >= 0 ? '↑' : '↓';
-  }
-
-  changeTheme(theme: string): void {
-    this.selectedTheme = theme;
   }
 
   getLoadingPlaceholder(): string {
