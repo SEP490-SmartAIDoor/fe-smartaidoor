@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { HttpClientModule } from '@angular/common/http';
 import { Subscription } from 'src/app/core/models/subscription.model';
 import { PackageType, SubscriptionService, SubscriptionType } from 'src/app/core/services/subscription.service';
+import { toast } from 'ngx-sonner';
 
 @Component({
   selector: 'app-subscription',
@@ -37,6 +38,10 @@ export class SubscriptionComponent implements OnInit {
   loadingChildren: { [key: string]: boolean } = {};
   formattedPrice = '';
   formattedBatchPrice = '';
+  updateMode: 'common' | 'individual' = 'common';
+  individualPrices: { [subscriptionId: string]: number } = {};
+  individualDisplayPrices: { [subscriptionId: string]: string } = {};
+  errorMessages: { [id: string]: string | null } = {};
 
   constructor(
     private subscriptionService: SubscriptionService,
@@ -53,10 +58,24 @@ export class SubscriptionComponent implements OnInit {
       subscriptionType: ['', [Validators.required]]
     });
     this.updateForm = this.fb.group({
-      basePrice: [0, [Validators.required, Validators.min(0)]]
+      basePrice: [
+        5000000,
+        [
+          Validators.required,
+          Validators.min(5000000),
+          Validators.max(50000000),
+        ],
+      ],
     });
     this.batchUpdateForm = this.fb.group({
-      basePrice: [0, [Validators.required, Validators.min(0)]]
+      basePrice: [
+        5000000,
+        [
+          Validators.required,
+          Validators.min(5000000),
+          Validators.max(50000000),
+        ],
+      ],
     });
   }
 
@@ -226,11 +245,78 @@ export class SubscriptionComponent implements OnInit {
 
   openBatchEditModal(): void {
     if (this.selectedParents.length === 0) return;
-
-    this.batchUpdateForm.reset({
-      basePrice: 0
-    });
+    this.batchUpdateForm.reset({ basePrice: 0 });
+    this.updateMode = 'common';
+    this.individualPrices = {};
+    this.individualDisplayPrices = {};
     this.showBatchEditModal = true;
+    this.selectedParents.forEach(sub => {
+      const subId = sub.id?.toString();
+      if (subId) {
+        this.individualPrices[subId] = 5000000;
+        this.individualDisplayPrices[subId] = '5.000.000';
+      }
+    });
+  }
+
+  onIndividualPriceChange(event: Event, subscriptionId: string): void {
+    const input = event.target as HTMLInputElement;
+    const rawValue = input.value.replace(/\./g, '');
+    let numeric = parseInt(rawValue, 10);
+
+    // Nếu không phải số, gán tạm = 0
+    if (isNaN(numeric)) {
+      numeric = 0;
+    }
+
+    // Hiện cảnh báo nếu < 5tr hoặc > 50tr (KHÔNG ép cứng ở đây)
+    if (numeric < 5000000 && numeric !== 0) {
+      this.errorMessages[subscriptionId] = 'Giá hiện nhỏ hơn 5.000.000';
+    } else if (numeric > 50000000) {
+      this.errorMessages[subscriptionId] = 'Giá hiện lớn hơn 50.000.000';
+    } else {
+      this.errorMessages[subscriptionId] = null;
+    }
+
+    // Format lại để hiển thị (dùng toLocaleString)
+    // Nếu numeric=0 mà user đang gõ thì có thể cho hiển thị rỗng "" (tuỳ ý)
+    this.individualDisplayPrices[subscriptionId] = numeric > 0
+      ? numeric.toLocaleString('vi-VN')
+      : '';
+
+    // Cập nhật ngay vào ô input
+    input.value = this.individualDisplayPrices[subscriptionId];
+  }
+
+  onIndividualPriceBlur(event: Event, subscriptionId: string): void {
+    const input = event.target as HTMLInputElement;
+    const rawValue = input.value.replace(/\./g, '');
+    let numeric = parseInt(rawValue, 10);
+
+    if (isNaN(numeric)) {
+      numeric = 0;
+    }
+
+    // Tại bước blur, mới ép cứng về 5.000.000 ~ 50.000.000
+    if (numeric < 5000000) {
+      numeric = 5000000;
+    } else if (numeric > 50000000) {
+      numeric = 50000000;
+    }
+
+    // Lưu vào model để lát nữa gọi API
+    this.individualPrices[subscriptionId] = numeric;
+
+    // Format lại để hiển thị
+    this.individualDisplayPrices[subscriptionId] = numeric.toLocaleString('vi-VN');
+    input.value = this.individualDisplayPrices[subscriptionId];
+
+    // Nếu cần hiển thị thông báo ép cứng
+    if (numeric === 5000000 || numeric === 50000000) {
+      this.errorMessages[subscriptionId] = 'Giá đã được ép về trong khoảng 5.000.000 - 50.000.000';
+    } else {
+      this.errorMessages[subscriptionId] = null;
+    }
   }
 
   closeModals(): void {
@@ -306,44 +392,63 @@ export class SubscriptionComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error updating subscription:', error);
+        toast(error.message);
         this.isLoading = false;
       }
     });
   }
 
   updateBatchPrices(): void {
-    if (this.batchUpdateForm.invalid || this.selectedParents.length === 0) return;
-
-    const basePrice = this.batchUpdateForm.value.basePrice;
-    this.isLoading = true;
-    const updatePromises = this.selectedParents.map(subscription => {
-      const effectivePrice = subscription.durationMonths === 12
-        ? basePrice
-        : basePrice;
-
-      const updatedSubscription = {
-        ...subscription,
-        basePrice: effectivePrice
-      };
-
-      const originalId = subscription.id!.toString().endsWith('-12')
-        ? subscription.id!.toString().slice(0, -3)
-        : subscription.id!.toString();
-
-      return this.subscriptionService.updateSubscription(originalId, updatedSubscription).toPromise();
-    });
-
-    Promise.all(updatePromises)
-      .then(() => {
-        this.loadParentSubscriptions();
-        this.selectedParents = [];
-        this.closeModals();
-        this.isLoading = false;
-      })
-      .catch(error => {
-        console.error('Error in batch update:', error);
-        this.isLoading = false;
+    if (this.updateMode === 'common') {
+      const basePrice = this.batchUpdateForm.value.basePrice;
+      this.isLoading = true;
+      const updatePromises = this.selectedParents.map(subscription => {
+        const effectivePrice = basePrice;
+        const updatedSubscription = { ...subscription, basePrice: effectivePrice };
+        const originalId = subscription.id!.toString().endsWith('-12')
+          ? subscription.id!.toString().slice(0, -3)
+          : subscription.id!.toString();
+        return this.subscriptionService.updateSubscription(originalId, updatedSubscription).toPromise();
       });
+
+      Promise.all(updatePromises)
+        .then(() => {
+          this.loadParentSubscriptions();
+          this.selectedParents = [];
+          this.closeModals();
+          this.isLoading = false;
+        })
+        .catch(error => {
+          console.error('Error in batch update:', error);
+          this.isLoading = false;
+        });
+    } else if (this.updateMode === 'individual') {
+      this.isLoading = true;
+      const updatePromises = this.selectedParents.map(subscription => {
+        const price = this.individualPrices[subscription.id!.toString()] ?? 0;
+        if (price < 0) {
+          return Promise.reject(`Giá cho ${subscription.subscriptionName} không hợp lệ`);
+        }
+        const updatedSubscription = { ...subscription, basePrice: price };
+        const originalId = subscription.id!.toString().endsWith('-12')
+          ? subscription.id!.toString().slice(0, -3)
+          : subscription.id!.toString();
+        return this.subscriptionService.updateSubscription(originalId, updatedSubscription).toPromise();
+      });
+
+      Promise.all(updatePromises)
+        .then(() => {
+          this.loadParentSubscriptions();
+          this.selectedParents = [];
+          this.closeModals();
+          this.isLoading = false;
+        })
+        .catch(error => {
+          console.error('Error in individual batch update:', error);
+          toast(error.message);
+          this.isLoading = false;
+        });
+    }
   }
 
   formatPrice(price: number): string {
@@ -362,26 +467,24 @@ export class SubscriptionComponent implements OnInit {
   onPriceChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     const rawValue = input.value.replace(/\./g, '');
-    const numeric = parseInt(rawValue, 10);
-    if (!isNaN(numeric)) {
-      this.updateForm.patchValue({ basePrice: numeric });
-      this.formattedPrice = numeric.toLocaleString('vi-VN');
-    } else {
-      this.updateForm.patchValue({ basePrice: 0 });
-      this.formattedPrice = '';
-    }
+    const numeric = parseInt(rawValue, 10) || 0;
+    this.updateForm.get('basePrice')?.patchValue(numeric);
+    this.updateForm.get('basePrice')?.markAsTouched({ onlySelf: true });
+    this.formattedPrice = numeric > 0 ? numeric.toLocaleString('vi-VN') : '';
+    input.value = this.formattedPrice;
   }
 
   onBatchPriceChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     const rawValue = input.value.replace(/\./g, '');
-    const numeric = parseInt(rawValue, 10);
-    if (!isNaN(numeric) && numeric > 0) {
-      this.batchUpdateForm.patchValue({ basePrice: numeric });
-      this.formattedBatchPrice = numeric.toLocaleString('vi-VN');
-    } else {
-      this.batchUpdateForm.patchValue({ basePrice: 0 });
-      this.formattedBatchPrice = '';
+    let numeric = parseInt(rawValue, 10);
+
+    if (isNaN(numeric) || numeric < 0) {
+      numeric = 0;
     }
+    this.batchUpdateForm.get('basePrice')?.setValue(numeric);
+    this.batchUpdateForm.get('basePrice')?.markAsTouched();
+    this.formattedBatchPrice = numeric > 0 ? numeric.toLocaleString('vi-VN') : '';
+    input.value = this.formattedBatchPrice;
   }
 }

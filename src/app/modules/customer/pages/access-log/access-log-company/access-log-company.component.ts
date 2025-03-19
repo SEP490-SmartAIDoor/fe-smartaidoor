@@ -183,59 +183,32 @@ export class AccessLogCompanyComponent implements OnInit {
     });
   }
 
-  groupAccessLogsByDate(): void {
+  private groupAccessLogsByDate(): void {
     this.groupedLogs = [];
     if (!this.accessLogs.length) return;
+
     const sortedLogs = [...this.accessLogs].sort((a, b) =>
       new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
     );
 
     const groups: { [key: string]: AccessLog[] } = {};
-
     sortedLogs.forEach(log => {
-      const date = new Date(log.timestamp);
-      const dateKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-
+      const dateObj = new Date(log.timestamp);
+      const dateKey = dateObj.toISOString().split('T')[0];
       if (!groups[dateKey]) {
         groups[dateKey] = [];
       }
-
       groups[dateKey].push(log);
     });
 
-    const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const twoDaysAgo = new Date(today);
-    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
-
     Object.keys(groups).forEach(dateKey => {
       const [year, month, day] = dateKey.split('-').map(Number);
-      const date = new Date(year, month, day);
-      let label = '';
-      const dayFormatted = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
-      const weekday = weekdays[date.getDay()];
-
-      if (date.getTime() === today.getTime()) {
-        label = `HÔM NAY - ${dayFormatted}`;
-      } else if (date.getTime() === yesterday.getTime()) {
-        label = `HÔM QUA - ${dayFormatted}`;
-      } else if (date.getTime() === twoDaysAgo.getTime()) {
-        label = `2 NGÀY TRƯỚC - ${dayFormatted}`;
-      } else {
-        const daysAgo = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-        if (daysAgo > 2 && daysAgo <= 7) {
-          label = `${daysAgo} NGÀY TRƯỚC - ${dayFormatted}`;
-        } else {
-          label = `${weekday} ${dayFormatted}`;
-        }
-      }
+      const date = new Date(year, month - 1, day);
+      const dayFormatted = `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
 
       this.groupedLogs.push({
         date,
-        label,
+        label: dayFormatted,
         logs: groups[dateKey]
       });
     });
@@ -320,44 +293,29 @@ export class AccessLogCompanyComponent implements OnInit {
 
   exportToExcelFancy(): void {
     const aoa: any[][] = [];
-    const merges: XLSX.Range[] = [];
-    let currentRow = 0;
+    aoa.push(['Họ và Tên', 'Email', 'Ngày', 'Giờ', 'Loại truy cập']);
+    for (const log of this.accessLogs) {
+      const dateObj = new Date(log.timestamp);
+      const dateStr = this.formatDateDDMMYYYY(dateObj);
+      const timeStr = this.formatTimeHHMM(dateObj);
 
-    for (const dayGroup of this.groupedLogs) {
-      aoa[currentRow] = [dayGroup.label, null, null, null, null];
-      merges.push({
-        s: { r: currentRow, c: 0 },
-        e: { r: currentRow, c: 4 }
-      });
-      currentRow++;
-      aoa[currentRow] = ['Họ và Tên', 'Email', 'Ngày', 'Giờ', 'Loại truy cập'];
-      currentRow++;
-
-      for (const log of dayGroup.logs) {
-        const dateObj = new Date(log.timestamp);
-        const dateStr = this.formatDateDDMMYYYY(dateObj);
-        const timeStr = this.formatTimeHHMM(dateObj);
-
-        aoa[currentRow] = [
-          log.employee?.employeeName || '',
-          log.employee?.employeeEmail || '',
-          dateStr,
-          timeStr,
-          log.accessType
-        ];
-        currentRow++;
-      }
+      aoa.push([
+        log.employee?.employeeName || '',
+        log.employee?.employeeEmail || '',
+        dateStr,
+        timeStr,
+        log.accessType
+      ]);
     }
-    const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(aoa);
 
-    worksheet['!merges'] = merges;
+    const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(aoa);
 
     worksheet['!cols'] = [
       { wch: 20 },
       { wch: 25 },
       { wch: 12 },
       { wch: 10 },
-      { wch: 15 }
+      { wch: 15 },
     ];
 
     const workbook: XLSX.WorkBook = {
@@ -366,6 +324,7 @@ export class AccessLogCompanyComponent implements OnInit {
         'AccessLogs': worksheet
       }
     };
+
     const fileName = `AccessLogs_${this.companyName}`;
     const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     this.saveAsExcelFile(excelBuffer, fileName);

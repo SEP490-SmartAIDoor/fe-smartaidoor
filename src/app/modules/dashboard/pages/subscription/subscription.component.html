@@ -2,7 +2,7 @@
   <!-- Main Content -->
   <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8 bg-background">
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-foreground">CẤU HÌNH GÓI DỊCH VỤ</h1>
+      <h1 class="text-3xl font-bold text-foreground">Cấu hình gói dịch vụ</h1>
     </div>
 
     <!-- Filter Options -->
@@ -148,7 +148,7 @@
                     </div>
                     <div>
                       <span class="text-xs text-foreground">Số nhân viên:</span>
-                      <p class="text-foreground/50 font-medium">{{subscription.minEmployees}} -
+                      <p class="text-foreground/50 font-medium">
                         {{subscription.maxEmployees}}</p>
                     </div>
                     <div>
@@ -265,7 +265,7 @@
                           <div>
                             <span class="text-foreground">Nhân viên:</span>
                             <p class="text-foreground/50 font-medium">
-                              {{child.minEmployees}} - {{child.maxEmployees}}
+                              {{child.maxEmployees}}
                             </p>
                           </div>
                           <div>
@@ -343,7 +343,7 @@
                     </div>
                     <div>
                       <span class="text-xs text-foreground">Số nhân viên:</span>
-                      <p class="text-foreground/50 font-medium">{{subscription.minEmployees}} -
+                      <p class="text-foreground/50 font-medium">
                         {{subscription.maxEmployees}}</p>
                     </div>
                     <div>
@@ -460,7 +460,7 @@
                           <div>
                             <span class="text-foreground">Nhân viên:</span>
                             <p class="text-foreground/50 font-medium">
-                              {{child.minEmployees}} - {{child.maxEmployees}}
+                              {{child.maxEmployees}}
                             </p>
                           </div>
                           <div>
@@ -682,12 +682,21 @@
                   <div class="space-y-4">
                     <div>
                       <label for="basePrice" class="block text-sm font-medium text-foreground/50">Giá (VND)</label>
-                      <input type="text" title="Giá" placeholder="Nhập giá" [value]="formattedPrice"
+                      <input type="text" id="basePrice" placeholder="Nhập giá" [value]="formattedPrice"
                         (input)="onPriceChange($event)"
-                        class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
-                      <div *ngIf="updateForm.get('basePrice')?.invalid && updateForm.get('basePrice')?.touched"
+                        class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
+                      <div *ngIf="updateForm.get('basePrice')?.errors?.['min'] && updateForm.get('basePrice')?.touched"
                         class="text-red-500 text-xs mt-1">
-                        Giá không được âm
+                        Giá phải lớn hơn hoặc bằng 5.000.000
+                      </div>
+                      <div *ngIf="updateForm.get('basePrice')?.errors?.['max'] && updateForm.get('basePrice')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Giá phải nhỏ hơn hoặc bằng 50.000.000
+                      </div>
+                      <div
+                        *ngIf="updateForm.get('basePrice')?.invalid && updateForm.get('basePrice')?.touched && !updateForm.get('basePrice')?.errors?.['min'] && !updateForm.get('basePrice')?.errors?.['max']"
+                        class="text-red-500 text-xs mt-1">
+                        Giá không hợp lệ
                       </div>
                     </div>
                   </div>
@@ -720,18 +729,14 @@
     </div>
   </div>
 
-  <!-- Batch Update Subscription Modal -->
   <div *ngIf="showBatchEditModal" class="fixed z-10 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog"
     aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
       <div class="fixed inset-0 bg-black/50 transition-opacity dark:bg-black/80" aria-hidden="true"
-        (click)="closeModals()">
-      </div>
+        (click)="closeModals()"></div>
       <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-      <div class="inline-block align-bottom bg-background rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all
-        sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
-
+      <div
+        class="inline-block align-bottom bg-background rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
         <!-- Nút đóng modal -->
         <div class="absolute top-0 right-0 pt-4 pr-4">
           <button type="button"
@@ -751,48 +756,97 @@
               Cập nhật giá cho ({{selectedParents.length}} gói)
             </h3>
             <div class="mt-4">
-              <!-- Form cập nhật giá hàng loạt -->
+              <!-- Chọn chế độ cập nhật -->
+              <div>
+                <label for="updateMode" class="block text-sm font-medium text-foreground">Chọn chế độ cập nhật
+                  giá:</label>
+                <div class="flex space-x-4 mt-2">
+                  <label class="inline-flex items-center">
+                    <input type="radio" [(ngModel)]="updateMode" value="common" name="updateMode" class="form-radio" />
+                    <span class="ml-2">Cập nhật chung</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input type="radio" [(ngModel)]="updateMode" value="individual" name="updateMode"
+                      class="form-radio" />
+                    <span class="ml-2">Cập nhật riêng</span>
+                  </label>
+                </div>
+              </div>
+
               <form [formGroup]="batchUpdateForm" (ngSubmit)="updateBatchPrices()">
-                <div class="space-y-4">
-                  <div>
+                <div class="space-y-4 mt-4">
+                  <!-- Nếu cập nhật chung -->
+                  <div *ngIf="updateMode === 'common'">
                     <label for="batchBasePrice" class="block text-sm font-medium text-foreground/50">
                       Giá mới (VND)
                     </label>
-                    <input type="text" placeholder="Nhập giá mới" [value]="formattedBatchPrice"
+                    <input type="text" id="batchBasePrice" placeholder="Nhập giá mới" [value]="formattedBatchPrice"
                       (input)="onBatchPriceChange($event)"
                       class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
-                    <div *ngIf="batchUpdateForm.get('basePrice')?.invalid && batchUpdateForm.get('basePrice')?.touched"
-                      class="text-red-500 text-xs mt-1">
-                      Giá không được âm
+                    <div *ngIf="
+                        batchUpdateForm.get('basePrice')?.errors?.['min'] &&
+                        batchUpdateForm.get('basePrice')?.touched
+                      " class="text-red-500 text-xs mt-1">
+                      Giá phải lớn hơn hoặc bằng 5.000.000
+                    </div>
+
+                    <!-- Lỗi max -->
+                    <div *ngIf="
+                        batchUpdateForm.get('basePrice')?.errors?.['max'] &&
+                        batchUpdateForm.get('basePrice')?.touched
+                      " class="text-red-500 text-xs mt-1">
+                      Giá phải nhỏ hơn hoặc bằng 50.000.000
+                    </div>
+
+                    <!-- Lỗi chung -->
+                    <div *ngIf="
+                        batchUpdateForm.get('basePrice')?.invalid &&
+                        batchUpdateForm.get('basePrice')?.touched &&
+                        !batchUpdateForm.get('basePrice')?.errors?.['min'] &&
+                        !batchUpdateForm.get('basePrice')?.errors?.['max']
+                      " class="text-red-500 text-xs mt-1">
+                      Giá không hợp lệ
                     </div>
                   </div>
-                </div>
+                  <!-- Ở chế độ "individual" -->
+                  <div *ngIf="updateMode === 'individual'">
+                    <div *ngFor="let subscription of selectedParents">
+                      <label [for]="'price-' + subscription.id" class="block text-sm font-medium text-foreground">
+                        {{ subscription.subscriptionName }}:
+                      </label>
+                      <input [id]="'price-' + subscription.id" type="text" placeholder="Nhập giá mới"
+                        [value]="individualDisplayPrices[subscription.id!.toString()]"
+                        (input)="onIndividualPriceChange($event, subscription.id!.toString())"
+                        (blur)="onIndividualPriceBlur($event, subscription.id!.toString())"
+                        class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
 
-                <div class="mt-6 flex justify-end space-x-3">
-                  <button type="button" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm
-                          text-sm font-medium text-gray-700 hover:bg-gray-50
-                          focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    (click)="closeModals()">
-                    Hủy
-                  </button>
-                  <button type="submit" [disabled]="batchUpdateForm.invalid || isLoading" class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white
-                          hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
-                    <svg *ngIf="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2
-                        5.291A7.962 7.962 0 014 12H0c0 3.042 1.135
-                        5.824 3 7.938l3-2.647z">
-                      </path>
-                    </svg>
-                    Cập nhật
-                  </button>
+                      <!-- Hiển thị lỗi nếu có -->
+                      <div *ngIf="errorMessages[subscription.id!.toString()]" class="text-red-500 text-xs mt-1">
+                        {{ errorMessages[subscription.id!.toString()] }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button"
+                      class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      (click)="closeModals()">
+                      Hủy
+                    </button>
+                    <button type="submit" [disabled]="(updateMode === 'common' && batchUpdateForm.invalid) || isLoading"
+                      class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+                      <svg *ngIf="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                      </svg>
+                      Cập nhật
+                    </button>
+                  </div>
                 </div>
               </form>
-              <!-- End Form -->
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
