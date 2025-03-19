@@ -42,6 +42,8 @@ import { OrderDetailsDialogComponent } from './components/company/order-details-
 import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
 import { OrderComponent } from './pages/order/order.component';
+import { InvoiceComponent } from './pages/invoice/invoice.component';
+import { InvoiceDetailsDialogComponent } from './components/company/invoice-details-dialog.component';
 
 @NgModule({
   declarations: [
@@ -66,7 +68,9 @@ import { OrderComponent } from './pages/order/order.component';
     OrderDetailsDialogComponent,
     FaceApprovalComponent,
     CompanyModelComponent,
-    OrderComponent
+    OrderComponent,
+    InvoiceComponent,
+    InvoiceDetailsDialogComponent,
   ],
   imports: [
     CommonModule,
@@ -98,7 +102,7 @@ import { OrderComponent } from './pages/order/order.component';
   providers: [
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
     { provide: NZ_I18N, useValue: vi_VN },
-    DatePipe
+    DatePipe,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -12,7 +12,6 @@ import { AccessLogCompanyComponent } from './pages/access-log/access-log-company
 import { AccessLogComponent as AccessLogByGate } from './pages/employee/access-log/access-log.component';
 import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
-import { OrderComponent } from './pages/order/order.component';
 
 const routes: Routes = [
   {
@@ -37,7 +36,6 @@ const routes: Routes = [
       { path: 'gate/:roomId', component: GateComponent },
       { path: 'access-log', component: AccessLogByGate },
       { path: 'access-log/:gateId', component: AccessLogByGate},
-      { path: 'orders', component: OrderComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },
@@ -46,4 +44,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class CustomerRoutingModule { }
+export class CustomerRoutingModule {}

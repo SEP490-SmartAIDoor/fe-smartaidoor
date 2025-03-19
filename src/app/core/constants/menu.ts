@@ -15,6 +15,7 @@ export class Menu {
             { label: 'Khách hàng', route: '/dashboard/dashboard/user' },
             // { label: 'Podcast', route: '/dashboard/podcast' },
             { label: 'Thiết bị', route: '/dashboard/dashboard/devices' },
+            { label: 'Huấn luyện AI', route: '/dashboard/dashboard/models' },
             { label: 'Gói dịch vụ', route: '/dashboard/dashboard/subscriptions' }
           ],
         },

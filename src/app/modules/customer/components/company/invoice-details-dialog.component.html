@@ -1,0 +1,111 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="w-full max-w-2xl rounded-lg bg-background p-6 shadow-lg">
+    <!-- Dialog Header -->
+    <div class="mb-6 flex items-center justify-between">
+      <h2 class="text-xl font-semibold text-foreground">Thông tin chi tiết hóa đơn</h2>
+      <button
+        class="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        (click)="closeDialog()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Invoice Details -->
+    <div class="space-y-4">
+      <!-- Invoice Code & Date -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-muted-foreground">Mã hóa đơn</p>
+          <p class="font-medium text-foreground">{{ data.invoiceCode }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground">Ngày lập</p>
+          <p class="font-medium text-foreground">{{ data.invoiceDate | date : 'dd/MM/yyyy' }}</p>
+        </div>
+      </div>
+
+      <!-- Payment Details -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-muted-foreground">Phương thức thanh toán</p>
+          <p class="font-medium text-foreground">{{ data.paymentMethod }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground">Trạng thái thanh toán</p>
+          <p class="font-medium text-foreground">{{ data.paymentStatus }}</p>
+        </div>
+      </div>
+
+      <!-- Order Details -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-muted-foreground">Mã đơn hàng</p>
+          <p class="font-medium text-foreground">{{ data.orderCode }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground">Trạng thái đơn hàng</p>
+          <p class="font-medium text-foreground">{{ data.orderStatus }}</p>
+        </div>
+      </div>
+
+      <!-- Company & Organization -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <p class="text-sm text-muted-foreground">Công ty</p>
+          <p class="font-medium text-foreground">{{ data.companyName }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground">Tổ chức</p>
+          <p class="font-medium text-foreground">{{ data.organizationName }}</p>
+        </div>
+      </div>
+
+      <!-- Summary: Total Employees, Devices, and Price -->
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <p class="text-sm text-muted-foreground">Tổng số nhân viên</p>
+          <p class="font-medium text-foreground">{{ data.totalMaxEmployees }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground">Tổng số thiết bị</p>
+          <p class="font-medium text-foreground">{{ data.totalDevices }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-muted-foreground">Tổng tiền</p>
+          <p class="font-medium text-primary">{{ data.totalPrice | currency : 'VND' }}</p>
+        </div>
+      </div>
+
+      <!-- Mô tả -->
+      <div *ngIf="data.description">
+        <p class="text-sm text-muted-foreground">Mô tả</p>
+        <p class="font-medium text-foreground">{{ data.description }}</p>
+      </div>
+
+      <!-- Subscription List -->
+      <div *ngIf="data.subscriptions && data.subscriptions.length" class="rounded-lg border border-border p-4">
+        <h3 class="mb-3 font-medium text-foreground">Danh sách các gói đã mua</h3>
+        <div class="space-y-3">
+          <div *ngFor="let sub of data.subscriptions" class="border-b border-border pb-2 last:border-0 last:pb-0">
+            <p class="font-medium text-foreground">{{ sub.subscriptionName }}</p>
+            <p class="mt-1 text-sm text-primary">
+              Nhân viên: {{ sub.maxEmployees }}, Thiết bị: {{ sub.deviceCount }}, Thời gian:
+              {{ sub.durationMonths }} tháng
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialog Footer -->
+    <div class="mt-6 flex justify-end">
+      <button
+        class="rounded-lg bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90"
+        (click)="closeDialog()">
+        Đóng
+      </button>
+    </div>
+  </div>
+</div>
