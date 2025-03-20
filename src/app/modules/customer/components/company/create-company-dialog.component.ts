@@ -18,7 +18,10 @@ import { toast } from 'ngx-sonner';
           <form [formGroup]="companyForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <!-- Company Name -->
             <div>
-              <label for="companyName" class="mb-1 block text-sm font-medium text-foreground">Tên công ty *</label>
+              <label for="companyName" class="mb-1 block text-sm font-medium text-foreground"
+                >Tên công ty
+                <label for="" class="text-red-500"> *</label>
+              </label>
               <input
                 type="text"
                 id="companyName"
@@ -34,7 +37,10 @@ import { toast } from 'ngx-sonner';
 
             <!-- Organization -->
             <div *ngIf="!organizationId">
-              <label for="organization" class="mb-1 block text-sm font-medium text-foreground">Tổ chức *</label>
+              <label for="organization" class="mb-1 block text-sm font-medium text-foreground"
+                >Tổ chức
+                <label for="" class="text-red-500"> *</label>
+              </label>
               <select
                 id="organization"
                 formControlName="organizationID"
@@ -53,7 +59,10 @@ import { toast } from 'ngx-sonner';
 
             <!-- Company Type -->
             <div>
-              <label for="companyType" class="mb-1 block text-sm font-medium text-foreground">Loại công ty *</label>
+              <label for="companyType" class="mb-1 block text-sm font-medium text-foreground"
+                >Loại công ty
+                <label for="" class="text-red-500"> *</label>
+              </label>
               <select
                 id="companyType"
                 formControlName="companyTypeID"
@@ -77,7 +86,10 @@ import { toast } from 'ngx-sonner';
 
                 <div class="ml-4 space-y-4">
                   <div>
-                    <label for="address" class="mb-1 block text-sm font-medium text-foreground">Địa chỉ *</label>
+                    <label for="address" class="mb-1 block text-sm font-medium text-foreground"
+                      >Địa chỉ
+                      <label for="" class="text-red-500"> *</label>
+                    </label>
                     <input
                       type="text"
                       id="address"
@@ -92,7 +104,10 @@ import { toast } from 'ngx-sonner';
                   </div>
 
                   <div>
-                    <label for="city" class="mb-1 block text-sm font-medium text-foreground">Thành phố *</label>
+                    <label for="city" class="mb-1 block text-sm font-medium text-foreground"
+                      >Thành phố
+                      <label for="" class="text-red-500"> *</label>
+                    </label>
                     <input
                       type="text"
                       id="city"
@@ -107,7 +122,10 @@ import { toast } from 'ngx-sonner';
                   </div>
 
                   <div>
-                    <label for="district" class="mb-1 block text-sm font-medium text-foreground">Tỉnh *</label>
+                    <label for="district" class="mb-1 block text-sm font-medium text-foreground"
+                      >Tỉnh
+                      <label for="" class="text-red-500"> *</label>
+                    </label>
                     <input
                       id="district"
                       type="text"

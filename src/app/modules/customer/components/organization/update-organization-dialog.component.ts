@@ -17,8 +17,9 @@ import { Organization } from 'src/app/core/models/organization.model';
               <!-- Organization Name -->
               <div>
                 <label for="organizationName" class="mb-1 block text-sm font-medium text-foreground"
-                  >Tên tổ chức *</label
-                >
+                  >Tên tổ chức
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="organizationName"
                   type="text"
@@ -37,7 +38,10 @@ import { Organization } from 'src/app/core/models/organization.model';
 
               <!-- Address -->
               <div>
-                <label for="address" class="mb-1 block text-sm font-medium text-foreground">Địa chỉ *</label>
+                <label for="address" class="mb-1 block text-sm font-medium text-foreground"
+                  >Địa Chỉ
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="address"
                   type="text"
@@ -53,7 +57,10 @@ import { Organization } from 'src/app/core/models/organization.model';
 
               <!-- Email -->
               <div>
-                <label for="email" class="mb-1 block text-sm font-medium text-foreground">Email *</label>
+                <label for="email" class="mb-1 block text-sm font-medium text-foreground"
+                  >Email
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="email"
                   type="email"
@@ -69,7 +76,10 @@ import { Organization } from 'src/app/core/models/organization.model';
 
               <!-- Phone Number -->
               <div>
-                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground">Số điện thoại *</label>
+                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground"
+                  >Số điện thoại
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="phoneNumber"
                   type="tel"

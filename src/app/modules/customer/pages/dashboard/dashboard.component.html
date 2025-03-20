@@ -55,7 +55,17 @@
         class="animate-fade-in-up rounded-lg border border-border bg-card shadow-custom transition-all duration-200 hover:shadow-lg">
         <!-- Card Header -->
         <div class="p-6">
-          <h3 class="mb-2 text-xl font-semibold text-foreground">{{ org.organizationName }}</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="mb-2 text-xl font-semibold text-foreground">{{ org.organizationName }}</h3>
+            
+            <!-- Ownership Badge -->
+            <div 
+              *ngIf="org.userID === user?.userId" 
+              class="top-2 right-2 bg-primary text-primary-foreground rounded-full px-2 py-1 text-xs font-medium">
+              Sở hữu
+            </div>
+          </div>
+        
           <div class="space-y-2 text-muted-foreground">
             <p class="flex items-center gap-2">
               <svg
@@ -121,7 +131,6 @@
         </div>
 
         <!-- Card Actions -->
-        <!-- Card Actions -->
         <div class="border-t border-border px-6 py-4">
           <div class="flex items-center justify-between">
             <button
@@ -142,6 +151,29 @@
               <span
                 class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
                 Xem danh sách công ty
+              </span>
+            </button>
+
+            <!-- Thêm nút mới cho quản lý thành viên -->
+            <button
+              *ngIf="org.userID === user?.userId"
+              class="nav-icon-button group relative text-muted-foreground transition-colors duration-200 hover:text-primary"
+              (click)="manageMember(org)">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span
+                class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
+                Quản lý người dùng
               </span>
             </button>
 
@@ -167,6 +199,7 @@
             </button>
 
             <button
+              *ngIf="org.userID === user?.userId"
               class="nav-icon-button group relative text-muted-foreground transition-colors duration-200 hover:text-primary"
               (click)="editOrganization(org)">
               <svg
@@ -188,6 +221,7 @@
             </button>
 
             <button
+              *ngIf="org.userID === user?.userId"
               class="nav-icon-button group relative text-muted-foreground transition-colors duration-200 hover:text-destructive"
               (click)="confirmDelete(org.id!)">
               <svg
@@ -244,3 +278,10 @@
   [organization]="selectedOrganization!"
   (dialogClosed)="handleDetailsDialogClosed()">
 </app-organization-details-dialog>
+
+<!-- Thêm dialog mới cho quản lý thành viên -->
+<app-organization-members-dialog
+  *ngIf="showMembersDialog"
+  [organization]="selectedOrganization!"
+  (dialogClosed)="handleMembersDialogClosed()">
+</app-organization-members-dialog>
