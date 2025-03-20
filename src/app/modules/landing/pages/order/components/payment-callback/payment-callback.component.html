@@ -8,7 +8,7 @@
     <div class="my-6 flex flex-col items-center">
       <!-- Thành công -->
       <svg
-        *ngIf="status === 'SUCCESSFUL'"
+        *ngIf="status === 'COMPLETED'"
         xmlns="http://www.w3.org/2000/svg"
         class="h-16 w-16 animate-fade-in-up text-green-500"
         fill="none"
@@ -30,7 +30,7 @@
 
       <span
         class="mt-3 text-lg font-semibold"
-        [ngClass]="{ 'text-green-600': status === 'SUCCESSFUL', 'text-red-600': status === 'FAILED' }">
+        [ngClass]="{ 'text-green-600': status === 'COMPLETED', 'text-red-600': status === 'FAILED' }">
         {{ message }}
       </span>
     </div>
@@ -45,18 +45,21 @@
             <strong class="text-muted-foreground">Mã đơn hàng: </strong>
             <span class="text-primary">{{ order?.code }}</span>
           </p>
-          <p><strong class="text-muted-foreground">Trạng thái:</strong> {{ transaction?.status || 'Đang xử lý' }}</p>
+          <p>
+            <strong class="text-muted-foreground">Trạng thái:</strong>
+            {{ paymentCallback?.paymentStatus || 'Đang xử lý' }}
+          </p>
           <p>
             <strong class="text-muted-foreground">Công ty:</strong>
-            {{ transaction?.companyName || 'Không có thông tin' }}
+            {{ paymentCallback?.companyName || 'Không có thông tin' }}
           </p>
           <p>
             <strong class="text-muted-foreground">Tổ chức:</strong>
-            {{ transaction?.organizationName || 'Không có thông tin' }}
+            {{ paymentCallback?.organizationName || 'Không có thông tin' }}
           </p>
           <p>
             <strong class="text-muted-foreground">Phương thức thanh toán:</strong>
-            {{ transaction?.paymentMethod || 'Không có thông tin' }}
+            {{ paymentCallback?.paymentMethod || 'Không có thông tin' }}
           </p>
         </div>
       </div>
@@ -67,16 +70,12 @@
         <div class="mt-4 space-y-3">
           <div class="flex justify-between text-sm">
             <span class="text-muted-foreground">Tạm tính</span>
-            <span class="font-medium">{{ transaction?.amount | currency : 'VND' }}</span>
+            <span class="font-medium">{{ paymentCallback?.amount | currency : 'VND' }}</span>
           </div>
-          <!--  <div class="flex justify-between text-sm">
-            <span class="text-muted-foreground">Phí giao hàng</span>
-            <span class="font-medium">đ0</span>
-          </div>-->
           <hr class="my-2 border-dashed border-border" />
           <div class="flex justify-between text-lg font-semibold text-primary">
             <span>Tổng tiền</span>
-            <span>{{ (transaction?.amount || 0) + 0 | currency : 'VND' }}</span>
+            <span>{{ (paymentCallback?.amount || 0) + 0 | currency : 'VND' }}</span>
           </div>
         </div>
 
@@ -94,12 +93,6 @@
       <h3 class="mb-2 text-lg font-semibold text-red-600">Thanh toán thất bại! Vui lòng thử lại</h3>
 
       <div class="mt-2 flex justify-center space-x-4">
-        <!-- <button
-          (click)="selectedPaymentMethod = 'MOMO'"
-          [class.bg-primary]="selectedPaymentMethod === 'MOMO'"
-          class="rounded-lg p-2 transition hover:bg-primary/20">
-          <img src="assets/icons/momo.svg" alt="MoMo" class="h-12 w-12" />
-        </button> -->
         <button
           (click)="selectedPaymentMethod = 'VNPAY'"
           [class.bg-primary]="selectedPaymentMethod === 'VNPAY'"

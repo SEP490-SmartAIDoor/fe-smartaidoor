@@ -129,8 +129,8 @@ export class FaceApprovalComponent implements OnInit {
         }
         this.isLoading = false;
       },
-      error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách công ty');
+      error: (err) => {
+        toast.error(err.message || 'Đã có lỗi xảy ra khi tải danh sách công ty');
         this.isLoading = false;
       },
     });
@@ -169,8 +169,8 @@ export class FaceApprovalComponent implements OnInit {
           }
           this.isLoading = false;
         },
-        error: () => {
-          toast.error('Đã có lỗi xảy ra khi tải danh sách nhân viên');
+        error: (err) => {
+          toast.error(err.message || 'Đã có lỗi xảy ra khi tải danh sách nhân viên');
           this.isLoading = false;
         },
       });
@@ -250,8 +250,8 @@ export class FaceApprovalComponent implements OnInit {
           }
           this.isLoading = false;
         },
-        error: () => {
-          toast.error('Đã có lỗi xảy ra khi phê duyệt khuôn mặt');
+        error: (err) => {
+          toast.error(err.message || 'Đã có lỗi xảy ra khi phê duyệt khuôn mặt');
           this.isLoading = false;
         },
       });
@@ -278,8 +278,8 @@ export class FaceApprovalComponent implements OnInit {
           }
           this.isLoading = false;
         },
-        error: () => {
-          toast.error('Đã có lỗi xảy ra khi từ chối khuôn mặt');
+        error: (err) => {
+          toast.error(err.message || 'Đã có lỗi xảy ra khi từ chối khuôn mặt');
           this.isLoading = false;
         },
       });

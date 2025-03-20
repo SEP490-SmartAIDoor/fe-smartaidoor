@@ -12,6 +12,9 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { OrganizationService } from 'src/app/core/services/organization.service';
 import { OrderService } from 'src/app/core/services/order.service';
 import { Order } from 'src/app/core/models/order.model';
+import { Users } from 'src/app/modules/uikit/pages/table/model/users.model';
+import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { Organization } from 'src/app/core/models/organization.model';
 
 @Component({
   selector: 'app-company',
@@ -32,6 +35,7 @@ export class CompanyComponent implements OnInit {
   selectedCompanyId: Guid | null = null;
   showDetailsDialog = false;
   organizationName = '';
+  user!: Users | null;
 
   // Pagination settings
   currentPage = 1;
@@ -58,6 +62,7 @@ export class CompanyComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder,
     private orderService: OrderService,
+    private authService: AuthenticationService,
   ) {
     this.searchForm = this.fb.group({
       searchTerm: [''],
@@ -65,6 +70,7 @@ export class CompanyComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.user = this.authService.currentUserValue;
     this.setupSearch();
     this.loadCompanyTypes();
 
@@ -114,8 +120,8 @@ export class CompanyComponent implements OnInit {
         }
         this.isLoading = false;
       },
-      error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách công ty');
+      error: (err) => {
+        toast.error(err.message || 'Đã có lỗi xảy ra khi tải danh sách công ty');
         this.isLoading = false;
       },
     });
@@ -160,8 +166,8 @@ export class CompanyComponent implements OnInit {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách loại công ty');
         }
       },
-      error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách loại công ty');
+      error: (err) => {
+        toast.error(err.message || 'Đã có lỗi xảy ra khi tải danh sách loại công ty');
       },
     });
   }
@@ -230,7 +236,7 @@ export class CompanyComponent implements OnInit {
           }
         },
         error: (error) => {
-          toast.error('Đã có lỗi xảy ra khi tạo công ty');
+          toast.error(error.message || 'Đã có lỗi xảy ra khi tạo công ty');
           console.error('Create company error:', error);
         },
       });
@@ -252,16 +258,42 @@ export class CompanyComponent implements OnInit {
             this.sortColumn = 'lastUpdatedDate';
             this.sortDirection = 'desc';
             this.loadData();
+
+            this.updateSelectedCompanyAfterEdit(this.selectedCompany!.id!);
           } else {
             toast.error(response.message || 'Dã có lỗi xảy ra khi cập nhật công ty');
           }
         },
-        error: () => {
-          toast.error('Dã có lỗi xảy ra khi cập nhật công ty');
+        error: (error) => {
+          toast.error(error.message || 'Đã có lỗi xảy ra khi cập nhật công ty');
         },
       });
     }
     this.showUpdateDialog = false;
+  }
+
+  updateSelectedCompanyAfterEdit(companyId: Guid): void {
+    if (!companyId) return;
+
+    this.companyService.getCompanyById(companyId).subscribe({
+      next: (response) => {
+        if (response.success && this.selectedCompany) {
+          // Update the selected company with fresh data
+          this.selectedCompany = response.data;
+
+          // Reload organization name if needed
+          if (this.selectedCompany?.organizationID) {
+            this.organizationService.getOrganization(this.selectedCompany.organizationID).subscribe({
+              next: (orgResponse: BaseResponse<Organization>) => {
+                if (orgResponse.success) {
+                  this.organizationName = orgResponse.data.organizationName;
+                }
+              },
+            });
+          }
+        }
+      },
+    });
   }
 
   confirmDelete(id: Guid): void {
@@ -279,7 +311,7 @@ export class CompanyComponent implements OnInit {
             this.loadData();
             this.closeDrawer(); // Close drawer if open
           } else {
-            toast.error(response.message || 'Dã có lỗi xảy ra khi xóa công ty');
+            toast.error(response.message || 'Đã có lỗi xảy ra khi xóa công ty');
           }
         },
         error: (error) => {
@@ -348,5 +380,24 @@ export class CompanyComponent implements OnInit {
 
   navigateToRoom(company: Company): void {
     this.router.navigate(['/my-organization/room'], { queryParams: { companyId: company.id } });
+  }
+
+  navigateToInvoice(companyId: Guid): void {
+    this.router.navigate(['/my-organization/invoice', companyId]);
+  }
+
+  hasSubscription(company: Company): boolean {
+    return !!(company.orders && company.orders.some((o) => o.subscriptions && o.subscriptions.length > 0));
+  }
+
+  getSubscriptions(company: Company): any[] {
+    if (company.orders && company.orders.length > 0) {
+      for (const order of company.orders) {
+        if (order.subscriptions && order.subscriptions.length > 0) {
+          return order.subscriptions;
+        }
+      }
+    }
+    return [];
   }
 }
