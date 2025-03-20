@@ -420,9 +420,10 @@
           <span
             class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
             [ngClass]="{
-              'bg-yellow-100 text-yellow-800': selectedFace.status === 'WAITINGAPPROVAL',
-              'bg-green-100 text-green-800': selectedFace.status === 'ACTIVE',
-              'bg-red-100 text-red-800': selectedFace.status === 'FAILED'
+              'bg-yellow-100 text-yellow-800': selectedFace.status === 'WaitingApproval',
+              'bg-green-100 text-green-800': selectedFace.status === 'Active',
+              'bg-red-100 text-red-800': selectedFace.status === 'Failed',
+              'bg-blue-100 text-blue-800': selectedFace.status === 'Inactive',
             }">
             {{ getStatusLabel(selectedFace.status) }}
           </span>
@@ -431,12 +432,12 @@
         <div *ngIf="selectedFace.status.toUpperCase() === 'WAITINGAPPROVAL'" class="flex gap-3 pt-6">
           <button
             (click)="approveFace({ employee: selectedEmployee, face: selectedFace }); closeDetailsDialog()"
-            class="flex-1 rounded-lg bg-green-600 px-4 py-2 text-white focus:ring-2 focus:ring-green-600 focus:ring-offset-2 hover:bg-green-700">
+            class="flex-1 rounded-lg bg-green-600 px-4 py-2 text-foreground ocus:ring-2 focus:ring-green-600 focus:ring-offset-2 hover:bg-green-700">
             Phê duyệt
           </button>
           <button
             (click)="rejectFace({ employee: selectedEmployee, face: selectedFace }); closeDetailsDialog()"
-            class="flex-1 rounded-lg bg-red-600 px-4 py-2 text-white focus:ring-2 focus:ring-red-600 focus:ring-offset-2 hover:bg-red-700">
+            class="flex-1 rounded-lg bg-red-600 px-4 py-2 text-foreground focus:ring-2 focus:ring-red-600 focus:ring-offset-2 hover:bg-red-700">
             Từ chối
           </button>
         </div>
@@ -463,7 +464,7 @@
           'bg-green-600 hover:bg-green-700': confirmDialogType === 'approve',
           'bg-red-600 hover:bg-red-700': confirmDialogType === 'reject'
         }"
-        class="rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-offset-2"
+        class="rounded-lg px-4 py-2 focus:ring-2 focus:ring-offset-2 text-foreground hover:bg-primary/20"
         [ngClass]="{
           'focus:ring-green-600': confirmDialogType === 'approve',
           'focus:ring-red-600': confirmDialogType === 'reject'

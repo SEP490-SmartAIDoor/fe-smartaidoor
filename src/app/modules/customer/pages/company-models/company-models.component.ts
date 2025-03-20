@@ -132,8 +132,8 @@ export class CompanyModelComponent implements OnInit {
         }
         this.isLoading = false;
       },
-      error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách models');
+      error: (error) => {
+        toast.error(error.message || 'Đã có lỗi xảy ra khi tải danh sách models');
         this.isLoading = false;
       },
     });
