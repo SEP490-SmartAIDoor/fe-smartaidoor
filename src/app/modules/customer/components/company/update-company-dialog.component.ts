@@ -19,7 +19,10 @@ import { OrganizationService } from 'src/app/core/services/organization.service'
           <form [formGroup]="companyForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <!-- Company Name -->
             <div>
-              <label for="companyName" class="mb-1 block text-sm font-medium text-foreground">Tên công ty *</label>
+              <label for="companyName" class="mb-1 block text-sm font-medium text-foreground"
+                >Tên công ty
+                <label for="" class="text-red-500"> *</label>
+              </label>
               <input
                 type="text"
                 id="companyName"
@@ -35,7 +38,10 @@ import { OrganizationService } from 'src/app/core/services/organization.service'
 
             <!-- Organization -->
             <div *ngIf="!organizationId">
-              <label for="organization" class="mb-1 block text-sm font-medium text-foreground">Tổ chức *</label>
+              <label for="organization" class="mb-1 block text-sm font-medium text-foreground"
+                >Tổ chức
+                <label for="" class="text-red-500"> *</label>
+              </label>
               <select
                 id="organization"
                 formControlName="organizationID"
@@ -54,12 +60,18 @@ import { OrganizationService } from 'src/app/core/services/organization.service'
 
             <!-- Company Type -->
             <div>
-              <label for="companyType" class="mb-1 block text-sm font-medium text-foreground">Loại công ty *</label>
+              <label for="companyType" class="mb-1 block text-sm font-medium text-foreground"
+                >Loại công ty
+                <label for="" class="text-red-500"> *</label>
+              </label>
               <select
                 id="companyType"
                 formControlName="companyTypeID"
                 class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                <option value="">Chọn loại công ty</option>
+                <option value="">
+                  Chọn loại công ty
+                  <label for="" class="text-red-500"> *</label>
+                </option>
                 <option *ngFor="let type of companyTypes" [value]="type.id">
                   {{ type.typeName }}
                 </option>

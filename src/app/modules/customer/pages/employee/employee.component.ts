@@ -257,7 +257,7 @@ export class EmployeeComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error fetching employee details:', error);
-        toast.error('Lỗi tải chi tiết employee');
+        toast.error(error.message || 'Lỗi tải chi tiết employee');
       }
     });
   }
@@ -292,7 +292,7 @@ export class EmployeeComponent implements OnInit {
           },
           error: (error) => {
             console.error('Error updating employee:', error);
-            toast.error('Đã xảy ra lỗi khi cập nhật employee');
+            toast.error(error.message || 'Đã xảy ra lỗi khi cập nhật employee');
           },
         });
     } else {
@@ -310,7 +310,7 @@ export class EmployeeComponent implements OnInit {
           },
           error: (error) => {
             console.error('Error creating employee:', error);
-            toast.error('Đã xảy ra lỗi khi tạo employee');
+            toast.error(error.message || 'Đã xảy ra lỗi khi tạo employee');
           },
         });
     }
