@@ -13,7 +13,7 @@ const routes: Routes = [
     component: DashboardComponent,
     data: { role: 'ADMIN' },
     children: [
-      { path: '', redirectTo: 'nfts', pathMatch: 'full' },
+      { path: '', redirectTo: 'admin-dashboard', pathMatch: 'full' },
       { path: 'nfts', component: NftComponent },
       { path: 'user', component: UserComponent },
       { path: 'devices', component: DeviceComponent },

@@ -19,6 +19,8 @@ export class AdminDashboardComponent implements OnInit {
   Math = Math;
   private monthlyChart: Chart | null = null;
   private weeklyChart: Chart | null = null;
+  distinctYears: string[] = [];
+  selectedYear: string = new Date().getFullYear().toString();
 
   dashboardData: DashboardOverviewDto = {
     monthlyRevenue: [],
@@ -42,6 +44,10 @@ export class AdminDashboardComponent implements OnInit {
           // Giả sử API trả về đúng cấu trúc DashboardOverviewDto
           this.dashboardData = res.data;
           this.isDataReady = true;
+          this.distinctYears = [...new Set(this.dashboardData.monthlyRevenue.map((item) => item.year.toString()))];
+          if (!this.distinctYears.includes(this.selectedYear)) {
+            this.selectedYear = this.distinctYears[0];
+          }
           setTimeout(() => {
             this.initSubscriptionChart();
             this.initRevenueMonthChart();
@@ -66,6 +72,12 @@ export class AdminDashboardComponent implements OnInit {
       ? this.dashboardData.monthlyRevenue[this.dashboardData.monthlyRevenue.length - 1]
       : { month: 0, year: 0, totalRevenue: 0 };
   }
+  rootStyles = getComputedStyle(document.documentElement);
+  foregroundColor = this.rootStyles.getPropertyValue('--foreground').trim();
+  backgroundColor = this.rootStyles.getPropertyValue('--background').trim();
+  foreground = `hsl(${this.foregroundColor})`;
+  background = `hsl(${this.backgroundColor})`;
+
   initSubscriptionChart(): void {
     const ctx = document.getElementById('subscriptionChart') as HTMLCanvasElement;
     if (ctx) {
@@ -96,6 +108,7 @@ export class AdminDashboardComponent implements OnInit {
         },
         options: {
           responsive: true,
+          maintainAspectRatio: false,
           plugins: {
             legend: {
               position: 'right',
@@ -134,15 +147,19 @@ export class AdminDashboardComponent implements OnInit {
     if (this.monthlyChart) {
       this.monthlyChart.destroy();
     }
+    const monthlyData = this.dashboardData.monthlyRevenue.filter((item) => item.year.toString() === this.selectedYear);
 
+    console.log('selectedYear =', this.selectedYear, 'monthlyData =', monthlyData);
+    const labels = monthlyData.map((item) => `Tháng ${item.month}`);
+    const data = monthlyData.map((item) => item.totalRevenue);
     this.monthlyChart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: this.dashboardData.monthlyRevenue.map((item) => `Tháng ${item.month}`),
+        labels,
         datasets: [
           {
-            label: 'Doanh thu hàng tháng',
-            data: this.dashboardData.monthlyRevenue.map((item) => item.totalRevenue),
+            label: `Doanh thu năm ${this.selectedYear}`,
+            data,
             fill: true,
             backgroundColor: 'rgba(80, 114, 242, 0.1)',
             borderColor: 'rgb(80, 114, 242)',
@@ -157,11 +174,13 @@ export class AdminDashboardComponent implements OnInit {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         scales: {
           y: {
             beginAtZero: false,
             grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' },
             ticks: {
+              color: this.foreground,
               callback: (value: number | string): string => {
                 return new Intl.NumberFormat('vi-VN', {
                   style: 'currency',
@@ -171,9 +190,14 @@ export class AdminDashboardComponent implements OnInit {
               },
             },
           },
-          x: { grid: { display: false } },
+          x: { grid: { display: false }, ticks: { color: this.foreground } },
         },
         plugins: {
+          legend: {
+            labels: {
+              color: this.foreground,
+            },
+          },
           tooltip: {
             backgroundColor: 'rgba(255, 255, 255, 0.9)',
             titleColor: '#333',
@@ -202,7 +226,6 @@ export class AdminDashboardComponent implements OnInit {
     const ctx = document.getElementById('weeklyRevenueChart') as HTMLCanvasElement;
     if (!ctx) return;
 
-    // Hủy chart cũ nếu có
     if (this.weeklyChart) {
       this.weeklyChart.destroy();
     }
@@ -229,11 +252,13 @@ export class AdminDashboardComponent implements OnInit {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         scales: {
           y: {
             beginAtZero: true,
             grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' },
             ticks: {
+              color: this.foreground,
               callback: (value: number | string): string => {
                 return new Intl.NumberFormat('vi-VN', {
                   style: 'currency',
@@ -243,9 +268,14 @@ export class AdminDashboardComponent implements OnInit {
               },
             },
           },
-          x: { grid: { display: false } },
+          x: { grid: { display: false }, ticks: { color: this.foreground } },
         },
         plugins: {
+          legend: {
+            labels: {
+              color: this.foreground,
+            },
+          },
           tooltip: {
             backgroundColor: 'rgba(255, 255, 255, 0.9)',
             titleColor: '#333',
@@ -269,6 +299,7 @@ export class AdminDashboardComponent implements OnInit {
       },
     });
   }
+
   formatCurrency(value: number): string {
     return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
