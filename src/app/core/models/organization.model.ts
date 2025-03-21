@@ -1,5 +1,4 @@
 import { Guid } from 'guid-typescript';
-import { Company } from './company.model';
 
 export interface Organization {
     id?: Guid;
@@ -16,5 +15,4 @@ export interface Organization {
     lastUpdatedBy?: string;
     lastUpdatedDate?: Date;
     isDeleted?: boolean;
-    companies: Company[];
 }

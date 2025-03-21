@@ -6,7 +6,9 @@ import { toast } from 'ngx-sonner';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { BaseResponse } from 'src/app/core/models/base-response.model';
 import { Organization } from 'src/app/core/models/organization.model';
+import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { OrganizationService } from 'src/app/core/services/organization.service';
+import { Users } from 'src/app/modules/uikit/pages/table/model/users.model';
 
 @Component({
   selector: 'app-customer-dashboard',
@@ -25,14 +27,22 @@ export class DashboardComponent implements OnInit {
   showUpdateDialog = false;
   selectedOrganization: Organization | null = null;
   showDetailsDialog = false;
+  showMembersDialog: boolean = false;
+  user!: Users | null;
 
-  constructor(private router: Router, private organizationService: OrganizationService, private fb: FormBuilder) {
+  constructor(
+    private router: Router,
+    private organizationService: OrganizationService,
+    private fb: FormBuilder,
+    private authService: AuthenticationService,
+  ) {
     this.searchForm = this.fb.group({
       searchTerm: [''],
     });
   }
 
   ngOnInit(): void {
+    this.user = this.authService.currentUserValue;
     this.loadOrganizations();
     this.setupSearch();
   }
@@ -117,7 +127,7 @@ export class DashboardComponent implements OnInit {
           }
         },
         error: (error) => {
-          toast.error('Đã có lỗi xảy ra khi tạo tổ chức');
+          toast.error(error.message || 'Đã có lỗi xảy ra khi tạo tổ chức');
           console.error('Create organization error:', error);
         },
       });
@@ -142,7 +152,7 @@ export class DashboardComponent implements OnInit {
           }
         },
         error: (error) => {
-          toast.error('Đã có lỗi xảy ra khi xóa tổ chức');
+          toast.error(error.message || 'Đã có lỗi xảy ra khi xóa tổ chức');
           console.error('Delete organization error:', error);
         },
       });
@@ -162,12 +172,22 @@ export class DashboardComponent implements OnInit {
             toast.error(response.message || 'Đã có lỗi xảy ra khi sửa đổi tổ chức');
           }
         },
-        error: () => {
-          toast.error('Đã có lỗi xảy ra khi sửa đổi tổ chức');
-        }
+        error: (err) => {
+          toast.error(err.message || 'Đã có lỗi xảy ra khi sửa đổi tổ chức');
+        },
       });
     }
     this.showUpdateDialog = false;
+    this.selectedOrganization = null;
+  }
+
+  manageMember(organization: Organization): void {
+    this.selectedOrganization = { ...organization };
+    this.showMembersDialog = true;
+  }
+
+  handleMembersDialogClosed(): void {
+    this.showMembersDialog = false;
     this.selectedOrganization = null;
   }
 }

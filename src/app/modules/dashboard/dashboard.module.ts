@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
     TuiRoot,
     TuiInputDateModule,
     CompanyModelComponent,
-    FormsModule
+    FormsModule,
   ],
 })
-export class DashboardModule { }
+export class DashboardModule {}

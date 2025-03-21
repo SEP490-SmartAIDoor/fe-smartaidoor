@@ -11,7 +11,8 @@ export class Menu {
           label: 'Dashboard',
           route: '/dashboard',
           children: [
-            { label: 'Nfts', route: '/dashboard/dashboard/nfts' },
+            // { label: 'Nfts', route: '/dashboard/dashboard/nfts' },
+            { label: 'Bảng điều khiển quản trị', route: '/dashboard/dashboard/admin-dashboard' },
             { label: 'Khách hàng', route: '/dashboard/dashboard/user' },
             // { label: 'Podcast', route: '/dashboard/podcast' },
             { label: 'Thiết bị', route: '/dashboard/dashboard/devices' },

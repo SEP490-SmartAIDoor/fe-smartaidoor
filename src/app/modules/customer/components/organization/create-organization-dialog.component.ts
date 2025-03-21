@@ -15,8 +15,9 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
               <!-- Organization Name -->
               <div>
                 <label for="organizationName" class="mb-1 block text-sm font-medium text-foreground"
-                  >Tên tổ chức *</label
-                >
+                  >Tên tổ chức
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="organizationName"
                   type="text"
@@ -35,7 +36,10 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
               <!-- Address -->
               <div>
-                <label for="address" class="mb-1 block text-sm font-medium text-foreground">Địa chỉ *</label>
+                <label for="address" class="mb-1 block text-sm font-medium text-foreground"
+                  >Địa chỉ
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="address"
                   type="text"
@@ -51,7 +55,10 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
               <!-- Email -->
               <div>
-                <label for="email" class="mb-1 block text-sm font-medium text-foreground">Email *</label>
+                <label for="email" class="mb-1 block text-sm font-medium text-foreground"
+                  >Email
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="email"
                   type="email"
@@ -67,7 +74,10 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
               <!-- Phone Number -->
               <div>
-                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground">Số điện thoại *</label>
+                <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground"
+                  >Số điện thoại
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="phoneNumber"
                   type="tel"
@@ -88,7 +98,10 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
               <!-- Tax Code -->
               <div>
-                <label for="taxCode" class="mb-1 block text-sm font-medium text-foreground">Mã thuế *</label>
+                <label for="taxCode" class="mb-1 block text-sm font-medium text-foreground"
+                  >Mã thuế
+                  <label for="" class="text-red-500"> *</label>
+                </label>
                 <input
                   id="taxCode"
                   type="text"

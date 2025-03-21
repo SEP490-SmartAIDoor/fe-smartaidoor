@@ -2,8 +2,8 @@
   <div class="container mx-auto p-6">
     <!-- Header -->
     <div class="mb-6">
-      <h1 class="text-2xl font-semibold text-foreground">Quản lý Models AI</h1>
-      <p class="text-muted-foreground">Quản lý các model AI đã huấn luyện cho công ty của bạn</p>
+      <h1 class="text-2xl font-semibold text-foreground">Models AI</h1>
+      <p class="text-muted-foreground">Xem các model AI đã huấn luyện cho công ty của bạn</p>
     </div>
 
     <!-- Company Tabs -->
@@ -458,12 +458,12 @@
 
         <!-- Action buttons -->
         <div class="mt-6 flex gap-3">
-          <button
+          <!-- <button
             *ngIf="selectedModel.status === 'Active'"
             (click)="deployModel(selectedModel); closeDetailsDialog()"
             class="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-white focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 hover:bg-blue-700">
             Triển khai
-          </button>
+          </button> -->
           
           <button
             *ngIf="selectedModel.status === 'Deployed'"
