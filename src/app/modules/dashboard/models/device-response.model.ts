@@ -14,6 +14,8 @@ export interface Device {
   totalAssigned: number;
   companyID?: string;
   companyName?: string;
+  organizationID?: string;
+  organizationName?: string;
   deviceAssignments?: DeviceAssignment[];
 }
 
@@ -67,6 +69,8 @@ export interface CustomerDeviceResponse {
   availableQuantity: number;
   companyId?: string;
   companyName?: string;
+  organizationId?: string;
+  organizationName?: string;
   gateAssignments: CustomerDeviceAssignmentResponse[];
 }
 
@@ -83,6 +87,7 @@ export interface DeviceAssignedByAdminResponse {
   serialNumber: string;
   model: string;
   totalQuantity: number;
+  totalAssigned: number;
   companyId?: string;
   customerInfo: CustomerInfoResponse;
 }

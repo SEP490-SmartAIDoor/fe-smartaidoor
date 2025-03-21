@@ -7,6 +7,9 @@ import { Gate, GateStatus } from 'src/app/core/models/gate.model';
 import { GateService } from 'src/app/core/services/gate.service';
 import { RoomResponse } from 'src/app/core/models/room.model';
 import { RoomService } from 'src/app/core/services/room.service';
+import { CustomerDeviceResponse } from 'src/app/modules/dashboard/models/device-response.model';
+import { DeviceManagementService } from 'src/app/core/services/device-management.service';
+import { AssignDeviceBatchRequest } from 'src/app/modules/dashboard/models/requests/device-requests.model';
 
 @Component({
   selector: 'app-gate',
@@ -16,6 +19,9 @@ import { RoomService } from 'src/app/core/services/room.service';
 export class GateComponent implements OnInit {
   gates: Gate[] = [];
   filteredGates: Gate[] = [];
+  devices: CustomerDeviceResponse[] = [];
+  selectedDevice: CustomerDeviceResponse | null = null;
+
   rooms: RoomResponse[] = [];
   searchTerm: string = '';
   showFilters: boolean = false;
@@ -23,6 +29,7 @@ export class GateComponent implements OnInit {
     gateName: '',
     gateStatus: ''
   };
+
   gateStatusLabels: Record<GateStatus, string> = {
     [GateStatus.ACTIVE]: 'Hoạt động',
     [GateStatus.INACTIVE]: 'Không hoạt động',
@@ -33,6 +40,7 @@ export class GateComponent implements OnInit {
   searchForm!: FormGroup;
   gateForm!: FormGroup;
   assignForm!: FormGroup;
+  assignDeviceForm!: FormGroup;
 
   // Pagination settings
   currentPage = 1;
@@ -54,10 +62,12 @@ export class GateComponent implements OnInit {
   showUpdateDialog = false;
   showDeleteDialog = false;
   showAssignDialog = false;
+  showAssignDeviceDialog = false;
 
   constructor(
     private gateService: GateService,
     private roomService: RoomService,
+    private deviceService: DeviceManagementService,
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private router: Router
@@ -74,16 +84,21 @@ export class GateComponent implements OnInit {
       gateName: ['', Validators.required],
       gateStatus: ['', Validators.required],
       model: ['', Validators.required],
-      price: ['', [Validators.required, Validators.min(1)]],
       totalQuantity: ['', [Validators.required, Validators.min(1)]]
     });
 
     this.assignForm = this.fb.group({
       roomId: ['', Validators.required],
       quantity: ['', [Validators.required, Validators.min(1)]],
-      permissionLevel: ['BASIC', Validators.required],
-      direction: ['IN', Validators.required],
       installDate: [new Date().toISOString().split('T')[0], Validators.required]
+    });
+
+    this.assignDeviceForm = this.fb.group({
+      deviceId: ['', Validators.required],
+      gateId: ['', Validators.required],
+      quantity: [1, [Validators.required, Validators.min(1)]],
+      startDate: [new Date().toISOString().split('T')[0], Validators.required],
+      endDate: ['', Validators.required]
     });
   }
 
@@ -91,6 +106,7 @@ export class GateComponent implements OnInit {
     this.setupSearch();
     this.loadData();
     this.loadRooms();
+    this.loadDevices();
   }
 
   setupSearch(): void {
@@ -110,29 +126,50 @@ export class GateComponent implements OnInit {
     this.isLoading = true;
     const searchTerm = this.searchTerm;
 
-    const orderBy = this.sortColumn || '';
-
+    // Start with the full list of gates from the API response
     this.gateService.getPagedGates(
       this.currentPage,
       this.pageSize,
       searchTerm,
-      orderBy,
-      this.sortDirection
+      '', // No backend sorting
+      'desc'
     ).subscribe({
       next: (response) => {
         if (response.success) {
           let filteredData = response.data || [];
 
+          // Apply name filter
           if (this.filterConfig.gateName) {
             filteredData = filteredData.filter(gate =>
               gate.gateName.toLowerCase().includes(this.filterConfig.gateName.toLowerCase())
             );
           }
 
+          // Apply status filter
           if (this.filterConfig.gateStatus) {
             filteredData = filteredData.filter(gate =>
               gate.gateStatus.toLowerCase() === this.filterConfig.gateStatus.toLowerCase()
             );
+          }
+
+          // Frontend sorting
+          if (this.sortColumn) {
+            filteredData.sort((a, b) => {
+              let aValue = this.getSortValue(a, this.sortColumn);
+              let bValue = this.getSortValue(b, this.sortColumn);
+
+              // Handle case-insensitive string comparison
+              if (typeof aValue === 'string' && typeof bValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+              }
+
+              // Compare values
+              if (aValue === bValue) return 0;
+
+              const compareResult = aValue < bValue ? -1 : 1;
+              return this.sortDirection === 'asc' ? compareResult : -compareResult;
+            });
           }
 
           this.gates = filteredData;
@@ -173,6 +210,22 @@ export class GateComponent implements OnInit {
     });
   }
 
+  loadDevices(): void {
+    this.deviceService.getCustomerDevices().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.devices = response.data || [];
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách thiết bị');
+        }
+      },
+      error: (error) => {
+        console.error('Lỗi khi tải danh sách thiết bị:', error);
+        toast.error('Đã có lỗi xảy ra khi tải danh sách thiết bị');
+      }
+    });
+  }
+
   // Filter methods
   toggleFilters(): void {
     this.showFilters = !this.showFilters;
@@ -181,6 +234,30 @@ export class GateComponent implements OnInit {
   applyFilters(): void {
     this.currentPage = 1;
     this.loadData();
+  }
+
+  private getSortValue(gate: Gate, column: string): any {
+    switch (column.toLowerCase()) {
+      case 'gatename':
+        return gate.gateName;
+      case 'model':
+        return gate.model;
+      case 'gatestatus':
+        return gate.gateStatus;
+      case 'totalquantity':
+        return gate.totalQuantity;
+      case 'totalassigned':
+        return gate.totalAssigned;
+      case 'createddate':
+        return gate.createdDate;
+      case 'installdate':
+        // If you want to sort by the latest installation date
+        return gate.gateAssignments && gate.gateAssignments.length > 0
+          ? new Date(Math.max(...gate.gateAssignments.map(a => new Date(a.installDate).getTime())))
+          : null;
+      default:
+        return '';
+    }
   }
 
   resetFilters(): void {
@@ -216,8 +293,7 @@ export class GateComponent implements OnInit {
       this.sortDirection = 'asc';
     }
 
-    console.log(`Sorting by: ${this.sortColumn}, Direction: ${this.sortDirection}`);
-
+    // Reload data with new sorting
     this.loadData();
   }
 
@@ -226,6 +302,13 @@ export class GateComponent implements OnInit {
       return 'sort';
     }
     return this.sortDirection === 'asc' ? 'sort-up' : 'sort-down';
+  }
+
+  getSelectedDevice(): CustomerDeviceResponse | undefined {
+    const deviceId = this.assignDeviceForm.get('deviceId')?.value;
+    if (!deviceId) return undefined;
+
+    return this.devices.find(device => device.id === deviceId);
   }
 
   getGateStatusLabel(status: GateStatus): string {
@@ -263,6 +346,31 @@ export class GateComponent implements OnInit {
     this.showCreateDialog = true;
   }
 
+  selectedRoomDetails: {
+    companyName?: string;
+    organizationName?: string;
+  } | null = null;
+
+  onRoomSelect(event: any): void {
+    const selectedRoomId = event.target.value;
+
+    if (selectedRoomId) {
+      // Find the selected room's details
+      const selectedRoom = this.rooms.find(room => room.id === selectedRoomId);
+
+      if (selectedRoom) {
+        this.selectedRoomDetails = {
+          companyName: selectedRoom.companyName,
+          organizationName: selectedRoom.organizationName
+        };
+      } else {
+        this.selectedRoomDetails = null;
+      }
+    } else {
+      this.selectedRoomDetails = null;
+    }
+  }
+
   editGate(gate: Gate): void {
     this.selectedGate = gate;
 
@@ -271,7 +379,6 @@ export class GateComponent implements OnInit {
       gateName: gate.gateName,
       gateStatus: gate.gateStatus,
       model: gate.model,
-      price: gate.price,
       totalQuantity: gate.totalQuantity
     });
 
@@ -293,12 +400,36 @@ export class GateComponent implements OnInit {
     const today = new Date();
     this.assignForm.patchValue({
       quantity: 1,
-      permissionLevel: 'BASIC',
-      direction: 'IN',
       installDate: today.toISOString().split('T')[0]
     });
 
     this.showAssignDialog = true;
+  }
+
+  openAssignDeviceDialog(gate: Gate): void {
+    this.selectedGate = gate;
+
+    if (gate.gateStatus !== 'ACTIVE') {
+      toast.error('Chỉ cửa ở trạng thái hoạt động mới có thể được phân bổ thiết bị');
+      return;
+    }
+
+    this.assignDeviceForm.reset();
+    this.loadDevices();
+
+    const today = new Date();
+    // Mặc định endDate là 3 tháng sau startDate
+    const endDate = new Date();
+    endDate.setMonth(endDate.getMonth() + 3);
+
+    this.assignDeviceForm.patchValue({
+      gateId: gate.gateID,
+      quantity: 1,
+      startDate: today.toISOString().split('T')[0],
+      endDate: endDate.toISOString().split('T')[0]
+    });
+
+    this.showAssignDeviceDialog = true;
   }
 
   confirmDelete(gateId: string): void {
@@ -313,7 +444,6 @@ export class GateComponent implements OnInit {
         gateName: this.gateForm.value.gateName,
         gateStatus: this.gateForm.value.gateStatus,
         model: this.gateForm.value.model,
-        price: this.gateForm.value.price,
         quantity: this.gateForm.value.totalQuantity
       };
 
@@ -342,7 +472,6 @@ export class GateComponent implements OnInit {
         gateName: this.gateForm.value.gateName,
         gateStatus: this.gateForm.value.gateStatus,
         model: this.gateForm.value.model,
-        price: this.gateForm.value.price,
         quantity: this.gateForm.value.totalQuantity
       };
 
@@ -368,8 +497,6 @@ export class GateComponent implements OnInit {
       const assignRequest = [{
         roomID: assignData.roomId,
         quantity: assignData.quantity,
-        permissionLevel: assignData.permissionLevel,
-        direction: assignData.direction,
         installDate: assignData.installDate
       }];
 
@@ -377,6 +504,39 @@ export class GateComponent implements OnInit {
     } else {
       Object.keys(this.assignForm.controls).forEach(key => {
         const control = this.assignForm.get(key);
+        control?.markAsTouched();
+      });
+    }
+  }
+
+  onSubmitAssignDevice(): void {
+    if (this.assignDeviceForm.valid && this.selectedGate) {
+      const formData = this.assignDeviceForm.value;
+
+      // Lấy thông tin device được chọn
+      const selectedDevice = this.devices.find(d => d.id === formData.deviceId);
+      if (!selectedDevice) {
+        toast.error('Thiết bị không tìm thấy');
+        return;
+      }
+
+      // Kiểm tra số lượng khả dụng
+      if (formData.quantity > selectedDevice.availableQuantity) {
+        toast.error(`Số lượng yêu cầu (${formData.quantity}) vượt quá số lượng khả dụng (${selectedDevice.availableQuantity})`);
+        return;
+      }
+
+      const assignBatchRequest = [{
+        gateID: formData.gateId,
+        quantity: formData.quantity,
+        startDate: formData.startDate,
+        endDate: formData.endDate
+      }];
+
+      this.assignDeviceToGate(formData.deviceId, assignBatchRequest);
+    } else {
+      Object.keys(this.assignDeviceForm.controls).forEach(key => {
+        const control = this.assignDeviceForm.get(key);
         control?.markAsTouched();
       });
     }
@@ -428,7 +588,6 @@ export class GateComponent implements OnInit {
               gateName: gateData.gateName,
               gateStatus: gateData.gateStatus,
               model: gateData.model,
-              price: gateData.price,
               totalQuantity: gateData.quantity
             };
           }
@@ -494,6 +653,128 @@ export class GateComponent implements OnInit {
       },
       error: (error) => {
         console.error('Lỗi khi phân công cửa:', error);
+        this.handleErrorMessages(error);
+        this.isLoading = false;
+      }
+    });
+  }
+
+  unassignGateFromRoom(gateId: string, roomId: string, quantity: number): void {
+    this.isLoading = true;
+
+    const request = {
+      gateId: gateId,
+      roomId: roomId,
+      quantity: quantity
+    };
+
+    this.gateService.unassignGateFromRoom(request).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Gỡ bỏ cửa khỏi phòng thành công');
+
+          // Cập nhật lại thông tin cửa
+          if (this.selectedGate && this.selectedGate.gateID === gateId) {
+            this.gateService.getGateById(gateId).subscribe({
+              next: (gateResponse) => {
+                if (gateResponse.success) {
+                  this.selectedGate = gateResponse.data;
+                }
+              }
+            });
+          }
+
+          // Refresh the gate list to update the table
+          this.loadData();
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi gỡ bỏ cửa khỏi phòng');
+        }
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Lỗi khi gỡ bỏ cửa khỏi phòng:', error);
+        this.handleErrorMessages(error);
+        this.isLoading = false;
+      }
+    });
+  }
+
+  getCompatibleDevices(): CustomerDeviceResponse[] {
+    if (!this.selectedGate || !this.selectedGate.companyID) {
+      return this.devices;
+    }
+
+    return this.devices.filter(
+      device => device.companyId === this.selectedGate?.companyID
+    );
+  }
+
+  assignDeviceToGate(deviceId: string, assignBatchRequest: AssignDeviceBatchRequest[]): void {
+    this.isLoading = true;
+    this.deviceService.assignDeviceBatchToGate(deviceId, assignBatchRequest).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Phân công thiết bị cho cửa thành công');
+          this.loadDevices(); // Cập nhật lại danh sách thiết bị
+          this.showAssignDeviceDialog = false;
+
+          // Cập nhật lại thông tin cửa sau khi gán thiết bị
+          if (this.selectedGate) {
+            this.gateService.getGateById(this.selectedGate.gateID).subscribe({
+              next: (gateResponse) => {
+                if (gateResponse.success) {
+                  this.selectedGate = gateResponse.data;
+                }
+              }
+            });
+          }
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi phân công thiết bị cho cửa');
+        }
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Lỗi khi phân công thiết bị cho cửa:', error);
+        this.handleErrorMessages(error);
+        this.isLoading = false;
+      }
+    });
+  }
+
+  unassignDeviceFromGate(deviceId: string, gateId: string, quantity: number): void {
+    this.isLoading = true;
+
+    const request = {
+      deviceId: deviceId,
+      gateId: gateId,
+      quantity: quantity
+    };
+
+    console.log('UnassignDeviceFromGate request:', request);
+
+    this.deviceService.unassignDeviceFromGate(request).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Gỡ bỏ thiết bị khỏi cửa thành công');
+          this.loadDevices(); // Cập nhật lại danh sách thiết bị
+
+          // Cập nhật lại thông tin cửa sau khi gỡ thiết bị
+          if (this.selectedGate && this.selectedGate.gateID === gateId) {
+            this.gateService.getGateById(gateId).subscribe({
+              next: (gateResponse) => {
+                if (gateResponse.success) {
+                  this.selectedGate = gateResponse.data;
+                }
+              }
+            });
+          }
+        } else {
+          toast.error(response.message || 'Đã có lỗi xảy ra khi gỡ bỏ thiết bị khỏi cửa');
+        }
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Lỗi khi gỡ bỏ thiết bị khỏi cửa:', error);
         this.handleErrorMessages(error);
         this.isLoading = false;
       }

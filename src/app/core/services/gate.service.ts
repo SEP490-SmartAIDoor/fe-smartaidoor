@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { BaseResponse } from '../models/base-response.model';
-import { AssignGateBatchRequest, CreateOrUpdateGateRequest, Gate } from '../models/gate.model';
+import { AssignGateBatchRequest, CreateOrUpdateGateRequest, Gate, GateRoomAssignmentResponse, UnassignGateFromRoomRequest, UnassignGateFromRoomResponse } from '../models/gate.model';
 import { Observable } from 'rxjs';
 import { BasePagedResponse } from '../models/paged-response.model';
 
@@ -55,5 +55,22 @@ export class GateService {
 
     assignGateBatch(gateId: string, requests: AssignGateBatchRequest[]): Observable<BaseResponse<Gate>> {
         return this.http.post<BaseResponse<Gate>>(`${this.apiUrl}/${gateId}/batch`, requests);
+    }
+
+    getAllAssignedGatesWithRoomDetails(
+        searchTerm?: string
+    ): Observable<BaseResponse<GateRoomAssignmentResponse[]>> {
+        let params = new HttpParams();
+        if (searchTerm) {
+            params = params.set('searchTerm', searchTerm);
+        }
+
+        return this.http.get<BaseResponse<GateRoomAssignmentResponse[]>>(`${this.apiUrl}/rooms`, { params });
+    }
+
+    unassignGateFromRoom(
+        request: UnassignGateFromRoomRequest
+    ): Observable<BaseResponse<UnassignGateFromRoomResponse>> {
+        return this.http.post<BaseResponse<UnassignGateFromRoomResponse>>(`${this.apiUrl}/assignment/room`, request);
     }
 }

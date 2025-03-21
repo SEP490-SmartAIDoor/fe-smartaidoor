@@ -6,8 +6,8 @@ export interface DevicePagedRequest {
     searchTerm?: string;
     sortColumn?: string;
     sortDirection?: 'asc' | 'desc';
-    priceMin?: number | null;
-    priceMax?: number | null;
+    orderBy?: string;
+    model?: string;
     status?: DeviceStatus | '';
     quantityMin?: number | null;
     quantityMax?: number | null;
@@ -20,5 +20,6 @@ export interface SortConfig {
 
 export interface FilterConfig {
     status: DeviceStatus | '';
+    model: string;
     quantity: { min: number | null; max: number | null };
 }
