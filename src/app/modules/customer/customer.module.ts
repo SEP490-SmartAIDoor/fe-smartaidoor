@@ -42,6 +42,7 @@ import { OrderDetailsDialogComponent } from './components/company/order-details-
 import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
 import { OrganizationMembersDialogComponent } from './components/organization/organization-members-dialog.component';
+import { OrderComponent } from './pages/order/order.component';
 import { InvoiceComponent } from './pages/invoice/invoice.component';
 import { InvoiceDetailsDialogComponent } from './components/company/invoice-details-dialog.component';
 
@@ -69,6 +70,7 @@ import { InvoiceDetailsDialogComponent } from './components/company/invoice-deta
     FaceApprovalComponent,
     CompanyModelComponent,
     OrganizationMembersDialogComponent,
+    OrderComponent,
     InvoiceComponent,
     InvoiceDetailsDialogComponent,
   ],

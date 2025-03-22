@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { DeviceComponent } from './pages/device/device.component';
 import { TuiRoot } from '@taiga-ui/core';
 import { TuiInputDateModule } from '@taiga-ui/legacy';
+import { SubscriptionComponent } from './pages/subscription/subscription.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
 import { FormsModule } from '@angular/forms';
 
@@ -12,6 +13,7 @@ import { FormsModule } from '@angular/forms';
     DashboardRoutingModule,
     CommonModule,
     DeviceComponent,
+    SubscriptionComponent,
     TuiRoot,
     TuiInputDateModule,
     CompanyModelComponent,

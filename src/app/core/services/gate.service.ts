@@ -1,9 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { BaseListResponse } from '../models/base-response.model';
+import { BaseListResponse, BaseResponse } from '../models/base-response.model';
 import { Gate } from '../models/gate.model';
 import { Observable } from 'rxjs';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
     providedIn: 'root'
@@ -29,5 +30,9 @@ export class GateService {
             .set('searchTerm', searchTerm);
 
         return this.http.get<BaseListResponse<Gate>>(`${this.apiUrl}/room/${roomId}`, { params });
+    }
+
+    getGateById(id: Guid): Observable<BaseResponse<Gate>> {
+        return this.http.get<BaseResponse<Gate>>(`${this.apiUrl}/${id}`);
     }
 }

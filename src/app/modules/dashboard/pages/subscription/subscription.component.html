@@ -1,0 +1,852 @@
+<div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8 bg-background">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold text-foreground">Cấu hình gói dịch vụ</h1>
+    </div>
+
+    <!-- Filter Options -->
+    <div class="flex justify-between items-center mb-6 mt-6">
+      <div class="flex space-x-4">
+        <!-- Company Type Filter -->
+        <div class="relative">
+          <button (click)="toggleCompanyTypeFilter()" type="button"
+            class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-foreground bg-background hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50">
+            <span>Lọc theo loại công ty</span>
+            <svg class="ml-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+              fill="currentColor">
+              <path fill-rule="evenodd"
+                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div *ngIf="showCompanyTypeFilter"
+            class="origin-top-right absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-background ring-1 ring-black ring-opacity-5 focus:outline-none z-10">
+            <div class="py-1">
+              <div class="px-4 py-2">
+                <div class="flex items-center">
+                  <input id="filter-small" [(ngModel)]="filters.small" (change)="applyFilters()" type="checkbox"
+                    class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                  <label for="filter-small" class="ml-3 text-sm text-foreground">SMALL</label>
+                </div>
+              </div>
+              <div class="px-4 py-2">
+                <div class="flex items-center">
+                  <input id="filter-large" [(ngModel)]="filters.large" (change)="applyFilters()" type="checkbox"
+                    class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                  <label for="filter-large" class="ml-3 text-sm text-foreground">LARGE</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative rounded-md shadow-sm w-1/3">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange($event)"
+          class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 pr-12 py-2 sm:text-sm border-gray-300 rounded-md"
+          placeholder="Tìm kiếm theo tên, mô tả hoặc loại gói..." />
+      </div>
+
+      <!-- Update Price Button -->
+      <button type="button" [disabled]="selectedParents.length === 0" (click)="openBatchEditModal()"
+        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/20 disabled:bg-primary/50 disabled:cursor-not-allowed">
+        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 0L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        Cập nhật giá ({{selectedParents.length}})
+      </button>
+    </div>
+
+    <!-- Parent Subscriptions -->
+    <div class="bg-background overflow-hidden shadow rounded-lg divide-y divide-gray-200">
+      <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-medium text-foreground">Danh sách Subscription gốc</h2>
+        </div>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="flex justify-center py-8">
+          <svg class="animate-spin h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoading && filteredParentSubscriptions.length === 0" class="text-center py-8">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-foreground">Không tìm thấy kết quả</h3>
+          <p class="mt-1 text-sm text-foreground/50">Không có subscription nào khớp với tìm kiếm của bạn.</p>
+        </div>
+
+        <!-- Subscription Cards Grid: Split by Duration -->
+        <div *ngIf="!isLoading && filteredParentSubscriptions.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 1-month Duration Column -->
+          <div>
+            <h3 class="text-md font-medium text-foreground mb-4">Gói 1 tháng</h3>
+            <div class="space-y-4">
+              <div *ngFor="let subscription of getSubscriptionsByDuration(1)"
+                class="relative rounded-lg border border-gray-300 bg-background px-6 py-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col justify-between"
+                [class.ring-2]="isSelected(subscription)" [class.ring-primary]="isSelected(subscription)">
+                <div class="absolute top-3 right-3">
+                  <input type="checkbox" [checked]="isSelected(subscription)" title="Select subscription"
+                    (change)="toggleSubscriptionSelection(subscription)"
+                    class="h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded cursor-pointer">
+                </div>
+                <div class="flex items-center space-x-3">
+                  <div class="h-10 w-10 rounded-full flex items-center justify-center" [ngClass]="{
+                        'bg-green-100 text-green-800': subscription.packageType === 'PREMIUM',
+                        'bg-blue-100 text-blue-800': subscription.packageType === 'STANDARD',
+                        'bg-yellow-100 text-yellow-800': subscription.packageType === 'SMALL',
+                        'bg-purple-100 text-purple-800': subscription.packageType === 'BASIC'
+                      }">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-medium text-foreground">{{subscription.subscriptionName}}</h3>
+                    <div class="flex items-center space-x-2">
+                      <p class="text-sm text-foreground/50">{{subscription.packageType}}</p>
+                      <span
+                        class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                        {{subscription.companyType?.typeName}}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4">
+                  <p class="text-sm text-foreground">{{subscription.subscriptionDescription ||
+                    subscription.description}}
+                  </p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                  <div class="flex justify-between items-end">
+                    <div>
+                      <span class="text-xs text-foreground">Số thiết bị:</span>
+                      <p class="text-foreground/40 font-medium">{{subscription.deviceCount}}</p>
+                    </div>
+                    <div>
+                      <span class="text-xs text-foreground">Số nhân viên:</span>
+                      <p class="text-foreground/50 font-medium">
+                        {{subscription.maxEmployees}}</p>
+                    </div>
+                    <div>
+                      <span class="text-xs text-foreground">Giá:</span>
+                      <p class="text-base font-bold text-primary">{{formatPrice(subscription.basePrice)}}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Expandable Child Subscriptions -->
+                <div class="mt-4">
+                  <button (click)="expandCard(subscription)"
+                    class="w-full text-sm text-gray-500 flex items-center justify-center focus:outline-none">
+                    <span>{{expandedCards[subscription.id?.toString() || ''] ? 'Ẩn chi tiết' : 'Xem chi tiết'}}</span>
+                    <svg class="ml-1 h-4 w-4" [class.transform]="expandedCards[subscription.id?.toString() || '']"
+                      [class.rotate-180]="expandedCards[subscription.id?.toString() || '']"
+                      xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd"
+                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                        clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Child Subscriptions -->
+                <div *ngIf="expandedCards[subscription.id?.toString() || '']"
+                  class="mt-4 pt-4 border-t border-gray-200">
+                  <h4 class="text-sm font-medium text-foreground mb-3">Subscriptions con</h4>
+
+                  <!-- Loading State -->
+                  <div *ngIf="loadingChildren[subscription.id?.toString() || '']" class="flex justify-center py-4">
+                    <svg class="animate-spin h-5 w-5 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none"
+                      viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                      </path>
+                    </svg>
+                  </div>
+
+                  <!-- Empty State -->
+                  <div
+                    *ngIf="!loadingChildren[subscription.id?.toString() || ''] && childSubscriptionsMap[subscription.id?.toString() || '']?.length === 0"
+                    class="text-center py-3">
+                    <p class="text-sm text-foreground/50">Chưa có subscription con</p>
+                    <button (click)="openCreateChildModal(subscription)"
+                      class="mt-2 inline-flex items-center px-3 py-1 text-xs font-medium rounded-md text-white bg-primary hover:bg-primary/80">
+                      <svg class="-ml-0.5 mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                      Tạo mới
+                    </button>
+                  </div>
+
+                  <!-- Child Subscription List -->
+                  <div
+                    *ngIf="!isLoadingChildren(subscription.id?.toString() || '') && hasChildSubscriptions(subscription.id?.toString() || '')"
+                    class="space-y-3">
+                    <div *ngFor="let child of childSubscriptionsMap[subscription.id?.toString() || '']"
+                      class="p-2 rounded-md bg-gray-50 dark:bg-gray-800 text-xs space-y-2">
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-3">
+                          <!-- Vùng hiển thị packageType (màu nền khác nhau) -->
+                          <div class="h-8 w-8 rounded-full flex items-center justify-center" [ngClass]="{
+                                 'bg-green-100 text-green-800': child.packageType === 'PREMIUM',
+                                 'bg-blue-100 text-blue-800': child.packageType === 'STANDARD',
+                                 'bg-yellow-100 text-yellow-800': child.packageType === 'SMALL',
+                                 'bg-purple-100 text-purple-800': child.packageType === 'BASIC'
+                               }">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                              stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                          </div>
+
+                          <div>
+                            <!-- Tên Subscription -->
+                            <h4 class="font-medium text-foreground">{{child.subscriptionName}}</h4>
+
+                            <!-- Loại gói + Loại công ty -->
+                            <div class="flex items-center space-x-2">
+                              <p class="text-foreground/50">{{child.packageType}}</p>
+                              <span
+                                class="px-2 inline-flex leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                {{child.companyType?.typeName}}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Nút Cập nhật -->
+                        <button (click)="openEditModal(child)" class="text-primary hover:text-primary/80">
+                          Cập nhật
+                        </button>
+                      </div>
+
+                      <!-- Mô tả (nếu có) -->
+                      <div class="mt-2">
+                        <p class="text-foreground">
+                          {{ child.subscriptionDescription || child.description }}
+                        </p>
+                      </div>
+
+                      <!-- Thông tin deviceCount, nhân viên, giá -->
+                      <div class="mt-4 pt-4 border-t border-gray-200">
+                        <div class="flex justify-between items-end">
+                          <div>
+                            <span class="text-foreground">Thiết bị:</span>
+                            <p class="text-foreground/40 font-medium">{{child.deviceCount}}</p>
+                          </div>
+                          <div>
+                            <span class="text-foreground">Nhân viên:</span>
+                            <p class="text-foreground/50 font-medium">
+                              {{child.maxEmployees}}
+                            </p>
+                          </div>
+                          <div>
+                            <span class="text-foreground">Giá:</span>
+                            <!-- Nếu parent là 12 tháng, vẫn nhân x12 -->
+                            <p class="font-bold text-primary">
+                              {{ formatPrice(child.basePrice * (subscription.durationMonths || 1)) }}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button (click)="openCreateChildModal(subscription)"
+                      class="w-full mt-2 inline-flex items-center justify-center px-3 py-1 text-xs font-medium rounded-md text-primary bg-primary/10 hover:bg-primary/20">
+                      <svg class="-ml-0.5 mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                      Thêm subscription con
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 12-month Duration Column -->
+          <div>
+            <h3 class="text-md font-medium text-foreground mb-4">Gói 12 tháng</h3>
+            <div class="space-y-4">
+              <div *ngFor="let subscription of getSubscriptionsByDuration(12)"
+                class="relative rounded-lg border border-gray-300 bg-background px-6 py-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col justify-between"
+                [class.ring-2]="isSelected(subscription)" [class.ring-primary]="isSelected(subscription)">
+                <div class="absolute top-3 right-3">
+                  <input type="checkbox" [checked]="isSelected(subscription)" title="Select subscription"
+                    (change)="toggleSubscriptionSelection(subscription)"
+                    class="h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded cursor-pointer">
+                </div>
+                <div class="flex items-center space-x-3">
+                  <div class="h-10 w-10 rounded-full flex items-center justify-center" [ngClass]="{
+                        'bg-green-100 text-green-800': subscription.packageType === 'PREMIUM',
+                        'bg-blue-100 text-blue-800': subscription.packageType === 'STANDARD',
+                        'bg-yellow-100 text-yellow-800': subscription.packageType === 'SMALL',
+                        'bg-purple-100 text-purple-800': subscription.packageType === 'BASIC'
+                      }">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-medium text-foreground">{{subscription.subscriptionName}}</h3>
+                    <div class="flex items-center space-x-2">
+                      <p class="text-sm text-foreground/50">{{subscription.packageType}}</p>
+                      <span
+                        class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                        {{subscription.companyType?.typeName}}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4">
+                  <p class="text-sm text-foreground">{{subscription.subscriptionDescription ||
+                    subscription.description}}
+                  </p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                  <div class="flex justify-between items-end">
+                    <div>
+                      <span class="text-xs text-foreground">Số thiết bị:</span>
+                      <p class="text-foreground/40 font-medium">{{subscription.deviceCount}}</p>
+                    </div>
+                    <div>
+                      <span class="text-xs text-foreground">Số nhân viên:</span>
+                      <p class="text-foreground/50 font-medium">
+                        {{subscription.maxEmployees}}</p>
+                    </div>
+                    <div>
+                      <span class="text-xs text-foreground">Giá:</span>
+                      <p class="text-base font-bold text-primary">{{formatPrice(subscription.basePrice * 12)}}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Expandable Child Subscriptions -->
+                <div class="mt-4">
+                  <button (click)="expandCard(subscription)"
+                    class="w-full text-sm text-gray-500 flex items-center justify-center focus:outline-none">
+                    <span>{{expandedCards[subscription.id?.toString() || ''] ? 'Ẩn chi tiết' : 'Xem chi tiết'}}</span>
+                    <svg class="ml-1 h-4 w-4" [class.transform]="expandedCards[subscription.id?.toString() || '']"
+                      [class.rotate-180]="expandedCards[subscription.id?.toString() || '']"
+                      xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd"
+                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                        clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Child Subscriptions -->
+                <div *ngIf="expandedCards[subscription.id?.toString() || '']"
+                  class="mt-4 pt-4 border-t border-gray-200">
+                  <h4 class="text-sm font-medium text-foreground mb-3">Subscriptions con</h4>
+
+                  <!-- Loading State -->
+                  <div *ngIf="loadingChildren[subscription.id?.toString() || '']" class="flex justify-center py-4">
+                    <svg class="animate-spin h-5 w-5 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none"
+                      viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                      </path>
+                    </svg>
+                  </div>
+
+                  <!-- Empty State -->
+                  <div
+                    *ngIf="!loadingChildren[subscription.id?.toString() || ''] && childSubscriptionsMap[subscription.id?.toString() || '']?.length === 0"
+                    class="text-center py-3">
+                    <p class="text-sm text-foreground/50">Chưa có subscription con</p>
+                    <button (click)="openCreateChildModal(subscription)"
+                      class="mt-2 inline-flex items-center px-3 py-1 text-xs font-medium rounded-md text-white bg-primary hover:bg-primary/80">
+                      <svg class="-ml-0.5 mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                      Tạo mới
+                    </button>
+                  </div>
+
+                  <!-- Child Subscription List -->
+                  <div
+                    *ngIf="!isLoadingChildren(subscription.id?.toString() || '') && hasChildSubscriptions(subscription.id?.toString() || '')"
+                    class="space-y-3">
+                    <div *ngFor="let child of childSubscriptionsMap[subscription.id?.toString() || '']"
+                      class="p-2 rounded-md bg-gray-50 dark:bg-gray-800 text-xs space-y-2">
+                      <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-3">
+                          <!-- Vùng hiển thị packageType (màu nền khác nhau) -->
+                          <div class="h-8 w-8 rounded-full flex items-center justify-center" [ngClass]="{
+                                 'bg-green-100 text-green-800': child.packageType === 'PREMIUM',
+                                 'bg-blue-100 text-blue-800': child.packageType === 'STANDARD',
+                                 'bg-yellow-100 text-yellow-800': child.packageType === 'SMALL',
+                                 'bg-purple-100 text-purple-800': child.packageType === 'BASIC'
+                               }">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                              stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                          </div>
+
+                          <div>
+                            <!-- Tên Subscription -->
+                            <h4 class="font-medium text-foreground">{{child.subscriptionName}}</h4>
+
+                            <!-- Loại gói + Loại công ty -->
+                            <div class="flex items-center space-x-2">
+                              <p class="text-foreground/50">{{child.packageType}}</p>
+                              <span
+                                class="px-2 inline-flex leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                {{child.companyType?.typeName}}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Nút Cập nhật -->
+                        <button (click)="openEditModal(child)" class="text-primary hover:text-primary/80">
+                          Cập nhật
+                        </button>
+                      </div>
+
+                      <!-- Mô tả (nếu có) -->
+                      <div class="mt-2">
+                        <p class="text-foreground">
+                          {{ child.subscriptionDescription || child.description }}
+                        </p>
+                      </div>
+
+                      <!-- Thông tin deviceCount, nhân viên, giá -->
+                      <div class="mt-4 pt-4 border-t border-gray-200">
+                        <div class="flex justify-between items-end">
+                          <div>
+                            <span class="text-foreground">Thiết bị:</span>
+                            <p class="text-foreground/40 font-medium">{{child.deviceCount}}</p>
+                          </div>
+                          <div>
+                            <span class="text-foreground">Nhân viên:</span>
+                            <p class="text-foreground/50 font-medium">
+                              {{child.maxEmployees}}
+                            </p>
+                          </div>
+                          <div>
+                            <span class="text-foreground">Giá:</span>
+                            <!-- Nếu parent là 12 tháng, vẫn nhân x12 -->
+                            <p class="font-bold text-primary">
+                              {{ formatPrice(child.basePrice * (subscription.durationMonths || 1)) }}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button (click)="openCreateChildModal(subscription)"
+                      class="w-full mt-2 inline-flex items-center justify-center px-3 py-1 text-xs font-medium rounded-md text-primary bg-primary/10 hover:bg-primary/20">
+                      <svg class="-ml-0.5 mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                      Thêm subscription con
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Child Subscription Modal -->
+    <div *ngIf="showChildModal" class="fixed z-10 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog"
+      aria-modal="true">
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-black/50 transition-opacity dark:bg-black/80" aria-hidden="true"
+          (click)="closeModals()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div
+          class="inline-block align-bottom bg-background rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+          <div class="absolute top-0 right-0 pt-4 pr-4">
+            <button type="button"
+              class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+              (click)="closeModals()">
+              <span class="sr-only">Đóng</span>
+              <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div>
+            <div class="mt-3 text-center sm:mt-0 sm:text-left">
+              <h3 class="text-lg leading-6 font-medium text-foreground" id="modal-title">
+                Tạo Subscription Con Mới
+              </h3>
+              <div class="mt-4">
+                <form [formGroup]="subscriptionForm" (ngSubmit)="createChildSubscription()">
+                  <div class="space-y-4">
+                    <div>
+                      <label for="subscriptionName" class="block text-sm font-medium text-foreground">Tên
+                        Subscription</label>
+                      <input type="text" id="subscriptionName" formControlName="subscriptionName"
+                        class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                        placeholder="Nhập tên subscription">
+                      <div
+                        *ngIf="subscriptionForm.get('subscriptionName')?.invalid && subscriptionForm.get('subscriptionName')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Vui lòng nhập tên subscription
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="description" class="block text-sm font-medium text-foreground">Mô tả</label>
+                      <textarea id="description" formControlName="description" rows="3"
+                        class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                        placeholder="Nhập mô tả cho subscription"></textarea>
+                      <div
+                        *ngIf="subscriptionForm.get('description')?.invalid && subscriptionForm.get('description')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Vui lòng nhập mô tả
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                      <div>
+                        <label for="deviceCount" class="block text-sm font-medium text-foreground">Số thiết bị</label>
+                        <input type="number" id="deviceCount" formControlName="deviceCount" min="1"
+                          class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        <div
+                          *ngIf="subscriptionForm.get('deviceCount')?.invalid && subscriptionForm.get('deviceCount')?.touched"
+                          class="text-red-500 text-xs mt-1">
+                          Số thiết bị phải lớn hơn 0
+                        </div>
+                      </div>
+
+                      <div>
+                        <label for="basePrice" class="block text-sm font-medium text-foreground">Giá (VND)</label>
+                        <input type="number" id="basePrice" formControlName="basePrice" min="0"
+                          class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        <div
+                          *ngIf="subscriptionForm.get('basePrice')?.invalid && subscriptionForm.get('basePrice')?.touched"
+                          class="text-red-500 text-xs mt-1">
+                          Giá không được âm
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                      <div>
+                        <label for="minEmployees" class="block text-sm font-medium text-foreground">Số nhân viên tối
+                          thiểu</label>
+                        <input type="number" id="minEmployees" formControlName="minEmployees" min="1"
+                          class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        <div
+                          *ngIf="subscriptionForm.get('minEmployees')?.invalid && subscriptionForm.get('minEmployees')?.touched"
+                          class="text-red-500 text-xs mt-1">
+                          Số nhân viên tối thiểu phải lớn hơn 0
+                        </div>
+                      </div>
+
+                      <div>
+                        <label for="maxEmployees" class="block text-sm font-medium text-foreground">Số nhân viên tối
+                          đa</label>
+                        <input type="number" id="maxEmployees" formControlName="maxEmployees" min="1"
+                          class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                        <div
+                          *ngIf="subscriptionForm.get('maxEmployees')?.invalid && subscriptionForm.get('maxEmployees')?.touched"
+                          class="text-red-500 text-xs mt-1">
+                          Số nhân viên tối đa phải lớn hơn 0
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="packageType" class="block text-sm font-medium text-foreground">Loại gói</label>
+                      <select id="packageType" formControlName="packageType"
+                        class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                        <option *ngFor="let type of packageTypes" [value]="type">{{type}}</option>
+                      </select>
+                      <div
+                        *ngIf="subscriptionForm.get('packageType')?.invalid && subscriptionForm.get('packageType')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Vui lòng chọn loại gói
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="subscriptionType" class="block text-sm font-medium text-foreground">Loại
+                        Subscription</label>
+                      <select id="subscriptionType" formControlName="subscriptionType"
+                        class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                        <option *ngFor="let subType of subscriptionTypes" [value]="subType">
+                          {{ subType }}
+                        </option>
+                      </select>
+                      <div
+                        *ngIf="subscriptionForm.get('subscriptionType')?.invalid && subscriptionForm.get('subscriptionType')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Vui lòng chọn loại Subscription
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button"
+                      class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50"
+                      (click)="closeModals()">
+                      Hủy
+                    </button>
+                    <button type="submit" [disabled]="subscriptionForm.invalid || isLoading"
+                      class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+                      <svg *ngIf="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                      </svg>
+                      Tạo mới
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Subscription Modal -->
+    <div *ngIf="showEditModal && currentSubscription" class="fixed z-10 inset-0 overflow-y-auto"
+      aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-black/50 transition-opacity dark:bg-black/80" aria-hidden="true"
+          (click)="closeModals()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div
+          class="inline-block align-bottom bg-background rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+          <div class="absolute top-0 right-0 pt-4 pr-4">
+            <button type="button"
+              class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+              (click)="closeModals()">
+              <span class="sr-only">Đóng</span>
+              <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div>
+            <div class="mt-3 text-center sm:mt-0 sm:text-left">
+              <h3 class="text-lg leading-6 font-medium text-foreground" id="modal-title">
+                Cập nhật giá cho "{{currentSubscription.subscriptionName}}"
+              </h3>
+              <div class="mt-4">
+                <form [formGroup]="updateForm" (ngSubmit)="updateSubscription()">
+                  <div class="space-y-4">
+                    <div>
+                      <label for="basePrice" class="block text-sm font-medium text-foreground/50">Giá (VND)</label>
+                      <input type="text" id="basePrice" placeholder="Nhập giá" [value]="formattedPrice"
+                        (input)="onPriceChange($event)"
+                        class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
+                      <div *ngIf="updateForm.get('basePrice')?.errors?.['min'] && updateForm.get('basePrice')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Giá phải lớn hơn hoặc bằng 5.000.000
+                      </div>
+                      <div *ngIf="updateForm.get('basePrice')?.errors?.['max'] && updateForm.get('basePrice')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Giá phải nhỏ hơn hoặc bằng 50.000.000
+                      </div>
+                      <div
+                        *ngIf="updateForm.get('basePrice')?.invalid && updateForm.get('basePrice')?.touched && !updateForm.get('basePrice')?.errors?.['min'] && !updateForm.get('basePrice')?.errors?.['max']"
+                        class="text-red-500 text-xs mt-1">
+                        Giá không hợp lệ
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button"
+                      class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      (click)="closeModals()">
+                      Hủy
+                    </button>
+                    <button type="submit" [disabled]="updateForm.invalid || isLoading"
+                      class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+                      <svg *ngIf="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                      </svg>
+                      Cập nhật
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showBatchEditModal" class="fixed z-10 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog"
+    aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-black/50 transition-opacity dark:bg-black/80" aria-hidden="true"
+        (click)="closeModals()"></div>
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+      <div
+        class="inline-block align-bottom bg-background rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+        <!-- Nút đóng modal -->
+        <div class="absolute top-0 right-0 pt-4 pr-4">
+          <button type="button"
+            class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+            (click)="closeModals()">
+            <span class="sr-only">Đóng</span>
+            <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div>
+          <div class="mt-3 text-center sm:mt-0 sm:text-left">
+            <h3 class="text-lg leading-6 font-medium text-foreground" id="modal-title">
+              Cập nhật giá cho ({{selectedParents.length}} gói)
+            </h3>
+            <div class="mt-4">
+              <!-- Chọn chế độ cập nhật -->
+              <div>
+                <label for="updateMode" class="block text-sm font-medium text-foreground">Chọn chế độ cập nhật
+                  giá:</label>
+                <div class="flex space-x-4 mt-2">
+                  <label class="inline-flex items-center">
+                    <input type="radio" [(ngModel)]="updateMode" value="common" name="updateMode" class="form-radio" />
+                    <span class="ml-2">Cập nhật chung</span>
+                  </label>
+                  <label class="inline-flex items-center">
+                    <input type="radio" [(ngModel)]="updateMode" value="individual" name="updateMode"
+                      class="form-radio" />
+                    <span class="ml-2">Cập nhật riêng</span>
+                  </label>
+                </div>
+              </div>
+
+              <form [formGroup]="batchUpdateForm" (ngSubmit)="updateBatchPrices()">
+                <div class="space-y-4 mt-4">
+                  <!-- Nếu cập nhật chung -->
+                  <div *ngIf="updateMode === 'common'">
+                    <label for="batchBasePrice" class="block text-sm font-medium text-foreground/50">
+                      Giá mới (VND)
+                    </label>
+                    <input type="text" id="batchBasePrice" placeholder="Nhập giá mới" [value]="formattedBatchPrice"
+                      (input)="onBatchPriceChange($event)"
+                      class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                    <div *ngIf="
+                        batchUpdateForm.get('basePrice')?.errors?.['min'] &&
+                        batchUpdateForm.get('basePrice')?.touched
+                      " class="text-red-500 text-xs mt-1">
+                      Giá phải lớn hơn hoặc bằng 5.000.000
+                    </div>
+
+                    <!-- Lỗi max -->
+                    <div *ngIf="
+                        batchUpdateForm.get('basePrice')?.errors?.['max'] &&
+                        batchUpdateForm.get('basePrice')?.touched
+                      " class="text-red-500 text-xs mt-1">
+                      Giá phải nhỏ hơn hoặc bằng 50.000.000
+                    </div>
+
+                    <!-- Lỗi chung -->
+                    <div *ngIf="
+                        batchUpdateForm.get('basePrice')?.invalid &&
+                        batchUpdateForm.get('basePrice')?.touched &&
+                        !batchUpdateForm.get('basePrice')?.errors?.['min'] &&
+                        !batchUpdateForm.get('basePrice')?.errors?.['max']
+                      " class="text-red-500 text-xs mt-1">
+                      Giá không hợp lệ
+                    </div>
+                  </div>
+                  <!-- Ở chế độ "individual" -->
+                  <div *ngIf="updateMode === 'individual'">
+                    <div *ngFor="let subscription of selectedParents">
+                      <label [for]="'price-' + subscription.id" class="block text-sm font-medium text-foreground">
+                        {{ subscription.subscriptionName }}:
+                      </label>
+                      <input [id]="'price-' + subscription.id" type="text" placeholder="Nhập giá mới"
+                        [value]="individualDisplayPrices[subscription.id!.toString()]"
+                        (input)="onIndividualPriceChange($event, subscription.id!.toString())"
+                        (blur)="onIndividualPriceBlur($event, subscription.id!.toString())"
+                        class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
+
+                      <!-- Hiển thị lỗi nếu có -->
+                      <div *ngIf="errorMessages[subscription.id!.toString()]" class="text-red-500 text-xs mt-1">
+                        {{ errorMessages[subscription.id!.toString()] }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button"
+                      class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      (click)="closeModals()">
+                      Hủy
+                    </button>
+                    <button type="submit" [disabled]="(updateMode === 'common' && batchUpdateForm.invalid) || isLoading"
+                      class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+                      <svg *ngIf="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                      </svg>
+                      Cập nhật
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
