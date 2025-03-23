@@ -36,6 +36,13 @@
           <span>Đang tải...</span>
         </ng-container>
       </button>
+      <div>
+        <button (click)="exportToExcelFancy()" class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-sm
+                 focus:outline-none focus:ring-2 focus:ring-primary/50 hover:bg-primary/90 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+          <svg-icon src="assets/icons/heroicons/outline/download.svg" [svgClass]="'h-5 w-5 text-white'"></svg-icon>
+          Xuất Excel
+        </button>
+      </div>
     </div>
 
     <!-- Range Selection with Tuần/Tháng options -->

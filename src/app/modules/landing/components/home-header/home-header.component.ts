@@ -200,6 +200,25 @@ export class HomeHeaderComponent implements OnInit {
 
   ngOnInit(): void {
     this.getCurrentUser();
+
+    if (this.isAuthenticated && this.userRole === 'ADMIN') {
+      this.profileMenu = this.profileMenu.map(item => {
+        if (item.label === 'Bảng quản lý') {
+          return { ...item, path: '/dashboard' };
+        }
+        return item;
+      });
+    }
+
+    if (this.isAuthenticated && this.userRole === 'MANAGER') {
+      this.profileMenu = this.profileMenu.map(item => {
+        if (item.label === 'Bảng quản lý') {
+          return { ...item, path: '/manager' };
+        }
+        return item;
+      });
+    }
+
     if (this.isAuthenticated) {
       this.fetchNotificationsInBackground();
     }

@@ -23,10 +23,13 @@
         </div>
 
         <button
-          (click)="loadPagedDevices()"
+          (click)="loadAllDevices()"
           [disabled]="isRefreshing"
-          [class.bg-gray-700]="!showAssignedDevices"
-          class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-sm ring-1 ring-inset ring-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50 hover:bg-gray-700 dark:bg-gray-800">
+          [class.bg-primary]="!showAssignedDevices"
+          [class.bg-gray-100]="showAssignedDevices"
+          [class.text-white]="!showAssignedDevices"
+          [class.text-gray-800]="showAssignedDevices"
+          class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50 hover:bg-primary hover:text-white dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
           <ng-container *ngIf="!isRefreshing">
             <svg-icon src="assets/icons/heroicons/outline/cube.svg" [svgClass]="'h-5 w-5'"></svg-icon>
             <span>Thiết bị hệ thống</span>
@@ -43,8 +46,11 @@
         <!-- Toggle for assigned devices -->
         <button
           (click)="loadAssignedDevicesToCustomers()"
-          [class.bg-gray-700]="showAssignedDevices"
-          class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-sm ring-1 ring-inset ring-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50 hover:bg-gray-700 dark:bg-gray-800">
+          [class.bg-primary]="showAssignedDevices"
+          [class.bg-gray-100]="!showAssignedDevices"
+          [class.text-white]="showAssignedDevices"
+          [class.text-gray-800]="!showAssignedDevices"
+          class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50 hover:bg-primary hover:text-white dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
           <svg-icon src="assets/icons/heroicons/outline/users.svg" [svgClass]="'h-5 w-5'"></svg-icon>
           <span>Thiết bị đã phân công</span>
         </button>
@@ -64,24 +70,24 @@
       <div *ngIf="!showAssignedDevices" class="mb-4 flex justify-end">
         <button
           (click)="toggleFilters()"
-          class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+          class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
           <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
           {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
         </button>
       </div>
 
-      <!-- Filters Panel - Only for system devices view -->
+      <!-- Form filter panel -->
       <div
         *ngIf="showFilters && !showAssignedDevices"
-        class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
+        class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
         <div class="grid grid-cols-3 gap-4">
           <!-- Status Filter -->
           <div class="space-y-2">
-            <label for="statusFilter" class="text-sm font-medium dark:text-gray-400">Trạng thái</label>
+            <label for="statusFilter" class="text-sm font-medium text-gray-700 dark:text-gray-400">Trạng thái</label>
             <select
               id="statusFilter"
               [(ngModel)]="filterConfig.status"
-              class="w-full rounded-lg border border-gray-700 bg-gray-900 p-2 text-sm text-white">
+              class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
               <option value="">Tất cả</option>
               <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
               <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
@@ -91,32 +97,32 @@
 
           <!-- Model Filter-->
           <div class="space-y-2">
-            <label for="modelFilter" class="text-sm font-medium dark:text-gray-400">Mô hình</label>
+            <label for="modelFilter" class="text-sm font-medium text-gray-700 dark:text-gray-400">Mô hình</label>
             <input
               id="modelFilter"
               type="text"
               [(ngModel)]="filterConfig.model"
               placeholder="Tìm theo model thiết bị"
-              class="w-full rounded-lg border border-gray-700 bg-gray-900 p-2 text-sm text-white placeholder-gray-500" />
+              class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 placeholder-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500" />
           </div>
 
           <!-- Quantity Filter -->
           <div class="space-y-2">
-            <label for="quantityMin" class="text-sm font-medium dark:text-gray-400">Số lượng</label>
+            <label for="quantityMin" class="text-sm font-medium text-gray-700 dark:text-gray-400">Số lượng</label>
             <div class="flex items-center gap-2">
               <input
                 id="quantityMin"
                 type="number"
                 [(ngModel)]="filterConfig.quantity.min"
                 placeholder="Từ"
-                class="w-full rounded-lg border border-gray-700 bg-gray-900 p-2 text-sm text-white placeholder-gray-500" />
-              <span class="text-gray-400">-</span>
+                class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 placeholder-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500" />
+              <span class="text-gray-500 dark:text-gray-400">-</span>
               <input
                 id="quantityMax"
                 type="number"
                 [(ngModel)]="filterConfig.quantity.max"
                 placeholder="Đến"
-                class="w-full rounded-lg border border-gray-700 bg-gray-900 p-2 text-sm text-white placeholder-gray-500" />
+                class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 placeholder-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500" />
             </div>
           </div>
         </div>
@@ -125,7 +131,7 @@
         <div class="mt-4 flex justify-end gap-2">
           <button
             (click)="resetFilters()"
-            class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+            class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
             Đặt lại
           </button>
           <button

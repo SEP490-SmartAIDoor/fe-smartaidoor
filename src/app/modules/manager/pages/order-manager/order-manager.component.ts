@@ -159,11 +159,13 @@ export class OrderManagerComponent implements OnInit {
   getOrderTypeText(type: string): string {
     switch (type.toLowerCase()) {
       case 'new':
-        return 'New';
+        return 'Mới';
       case 'upgrade':
-        return 'Upgrade';
+        return 'Nâng cấp';
       case 'device':
-        return 'Device';
+        return 'Thiết bị';
+      case 'renew':
+        return 'Đổi mới';
       default:
         return type;
     }

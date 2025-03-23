@@ -27,6 +27,7 @@ import { AssignDeviceToCustomerRequest, CreateOrUpdateDeviceRequest } from '../.
 export class DeviceComponent implements OnInit, OnDestroy {
   // Device data
   devices: any[] = [];
+  allDevices: any[] = [];
   devicesAssignedToCustomers: any[] = [];
 
   // UI states
@@ -102,7 +103,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.loadPagedDevices();
+    this.loadAllDevices();
   }
 
   ngOnDestroy(): void {
@@ -144,70 +145,29 @@ export class DeviceComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Data loading methods
-  loadPagedDevices(): void {
-    if (this.devices.length > 0) {
-      this.isRefreshing = true;
-    } else {
-      this.loading = true;
-    }
-
+  loadAllDevices(): void {
+    this.loading = true;
     this.showAssignedDevices = false;
 
     const params: DevicePagedRequest = {
-      pageIndex: this.pageIndex,
-      pageSize: this.pageSize,
-      searchTerm: this.searchTerm,
-      sortColumn: this.sortConfig.column,
-      sortDirection: this.sortConfig.direction,
-      orderBy: this.sortConfig.column ? `${this.sortConfig.column} ${this.sortConfig.direction}` : ''
+      pageIndex: 1,
+      pageSize: 1000,
+      searchTerm: ''
     };
 
-    if (this.filterConfig.status) {
-      params.status = this.filterConfig.status;
-    }
-    if (this.filterConfig.model) {
-      params.model = this.filterConfig.model;
-    }
-    if (this.filterConfig.quantity.min !== null) {
-      params.quantityMin = this.filterConfig.quantity.min;
-    }
-    if (this.filterConfig.quantity.max !== null) {
-      params.quantityMax = this.filterConfig.quantity.max;
-    }
-
     this.deviceService.getPagedDevices(params)
-      .pipe(
-        finalize(() => {
-          this.loading = false;
-          this.isRefreshing = false;
-        }),
-      )
+      .pipe(finalize(() => {
+        this.loading = false;
+      }))
       .subscribe({
         next: (response) => {
           if (response.success) {
-            const processedDevices = [...response.data];
-
-            if (this.sortConfig.column) {
-              processedDevices.sort((a, b) => {
-                const aValue = this.getSortValue(a, this.sortConfig.column);
-                const bValue = this.getSortValue(b, this.sortConfig.column);
-
-                if (aValue === bValue) return 0;
-
-                const compareResult = aValue < bValue ? -1 : 1;
-                return this.sortConfig.direction === 'asc' ? compareResult : -compareResult;
-              });
-            }
-
-            this.devices = processedDevices;
+            this.allDevices = [...response.data];
             this.totalCount = response.totalCount;
-            this.totalPages = Math.ceil(this.totalCount / this.pageSize);
-            this.currentPage = this.pageIndex;
 
-            if (!this.isRefreshing) {
-              toast.success('Tải danh sách thiết bị thành công');
-            }
+            this.applyClientSideFiltering();
+
+            toast.success('Tải danh sách thiết bị thành công');
           } else {
             toast.error(response.message || 'Lỗi khi tải danh sách thiết bị');
           }
@@ -217,6 +177,71 @@ export class DeviceComponent implements OnInit, OnDestroy {
           this.handleErrorMessages(error);
         }
       });
+  }
+
+  applyClientSideFiltering(): void {
+    if (!this.allDevices?.length) return;
+
+    let filtered = [...this.allDevices];
+
+    if (this.searchTerm) {
+      const searchLower = this.searchTerm.toLowerCase();
+      filtered = filtered.filter(device =>
+        device.deviceName?.toLowerCase().includes(searchLower) ||
+        device.serialNumber?.toLowerCase().includes(searchLower) ||
+        device.model?.toLowerCase().includes(searchLower) ||
+        device.manufacturer?.toLowerCase().includes(searchLower)
+      );
+    }
+
+    if (this.filterConfig.status) {
+      filtered = filtered.filter(device => device.status === this.filterConfig.status);
+    }
+
+    if (this.filterConfig.model) {
+      const modelLower = this.filterConfig.model.toLowerCase();
+      filtered = filtered.filter(device => device.model?.toLowerCase().includes(modelLower));
+    }
+
+    if (this.filterConfig.quantity && this.filterConfig.quantity.min !== null) {
+      filtered = filtered.filter(device => device.totalQuantity >= (this.filterConfig.quantity?.min || 0));
+    }
+
+    if (this.filterConfig.quantity && this.filterConfig.quantity.max !== null) {
+      filtered = filtered.filter(device => device.totalQuantity <= (this.filterConfig.quantity?.max || Infinity));
+    }
+
+    if (this.sortConfig.column) {
+      filtered.sort((a, b) => {
+        const aValue = this.getSortValue(a, this.sortConfig.column);
+        const bValue = this.getSortValue(b, this.sortConfig.column);
+
+        if (aValue === bValue) return 0;
+
+        const compareResult = aValue < bValue ? -1 : 1;
+        return this.sortConfig.direction === 'asc' ? compareResult : -compareResult;
+      });
+    }
+
+    this.totalCount = filtered.length;
+    this.totalPages = Math.ceil(this.totalCount / this.pageSize);
+
+    const startIndex = (this.pageIndex - 1) * this.pageSize;
+    this.devices = filtered.slice(startIndex, startIndex + this.pageSize);
+  }
+
+  loadPagedDevices(): void {
+    const isRefreshingOld = this.devices.length > 0;
+
+    this.isRefreshing = isRefreshingOld;
+    if (!isRefreshingOld) {
+      this.loading = true;
+    }
+
+    this.showAssignedDevices = false;
+    this.applyClientSideFiltering();
+    this.isRefreshing = false;
+    this.loading = false;
   }
 
   loadAssignedDevicesToCustomers(): void {
@@ -272,17 +297,19 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   private getSortValue(device: Device, column: string): any {
+    if (!device) return '';
+
     switch (column.toLowerCase()) {
       case 'devicename':
-        return device.deviceName.toLowerCase();
+        return (device.deviceName || '').toLowerCase();
       case 'serialnumber':
-        return device.serialNumber.toLowerCase();
+        return (device.serialNumber || '').toLowerCase();
       case 'model':
-        return device.model.toLowerCase();
+        return (device.model || '').toLowerCase();
       case 'status':
-        return device.status;
+        return device.status || '';
       case 'totalquantity':
-        return device.totalQuantity;
+        return device.totalQuantity || 0;
       default:
         return '';
     }
@@ -347,7 +374,8 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   applyFilters(): void {
-    if (this.filterConfig.quantity.max !== null &&
+    if (this.filterConfig.quantity &&
+      this.filterConfig.quantity.max !== null &&
       this.filterConfig.quantity.min !== null &&
       this.filterConfig.quantity.max < this.filterConfig.quantity.min) {
       toast.error('Số lượng tối đa phải lớn hơn số lượng tối thiểu');
@@ -355,7 +383,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     }
 
     this.pageIndex = 1;
-    this.loadPagedDevices();
+    this.applyClientSideFiltering();
   }
 
   resetFilters(): void {

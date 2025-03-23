@@ -26,6 +26,11 @@ export class Menu {
           label: 'Cổng của tôi',
           route: '/my-organization/gate',
         },
+        {
+          icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
+          label: 'Hóa đơn',
+          route: '/my-organization/orders',
+        },
       ],
     },
     {

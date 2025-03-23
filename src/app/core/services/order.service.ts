@@ -62,4 +62,21 @@ export class OrderService {
   getActiveOrdersByCompanyId(companyId: Guid): Observable<BaseResponse<OrderResponse[]>> {
     return this.http.get<BaseResponse<OrderResponse[]>>(`${this.apiUrl}/${companyId}`);
   }
+
+  getOrdersByUser(
+    pageNumber: number,
+    pageSize: number,
+    sortBy: string,
+    sortDirection: string,
+    searchTerm: string,
+  ): Observable<BaseListResponse<OrderResponse>> {
+    const params = new HttpParams()
+      .set('pageNumber', pageNumber.toString())
+      .set('pageSize', pageSize.toString())
+      .set('sortBy', sortBy)
+      .set('sortDirection', sortDirection)
+      .set('searchTerm', searchTerm);
+
+    return this.http.get<BaseListResponse<OrderResponse>>(`${this.apiUrl}/user`, { params });
+  }
 }
