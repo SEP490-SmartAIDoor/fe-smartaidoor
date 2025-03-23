@@ -22,7 +22,7 @@ export class EmployeeScheduleService {
     }
 
     getById(scheduleId: string): Observable<BaseResponse<EmployeeSchedule>> {
-        return this.http.get<BaseResponse<EmployeeSchedule>>(`${this.apiUrl}/${scheduleId}`);
+        return this.http.get<BaseResponse<EmployeeSchedule>>(`${this.apiUrl}/${scheduleId}/customer`);
     }
 
     delete(scheduleId: string): Observable<BaseResponse<boolean>> {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 import { toast } from 'ngx-sonner';
@@ -305,11 +305,11 @@ export class UserComponent implements OnInit {
   getOrderTypeText(type: string): string {
     switch (type.toLowerCase()) {
       case 'new':
-        return 'New';
+        return 'Mới';
       case 'upgrade':
-        return 'Upgrade';
+        return 'Nâng cấp';
       case 'device':
-        return 'Device';
+        return 'Thiết bị';
       default:
         return type;
     }

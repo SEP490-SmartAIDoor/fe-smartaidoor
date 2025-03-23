@@ -7,27 +7,40 @@ export class Menu {
       separator: false,
       items: [
         {
-          icon: 'assets/icons/heroicons/outline/chart-pie.svg',
+          icon: 'assets/icons/heroicons/outline/building-office.svg',
           label: 'Tổ chức của tôi',
-          route: '/my-organization',
-          children: [
-            { label: 'Tổ chức', route: '/my-organization/dashboard' },
-            { label: 'Công ty', route: '/my-organization/companies' },
-            { label: 'Lịch sử ra vào', route: '/my-organization/access-logs' },
-            { label: 'Nhân viên', route: '/my-organization/employees' },
-            { label: 'Cửa phòng', route: '/my-organization/gates' },
-          ]
-        }
+          route: '/my-organization/dashboard',
+        },
+        {
+          icon: 'assets/icons/heroicons/solid/room.svg',
+          label: 'Công ty của tôi',
+          route: '/my-organization/companies',
+        },
+        {
+          icon: 'assets/icons/heroicons/solid/arrow-right-end-on-rectangle.svg',
+          label: 'Lịch sử ra vào',
+          route: '/my-organization/access-logs',
+        },
+        {
+          icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
+          label: 'Hóa đơn',
+          route: '/my-organization/orders',
+        },
       ],
     },
     {
-      group: 'Trợ giúp',
+      group: 'Yêu cầu',
       separator: true,
       items: [
         {
-          icon: 'assets/icons/heroicons/outline/download.svg',
-          label: 'Trung tâm hỗ trợ',
-          route: '/support-center',
+          icon: 'assets/icons/heroicons/solid/identification.svg',
+          label: 'Duyệt ảnh nhân viên',
+          route: '/my-organization/face-approval',
+        },
+        {
+          icon: 'assets/icons/heroicons/solid/rocket-launch.svg',
+          label: 'AI Models',
+          route: '/my-organization/company-model',
         },
       ],
     },
@@ -49,11 +62,6 @@ export class Menu {
           icon: 'assets/icons/heroicons/outline/folder.svg',
           label: 'Trang cá nhân',
           route: '/profiles',
-          children: [
-            { label: 'Current Files', route: '/folders/current-files' },
-            { label: 'Downloads', route: '/folders/download' },
-            { label: 'Trash', route: '/folders/trash' },
-          ],
         },
       ],
     },

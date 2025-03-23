@@ -1,5 +1,4 @@
-<nav
-  [@headerAnimation]="isHeaderVisible ? 'visible' : 'hidden'"
+<nav [@headerAnimation]="isHeaderVisible ? 'visible' : 'hidden'"
   class="left-8 right-8 top-3 z-40 m-auto max-w-[1376px] rounded-2xl rounded-bl-2xl rounded-br-2xl bg-background backdrop-blur-xl md:rounded-full md:border md:border-black/10 md:px-4 md:pl-6 md:transition-all">
   <div class="mx-auto max-w-7xl px-2 sm:px-4 lg:px-6">
     <div class="h-2"></div>
@@ -7,25 +6,14 @@
     <div class="relative flex h-12 items-center justify-between">
       <!-- Mobile menu button -->
       <div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
-        <button
-          type="button"
+        <button type="button"
           class="relative inline-flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:text-primary"
           (click)="toggleMobileMenu()">
-          <svg
-            *ngIf="!isMobileMenuOpen"
-            class="size-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
+          <svg *ngIf="!isMobileMenuOpen" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
             stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
-          <svg
-            *ngIf="isMobileMenuOpen"
-            class="size-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
+          <svg *ngIf="isMobileMenuOpen" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
             stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>
@@ -35,18 +23,14 @@
       <!-- Logo and Navigation -->
       <div class="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
         <div class="flex shrink-0 items-center">
-          <img
-            class="h-8 w-auto transition-transform duration-200 hover:scale-105"
-            src="assets/images/adsfo_logo.png"
+          <img class="h-8 w-auto transition-transform duration-200 hover:scale-105" src="assets/images/adsfo_logo.png"
             alt="ADSFO" />
         </div>
 
         <!-- Desktop Navigation -->
         <div class="hidden sm:ml-4 sm:block">
           <div class="flex space-x-3">
-            <a
-              *ngFor="let item of navigationItems"
-              [routerLink]="item.path !== '#' ? item.path : null"
+            <a *ngFor="let item of navigationItems" [routerLink]="item.path !== '#' ? item.path : null"
               [href]="item.path === '#' ? '#' : null"
               class="nav-link relative px-2.5 py-1.5 text-sm font-medium transition-colors hover:text-primary"
               [ngClass]="{
@@ -61,76 +45,231 @@
       </div>
 
       <div class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-4 sm:pr-0">
-        <!-- Notification button - only show when authenticated -->
-        <button
-          *ngIf="isAuthenticated"
-          class="nav-icon-button relative rounded-full p-1 text-muted-foreground hover:text-primary">
-          <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-          </svg>
+        <!-- Theme toggle button - outside the menu -->
+        <button class="nav-icon-button relative rounded-full p-1 text-muted-foreground hover:text-primary"
+          (click)="toggleThemeMode()">
+          <svg-icon
+            [src]="themeService.isDark ? './assets/icons/heroicons/outline/sun.svg' : './assets/icons/heroicons/outline/moon.svg'"
+            [svgClass]="'h-5 w-5 text-muted-foreground'">
+          </svg-icon>
         </button>
-
-        <!-- Profile section -->
-        <div class="relative ml-2">
-          <!-- Show login button when not authenticated -->
-          <button
-            *ngIf="!isAuthenticated"
-            class="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:bg-primary/90"
-            (click)="handleMenuItemClick(routes[0])">
-            Đăng nhập
-          </button>
-
-          <!-- Show avatar and dropdown when authenticated -->
-          <ng-container *ngIf="isAuthenticated">
-            <button
-              type="button"
-              class="relative flex rounded-full text-sm focus:outline-none"
-              (click)="toggleDropdown()">
-              <img
-                class="h-7 w-7 rounded-full ring-2 ring-primary/20 transition-all hover:ring-primary/40"
-                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                alt="User avatar" />
+        <!-- Wrap both elements in a single flex container -->
+        <div class="flex items-center">
+          <!-- Icon chuông -->
+          <div class="relative">
+            <button *ngIf="isAuthenticated"
+              class="nav-icon-button relative rounded-full p-1 text-muted-foreground hover:text-primary focus:outline-none"
+              (click)="toggleNotificationsPopover()" tabindex="0" (keyup.enter)="toggleNotificationsPopover()">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+              </svg>
+              <!-- Badge hiển thị số lượng thông báo chưa đọc -->
+              <span *ngIf="unreadCount > 0"
+                class="absolute top-0 right-0 min-h-[16px] min-w-[16px] flex items-center justify-center rounded-full bg-red-600 text-[10px] font-medium text-white">
+                {{ unreadCount }}
+              </span>
             </button>
 
-            <!-- Dropdown menu -->
-            <div
-              *ngIf="isDropdownOpen"
-              [@dropdownAnimation]
-              class="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-card py-1 shadow-lg ring-1 ring-black ring-opacity-5">
-              <a
-                *ngFor="let route of routes"
-                [routerLink]="route.path"
-                (click)="handleMenuItemClick(route)"
-                class="block px-4 py-2 text-sm text-foreground transition-colors hover:text-primary">
-                {{ route.label }}
-              </a>
+            <!-- Popover Notifications -->
+            <div *ngIf="showNotificationPopover"
+              class="absolute right-0 top-full mt-2 w-80 rounded-md bg-background shadow-lg ring-1 ring-black ring-opacity-5 z-50">
+              <!-- Tiêu đề popover với tabs -->
+              <div class="border-b border-gray-200 dark:border-gray-700">
+                <!-- Tiêu đề popover với tabs -->
+                <div class="relative px-4 py-4 border-b border-gray-200 dark:border-gray-700">
+                  <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-100">
+                    Thông báo
+                  </h2>
+                  <button
+                    class="absolute top-4 right-4 text-gray-400 hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-200 focus:outline-none"
+                    (click)="toggleNotificationsPopover()" tabindex="0" (keyup.enter)="toggleNotificationsPopover()"
+                    title="Đóng">
+                    <!-- X icon -->
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                        clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex border-b border-gray-200 dark:border-gray-700">
+                  <button class="flex-1 py-2 px-4 text-sm font-medium text-center focus:outline-none"
+                    [ngClass]="{'text-primary border-b-2 border-primary': activeNotificationTab === 'all', 
+                   'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300': activeNotificationTab !== 'all'}" (click)="setActiveNotificationTab('all')">
+                    Tất cả
+                  </button>
+                  <button class="flex-1 py-2 px-4 text-sm font-medium text-center focus:outline-none"
+                    [ngClass]="{'text-primary border-b-2 border-primary': activeNotificationTab === 'unread', 
+                   'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300': activeNotificationTab !== 'unread'}" (click)="setActiveNotificationTab('unread')">
+                    Chưa đọc
+                  </button>
+                </div>
+              </div>
+
+              <!-- Danh sách thông báo -->
+              <div class="max-h-64 overflow-y-auto">
+                <div *ngIf="filteredNotifications.length > 0; else noNotification">
+                  <div *ngFor="let notification of filteredNotifications" tabindex="0"
+                    class="px-4 py-2 hover:bg-gray-100 border-b border-gray-200 cursor-pointer dark:border-gray-700 dark:hover:bg-gray-700"
+                    [ngClass]="{'bg-blue-50 dark:bg-blue-900/10': !notification.isRead}"
+                    (click)="onNotificationClick(notification)" (keyup.enter)="onNotificationClick(notification)">
+
+                    <!-- Icon based on notification type -->
+                    <div class="flex items-start">
+                      <div class="mr-3 mt-0.5">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full" [ngClass]="{
+                  'bg-yellow-100 dark:bg-yellow-900/30': notification.notificationType === 'SubscriptionExpiringSoon',
+                  'bg-red-100 dark:bg-red-900/30': notification.notificationType === 'SubscriptionExpired',
+                  'bg-blue-100 dark:bg-blue-900/30': notification.notificationType === 'General'
+                }">
+                          <svg *ngIf="notification.notificationType === 'SubscriptionExpiringSoon'"
+                            class="h-4 w-4 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                              clip-rule="evenodd"></path>
+                          </svg>
+                          <svg *ngIf="notification.notificationType === 'SubscriptionExpired'"
+                            class="h-4 w-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                              clip-rule="evenodd"></path>
+                          </svg>
+                          <svg *ngIf="notification.notificationType === 'General'" class="h-4 w-4 text-blue-500"
+                            fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                              clip-rule="evenodd"></path>
+                          </svg>
+                        </div>
+                      </div>
+                      <div class="flex-1">
+                        <div class="text-sm font-semibold" [ngClass]="{
+                  'text-gray-800 dark:text-gray-100': notification.isRead,
+                  'text-gray-900 dark:text-white': !notification.isRead
+                }">
+                          {{ notification.title }}
+                        </div>
+                        <div class="text-xs" [ngClass]="{
+                  'text-gray-600 dark:text-gray-300': notification.isRead,
+                  'text-gray-700 dark:text-gray-200': !notification.isRead
+                }">
+                          {{ notification.message }}
+                        </div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">
+                          {{ notification.createdDate | date:'short' }}
+                        </div>
+                      </div>
+                      <div *ngIf="!notification.isRead" class="ml-2 h-2 w-2 rounded-full bg-blue-500"></div>
+                    </div>
+                  </div>
+                </div>
+                <ng-template #noNotification>
+                  <div class="px-4 py-8 text-sm text-center text-gray-500 dark:text-gray-400">
+                    <svg class="w-12 h-12 mx-auto mb-2 text-gray-400 dark:text-gray-500" fill="none"
+                      stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                      </path>
+                    </svg>
+                    <p>Không có thông báo {{ activeNotificationTab === 'unread' ? 'chưa đọc' : '' }}</p>
+                  </div>
+                </ng-template>
+              </div>
+
+              <!-- Footer -->
+              <div class="border-t border-gray-200 dark:border-gray-700 p-2 text-center">
+                <button class="text-sm text-primary hover:text-primary/80 dark:text-blue-400 dark:hover:text-blue-300">
+                  Xem tất cả
+                </button>
+              </div>
             </div>
-          </ng-container>
+          </div>
+
+          <!-- Profile section with Avatar Menu -->
+          <div class="relative ml-3">
+            <!-- Show login button when not authenticated -->
+            <button *ngIf="!isAuthenticated"
+              class="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:bg-primary/90"
+              (click)="handleMenuItemClick(routes[0])">
+              Đăng nhập
+            </button>
+
+            <!-- Show avatar and dropdown when authenticated -->
+            <ng-container *ngIf="isAuthenticated">
+              <!-- Profile Button -->
+              <button (click)="toggleDropdown()" class="relative flex rounded-full bg-card text-sm" type="button">
+                <span class="sr-only">Open user menu</span>
+                <img clickOutside (clickOutside)="isDropdownOpen = false"
+                  class="h-7 w-7 rounded-full ring-2 ring-primary/20 transition-all hover:ring-primary/40"
+                  [src]="currentUser.avatar" alt="User avatar" />
+              </button>
+
+              <!-- Profile Dropdown Menu -->
+              <div [@openClose]="isDropdownOpen ? 'open' : 'closed'"
+                class="absolute right-0 z-20 mt-2 w-60 origin-top-right transform rounded-md bg-background py-4 shadow-custom ring-1 ring-transparent ring-opacity-5 transition focus:outline-none">
+                <div class="flext-row flex items-center px-4 pb-4">
+                  <div class="w-10 shrink-0">
+                    <img class="rounded-md" [src]="currentUser.avatar" alt="User Avatar" />
+                  </div>
+                  <div class="overflow-hidden px-2 text-sm font-semibold text-foreground">
+                    {{ currentUser.name }}
+                    <p class="truncate text-ellipsis text-xs font-semibold text-muted-foreground">{{ currentUser.role }}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="border-b border-dashed border-border"></div>
+
+                <ul class="mx-4 my-2 flex flex-col">
+                  <li *ngFor="let route of profileMenu" role="menuitem" tabindex="0"
+                    (click)="handleMenuItemClick(route)" (keydown.enter)="handleMenuItemClick(route)"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-card hover:text-primary">
+                    <svg-icon [src]="route.icon || 'default-icon-path'"
+                      [svgClass]="'h-5 w-5 text-muted-foreground/50'"></svg-icon>
+                    {{ route.label }}
+                  </li>
+                </ul>
+
+                <hr class="border-dashed border-border" />
+
+                <div class="mx-4 my-2">
+                  <span class="text-xs font-semibold text-foreground">Color</span>
+                  <div class="mt-2 grid grid-cols-2 gap-2">
+                    <div *ngFor="let item of themeColors" (click)="toggleThemeColor(item.name)"
+                      (keydown.enter)="toggleThemeColor(item.name)" tabindex="0"
+                      [ngClass]="{ 'border-muted-foreground bg-card': item.name === themeService.theme().color }"
+                      class="focus-visible:ring-ring inline-flex h-8 cursor-pointer items-center justify-start whitespace-nowrap rounded-md border border-border bg-background px-3 text-xs font-medium text-muted-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50 hover:bg-card hover:text-foreground">
+                      <span [style.backgroundColor]="item.code"
+                        class="mr-1 flex h-5 w-5 shrink-0 -translate-x-1 items-center justify-center rounded-full"></span>
+                      <p class="capitalize">{{ item.name }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
         </div>
       </div>
+
+      <div class="h-2"></div>
     </div>
 
-    <div class="h-2"></div>
-  </div>
-
-  <!-- Mobile menu -->
-  <div *ngIf="isMobileMenuOpen" [@mobileMenuAnimation] class="sm:hidden">
-    <div class="space-y-1 px-2 pb-2 pt-1">
-      <a
-        *ngFor="let item of navigationItems"
-        [routerLink]="item.path !== '#' ? item.path : null"
-        [href]="item.path === '#' ? '#' : null"
-        class="block rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:text-primary"
-        [ngClass]="{
+    <!-- Mobile menu -->
+    <div *ngIf="isMobileMenuOpen" [@mobileMenuAnimation] class="sm:hidden">
+      <div class="space-y-1 px-2 pb-2 pt-1">
+        <a *ngFor="let item of navigationItems" [routerLink]="item.path !== '#' ? item.path : null"
+          [href]="item.path === '#' ? '#' : null"
+          class="block rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:text-primary" [ngClass]="{
           'text-primary dark:text-white': item.active,
           'text-muted-foreground': !item.active
-        }"
-        (click)="isMobileMenuOpen = false">
-        {{ item.label }}
-      </a>
+        }" (click)="isMobileMenuOpen = false">
+          {{ item.label }}
+        </a>
+      </div>
     </div>
   </div>
 </nav>

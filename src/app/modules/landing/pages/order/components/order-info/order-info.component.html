@@ -47,11 +47,20 @@
 
       <section class="mx-auto w-full animate-fade-in-up space-y-6">
         <!-- Organization Dropdown -->
-        <div class="relative bg-card p-4 rounded-lg shadow-md border border-border">
-          <div class="flex items-center justify-between mb-2">
+        <div class="relative rounded-lg border border-border bg-card p-4 shadow-md">
+          <div class="mb-2 flex items-center justify-between">
             <label for="organizationSelect" class="flex items-center gap-2 text-sm font-medium text-foreground">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-muted-foreground"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3" />
               </svg>
               Chọn Tổ chức
             </label>
@@ -64,8 +73,8 @@
               class="flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-2 text-left text-sm text-foreground shadow-sm transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary hover:bg-muted">
               <span>{{ selectedOrganization?.organizationName || '-- Chọn Tổ chức --' }}</span>
               <svg
-                class="h-4 w-4 text-foreground transform transition-transform duration-300"
-                [ngClass]="{'rotate-180': dropdownOpen['org-dropdown']}"
+                class="h-4 w-4 transform text-foreground transition-transform duration-300"
+                [ngClass]="{ 'rotate-180': dropdownOpen['org-dropdown'] }"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor">
@@ -74,14 +83,14 @@
             </button>
             <div
               id="org-dropdown"
-              class="hidden absolute left-0 z-20 mt-1 w-full animate-fade-in-down rounded-md bg-background p-3 shadow-lg">
+              class="absolute left-0 z-20 mt-1 hidden w-full animate-fade-in-down rounded-md bg-background p-3 shadow-lg">
               <input
                 type="search"
                 [(ngModel)]="orgSearchTerm"
                 (input)="filterOrganizations()"
                 class="block w-full rounded-md border border-border bg-background py-2 pl-10 pr-3 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:ring-primary"
                 placeholder="Tìm các tổ chức..." />
-              <ul class="max-h-48 w-full overflow-y-auto mt-2 custom-scrollbar">
+              <ul class="custom-scrollbar mt-2 max-h-48 w-full overflow-y-auto">
                 <li
                   *ngFor="let org of filteredOrganizations"
                   class="cursor-pointer select-none px-4 py-2 text-foreground transition duration-200 ease-in-out hover:bg-muted"
@@ -94,13 +103,18 @@
             </div>
           </ng-container>
           <ng-template #noOrgTemplate>
-            <div class="rounded-lg border border-border/50 bg-card/30 p-4 shadow-sm backdrop-blur-sm text-center">
-              <p class="mb-2 text-sm text-muted-foreground">Bạn chưa có tổ chức nào</p>
+            <div class="rounded-lg border border-border/50 bg-card/30 p-4 text-center shadow-sm backdrop-blur-sm">
+              <p class="mb-2 text-sm text-muted-foreground">Bạn chưa có tổ chức phù hợp</p>
               <button
                 type="button"
                 (click)="showCreateOrgDialog()"
-                class="flex items-center gap-2 mx-auto rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                class="mx-auto flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Tạo tổ chức mới</span>
@@ -108,54 +122,87 @@
             </div>
           </ng-template>
         </div>
-      
+
         <!-- Company Dropdown -->
-        <div *ngIf="selectedOrganization" class="relative bg-card p-4 rounded-lg shadow-md border border-border">
-          <div class="flex items-center justify-between mb-2">
+        <div *ngIf="selectedOrganization" class="relative rounded-lg border border-border bg-card p-4 shadow-md">
+          <div class="mb-2 flex items-center justify-between">
             <label for="companySelect" class="flex items-center gap-2 text-sm font-medium text-foreground">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-muted-foreground"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21" />
               </svg>
               Chọn Công ty
             </label>
             <span class="text-xs text-muted-foreground">Chọn công ty thuộc tổ chức</span>
           </div>
-          <button
-            type="button"
-            (click)="toggleDropdown('company-dropdown')"
-            class="flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-2 text-left text-sm text-foreground shadow-sm transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary hover:bg-muted">
-            <span>{{ selectedCompany?.companyName || '-- Chọn Công ty --' }}</span>
-            <svg
-              class="h-4 w-4 text-foreground transform transition-transform duration-300"
-              [ngClass]="{'rotate-180': dropdownOpen['company-dropdown']}"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor">
-              <path fill-rule="evenodd" d="M10 14l6-6H4l6 6z" clip-rule="evenodd" />
-            </svg>
-          </button>
-          <div
-            id="company-dropdown"
-            class="hidden absolute left-0 z-20 mt-1 w-full animate-fade-in-down rounded-md bg-background p-3 shadow-lg">
-            <input
-              type="search"
-              [(ngModel)]="companySearchTerm"
-              (input)="filterCompanies()"
-              class="block w-full rounded-md border border-border bg-background py-2 pl-10 pr-3 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:ring-primary"
-              placeholder="Tìm các công ty..." />
-            <ul class="max-h-48 w-full overflow-y-auto mt-2 custom-scrollbar">
-              <li
-                *ngFor="let company of filteredCompanies"
-                class="cursor-pointer select-none px-4 py-2 text-foreground transition duration-200 ease-in-out hover:bg-muted"
-                tabindex="0"
-                (click)="onCompanySelected(company)"
-                (keydown.enter)="onCompanySelected(company)">
-                {{ company.companyName }}
-              </li>
-            </ul>
-          </div>
+
+          <!-- Thay đổi điều kiện trong template -->
+          <ng-container *ngIf="companies && companies.length > 0; else noCompanyTemplate">
+            <button
+              type="button"
+              (click)="toggleDropdown('company-dropdown')"
+              class="flex w-full items-center justify-between rounded-lg border border-border bg-background px-4 py-2 text-left text-sm text-foreground shadow-sm transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary hover:bg-muted">
+              <span>{{ selectedCompany?.companyName || '-- Chọn Công ty --' }}</span>
+              <svg
+                class="h-4 w-4 transform text-foreground transition-transform duration-300"
+                [ngClass]="{ 'rotate-180': dropdownOpen['company-dropdown'] }"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd" d="M10 14l6-6H4l6 6z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <div
+              id="company-dropdown"
+              class="absolute left-0 z-20 mt-1 hidden w-full animate-fade-in-down rounded-md bg-background p-3 shadow-lg">
+              <input
+                type="search"
+                [(ngModel)]="companySearchTerm"
+                (input)="filterCompanies()"
+                class="block w-full rounded-md border border-border bg-background py-2 pl-10 pr-3 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:ring-primary"
+                placeholder="Tìm các công ty..." />
+              <ul class="custom-scrollbar mt-2 max-h-48 w-full overflow-y-auto">
+                <li
+                  *ngFor="let company of filteredCompanies"
+                  class="cursor-pointer select-none px-4 py-2 text-foreground transition duration-200 ease-in-out hover:bg-muted"
+                  tabindex="0"
+                  (click)="onCompanySelected(company)"
+                  (keydown.enter)="onCompanySelected(company)">
+                  {{ company.companyName }}
+                </li>
+              </ul>
+            </div>
+          </ng-container>
+
+          <ng-template #noCompanyTemplate>
+            <div class="rounded-lg border border-border/50 bg-card/30 p-4 text-center shadow-sm backdrop-blur-sm">
+              <p class="mb-2 text-sm text-muted-foreground">Bạn chưa có công ty phù hợp</p>
+              <button
+                type="button"
+                (click)="redirectToCreateCompany()"
+                class="mx-auto flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Tạo công ty mới</span>
+              </button>
+            </div>
+          </ng-template>
         </div>
-      </section>      
+      </section>
     </div>
   </div>
 </div>

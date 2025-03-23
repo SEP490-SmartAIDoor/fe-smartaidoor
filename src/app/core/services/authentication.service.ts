@@ -14,6 +14,7 @@ import { Users } from 'src/app/modules/uikit/pages/table/model/users.model';
 import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/requests/external-auth-request';
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
+import { SetForgotPasswordRequest } from '../models/set-forgot-password-request';
 
 @Injectable({
   providedIn: 'root',
@@ -40,10 +41,33 @@ export class AuthenticationService {
     const user = this.currentUserValue;
     if (!user) return false;
 
-    // Check if token is expired
     const decodedToken: any = jwtDecode(user.token);
     const tokenExp = decodedToken.exp * 1000;
     return Date.now() < tokenExp;
+  }
+
+  public get isTokenExpired(): boolean {
+    const user = this.currentUserValue;
+    if (!user?.token) return true;
+
+    try {
+      const decodedToken: any = jwtDecode(user.token);
+      return decodedToken.exp * 1000 < Date.now() + 10000;
+    } catch {
+      return true;
+    }
+  }
+
+  public get isTokenExpiringSoon(): boolean {
+    const user = this.currentUserValue;
+    if (!user?.token) return true;
+
+    try {
+      const decodedToken: any = jwtDecode(user.token);
+      return decodedToken.exp * 1000 - Date.now() < 30000;
+    } catch {
+      return true;
+    }
   }
 
   login(email: string, password: string): Observable<LoginResponse> {
@@ -92,7 +116,7 @@ export class AuthenticationService {
 
     if (!user?.refreshToken) {
       console.error('No refresh token found');
-      this.logOut();  // Log out if there is no refresh token
+      this.logOut(false);
       return throwError(() => new Error('No refresh token found'));
     }
 
@@ -113,68 +137,92 @@ export class AuthenticationService {
             };
             this.storeUserData(updatedUser);
             this.refreshTokenSubject.next(response);
-            // this.startRefreshTokenTimer();
+            this.startRefreshTokenTimer();
             return of(response);
           }
-          this.logOut();
+          this.logOut(false);
           return throwError(() => new Error('Token refresh failed'));
         }),
         retryWhen((errors) => errors.pipe(delay(1000), take(3))),
         catchError((error) => {
           this.refreshingInProgress = false;
-          this.logOut();
+          this.logOut(false);
           return throwError(() => error);
         }),
       );
   }
 
   private checkInitialTokenRefresh(): void {
-    const user = this.currentUserValue;
-    if (!user) return;
-
-    const decodedToken: any = jwtDecode(user.token);
-    const tokenExp = decodedToken.exp * 1000;
-
-    if (Date.now() >= tokenExp) {
-      // Token has already expired. Refresh it immediately.
+    if (this.isTokenExpired) {
       this.refreshToken().subscribe({
-        next: () => {
-          console.log('Token refreshed on app load');
-        },
+        next: () => console.log('Token refreshed on app load'),
         error: (error) => {
           console.error('Token refresh failed on app load:', error);
-          this.logOut();
+          this.logOut(false);
+        },
+      });
+    } else if (this.isTokenExpiringSoon) {
+      this.refreshToken().subscribe({
+        next: () => console.log('Token refreshed proactively on app load'),
+        error: (error) => {
+          console.error('Proactive token refresh failed:', error);
+          this.startRefreshTokenTimer();
         },
       });
     } else {
-      //Token is still valid.  Start the timer.
       this.startRefreshTokenTimer();
     }
   }
 
   private startRefreshTokenTimer(): void {
+    this.stopRefreshTokenTimer();
+
+    if (this.isTokenExpired) {
+      this.refreshToken().subscribe({
+        next: () => console.log('Token refreshed successfully'),
+        error: (error) => {
+          console.error('Token refresh failed:', error);
+          this.logOut();
+        },
+      });
+      return;
+    }
+
     const user = this.currentUserValue;
     if (!user?.token) return;
 
     try {
       const jwtToken: any = jwtDecode(user.token);
       const expires = new Date(jwtToken.exp * 1000);
-      const timeout = expires.getTime() - Date.now() - 60 * 1000; // 1 minute before expiry
-
-      if (timeout <= 0) {
-        this.refreshToken().subscribe();
+      if (this.isTokenExpiringSoon) {
+        this.refreshToken().subscribe({
+          next: () => console.log('Token refreshed successfully'),
+          error: (error) => {
+            console.error('Token refresh failed:', error);
+            const remainingTime = expires.getTime() - Date.now() - 5000;
+            if (remainingTime > 0) {
+              this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), remainingTime);
+            }
+          },
+        });
         return;
       }
 
-      this.stopRefreshTokenTimer();
+      const timeUntilExpiry = expires.getTime() - Date.now();
+      const refreshTime = Math.max(0, timeUntilExpiry - 60000);
+
       this.refreshTokenTimeout = setTimeout(() => {
         this.refreshToken().subscribe({
+          next: () => console.log('Token refreshed successfully via timer'),
           error: (error) => {
-            console.error('Token refresh failed:', error);
-            this.logOut();
+            console.error('Timer token refresh failed:', error);
+            const newRefreshTime = Math.max(0, (expires.getTime() - Date.now()) / 2);
+            if (newRefreshTime > 5000) {
+              this.refreshTokenTimeout = setTimeout(() => this.refreshToken().subscribe(), newRefreshTime);
+            }
           },
         });
-      }, timeout);
+      }, refreshTime);
     } catch (error) {
       console.error('Error starting refresh timer:', error);
       this.logOut();
@@ -231,12 +279,17 @@ export class AuthenticationService {
     this.userSubject.next(user);
   }
 
-  logOut(): void {
+  logOut(redirectToSignIn: boolean = false): void {
     this.stopRefreshTokenTimer();
     localStorage.removeItem('user');
     localStorage.removeItem('tempToken');
     this.userSubject.next(null);
-    this.router.navigate(['/auth/sign-in']);
+
+    if (redirectToSignIn) {
+      this.router.navigate(['/auth/sign-in']);
+    } else {
+      this.router.navigate(['/']);
+    }
   }
 
   public getEmailFromToken(): string | null {
@@ -313,5 +366,17 @@ export class AuthenticationService {
 
   setPassword(authRequest: SetPasswordRequest): Observable<any> {
     return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/password`, authRequest);
+  }
+
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password`, { email });
+  }
+
+  verifyForgotPasswordOtp(email: string, otp: string): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password/otp`, { email, otp });
+  }
+
+  resetForgotPassword(request: SetForgotPasswordRequest): Observable<any> {
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/forgot-password/reset`, request);
   }
 }

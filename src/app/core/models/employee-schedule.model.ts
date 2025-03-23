@@ -3,9 +3,12 @@ export interface EmployeeSchedule {
     scheduleID: string;
     employeeID: string;
     locationID: string;
+    locationAddress?: string;
     timestamp: Date;
     startTime: string;
     endTime: string;
+    startDate?: Date | null;
+    endDate?: Date | null;
     title: string;
     scheduleType: ScheduleType;
     isDeleted: boolean;
@@ -16,6 +19,8 @@ export interface CreateEmployeeScheduleRequest {
     timestamp: Date;
     startTime: string; // Format "HH:mm:ss"
     endTime: string;   // Format "HH:mm:ss"
+    startDate?: Date | null;
+    endDate?: Date | null;
     title: string;
     scheduleType: ScheduleType;
 }
@@ -24,6 +29,8 @@ export interface UpdateEmployeeScheduleRequest {
     timestamp: Date;
     startTime: string; // Format "HH:mm:ss"
     endTime: string;   // Format "HH:mm:ss"
+    startDate?: Date | null;
+    endDate?: Date | null;
     title: string;
     scheduleType: ScheduleType;
 }

@@ -11,10 +11,13 @@ export class Menu {
           label: 'Dashboard',
           route: '/dashboard',
           children: [
-            { label: 'Nfts', route: '/dashboard/dashboard/nfts' },
+            // { label: 'Nfts', route: '/dashboard/dashboard/nfts' },
+            { label: 'Bảng điều khiển quản trị', route: '/dashboard/dashboard/admin-dashboard' },
             { label: 'Khách hàng', route: '/dashboard/dashboard/user' },
             // { label: 'Podcast', route: '/dashboard/podcast' },
-            { label: 'Thiết bị', route: '/dashboard/dashboard/devices' }
+            { label: 'Thiết bị', route: '/dashboard/dashboard/devices' },
+            { label: 'Huấn luyện AI', route: '/dashboard/dashboard/models' },
+            { label: 'Gói dịch vụ', route: '/dashboard/dashboard/subscriptions' }
           ],
         },
         {
@@ -26,69 +29,7 @@ export class Menu {
             { label: 'Sign in', route: '/auth/sign-in' },
             { label: 'Forgot Password', route: '/auth/forgot-password' },
             { label: 'New Password', route: '/auth/new-password' },
-            { label: 'Two Steps', route: '/auth/two-steps' },
-          ],
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/exclamation-triangle.svg',
-          label: 'Erros',
-          route: '/errors',
-          children: [
-            { label: '404', route: '/errors/404' },
-            { label: '500', route: '/errors/500' },
-          ],
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/cube.svg',
-          label: 'Components',
-          route: '/components',
-          children: [{ label: 'Table', route: '/components/table' }],
-        },
-      ],
-    },
-    {
-      group: 'Collaboration',
-      separator: true,
-      items: [
-        {
-          icon: 'assets/icons/heroicons/outline/download.svg',
-          label: 'Download',
-          route: '/download',
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/gift.svg',
-          label: 'Gift Card',
-          route: '/gift',
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/users.svg',
-          label: 'Users',
-          route: '/users',
-        },
-      ],
-    },
-    {
-      group: 'Config',
-      separator: false,
-      items: [
-        {
-          icon: 'assets/icons/heroicons/outline/cog.svg',
-          label: 'Settings',
-          route: '/settings',
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/bell.svg',
-          label: 'Notifications',
-          route: '/gift',
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/folder.svg',
-          label: 'Folders',
-          route: '/folders',
-          children: [
-            { label: 'Current Files', route: '/folders/current-files' },
-            { label: 'Downloads', route: '/folders/download' },
-            { label: 'Trash', route: '/folders/trash' },
+            //{ label: 'Two Steps', route: '/auth/two-steps' },
           ],
         },
       ],

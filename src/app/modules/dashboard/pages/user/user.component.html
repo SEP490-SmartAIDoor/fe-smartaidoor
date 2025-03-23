@@ -1,8 +1,8 @@
-<div class="min-h-screen rounded-lg bg-white/100 p-6 text-gray-800 dark:bg-black dark:text-gray-100">
+<div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
   <div class="space-y-6">
     <!-- Header Section -->
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-foreground">QUẢN LÍ DANH SÁCH KHÁCH HÀNG</h1>
+      <h1 class="text-3xl font-bold text-foreground">Quản lí danh sách khách hàng</h1>
     </div>
     <!-- Search and Refresh Section -->
     <div class="flex items-center gap-4">
@@ -14,7 +14,7 @@
           class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
       </div>
       <button (click)="loadPagedUsers()" [disabled]="isRefreshing"
-        class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50">
+        class="inline-flex items-center gap-2 rounded-lg bg-background px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50">
         <ng-container *ngIf="!isRefreshing">
           <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
           <span>Làm mới dữ liệu</span>
@@ -38,7 +38,7 @@
 
     <!-- Filter Panel -->
     <div *ngIf="showFilters"
-      class="mb-4 rounded-lg border bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+      class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:text-gray-300">
       <div class="grid grid-cols-3 gap-4">
         <!-- Bộ lọc Họ và Tên -->
         <div class="space-y-2">
@@ -81,13 +81,10 @@
 
     <!-- Table Section -->
     <div class="relative">
-      <!-- Thêm dark:bg-black để container có nền đen khi bật dark mode -->
-      <div class="overflow-hidden rounded-lg bg-card shadow dark:bg-black dark:border dark:border-white/20" [class.opacity-50]="isRefreshing">
+      <div class="overflow-hidden rounded-lg bg-card shadow dark:border dark:border-white/20" [class.opacity-50]="isRefreshing">
         <div class="overflow-x-auto">
-          <!-- Áp dụng dark:bg-black cho table nếu cần -->
-          <table class="w-full dark:bg-black">
-            <!-- Thead: sử dụng dark:bg-black và dark:text-white -->
-            <thead class="bg-muted/50 dark:bg-my-dark-gray">
+          <table class="w-full">
+            <thead class="bg-muted/50">
               <tr>
                 <th
                   class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
@@ -127,8 +124,7 @@
                 </th>
               </tr>
             </thead>
-            <!-- Tbody: thêm dark:bg-black cho nền, dark:text-white cho nội dung -->
-            <tbody class="divide-y divide-border dark:bg-black">
+            <tbody class="divide-y divide-border">
               <tr *ngFor="let user of users" class="hover:bg-muted/5 dark:hover:bg-gray-700">
                 <td class="max-w-[160px] truncate px-6 py-4 text-foreground dark:text-white">
                   {{ user.personName }}
@@ -187,7 +183,7 @@
   </div>
 
   <!-- Pagination Section & Tổng số nhân viên -->
-  <div class="flex justify-between rounded-lg bg-gray-50/50 px-6 py-3 mt-4 dark:bg-black">
+  <div class="flex justify-between rounded-lg bg-background px-6 py-3 mt-4">
     <!-- Phần bên trái: Hiển thị tổng số nhân viên -->
     <div class="text-gray-700 text-sm font-medium dark:text-gray-200">
       Tổng số khách hàng: {{ totalCount }}
@@ -218,7 +214,7 @@
   <!-- Modal Xác Nhận Xóa Người Dùng -->
   <div *ngIf="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
     <div
-      class="bg-white p-6 rounded-lg shadow-md w-full max-w-md dark:bg-black dark:text-white dark:border dark:border-white/20">
+      class="bg-background p-6 rounded-lg shadow-md w-full max-w-md dark:text-white dark:border dark:border-white/20">
       <h2 class="text-xl font-bold mb-4">Xác nhận xóa</h2>
       <p>Bạn có chắc chắn muốn xóa người dùng <strong>{{ userToDelete?.personName }}</strong> không?</p>
       <div class="mt-6 flex justify-end space-x-4">
@@ -241,7 +237,7 @@
     <div class="relative flex min-h-screen items-center justify-center p-4">
       <!-- Modal Container -->
       <div
-        class="w-full max-w-2xl rounded-lg bg-white p-6 dark:bg-black dark:border dark:border-white/20 text-gray-800 dark:text-gray-200">
+        class="w-full max-w-2xl rounded-lg bg-background p-6 dark:border dark:border-white/20 text-gray-800 dark:text-gray-200">
         <!-- Header -->
         <div class="mb-6 flex items-center justify-between">
           <h2 class="text-xl font-semibold">Chỉnh sửa người dùng</h2>
@@ -333,7 +329,7 @@
   <div *ngIf="showDetailsModal && selectedUser"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-8">
     <div
-      class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-white p-6 text-black dark:border dark:border-white/20 dark:bg-black dark:text-white">
+      class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-background p-6 text-black dark:border dark:border-white/20 dark:text-white">
       <!-- Header Modal -->
       <div class="mb-8 flex items-center justify-between">
         <div>

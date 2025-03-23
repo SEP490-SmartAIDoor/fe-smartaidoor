@@ -10,9 +10,17 @@ import { Guid } from 'guid-typescript';
 
 // Define package type enum
 export enum PackageType {
+  Basic = 'BASIC',
   Standard = 'STANDARD',
   Premium = 'PREMIUM',
-  Small = 'SMALL',
+  Optional = 'OPTIONAL'
+}
+
+export enum SubscriptionType {
+  Tier1 = 'TIER1',
+  Tier2 = 'TIER2',
+  Tier3 = 'TIER3',
+  Main = 'MAIN'
 }
 
 @Injectable({
@@ -23,15 +31,50 @@ export class SubscriptionService {
 
   // Define package order priority with proper typing
   private readonly packageOrder: Record<PackageType, number> = {
+    [PackageType.Basic]: 0,
     [PackageType.Standard]: 1,
     [PackageType.Premium]: 2,
-    [PackageType.Small]: 3,
+    [PackageType.Optional]: 3,
   };
 
   constructor(private http: HttpClient) {}
 
   getSubscriptions(): Observable<Subscription[]> {
     return this.http.get<BaseResponse<Subscription[]>>(this.apiUrl).pipe(map((response) => response.data));
+  }
+
+  getParentSubscriptions(): Observable<BaseResponse<Subscription[]>> {
+    return this.http.get<BaseResponse<Subscription[]>>(`${this.apiUrl}/parent`);
+  }
+
+  getChildSubscriptions(parentId: string | Guid | undefined): Observable<BaseResponse<Subscription[]>> {
+    if (!parentId) {
+      throw new Error('Parent ID is required');
+    }
+    const id = parentId instanceof Guid ? parentId.toString() : parentId;
+    return this.http.get<BaseResponse<Subscription[]>>(`${this.apiUrl}/child?id=${id}`);
+  }
+
+  createSubscription(subscription: any): Observable<BaseResponse<Subscription>> {
+    const request = this.mapToCreateOrUpdateRequest(subscription);
+    return this.http.post<BaseResponse<Subscription>>(this.apiUrl, request);
+  }
+
+  updateSubscription(id: string | Guid | undefined, subscription: any): Observable<BaseResponse<Subscription>> {
+    if (!id) {
+      throw new Error('Subscription ID is required');
+    }
+    const subscriptionId = id instanceof Guid ? id.toString() : id;
+    const request = this.mapToCreateOrUpdateRequest(subscription, true);
+    return this.http.put<BaseResponse<Subscription>>(`${this.apiUrl}/${subscriptionId}`, request);
+  }
+
+  deleteSubscription(id: string | Guid | undefined): Observable<BaseResponse<boolean>> {
+    if (!id) {
+      throw new Error('Subscription ID is required');
+    }
+    const subscriptionId = id instanceof Guid ? id.toString() : id;
+    return this.http.delete<BaseResponse<boolean>>(`${this.apiUrl}/${subscriptionId}`);
   }
 
   getSubscriptionById(id: Guid): Observable<BaseResponse<Subscription>> {
@@ -112,7 +155,7 @@ export class SubscriptionService {
 
   private getFeaturesList(subscription: Subscription): string[] {
     const features = [
-      `Có ${subscription.deviceCount} thiết bị'}`,
+      `Có ${subscription.deviceCount} thiết bị`,
       `Tối đa ${subscription.maxEmployees} nhân viên`,
     ];
 
@@ -125,5 +168,20 @@ export class SubscriptionService {
     }
 
     return features;
+  }
+
+  mapToCreateOrUpdateRequest(subscription: any, isUpdate: boolean = false): any {
+    return {
+      companyTypeID: subscription.companyTypeId || subscription.companyTypeID,
+      parentSubscriptionId: subscription.parentSubscriptionId,
+      subscriptionName: subscription.subscriptionName,
+      subscriptionType: subscription.subscriptionType,
+      packageType: subscription.packageType,
+      description: subscription.description || subscription.subscriptionDescription,
+      deviceCount: subscription.deviceCount,
+      basePrice: subscription.basePrice,
+      minEmployees: subscription.minEmployees,
+      maxEmployees: subscription.maxEmployees
+    };
   }
 }

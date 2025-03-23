@@ -35,6 +35,7 @@ export class OrderInfoComponent implements OnInit {
   hasOrgParam: boolean = false;
 
   dropdownOpen: { [key: string]: boolean } = {};
+  companies: Company[] = [];
 
   constructor(
     private organizationService: OrganizationService,
@@ -55,6 +56,10 @@ export class OrderInfoComponent implements OnInit {
               ? orgRes.data
               : ({ organizationName: 'Chưa cập nhật' } as Organization);
             this.organizationSelected.emit(this.selectedOrganization);
+
+            if (this.selectedOrganization && this.selectedOrganization.id) {
+              this.loadCompanies(this.selectedOrganization.id.toString());
+            }
           },
           error: (err) => {
             console.error('❌ Lỗi khi tải thông tin tổ chức:', err);
@@ -113,7 +118,8 @@ export class OrderInfoComponent implements OnInit {
     this.isLoadingCompanies = true;
     this.companyService.getCompaniesWithExpiringOrders(Guid.parse(organizationId)).subscribe({
       next: (response) => {
-        this.filteredCompanies = response.data;
+        this.companies = response.data;
+        this.filteredCompanies = [...this.companies];
         this.isLoadingCompanies = false;
       },
       error: (err) => {
@@ -137,7 +143,12 @@ export class OrderInfoComponent implements OnInit {
   }
 
   filterCompanies(): void {
-    this.filteredCompanies = this.filteredCompanies.filter((company) =>
+    if (!this.companySearchTerm.trim()) {
+      this.filteredCompanies = [...this.companies];
+      return;
+    }
+
+    this.filteredCompanies = this.companies.filter((company) =>
       company.companyName.toLowerCase().includes(this.companySearchTerm.toLowerCase()),
     );
   }
@@ -157,5 +168,10 @@ export class OrderInfoComponent implements OnInit {
 
   showCreateOrgDialog(): void {
     this.createOrganization.emit();
+  }
+  redirectToCreateCompany(): void {
+    if (this.selectedOrganization && this.selectedOrganization.id) {
+      this.router.navigate(['/my-organization/companies', this.selectedOrganization.id]);
+    }
   }
 }

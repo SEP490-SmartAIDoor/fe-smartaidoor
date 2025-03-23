@@ -92,16 +92,6 @@
         </div>
 
         <!-- Selected Date for Update Mode -->
-        <div *ngIf="isEditMode && selectedSchedule">
-          <label for="selectedDate" class="block text-sm font-medium text-gray-700 dark:text-gray-200">
-            Ngày được chọn
-          </label>
-          <div id="selectedDate" class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {{ getFormattedDate(selectedSchedule.timestamp) }}
-          </div>
-        </div>
-
-        <!-- Selected Dates - Only show when using drag select -->
         <div *ngIf="!isEditMode && selectedDates.length > 0">
           <label for="selectedDatesDisplay" class="block text-sm font-medium text-gray-700 dark:text-gray-200">
             Ngày được chọn
@@ -109,6 +99,20 @@
           <div id="selectedDatesDisplay" class="mt-1 text-sm text-gray-600 dark:text-gray-400">
             {{ getFormattedSelectedDates() }}
           </div>
+        </div>
+
+        <!-- Selected Dates - Only show when using drag select -->
+        <div
+          *ngIf="
+            !isEditMode &&
+            (selectedDates.length > 0 || (scheduleForm.get('startDate')?.value && scheduleForm.get('endDate')?.value))
+          "
+          class="mt-1 text-sm text-blue-600 dark:text-blue-400">
+          Lịch làm việc sẽ được tạo trong khoảng thời gian từ
+          {{ getFormattedDate(scheduleForm.get('startDate')?.value || selectedDates[0]) }}
+          đến
+          {{ getFormattedDate(scheduleForm.get('endDate')?.value || selectedDates[selectedDates.length - 1]) }}
+          (không bao gồm Thứ Bảy và Chủ Nhật)
         </div>
 
         <!-- Title -->
