@@ -7,7 +7,7 @@ import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModu
 import * as _ from 'lodash';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { finalize } from 'rxjs';
-import { CustomerSubscriptionDisplay, CustomerSubscriptionInfo, Device, DeviceAssignedByAdminResponse, DeviceStatus } from '../../models/device-response.model';
+import { CustomerSubscriptionDisplay, CustomerSubscriptionInfo, Device, DeviceStatus } from '../../models/device-response.model';
 import { DevicePagedRequest, FilterConfig, SortConfig } from '../../models/requests/device-paged-requests.model';
 import { AssignDeviceToCustomerRequest, CreateOrUpdateDeviceRequest } from '../../models/requests/device-requests.model';
 
@@ -26,8 +26,8 @@ import { AssignDeviceToCustomerRequest, CreateOrUpdateDeviceRequest } from '../.
 })
 export class DeviceComponent implements OnInit, OnDestroy {
   // Device data
-  devices: Device[] = [];
-  devicesAssignedToCustomers: DeviceAssignedByAdminResponse[] = [];
+  devices: any[] = [];
+  devicesAssignedToCustomers: any[] = [];
 
   // UI states
   loading = false;
@@ -44,6 +44,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
   orderBy = '';
   debouncedSearch: any;
   filteredDevices: Device[] = [];
+  expandedDeviceId: string | null = null;
 
   // Form controls
   deviceForm: FormGroup;
@@ -56,9 +57,10 @@ export class DeviceComponent implements OnInit, OnDestroy {
   showDeleteModal = false;
   showAssignToCustomerModal = false;
   showUnassignFromCustomerModal = false;
+  showInstallationDatesModal = false;
 
   // Selected data
-  selectedDevice: Device | null = null;
+  selectedDevice: any = null;
   deviceToDelete: string | null = null;
 
   // Configuration
@@ -120,6 +122,26 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
   get maintenanceDevicesCount(): number {
     return this.devices.filter(d => d.status === DeviceStatus.MAINTENANCE).length;
+  }
+
+  openInstallationDatesModal(device: any): void {
+    this.selectedDevice = device;
+    this.showInstallationDatesModal = true;
+  }
+
+  closeInstallationDatesModal(): void {
+    this.showInstallationDatesModal = false;
+    this.selectedDevice = null;
+  }
+
+  toggleInstallationDatesView(deviceId: string): void {
+    if (this.expandedDeviceId === deviceId) {
+      // Nếu đang mở rộng rồi thì đóng lại
+      this.expandedDeviceId = null;
+    } else {
+      // Mở rộng hàng mới
+      this.expandedDeviceId = deviceId;
+    }
   }
 
   // Data loading methods
@@ -218,7 +240,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
           if (response.success) {
             this.devicesAssignedToCustomers = response.data.map(device => ({
               ...device,
-              totalAssigned: device.totalAssigned || 0
+              totalAssigned: device.totalAssigned || 0,
+              installationDates: device.installationDates?.map(installation => ({
+                ...installation,
+                startDate: installation.startDate ? new Date(installation.startDate) : null
+              })) || []
             }));
 
             this.totalCount = this.devicesAssignedToCustomers.length;

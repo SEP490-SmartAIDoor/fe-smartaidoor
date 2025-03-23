@@ -1,5 +1,5 @@
 export interface DeviceAssignment {
-  gateID: string;
+  gateId: string;
   gateName: string;
   roomNumber: string;
   floor: string;

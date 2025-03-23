@@ -86,8 +86,8 @@ export class DeviceManagementService {
     return this.http.get<BaseResponse<Gate[]>>(`${this.apiUrl}/gate`);
   }
 
-  assignDeviceBatchToGate(deviceId: string, assignments: AssignDeviceBatchRequest[]): Observable<BaseResponse<Device>> {
-    return this.http.post<BaseResponse<Device>>(`${this.apiUrl}/${deviceId}/batch/gate`, assignments);
+  assignDeviceBatchToGate(gateId: string, requests: AssignDeviceBatchRequest[]): Observable<BaseResponse<Device[]>> {
+    return this.http.post<BaseResponse<Device[]>>(`${this.apiUrl}/${gateId}/batch/gate`, requests);
   }
 
   unassignDeviceFromGate(request: UnassignDeviceFromGateRequest): Observable<BaseResponse<UnassignDeviceFromGateResponse>> {

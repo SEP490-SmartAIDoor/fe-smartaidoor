@@ -11,10 +11,14 @@ export interface CreateOrUpdateDeviceRequest {
   createdBy?: string;
 }
 
+export interface AssignMultipleDevicesToGateRequest {
+  deviceId: string;
+  assignments: AssignDeviceBatchRequest[];
+}
+
 export interface AssignDeviceBatchRequest {
-  gateID: string;
+  deviceID: string;
   startDate: Date;
-  endDate: Date;
   quantity: number;
   createdBy?: string;
 }

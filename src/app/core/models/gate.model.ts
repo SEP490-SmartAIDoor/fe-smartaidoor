@@ -22,14 +22,13 @@ export interface RoomGate {
     locationName: string;
     companyName: string;
     organizationName: string;
-    installDate: Date;
     assignedQuantity: number;
 }
 
 export interface GateDevice {
     deviceId: string;
     deviceName: string;
-    model: string;
+    deviceModel: string;
     companyId?: string;
     companyName?: string;
     organizationId?: string;
@@ -42,7 +41,6 @@ export interface GateDevice {
 export interface GateRoomAssignmentResponse {
     assignmentId: string;
     assignedQuantity: number;
-    installDate: Date;
     gateId: string;
     gateName: string;
     gateModel: string;
@@ -90,7 +88,6 @@ export interface CreateOrUpdateGateRequest {
 export interface AssignGateBatchRequest {
     roomID: string;
     quantity: number;
-    installDate: Date;
 }
 
 export enum GateStatus {

@@ -1,4 +1,3 @@
-// gate.component.html
 <div class="min-h-screen rounded-2xl bg-background">
   <div class="container mx-auto p-6">
     <!-- Header with search and create button -->
@@ -39,7 +38,7 @@
       </form>
 
       <!-- Nút Toggle Filter -->
-      <div class="mb-4 flex justify-end">
+      <div class="mb-4 flex justify-end text-foreground">
         <button
           (click)="toggleFilters()"
           class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
@@ -55,9 +54,7 @@
       </div>
 
       <!-- Panel Bộ lọc (nếu cần) -->
-      <div
-        *ngIf="showFilters"
-        class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:text-gray-300">
+      <div *ngIf="showFilters" class="mb-4 rounded-lg border border-border bg-background p-4 shadow-sm">
         <!-- Ví dụ: một số filter cho cửa -->
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
@@ -87,7 +84,7 @@
         <div class="mt-4 flex justify-end gap-2">
           <button
             (click)="resetFilters()"
-            class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+            class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted/50">
             Đặt lại
           </button>
           <button
@@ -298,6 +295,37 @@
                   </button>
                 </th>
                 <th class="px-4 py-3 font-bold">
+                  <button class="flex items-center gap-2 text-foreground" (click)="onSort('expirationDate')">
+                    Ngày hết hạn
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      [class.text-primary]="sortColumn === 'expirationDate'"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path
+                        *ngIf="getSortIcon('expirationDate') === 'sort'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      <path
+                        *ngIf="getSortIcon('expirationDate') === 'sort-up'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 11l5-5 5 5" />
+                      <path
+                        *ngIf="getSortIcon('expirationDate') === 'sort-down'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 13l5 5 5-5" />
+                    </svg>
+                  </button>
+                </th>
+                <th class="px-4 py-3 font-bold">
                   <button class="flex items-center gap-2 text-foreground" (click)="onSort('createdDate')">
                     Ngày tạo
                     <svg
@@ -345,10 +373,23 @@
                 <td class="px-4 py-3">{{ gate.model }}</td>
                 <td class="px-4 py-3">{{ gate.totalQuantity }}</td>
                 <td class="px-4 py-3">{{ gate.totalAssigned }}</td>
-                <td class="px-4 py-3">{{ getLatestInstallDate(gate) | date : 'dd/MM/yyyy' }}</td>
+                <td class="px-4 py-3">
+                  {{
+                    getDeviceStartDate(gate) !== 'Chưa có dữ liệu'
+                      ? (getDeviceStartDate(gate) | date : 'dd/MM/yyyy')
+                      : 'Chưa có dữ liệu'
+                  }}
+                </td>
+                <td class="px-4 py-3">
+                  {{
+                    getDeviceEndDate(gate) !== 'Chưa có dữ liệu'
+                      ? (getDeviceEndDate(gate) | date : 'dd/MM/yyyy')
+                      : 'Chưa có dữ liệu'
+                  }}
+                </td>
                 <td class="px-4 py-3">{{ gate.createdDate | date : 'dd/MM/yyyy' }}</td>
-                <td class="px-4 py-3">{{ gate.companyName }}</td>
-                <td class="px-4 py-3">{{ gate.organizationName }}</td>
+                <td class="px-4 py-3">{{ gate.companyName || 'Chưa có dữ liệu' }}</td>
+                <td class="px-4 py-3">{{ gate.organizationName || 'Chưa có dữ liệu' }}</td>
                 <td class="px-4 py-3">
                   <div class="flex items-center">
                     <span *ngIf="isGateInstalled(gate)" class="text-green-500">
@@ -418,647 +459,710 @@
 
       <!-- Gate Details Drawer -->
       <div
-        class="fixed right-0 top-0 z-20 h-full w-80 transform overflow-auto border-l border-border bg-card shadow-lg transition-transform duration-300 ease-in-out"
+        class="fixed right-0 top-0 z-20 h-full w-80 transform border-l border-border bg-card shadow-lg transition-transform duration-300 ease-in-out"
         [ngClass]="{ 'translate-x-0': drawerOpen, 'translate-x-full': !drawerOpen }">
         <div *ngIf="selectedGate" class="flex h-full flex-col">
-          <!-- Gate Icon and Header -->
-          <div class="flex flex-col items-center border-b border-border p-4">
-            <div class="mb-3 rounded-full bg-primary/10 p-4">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-12 w-12 text-primary"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <h2 class="text-lg font-bold text-foreground">{{ selectedGate.gateName }}</h2>
-            <p class="text-sm text-muted-foreground">{{ getGateStatusLabel(selectedGate.gateStatus) }}</p>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="grid grid-cols-3 gap-2 border-b border-border p-4">
-            <button
-              class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
-              (click)="editGate(selectedGate)">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-              <span class="mt-1 text-xs">Chỉnh sửa</span>
-            </button>
-
-            <button
-              class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
-              (click)="navigateToAccessLog(selectedGate)">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="h-6 w-6">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15M9 12l3 3m0 0l3-3m-3 3V2.25" />
-              </svg>
-              <span class="mt-1 text-xs">Danh sách truy cập</span>
-            </button>
-
-            <button
-              class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
-              (click)="openAssignDialog()">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="h-6 w-6">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-              </svg>
-              <span class="mt-1 text-xs">Phân bổ phòng</span>
-            </button>
-
-            <button
-              class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
-              (click)="openAssignDeviceDialog(selectedGate)">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="h-6 w-6">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-              </svg>
-              <span class="mt-1 text-xs">Gắn thiết bị</span>
-            </button>
-
-            <button
-              class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-destructive"
-              (click)="confirmDelete(selectedGate.gateID)">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-              <span class="mt-1 text-xs">Xóa</span>
-            </button>
-          </div>
-
-          <!-- Gate Details - with scrollable content area -->
-          <div class="drawer-content flex-1 overflow-y-auto p-4">
-            <h3 class="mb-3 font-semibold text-foreground">Thông tin cửa</h3>
-
-            <div class="space-y-3">
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Tên cửa</p>
-                <p class="text-foreground">{{ selectedGate.gateName }}</p>
+          <!-- Phần header cố định -->
+          <div class="border-b border-border">
+            <!-- Gate Icon and Header -->
+            <div class="flex flex-col items-center p-4">
+              <div class="mb-3 rounded-full bg-primary/10 p-4">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-12 w-12 text-primary"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
               </div>
-
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Trạng thái</p>
-                <p class="text-foreground">{{ getGateStatusLabel(selectedGate.gateStatus) }}</p>
-              </div>
-
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Model</p>
-                <p class="text-foreground">{{ selectedGate.model }}</p>
-              </div>
-
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Số lượng</p>
-                <p class="text-foreground">{{ selectedGate.totalQuantity }}</p>
-              </div>
-
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Đã phân bổ</p>
-                <p class="text-foreground">{{ selectedGate.totalAssigned }}</p>
-              </div>
-
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Công ty</p>
-                <p class="text-foreground">{{ selectedGate.companyName }}</p>
-              </div>
-
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Tổ chức</p>
-                <p class="text-foreground">{{ selectedGate.organizationName }}</p>
-              </div>
+              <h2 class="text-lg font-bold text-foreground">{{ selectedGate.gateName }}</h2>
+              <p class="text-sm text-muted-foreground">{{ getGateStatusLabel(selectedGate.gateStatus) }}</p>
             </div>
 
-            <!-- Assigned Devices -->
-            <div class="mt-6">
-              <h3 class="mb-3 font-semibold text-foreground">Thiết bị đã gắn</h3>
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 p-4">
+              <button
+                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
+                (click)="editGate(selectedGate)">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span class="mt-1 text-xs">Chỉnh sửa</span>
+              </button>
 
-              <div *ngIf="selectedGate.gateDevices && selectedGate.gateDevices.length > 0" class="space-y-3">
-                <div *ngFor="let device of selectedGate.gateDevices" class="rounded-lg border border-border p-3">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <p class="font-medium">{{ device.deviceName }}</p>
-                      <p class="text-xs text-muted-foreground">{{ device.model }}</p>
-                      <p class="text-xs">Số lượng: {{ device.assignedQuantity }}</p>
-                      <div class="mt-1 flex items-center gap-2">
-                        <p class="text-xs text-muted-foreground">
-                          {{ device.startDate | date : 'dd/MM/yyyy' }} - {{ device.endDate | date : 'dd/MM/yyyy' }}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      (click)="unassignDeviceFromGate(device.deviceId, selectedGate.gateID, device.assignedQuantity)"
-                      class="rounded-md bg-red-100 p-2 text-red-600 hover:bg-red-200">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
+              <button
+                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
+                (click)="navigateToAccessLog(selectedGate)">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="h-6 w-6">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15M9 12l3 3m0 0l3-3m-3 3V2.25" />
+                </svg>
+                <span class="mt-1 text-xs">Danh sách truy cập</span>
+              </button>
+
+              <button
+                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
+                (click)="openAssignDialog()">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="h-6 w-6">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                </svg>
+                <span class="mt-1 text-xs">Phân bổ phòng</span>
+              </button>
+
+              <button
+                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
+                (click)="openAssignDeviceDialog(selectedGate)">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="h-6 w-6">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+                <span class="mt-1 text-xs">Gắn thiết bị</span>
+              </button>
+
+              <button
+                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-destructive"
+                (click)="confirmDelete(selectedGate.gateID)">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span class="mt-1 text-xs">Xóa</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Phần nội dung cuộn -->
+          <div class="flex-1 overflow-y-auto p-4">
+            <!-- Gate Details -->
+            <div>
+              <h3 class="mb-3 font-semibold text-foreground">Thông tin cửa</h3>
+              <div class="space-y-3">
+                <div>
+                  <p class="text-xs font-medium text-muted-foreground">Tên cửa</p>
+                  <p class="text-foreground">{{ selectedGate.gateName }}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-medium text-muted-foreground">Trạng thái</p>
+                  <p class="text-foreground">{{ getGateStatusLabel(selectedGate.gateStatus) }}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-medium text-muted-foreground">Model</p>
+                  <p class="text-foreground">{{ selectedGate.model }}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-medium text-muted-foreground">Số lượng</p>
+                  <p class="text-foreground">{{ selectedGate.totalQuantity }}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-medium text-muted-foreground">Đã phân bổ</p>
+                  <p class="text-foreground">{{ selectedGate.totalAssigned }}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-medium text-muted-foreground">Công ty</p>
+                  <p class="text-foreground">{{ selectedGate.companyName || 'Chưa có dữ liệu' }}</p>
+                </div>
+                <div>
+                  <p class="text-xs font-medium text-muted-foreground">Tổ chức</p>
+                  <p class="text-foreground">{{ selectedGate.organizationName || 'Chưa có dữ liệu' }}</p>
                 </div>
               </div>
 
-              <div
-                *ngIf="!selectedGate.gateDevices || selectedGate.gateDevices.length === 0"
-                class="rounded-lg border border-dashed border-border p-6 text-center">
-                <p class="text-muted-foreground">Chưa có thiết bị nào được gắn vào cửa này</p>
-                <button
-                  (click)="openAssignDeviceDialog(selectedGate)"
-                  class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
-                  *ngIf="selectedGate.gateStatus === 'ACTIVE'">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                  </svg>
-                  Gắn thiết bị
-                </button>
-              </div>
-            </div>
-
-            <!-- Room Assignments -->
-            <div class="mt-6">
-              <h3 class="mb-3 font-semibold text-foreground">Phân bổ phòng</h3>
-
-              <div *ngIf="selectedGate.gateAssignments && selectedGate.gateAssignments.length > 0" class="space-y-3">
-                <div *ngFor="let room of selectedGate.gateAssignments" class="rounded-lg border border-border p-3">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <p class="font-medium">Phòng {{ room.roomNumber }}</p>
-                      <p class="text-xs text-muted-foreground">Tầng {{ room.floor }}</p>
-                      <p class="text-xs">Số lượng: {{ room.assignedQuantity }}</p>
-                      <div class="mt-1 flex items-center gap-2">
-                        <p class="text-xs text-muted-foreground">
-                          Ngày lắp đặt: {{ room.installDate | date : 'dd/MM/yyyy' }}
-                        </p>
+              <!-- Assigned Devices -->
+              <div class="mt-6">
+                <h3 class="mb-3 font-semibold text-foreground">Thiết bị đã gắn</h3>
+                <div *ngIf="selectedGate.gateDevices && selectedGate.gateDevices.length > 0" class="space-y-3">
+                  <div *ngFor="let device of selectedGate.gateDevices" class="rounded-lg border border-border p-3">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="font-medium text-foreground">{{ device.deviceName || 'Thiết bị không xác định' }}</p>
+                        <p class="text-xs text-muted-foreground">Model: {{ getDeviceModel(device.deviceId) }}</p>
+                        <p class="text-xs text-foreground">Số lượng: {{ device.assignedQuantity }}</p>
+                        <div class="mt-1 flex items-center gap-2">
+                          <p class="text-xs text-muted-foreground">
+                            {{ device.startDate | date : 'dd/MM/yyyy' }} - {{ device.endDate | date : 'dd/MM/yyyy' }}
+                          </p>
+                        </div>
                       </div>
+                      <button
+                        (click)="openUnassignDeviceDialog(device)"
+                        class="rounded-md bg-red-100 p-2 text-red-600 hover:bg-red-200">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
                     </div>
-                    <button
-                      (click)="unassignGateFromRoom(selectedGate.gateID, room.roomID, room.assignedQuantity)"
-                      class="rounded-md bg-red-100 p-2 text-red-600 hover:bg-red-200">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
                   </div>
+                </div>
+                <div
+                  *ngIf="!selectedGate.gateDevices || selectedGate.gateDevices.length === 0"
+                  class="rounded-lg border border-dashed border-border p-6 text-center">
+                  <p class="text-muted-foreground">Chưa có thiết bị nào được gắn vào cửa này</p>
+                  <button
+                    (click)="openAssignDeviceDialog(selectedGate)"
+                    class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
+                    *ngIf="selectedGate.gateStatus === 'ACTIVE'">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Gắn thiết bị
+                  </button>
                 </div>
               </div>
 
-              <div
-                *ngIf="!selectedGate.gateAssignments || selectedGate.gateAssignments.length === 0"
-                class="rounded-lg border border-dashed border-border p-6 text-center">
-                <p class="text-muted-foreground">Cửa này chưa được phân bổ cho phòng nào</p>
-                <button
-                  (click)="openAssignDialog()"
-                  class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
-                  *ngIf="selectedGate.gateStatus === 'ACTIVE'">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                  </svg>
-                  Phân bổ phòng
-                </button>
-              </div>
-
-              <!-- Close Button - Fixed at bottom -->
-              <div class="absolute bottom-0 left-0 w-full border-t border-border bg-card p-4">
-                <button
-                  (click)="closeDrawer()"
-                  class="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background py-2 text-sm font-medium text-foreground hover:bg-muted/50">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                  Đóng
-                </button>
+              <!-- Room Assignments -->
+              <div class="mt-6">
+                <h3 class="mb-3 font-semibold text-foreground">Gắn cửa vào phòng</h3>
+                <div *ngIf="selectedGate.gateAssignments && selectedGate.gateAssignments.length > 0" class="space-y-3">
+                  <div *ngFor="let room of selectedGate.gateAssignments" class="rounded-lg border border-border p-3">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="font-medium text-foreground">Phòng {{ room.roomNumber }}</p>
+                        <p class="text-xs text-muted-foreground">Tầng {{ room.floor }}</p>
+                        <p class="text-xs text-foreground">Số lượng: {{ room.assignedQuantity }}</p>
+                      </div>
+                      <button
+                        (click)="openUnassignGateDialog(room)"
+                        class="rounded-md bg-red-100 p-2 text-red-600 hover:bg-red-200">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  *ngIf="!selectedGate.gateAssignments || selectedGate.gateAssignments.length === 0"
+                  class="rounded-lg border border-dashed border-border p-6 text-center">
+                  <p class="text-muted-foreground">Cửa này chưa được gắn cho phòng nào</p>
+                  <button
+                    (click)="openAssignDialog()"
+                    class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
+                    *ngIf="selectedGate.gateStatus === 'ACTIVE'">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Gắn cửa
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Overlay when drawer is open for smaller screens -->
-          <div
-            *ngIf="drawerOpen"
-            class="fixed inset-0 z-10 bg-black/20 lg:hidden"
-            role="button"
-            tabindex="0"
-            (click)="closeDrawer()"
-            (keydown.escape)="closeDrawer()"></div>
+          <!-- Nút Đóng - Cố định ở dưới cùng -->
+          <div class="border-t border-border bg-card p-4">
+            <button
+              (click)="closeDrawer()"
+              class="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background py-2 text-sm font-medium text-foreground hover:bg-muted/50">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              Đóng
+            </button>
+          </div>
         </div>
+
+        <!-- Overlay when drawer is open for smaller screens -->
+        <div
+          *ngIf="drawerOpen"
+          class="fixed inset-0 z-10 bg-black/20 lg:hidden"
+          role="button"
+          tabindex="0"
+          (click)="closeDrawer()"
+          (keydown.escape)="closeDrawer()"></div>
       </div>
-    </div>
 
-    <!-- Create Gate Dialog -->
-    <div
-      *ngIf="showCreateDialog"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
-        <div class="p-6">
-          <h2 class="mb-4 text-xl font-semibold text-foreground">Tạo cửa mới</h2>
+      <!-- Create Gate Dialog -->
+      <div
+        *ngIf="showCreateDialog"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Tạo cửa mới</h2>
 
-          <form [formGroup]="gateForm" (ngSubmit)="onSubmitCreate()" class="space-y-4">
-            <!-- Gate Name -->
-            <div>
-              <label for="gateName" class="mb-1 block text-sm font-medium text-foreground">Tên cửa *</label>
-              <input
-                type="text"
-                id="gateName"
-                formControlName="gateName"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Nhập tên cửa" />
-              <div
-                *ngIf="gateForm.get('gateName')?.touched && gateForm.get('gateName')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Tên cửa là bắt buộc
+            <form [formGroup]="gateForm" (ngSubmit)="onSubmitCreate()" class="space-y-4">
+              <!-- Gate Name -->
+              <div>
+                <label for="gateName" class="mb-1 block text-sm font-medium text-foreground">Tên cửa *</label>
+                <input
+                  type="text"
+                  id="gateName"
+                  formControlName="gateName"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Nhập tên cửa" />
+                <div
+                  *ngIf="gateForm.get('gateName')?.touched && gateForm.get('gateName')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Tên cửa là bắt buộc
+                </div>
               </div>
-            </div>
 
-            <!-- Gate Status -->
-            <div>
-              <label for="gateStatus" class="mb-1 block text-sm font-medium text-foreground">Trạng thái *</label>
-              <select
-                id="gateStatus"
-                formControlName="gateStatus"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                <option value="">Chọn trạng thái</option>
-                <option value="ACTIVE">Hoạt động</option>
-                <option value="INACTIVE">Không hoạt động</option>
-                <option value="MAINTENANCE">Bảo trì</option>
-              </select>
-              <div
-                *ngIf="gateForm.get('gateStatus')?.touched && gateForm.get('gateStatus')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Trạng thái là bắt buộc
+              <!-- Gate Status -->
+              <div>
+                <label for="gateStatus" class="mb-1 block text-sm font-medium text-foreground">Trạng thái *</label>
+                <select
+                  id="gateStatus"
+                  formControlName="gateStatus"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option value="">Chọn trạng thái</option>
+                  <option value="ACTIVE">Hoạt động</option>
+                  <option value="INACTIVE">Không hoạt động</option>
+                  <option value="MAINTENANCE">Bảo trì</option>
+                </select>
+                <div
+                  *ngIf="gateForm.get('gateStatus')?.touched && gateForm.get('gateStatus')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Trạng thái là bắt buộc
+                </div>
               </div>
-            </div>
 
-            <!-- Gate Model -->
-            <div>
-              <label for="model" class="mb-1 block text-sm font-medium text-foreground">Model *</label>
-              <input
-                type="text"
-                id="model"
-                formControlName="model"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Nhập model" />
-              <div
-                *ngIf="gateForm.get('model')?.touched && gateForm.get('model')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Model là bắt buộc
+              <!-- Gate Model -->
+              <div>
+                <label for="model" class="mb-1 block text-sm font-medium text-foreground">Model *</label>
+                <input
+                  type="text"
+                  id="model"
+                  formControlName="model"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Nhập model" />
+                <div
+                  *ngIf="gateForm.get('model')?.touched && gateForm.get('model')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Model là bắt buộc
+                </div>
               </div>
-            </div>
 
-            <!-- Gate Quantity -->
-            <div>
-              <label for="totalQuantity" class="mb-1 block text-sm font-medium text-foreground">Số lượng *</label>
-              <input
-                type="number"
-                id="totalQuantity"
-                formControlName="totalQuantity"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Nhập số lượng" />
-              <div
-                *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['required']"
-                class="mt-1 text-sm text-destructive">
-                Số lượng là bắt buộc
-              </div>
-              <div
-                *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['min']"
-                class="mt-1 text-sm text-destructive">
-                Số lượng phải lớn hơn 0
-              </div>
-            </div>
-
-            <div class="flex justify-end space-x-3 border-t border-border pt-4">
-              <button
-                type="button"
-                (click)="showCreateDialog = false"
-                class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-                Hủy
-              </button>
-              <button
-                type="submit"
-                [disabled]="!gateForm.valid || gateForm.get('totalQuantity')?.value <= 0"
-                class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
-                Tạo
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Update Gate Dialog -->
-    <div
-      *ngIf="showUpdateDialog && selectedGate"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
-        <div class="p-6">
-          <h2 class="mb-4 text-xl font-semibold text-foreground">Cập nhật cửa</h2>
-
-          <form [formGroup]="gateForm" (ngSubmit)="onSubmitUpdate()" class="space-y-4">
-            <!-- Gate Name -->
-            <div>
-              <label for="updateGateName" class="mb-1 block text-sm font-medium text-foreground">Tên cửa *</label>
-              <input
-                type="text"
-                id="updateGateName"
-                formControlName="gateName"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Nhập tên cửa" />
-              <div
-                *ngIf="gateForm.get('gateName')?.touched && gateForm.get('gateName')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Tên cửa là bắt buộc
-              </div>
-            </div>
-
-            <!-- Gate Status -->
-            <div>
-              <label for="updateGateStatus" class="mb-1 block text-sm font-medium text-foreground">Trạng thái *</label>
-              <select
-                id="updateGateStatus"
-                formControlName="gateStatus"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                <option value="">Chọn trạng thái</option>
-                <option value="ACTIVE">Hoạt động</option>
-                <option value="INACTIVE">Không hoạt động</option>
-                <option value="MAINTENANCE">Bảo trì</option>
-              </select>
-              <div
-                *ngIf="gateForm.get('gateStatus')?.touched && gateForm.get('gateStatus')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Trạng thái là bắt buộc
-              </div>
-            </div>
-
-            <!-- Gate Model -->
-            <div>
-              <label for="updateModel" class="mb-1 block text-sm font-medium text-foreground">Model *</label>
-              <input
-                type="text"
-                id="updateModel"
-                formControlName="model"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Nhập model" />
-              <div
-                *ngIf="gateForm.get('model')?.touched && gateForm.get('model')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Model là bắt buộc
-              </div>
-            </div>
-
-            <!-- Gate Quantity -->
-            <div>
-              <label for="updateTotalQuantity" class="mb-1 block text-sm font-medium text-foreground">Số lượng *</label>
-              <div class="flex items-center gap-2">
+              <!-- Gate Quantity -->
+              <div>
+                <label for="totalQuantity" class="mb-1 block text-sm font-medium text-foreground">Số lượng *</label>
                 <input
                   type="number"
-                  id="updateTotalQuantity"
+                  id="totalQuantity"
                   formControlName="totalQuantity"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   placeholder="Nhập số lượng" />
-                <div class="whitespace-nowrap text-sm text-muted-foreground">
-                  Đã phân bổ: {{ selectedGate.totalAssigned }}
+                <div
+                  *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['required']"
+                  class="mt-1 text-sm text-destructive">
+                  Số lượng là bắt buộc
+                </div>
+                <div
+                  *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['min']"
+                  class="mt-1 text-sm text-destructive">
+                  Số lượng phải lớn hơn 0
                 </div>
               </div>
-              <div
-                *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['required']"
-                class="mt-1 text-sm text-destructive">
-                Số lượng là bắt buộc
-              </div>
-              <div
-                *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['min']"
-                class="mt-1 text-sm text-destructive">
-                Số lượng phải lớn hơn 0
-              </div>
-              <div
-                *ngIf="selectedGate && gateForm.get('totalQuantity')?.value < selectedGate.totalAssigned"
-                class="mt-1 text-sm text-destructive">
-                Số lượng không thể nhỏ hơn số lượng đã phân bổ ({{ selectedGate.totalAssigned }})
-              </div>
-            </div>
 
-            <div class="flex justify-end space-x-3 border-t border-border pt-4">
+              <div class="flex justify-end space-x-3 border-t border-border pt-4">
+                <button
+                  type="button"
+                  (click)="showCreateDialog = false"
+                  class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="!gateForm.valid || gateForm.get('totalQuantity')?.value <= 0"
+                  class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
+                  Tạo
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Update Gate Dialog -->
+      <div
+        *ngIf="showUpdateDialog && selectedGate"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Cập nhật cửa</h2>
+
+            <form [formGroup]="gateForm" (ngSubmit)="onSubmitUpdate()" class="space-y-4">
+              <!-- Gate Name -->
+              <div>
+                <label for="updateGateName" class="mb-1 block text-sm font-medium text-foreground">Tên cửa *</label>
+                <input
+                  type="text"
+                  id="updateGateName"
+                  formControlName="gateName"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Nhập tên cửa" />
+                <div
+                  *ngIf="gateForm.get('gateName')?.touched && gateForm.get('gateName')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Tên cửa là bắt buộc
+                </div>
+              </div>
+
+              <!-- Gate Status -->
+              <div>
+                <label for="updateGateStatus" class="mb-1 block text-sm font-medium text-foreground"
+                  >Trạng thái *</label
+                >
+                <select
+                  id="updateGateStatus"
+                  formControlName="gateStatus"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option value="">Chọn trạng thái</option>
+                  <option value="ACTIVE">Hoạt động</option>
+                  <option value="INACTIVE">Không hoạt động</option>
+                  <option value="MAINTENANCE">Bảo trì</option>
+                </select>
+                <div
+                  *ngIf="gateForm.get('gateStatus')?.touched && gateForm.get('gateStatus')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Trạng thái là bắt buộc
+                </div>
+              </div>
+
+              <!-- Gate Model -->
+              <div>
+                <label for="updateModel" class="mb-1 block text-sm font-medium text-foreground">Model *</label>
+                <input
+                  type="text"
+                  id="updateModel"
+                  formControlName="model"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Nhập model" />
+                <div
+                  *ngIf="gateForm.get('model')?.touched && gateForm.get('model')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Model là bắt buộc
+                </div>
+              </div>
+
+              <!-- Gate Quantity -->
+              <div>
+                <label for="updateTotalQuantity" class="mb-1 block text-sm font-medium text-foreground"
+                  >Số lượng *</label
+                >
+                <div class="flex items-center gap-2">
+                  <input
+                    type="number"
+                    id="updateTotalQuantity"
+                    formControlName="totalQuantity"
+                    class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    placeholder="Nhập số lượng" />
+                  <div class="whitespace-nowrap text-sm text-muted-foreground">
+                    Đã phân bổ: {{ selectedGate.totalAssigned }}
+                  </div>
+                </div>
+                <div
+                  *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['required']"
+                  class="mt-1 text-sm text-destructive">
+                  Số lượng là bắt buộc
+                </div>
+                <div
+                  *ngIf="gateForm.get('totalQuantity')?.touched && gateForm.get('totalQuantity')?.errors?.['min']"
+                  class="mt-1 text-sm text-destructive">
+                  Số lượng phải lớn hơn 0
+                </div>
+                <div
+                  *ngIf="selectedGate && gateForm.get('totalQuantity')?.value < selectedGate.totalAssigned"
+                  class="mt-1 text-sm text-destructive">
+                  Số lượng không thể nhỏ hơn số lượng đã phân bổ ({{ selectedGate.totalAssigned }})
+                </div>
+              </div>
+
+              <div class="flex justify-end space-x-3 border-t border-border pt-4">
+                <button
+                  type="button"
+                  (click)="showUpdateDialog = false"
+                  class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="
+                    !gateForm.valid ||
+                    gateForm.get('totalQuantity')?.value <= 0 ||
+                    (selectedGate && gateForm.get('totalQuantity')?.value < selectedGate.totalAssigned) ||
+                    (gateForm.get('gateStatus')?.value === 'MAINTENANCE' && selectedGate.totalAssigned > 0)
+                  "
+                  class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
+                  Cập nhật
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete Confirmation Dialog -->
+      <div
+        *ngIf="showDeleteDialog"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Xóa cửa</h2>
+            <p class="mb-6 text-muted-foreground">
+              Bạn có chắc là xóa cửa này không? Hành động này không thể hoàn tác.
+            </p>
+
+            <div class="flex justify-end space-x-3">
               <button
-                type="button"
-                (click)="showUpdateDialog = false"
+                (click)="showDeleteDialog = false"
                 class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
                 Hủy
               </button>
               <button
-                type="submit"
-                [disabled]="
-                  !gateForm.valid ||
-                  gateForm.get('totalQuantity')?.value <= 0 ||
-                  (selectedGate && gateForm.get('totalQuantity')?.value < selectedGate.totalAssigned) ||
-                  (gateForm.get('gateStatus')?.value === 'MAINTENANCE' && selectedGate.totalAssigned > 0)
-                "
-                class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
-                Cập nhật
+                (click)="confirmDeleteGate()"
+                class="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground transition-colors hover:bg-destructive/90">
+                Xóa
               </button>
             </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Delete Confirmation Dialog -->
-    <div
-      *ngIf="showDeleteDialog"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
-        <div class="p-6">
-          <h2 class="mb-4 text-xl font-semibold text-foreground">Xóa cửa</h2>
-          <p class="mb-6 text-muted-foreground">Bạn có chắc là xóa cửa này không? Hành động này không thể hoàn tác.</p>
-
-          <div class="flex justify-end space-x-3">
-            <button
-              (click)="showDeleteDialog = false"
-              class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-              Hủy
-            </button>
-            <button
-              (click)="confirmDeleteGate()"
-              class="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground transition-colors hover:bg-destructive/90">
-              Xóa
-            </button>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Assign Gate Dialog -->
-    <div
-      *ngIf="showAssignDialog && selectedGate"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
-        <div class="p-6">
-          <h2 class="mb-6 text-xl font-semibold text-foreground">Phân bổ cửa: {{ selectedGate.gateName }}</h2>
+      <!-- Assign Gate Dialog -->
+      <div
+        *ngIf="showAssignDialog && selectedGate"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div
+          class="flex max-h-[80vh] w-full max-w-lg animate-fade-in-down flex-col rounded-lg border border-border bg-card shadow-lg">
+          <div class="flex-1 overflow-y-auto p-6">
+            <h2 class="mb-6 text-xl font-semibold text-foreground">Gắn cửa: {{ selectedGate.gateName }}</h2>
 
-          <!-- Quantity Information Section -->
-          <div class="mb-6 grid grid-cols-3 gap-4 rounded-lg bg-muted/20 p-4">
-            <div class="text-center">
-              <p class="text-xs text-muted-foreground">Số lượng hiện có</p>
-              <p class="text-sm font-medium text-foreground">{{ selectedGate.totalQuantity }}</p>
+            <!-- Quantity Information Section -->
+            <div class="mb-6 grid grid-cols-3 gap-4 rounded-lg bg-muted/20 p-4">
+              <div class="text-center">
+                <p class="text-xs text-muted-foreground">Số lượng hiện có</p>
+                <p class="text-sm font-medium text-foreground">{{ selectedGate.totalQuantity }}</p>
+              </div>
+              <div class="text-center">
+                <p class="text-xs text-muted-foreground">Đã phân bổ</p>
+                <p class="text-sm font-medium text-foreground">{{ selectedGate.totalAssigned }}</p>
+              </div>
+              <div class="text-center">
+                <p class="text-xs text-muted-foreground">Còn lại</p>
+                <p class="text-sm font-medium text-foreground">
+                  {{ selectedGate.totalQuantity - selectedGate.totalAssigned }}
+                </p>
+              </div>
             </div>
-            <div class="text-center">
-              <p class="text-xs text-muted-foreground">Đã phân bổ</p>
-              <p class="text-sm font-medium text-foreground">{{ selectedGate.totalAssigned }}</p>
-            </div>
-            <div class="text-center">
-              <p class="text-xs text-muted-foreground">Còn lại</p>
-              <p class="text-sm font-medium text-foreground">
-                {{ selectedGate.totalQuantity - selectedGate.totalAssigned }}
-              </p>
-            </div>
+
+            <form [formGroup]="assignForm" (ngSubmit)="onSubmitAssign()" class="space-y-4">
+              <!-- Rooms FormArray -->
+              <div formArrayName="rooms" class="space-y-4">
+                <!-- Duplicate Rooms Error Message -->
+                <div *ngIf="assignForm.errors?.['duplicateRooms']" class="mt-2 text-sm text-destructive">
+                  Không được chọn trùng phòng
+                </div>
+
+                <div
+                  *ngFor="let room of roomsFormArray.controls; let i = index"
+                  [formGroupName]="i"
+                  class="rounded-lg border border-border p-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-foreground">Phòng {{ i + 1 }}</h3>
+                    <button
+                      type="button"
+                      (click)="removeRoom(i)"
+                      class="text-red-600 hover:text-red-800"
+                      *ngIf="roomsFormArray.length > 1">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Room Selection -->
+                  <div class="mt-2">
+                    <label [for]="'roomId-' + i" class="mb-1 block text-sm font-medium text-foreground">Phòng *</label>
+                    <select
+                      [id]="'roomId-' + i"
+                      formControlName="roomId"
+                      (change)="onRoomSelect($event, i)"
+                      class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                      <option value="">Chọn phòng</option>
+                      <option *ngFor="let room of rooms" [value]="room.id">
+                        {{ room.roomNumber }} - {{ room.floor }}
+                      </option>
+                    </select>
+                    <div
+                      *ngIf="roomsFormArray.at(i).get('roomId')?.touched && roomsFormArray.at(i).get('roomId')?.invalid"
+                      class="mt-1 text-sm text-destructive">
+                      Phòng là bắt buộc
+                    </div>
+
+                    <!-- Room Details (Inline for Each Room) -->
+                    <div
+                      *ngIf="getRoomDetails(i)"
+                      class="mt-2 grid grid-cols-2 gap-2 rounded-lg bg-muted/20 p-3 text-sm">
+                      <div>
+                        <p class="text-xs text-muted-foreground">Công ty</p>
+                        <p class="font-medium text-foreground">
+                          {{ getRoomDetails(i)?.companyName || 'Không xác định' }}
+                        </p>
+                      </div>
+                      <div>
+                        <p class="text-xs text-muted-foreground">Tổ chức</p>
+                        <p class="font-medium text-foreground">
+                          {{ getRoomDetails(i)?.organizationName || 'Không xác định' }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Quantity -->
+                  <div class="mt-2">
+                    <label [for]="'roomQuantity-' + i" class="mb-1 block text-sm font-medium text-foreground"
+                      >Số lượng *</label
+                    >
+                    <input
+                      type="number"
+                      [id]="'roomQuantity-' + i"
+                      formControlName="quantity"
+                      class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                      placeholder="Nhập số lượng" />
+                    <div
+                      *ngIf="
+                        roomsFormArray.at(i).get('quantity')?.touched && roomsFormArray.at(i).get('quantity')?.invalid
+                      "
+                      class="mt-1 text-sm text-destructive">
+                      Số lượng là bắt buộc và phải lớn hơn 0
+                    </div>
+                    <div
+                      *ngIf="roomsFormArray.at(i).errors?.['quantityExceedsAvailable']"
+                      class="mt-1 text-sm text-destructive">
+                      Tổng số lượng không được vượt quá số lượng còn lại
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Add Room Button -->
+                <button
+                  type="button"
+                  (click)="addRoom()"
+                  class="mt-2 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Thêm phòng
+                </button>
+
+                <!-- Room Details (Global - Last Selected Room) -->
+                <div *ngIf="selectedRoomDetails" class="mt-4 rounded-lg bg-muted/20 p-4">
+                  <h3 class="text-sm font-medium text-foreground">Chi tiết phòng cuối cùng được chọn</h3>
+                  <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                      <p class="text-xs text-muted-foreground">Công ty</p>
+                      <p class="font-medium text-foreground">
+                        {{ selectedRoomDetails.companyName || 'Không xác định' }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-muted-foreground">Tổ chức</p>
+                      <p class="font-medium text-foreground">
+                        {{ selectedRoomDetails.organizationName || 'Không xác định' }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
           </div>
 
-          <form [formGroup]="assignForm" (ngSubmit)="onSubmitAssign()" class="space-y-4">
-            <!-- Room Selection -->
-            <div class="space-y-2">
-              <label for="roomId" class="block text-sm font-medium text-foreground">Phòng *</label>
-              <select
-                id="roomId"
-                formControlName="roomId"
-                (change)="onRoomSelect($event)"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                <option value="">Chọn phòng</option>
-                <option *ngFor="let room of rooms" [value]="room.id">{{ room.roomNumber }} - {{ room.floor }}</option>
-              </select>
-              <div
-                *ngIf="assignForm.get('roomId')?.touched && assignForm.get('roomId')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Phòng là bắt buộc
-              </div>
-
-              <!-- Room Details -->
-              <div *ngIf="selectedRoomDetails" class="mt-2 grid grid-cols-2 gap-2 rounded-lg bg-muted/20 p-3 text-sm">
-                <div>
-                  <p class="text-xs text-muted-foreground">Công ty</p>
-                  <p class="font-medium text-foreground">
-                    {{ selectedRoomDetails.companyName || 'Không xác định' }}
-                  </p>
-                </div>
-                <div>
-                  <p class="text-xs text-muted-foreground">Tổ chức</p>
-                  <p class="font-medium text-foreground">
-                    {{ selectedRoomDetails.organizationName || 'Không xác định' }}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Quantity -->
-            <div class="space-y-2">
-              <label for="quantity" class="block text-sm font-medium text-foreground">Số lượng *</label>
-              <input
-                type="number"
-                id="quantity"
-                formControlName="quantity"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Nhập số lượng" />
-              <div
-                *ngIf="assignForm.get('quantity')?.touched && assignForm.get('quantity')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Số lượng là bắt buộc và phải lớn hơn 0
-              </div>
-              <div
-                *ngIf="assignForm.get('quantity')?.value > selectedGate.totalQuantity - selectedGate.totalAssigned"
-                class="mt-1 text-sm text-destructive">
-                Số lượng không được vượt quá số lượng còn lại
-              </div>
-            </div>
-
-            <!-- Install Date -->
-            <div class="space-y-2">
-              <label for="installDate" class="block text-sm font-medium text-foreground">Ngày lắp đặt *</label>
-              <input
-                type="date"
-                id="installDate"
-                formControlName="installDate"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
-              <div
-                *ngIf="assignForm.get('installDate')?.touched && assignForm.get('installDate')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Ngày lắp đặt là bắt buộc
-              </div>
-            </div>
-
-            <div class="flex justify-end space-x-3 border-t border-border pt-4">
+          <!-- Fixed Action Buttons -->
+          <div class="border-t border-border bg-card p-6">
+            <div class="flex justify-end space-x-3">
               <button
                 type="button"
                 (click)="showAssignDialog = false"
@@ -1067,103 +1171,327 @@
               </button>
               <button
                 type="submit"
-                [disabled]="
-                  !assignForm.valid ||
-                  assignForm.get('quantity')?.value > selectedGate.totalQuantity - selectedGate.totalAssigned
-                "
+                [disabled]="!assignForm.valid || roomsFormArray.length === 0 || hasRoomQuantityExceedsError() || assignForm.errors?.['duplicateRooms']"
+                (click)="onSubmitAssign()"
                 class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
                 Phân bổ
               </button>
             </div>
-          </form>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Assign Device Dialog -->
-    <div
-      *ngIf="showAssignDeviceDialog && selectedGate"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <div class="w-full max-w-lg animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
-        <div class="p-6">
-          <h2 class="mb-4 text-xl font-semibold text-foreground">Gắn thiết bị cho cửa: {{ selectedGate.gateName }}</h2>
+      <!-- Assign Gate Dialog -->
+      <div
+        *ngIf="showAssignDialog && selectedGate"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div
+          class="flex max-h-[80vh] w-full max-w-lg animate-fade-in-down flex-col rounded-lg border border-border bg-card shadow-lg">
+          <div class="flex-1 overflow-y-auto p-6">
+            <h2 class="mb-6 text-xl font-semibold text-foreground">Gắn cửa: {{ selectedGate.gateName }}</h2>
 
-          <form [formGroup]="assignDeviceForm" (ngSubmit)="onSubmitAssignDevice()" class="space-y-4">
-            <!-- Device Selection -->
-            <div>
-              <label for="deviceId" class="mb-1 block text-sm font-medium text-foreground">Thiết bị *</label>
-              <select
-                id="deviceId"
-                formControlName="deviceId"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                <option value="">Chọn thiết bị</option>
-                <option *ngFor="let device of getCompatibleDevices()" [value]="device.id">
-                  {{ device.deviceName }} - {{ device.model }} (Công ty: {{ device.companyName }}, Khả dụng:
-                  {{ device.availableQuantity }})
-                </option>
-              </select>
-              <div
-                *ngIf="assignDeviceForm.get('deviceId')?.touched && assignDeviceForm.get('deviceId')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Thiết bị là bắt buộc
+            <!-- Quantity Information Section -->
+            <div class="mb-6 grid grid-cols-3 gap-4 rounded-lg bg-muted/20 p-4">
+              <div class="text-center">
+                <p class="text-xs text-muted-foreground">Số lượng hiện có</p>
+                <p class="text-sm font-medium text-foreground">{{ selectedGate.totalQuantity }}</p>
+              </div>
+              <div class="text-center">
+                <p class="text-xs text-muted-foreground">Đã phân bổ</p>
+                <p class="text-sm font-medium text-foreground">{{ selectedGate.totalAssigned }}</p>
+              </div>
+              <div class="text-center">
+                <p class="text-xs text-muted-foreground">Còn lại</p>
+                <p class="text-sm font-medium text-foreground">
+                  {{ selectedGate.totalQuantity - selectedGate.totalAssigned }}
+                </p>
               </div>
             </div>
 
-            <!-- Quantity -->
-            <div>
-              <label for="deviceQuantity" class="mb-1 block text-sm font-medium text-foreground">Số lượng *</label>
-              <input
-                type="number"
-                id="deviceQuantity"
-                formControlName="quantity"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Nhập số lượng" />
-              <div
-                *ngIf="assignDeviceForm.get('quantity')?.touched && assignDeviceForm.get('quantity')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Số lượng là bắt buộc và phải lớn hơn 0
-              </div>
-              <div
-                *ngIf="
-                  assignDeviceForm.get('deviceId')?.value &&
-                  assignDeviceForm.get('quantity')?.value > (getSelectedDevice()?.availableQuantity || 0)
-                "
-                class="mt-1 text-sm text-destructive">
-                Số lượng không được vượt quá số lượng khả dụng
-              </div>
-            </div>
+            <form [formGroup]="assignForm" (ngSubmit)="onSubmitAssign()" class="space-y-4">
+              <!-- Rooms FormArray -->
+              <div formArrayName="rooms" class="space-y-4">
+                <!-- Duplicate Rooms Error Message -->
+                <div *ngIf="assignForm.errors?.['duplicateRooms']" class="mt-2 text-sm text-destructive">
+                  Không được chọn trùng phòng
+                </div>
 
-            <!-- Start Date -->
-            <div>
-              <label for="startDate" class="mb-1 block text-sm font-medium text-foreground">Ngày bắt đầu *</label>
-              <input
-                type="date"
-                id="startDate"
-                formControlName="startDate"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
-              <div
-                *ngIf="assignDeviceForm.get('startDate')?.touched && assignDeviceForm.get('startDate')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Ngày bắt đầu là bắt buộc
-              </div>
-            </div>
+                <div
+                  *ngFor="let room of roomsFormArray.controls; let i = index"
+                  [formGroupName]="i"
+                  class="rounded-lg border border-border p-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-foreground">Phòng {{ i + 1 }}</h3>
+                    <button
+                      type="button"
+                      (click)="removeRoom(i)"
+                      class="text-red-600 hover:text-red-800"
+                      *ngIf="roomsFormArray.length > 1">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
 
-            <!-- End Date -->
-            <div>
-              <label for="endDate" class="mb-1 block text-sm font-medium text-foreground">Ngày kết thúc *</label>
-              <input
-                type="date"
-                id="endDate"
-                formControlName="endDate"
-                class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
-              <div
-                *ngIf="assignDeviceForm.get('endDate')?.touched && assignDeviceForm.get('endDate')?.invalid"
-                class="mt-1 text-sm text-destructive">
-                Ngày kết thúc là bắt buộc
-              </div>
-            </div>
+                  <!-- Room Selection -->
+                  <div class="mt-2">
+                    <label [for]="'roomId-' + i" class="mb-1 block text-sm font-medium text-foreground">Phòng *</label>
+                    <select
+                      [id]="'roomId-' + i"
+                      formControlName="roomId"
+                      (change)="onRoomSelect($event, i)"
+                      class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                      <option value="">Chọn phòng</option>
+                      <option *ngFor="let room of rooms" [value]="room.id">
+                        {{ room.roomNumber }} - {{ room.floor }}
+                      </option>
+                    </select>
+                    <div
+                      *ngIf="roomsFormArray.at(i).get('roomId')?.touched && roomsFormArray.at(i).get('roomId')?.invalid"
+                      class="mt-1 text-sm text-destructive">
+                      Phòng là bắt buộc
+                    </div>
 
-            <div class="flex justify-end space-x-3 border-t border-border pt-4">
+                    <!-- Room Details (Inline for Each Room) -->
+                    <div
+                      *ngIf="getRoomDetails(i)"
+                      class="mt-2 grid grid-cols-2 gap-2 rounded-lg bg-muted/20 p-3 text-sm">
+                      <div>
+                        <p class="text-xs text-muted-foreground">Công ty</p>
+                        <p class="font-medium text-foreground">
+                          {{ getRoomDetails(i)?.companyName || 'Không xác định' }}
+                        </p>
+                      </div>
+                      <div>
+                        <p class="text-xs text-muted-foreground">Tổ chức</p>
+                        <p class="font-medium text-foreground">
+                          {{ getRoomDetails(i)?.organizationName || 'Không xác định' }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Quantity -->
+                  <div class="mt-2">
+                    <label [for]="'roomQuantity-' + i" class="mb-1 block text-sm font-medium text-foreground"
+                      >Số lượng *</label
+                    >
+                    <input
+                      type="number"
+                      [id]="'roomQuantity-' + i"
+                      formControlName="quantity"
+                      class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                      placeholder="Nhập số lượng" />
+                    <div
+                      *ngIf="
+                        roomsFormArray.at(i).get('quantity')?.touched && roomsFormArray.at(i).get('quantity')?.invalid
+                      "
+                      class="mt-1 text-sm text-destructive">
+                      Số lượng là bắt buộc và phải lớn hơn 0
+                    </div>
+                    <div
+                      *ngIf="roomsFormArray.at(i).errors?.['quantityExceedsAvailable']"
+                      class="mt-1 text-sm text-destructive">
+                      Tổng số lượng không được vượt quá số lượng còn lại
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Add Room Button -->
+                <button
+                  type="button"
+                  (click)="addRoom()"
+                  class="mt-2 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Thêm phòng
+                </button>
+
+                <!-- Room Details (Global - Last Selected Room) -->
+                <div *ngIf="selectedRoomDetails" class="mt-4 rounded-lg bg-muted/20 p-4">
+                  <h3 class="text-sm font-medium text-foreground">Chi tiết phòng cuối cùng được chọn</h3>
+                  <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                      <p class="text-xs text-muted-foreground">Công ty</p>
+                      <p class="font-medium text-foreground">
+                        {{ selectedRoomDetails.companyName || 'Không xác định' }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-muted-foreground">Tổ chức</p>
+                      <p class="font-medium text-foreground">
+                        {{ selectedRoomDetails.organizationName || 'Không xác định' }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Fixed Action Buttons -->
+          <div class="border-t border-border bg-card p-6">
+            <div class="flex justify-end space-x-3">
+              <button
+                type="button"
+                (click)="showAssignDialog = false"
+                class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                Hủy
+              </button>
+              <button
+                type="submit"
+                [disabled]="!assignForm.valid || roomsFormArray.length === 0 || hasRoomQuantityExceedsError() || assignForm.errors?.['duplicateRooms']"
+                (click)="onSubmitAssign()"
+                class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
+                Phân bổ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assign Device Dialog -->
+      <div
+        *ngIf="showAssignDeviceDialog && selectedGate"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div
+          class="flex max-h-[80vh] w-full max-w-lg animate-fade-in-down flex-col rounded-lg border border-border bg-card shadow-lg">
+          <div class="flex-1 overflow-y-auto p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">
+              Gắn thiết bị cho cửa: {{ selectedGate.gateName }}
+            </h2>
+
+            <form [formGroup]="assignDeviceForm" (ngSubmit)="onSubmitAssignDevice()" class="space-y-4">
+              <!-- Devices FormArray -->
+              <div formArrayName="devices" class="space-y-4">
+                <div
+                  *ngFor="let device of devicesFormArray.controls; let i = index"
+                  [formGroupName]="i"
+                  class="rounded-lg border border-border p-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-foreground">Thiết bị {{ i + 1 }}</h3>
+                    <button
+                      type="button"
+                      (click)="removeDevice(i)"
+                      class="text-red-600 hover:text-red-800"
+                      *ngIf="devicesFormArray.length > 1">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Device Selection -->
+                  <div class="mt-2">
+                    <label [for]="'deviceId-' + i" class="mb-1 block text-sm font-medium text-foreground"
+                      >Thiết bị *</label
+                    >
+                    <select
+                      [id]="'deviceId-' + i"
+                      formControlName="deviceId"
+                      class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                      <option value="">Chọn thiết bị</option>
+                      <option *ngFor="let device of getCompatibleDevices()" [value]="device.id">
+                        {{ device.deviceName }} - {{ device.model }} (Công ty: {{ device.companyName }}, Khả dụng:
+                        {{ device.availableQuantity }})
+                      </option>
+                    </select>
+                    <div
+                      *ngIf="
+                        devicesFormArray.at(i).get('deviceId')?.touched &&
+                        devicesFormArray.at(i).get('deviceId')?.invalid
+                      "
+                      class="mt-1 text-sm text-destructive">
+                      Thiết bị là bắt buộc
+                    </div>
+                  </div>
+
+                  <!-- Quantity -->
+                  <div class="mt-2">
+                    <label [for]="'deviceQuantity-' + i" class="mb-1 block text-sm font-medium text-foreground"
+                      >Số lượng *</label
+                    >
+                    <input
+                      type="number"
+                      [id]="'deviceQuantity-' + i"
+                      formControlName="quantity"
+                      class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                      placeholder="Nhập số lượng" />
+                    <div
+                      *ngIf="
+                        devicesFormArray.at(i).get('quantity')?.touched &&
+                        devicesFormArray.at(i).get('quantity')?.invalid
+                      "
+                      class="mt-1 text-sm text-destructive">
+                      Số lượng là bắt buộc và phải lớn hơn 0
+                    </div>
+                    <div *ngIf="isQuantityExceedingAvailable(i)" class="mt-1 text-sm text-destructive">
+                      Số lượng không được vượt quá số lượng khả dụng
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Add Device Button -->
+                <button
+                  type="button"
+                  (click)="addDevice()"
+                  class="mt-2 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Thêm thiết bị
+                </button>
+              </div>
+
+              <!-- Start Date -->
+              <div class="mt-4">
+                <label for="startDate" class="mb-1 block text-sm font-medium text-foreground">Ngày lắp đặt *</label>
+                <input
+                  type="date"
+                  id="startDate"
+                  formControlName="startDate"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <div
+                  *ngIf="assignDeviceForm.get('startDate')?.touched && assignDeviceForm.get('startDate')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Ngày lắp đặt là bắt buộc
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Fixed Action Buttons -->
+          <div class="border-t border-border bg-card p-6">
+            <div class="flex justify-end space-x-3">
               <button
                 type="button"
                 (click)="showAssignDeviceDialog = false"
@@ -1172,16 +1500,278 @@
               </button>
               <button
                 type="submit"
-                [disabled]="
-                  !assignDeviceForm.valid ||
-                  (assignDeviceForm.get('deviceId')?.value &&
-                    assignDeviceForm.get('quantity')?.value > (getSelectedDevice()?.availableQuantity || 0))
-                "
+                [disabled]="!assignDeviceForm.valid || devicesFormArray.length === 0 || hasQuantityExceedsError()"
+                (click)="onSubmitAssignDevice()"
                 class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
                 Gắn thiết bị
               </button>
             </div>
-          </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unassign Gate Dialog -->
+      <div
+        *ngIf="showUnassignGateDialog && selectedGate && selectedRoomForUnassign"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Gỡ bỏ cửa khỏi phòng</h2>
+
+            <div class="mb-4">
+              <p class="mb-2 text-foreground">
+                Phòng: {{ selectedRoomForUnassign.roomNumber }} - Tầng {{ selectedRoomForUnassign.floor }}
+              </p>
+              <p class="text-muted-foreground">Số lượng đã gắn: {{ selectedRoomForUnassign.assignedQuantity }}</p>
+            </div>
+
+            <form [formGroup]="unassignGateForm" class="space-y-4">
+              <div>
+                <label for="unassignGateQuantity" class="mb-1 block text-sm font-medium text-foreground"
+                  >Số lượng muốn gỡ bỏ *</label
+                >
+                <input
+                  type="number"
+                  id="unassignGateQuantity"
+                  formControlName="quantity"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Nhập số lượng"
+                  min="1"
+                  [max]="selectedRoomForUnassign.assignedQuantity" />
+              </div>
+
+              <div class="flex justify-end space-x-3 border-t border-border pt-4">
+                <button
+                  type="button"
+                  (click)="showUnassignGateDialog = false"
+                  class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  [disabled]="
+                    !unassignGateForm.valid ||
+                    unassignGateForm.get('quantity')?.value > selectedRoomForUnassign.assignedQuantity
+                  "
+                  (click)="confirmUnassignGate()"
+                  class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
+                  Tiếp tục
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirm Unassign Gate Dialog -->
+      <div
+        *ngIf="showConfirmUnassignGateDialog && selectedGate && selectedRoomForUnassign"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Xác nhận gỡ bỏ cửa</h2>
+            <p class="mb-6 text-muted-foreground">
+              Bạn có chắc chắn muốn gỡ bỏ {{ unassignGateForm.get('quantity')?.value }} cửa khỏi phòng
+              {{ selectedRoomForUnassign.roomNumber }}?
+            </p>
+
+            <div class="flex justify-end space-x-3">
+              <button
+                (click)="showConfirmUnassignGateDialog = false; showUnassignGateDialog = true"
+                class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                Hủy
+              </button>
+              <button
+                (click)="
+                  unassignGateFromRoom(
+                    selectedGate.gateID,
+                    selectedRoomForUnassign.roomID,
+                    unassignGateForm.get('quantity')?.value
+                  )
+                "
+                class="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground transition-colors hover:bg-destructive/90">
+                Xác nhận gỡ bỏ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unassign Device Dialog -->
+      <div
+        *ngIf="showUnassignDeviceDialog && selectedGate && selectedDeviceForUnassign"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Gỡ bỏ thiết bị khỏi cửa</h2>
+
+            <div class="mb-4">
+              <p class="mb-2 text-foreground">
+                <span class="font-medium">Thiết bị:</span>
+                {{ selectedDeviceForUnassign.deviceName || 'Không xác định' }}
+              </p>
+              <p class="mb-2 text-foreground">
+                <span class="font-medium">Model:</span> {{ selectedDeviceForUnassign.model || 'Không có thông tin' }}
+              </p>
+              <p class="text-muted-foreground">Số lượng đã gắn: {{ selectedDeviceForUnassign.assignedQuantity }}</p>
+            </div>
+
+            <form [formGroup]="unassignDeviceForm" class="space-y-4">
+              <div>
+                <label for="unassignDeviceQuantity" class="mb-1 block text-sm font-medium text-foreground"
+                  >Số lượng muốn gỡ bỏ *</label
+                >
+                <input
+                  type="number"
+                  id="unassignDeviceQuantity"
+                  formControlName="quantity"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Nhập số lượng"
+                  min="1"
+                  [max]="selectedDeviceForUnassign.assignedQuantity" />
+              </div>
+
+              <div class="flex justify-end space-x-3 border-t border-border pt-4">
+                <button
+                  type="button"
+                  (click)="showUnassignDeviceDialog = false"
+                  class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  [disabled]="
+                    !unassignDeviceForm.valid ||
+                    unassignDeviceForm.get('quantity')?.value > selectedDeviceForUnassign.assignedQuantity
+                  "
+                  (click)="confirmUnassignDevice()"
+                  class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
+                  Tiếp tục
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirm Unassign Device Dialog -->
+      <div
+        *ngIf="showConfirmUnassignDeviceDialog && selectedGate && selectedDeviceForUnassign"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Xác nhận gỡ bỏ thiết bị</h2>
+            <p class="mb-6 text-muted-foreground">
+              Bạn có chắc chắn muốn gỡ bỏ {{ unassignDeviceForm.get('quantity')?.value }} thiết bị
+              {{ selectedDeviceForUnassign.deviceName }} khỏi cửa này?
+            </p>
+
+            <div class="flex justify-end space-x-3">
+              <button
+                (click)="showConfirmUnassignDeviceDialog = false; showUnassignDeviceDialog = true"
+                class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                Hủy
+              </button>
+              <button
+                (click)="
+                  unassignDeviceFromGate(
+                    selectedDeviceForUnassign.deviceId,
+                    selectedGate.gateID,
+                    unassignDeviceForm.get('quantity')?.value
+                  )
+                "
+                class="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground transition-colors hover:bg-destructive/90">
+                Xác nhận gỡ bỏ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Installation Notification Dialog -->
+      <div
+        *ngIf="showInstallationNotification"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="w-full max-w-md animate-fade-in-up rounded-lg border border-border bg-card shadow-lg">
+          <div class="p-6">
+            <!-- Header with success icon -->
+            <div class="mb-4 flex flex-col items-center">
+              <div
+                class="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-8 w-8 text-green-500 dark:text-green-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h2 class="text-xl font-semibold text-foreground">Thiết bị đã được phân công</h2>
+            </div>
+
+            <!-- Notification content -->
+            <div class="mb-6 rounded-lg bg-blue-50 p-4 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+              <div class="mb-2 flex items-start">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="mr-2 mt-0.5 h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p class="font-medium">Thông báo lịch lắp đặt</p>
+              </div>
+              <p>
+                Thiết bị
+                <span class="font-semibold">{{ assignedDeviceName }}</span>
+                sẽ được lắp đặt sau 3 ngày kể từ ngày lắp đặt bạn đã chọn ({{
+                  formatInstallationDate(selectedInstallDate)
+                }}).
+              </p>
+
+              <div class="mt-3 border-t border-blue-200 pt-3 dark:border-blue-700">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">Ngày lắp đặt đã chọn:</span>
+                  <span class="font-medium">{{ formatInstallationDate(selectedInstallDate) }}</span>
+                </div>
+                <div class="mt-1 flex items-center justify-between">
+                  <span class="text-sm">Ngày lắp đặt thực tế:</span>
+                  <span class="font-medium">{{ formatInstallationDate(actualInstallDate) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional information -->
+            <div class="mb-6 text-sm text-muted-foreground">
+              <p>
+                Đội kỹ thuật của chúng tôi sẽ liên hệ với bạn trước ngày lắp đặt để xác nhận lịch. Vui lòng đảm bảo các
+                không gian lắp đặt được chuẩn bị sẵn sàng.
+              </p>
+            </div>
+
+            <!-- Action button -->
+            <div class="flex justify-center">
+              <button
+                (click)="closeInstallationNotification()"
+                class="flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                Đã hiểu
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

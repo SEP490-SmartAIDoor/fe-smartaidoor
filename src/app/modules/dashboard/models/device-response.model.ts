@@ -79,6 +79,11 @@ export interface CustomerInfoResponse {
   personName: string;
   email: string;
   organizationName: string;
+  deviceAssignments?: {
+    startDate: Date;
+    endDate: Date;
+    quantity: number;
+  }[];
 }
 
 export interface DeviceAssignedByAdminResponse {
@@ -90,6 +95,13 @@ export interface DeviceAssignedByAdminResponse {
   totalAssigned: number;
   companyId?: string;
   customerInfo: CustomerInfoResponse;
+  installationDates?: InstallationInfo[];
+}
+
+export interface InstallationInfo {
+  startDate: Date | null;
+  gateId: string;
+  gateName: string;
 }
 
 export interface UnassignDeviceFromCustomerResponse {
