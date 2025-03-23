@@ -1,0 +1,30 @@
+<!-- landing-device.component.html - Improved version -->
+<section class="my-10">
+  <h2 class="carousel-3D-swiper-title">Our Services</h2>
+  <section class="carousel-3D-swiper-section">
+    <!-- Slider main container -->
+    <div class="carousel-3D-swiper">
+      <!-- Additional required wrapper -->
+      <div class="swiper-wrapper">
+        <!-- Slides -->
+        <div class="swiper-slide" *ngFor="let slide of slides">
+          <div class="image-wrapper aspect-video">
+            <img class="aspect-video" [src]="slide.image" [alt]="slide.title" />
+          </div>
+          <div class="details">
+            <h3>{{ slide.title }}</h3>
+            <span>{{ slide.role }}</span>
+            <p>{{ slide.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation buttons -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+
+      <!-- Pagination -->
+      <div class="swiper-pagination"></div>
+    </div>
+  </section>
+</section>

@@ -8,6 +8,9 @@ module.exports = {
   theme: {
     extend: {
       keyframes: {
+        scale: {
+          '110': '5.1',
+        },
         'nav-shine': {
           '0%': { transform: 'translateX(-100%)' },
           '100%': { transform: 'translateX(200%)' },
@@ -124,6 +127,7 @@ module.exports = {
   variants: {
     extend: {},
     scrollbar: ['dark', 'rounded'],
+    scale: ['hover'],
   },
   plugins: [
     require('@tailwindcss/forms'),

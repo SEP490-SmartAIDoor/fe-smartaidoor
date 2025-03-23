@@ -1,0 +1,238 @@
+/* landing-device.component.scss - Centered prominent version */
+.carousel-3D-swiper-section {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-size: 14px;
+	color: #000;
+	max-width: 1200px;
+	margin: 0 auto;
+	overflow: hidden;
+	min-height: 600px;
+	padding: 0 15px;
+	position: relative;
+}
+
+.carousel-3D-swiper-title {
+	text-align: center;
+	font-size: 3rem;
+	color: #ff4500;
+	margin-bottom: 2rem;
+	font-weight: bold;
+}
+
+.carousel-3D-swiper {
+	width: 100%;
+	position: relative;
+	padding: 70px 0;
+	perspective: 1200px;
+	overflow: visible;
+}
+
+/* Enhanced slide styles for better center focus */
+.carousel-3D-swiper .swiper-slide {
+	position: relative;
+	transition: all 0.5s ease;
+	transform: scale(0.65); /* Smaller inactive slides */
+	opacity: 0.35; /* More transparent inactive slides */
+	filter: blur(1px); /* Slight blur for inactive slides */
+	
+	&:hover {
+		opacity: 0.5;
+		filter: blur(0.5px);
+	}
+	
+	&-active {
+		transform: scale(1.15) !important; /* Larger active slide for prominence */
+		opacity: 1 !important;
+		z-index: 20 !important;
+		filter: blur(0) !important;
+		
+		.image-wrapper {
+			box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4) !important;
+		}
+		
+		.details {
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+		}
+	}
+}
+
+/* Enhanced wrapper for better 3D effect */
+.swiper-wrapper {
+	padding: 30px 0;
+}
+
+.carousel-3D-swiper .image-wrapper {
+	overflow: hidden;
+	max-height: 225px;
+	border-radius: 8px 8px 0 0;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+	transition: all 0.5s ease;
+	transform-style: preserve-3d;
+}
+
+.carousel-3D-swiper .image-wrapper img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-height: 225px;
+	object-fit: cover;
+	border-radius: 8px 8px 0 0;
+	/* Subtle reflection effect */
+	-webkit-box-reflect: below 1px -webkit-linear-gradient(
+		bottom, 
+		rgba(0, 0, 0, 0.15) 0%, 
+		transparent 25px, 
+		transparent 100%
+	);
+	transition: all 0.5s ease;
+}
+
+.details {
+	padding: 20px 15px;
+	font-weight: 600;
+	text-align: center;
+	background-color: #fff;
+	border-radius: 0 0 8px 8px;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+	transition: all 0.3s ease;
+}
+
+.details span {
+	display: block;
+	font-size: 16px;
+	color: #f44336;
+	margin-top: 5px;
+}
+
+.details h3 {
+	margin: 0;
+	font-weight: bold;
+	font-size: 22px;
+	line-height: 1.1;
+	color: #333;
+}
+
+.details p {
+	margin: 10px 0 0;
+	opacity: 0.75;
+	font-size: 14px;
+	font-weight: 500;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	color: #555;
+}
+
+/* Improved navigation buttons */
+.swiper-button-prev,
+.swiper-button-next {
+	width: 44px !important;
+	height: 44px !important;
+	background-color: rgba(255, 255, 255, 0.95) !important;
+	border-radius: 50% !important;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+	transition: all 0.3s ease !important;
+	z-index: 100 !important;
+	cursor: pointer !important;
+	transform: translateY(-50%) !important;
+	top: 45% !important;
+	
+	&:after {
+		font-size: 20px !important;
+		color: #ff4500 !important;
+		font-weight: bold !important;
+	}
+	
+	&:hover {
+		background-color: #ff4500 !important;
+		transform: translateY(-50%) scale(1.1) !important;
+		
+		&:after {
+			color: white !important;
+		}
+	}
+}
+
+/* Positioned farther from center for better visibility */
+.swiper-button-prev {
+	left: 15px !important;
+}
+
+.swiper-button-next {
+	right: 15px !important;
+}
+
+/* Improved pagination */
+.swiper-pagination {
+	position: relative !important;
+	bottom: -15px !important;
+	z-index: 50;
+}
+
+.swiper-pagination-bullet {
+	margin: 0 5px;
+	width: 10px;
+	height: 10px;
+	opacity: 0.6;
+	transition: all 0.3s ease;
+	background: #aaa;
+}
+
+.swiper-pagination-bullet-active {
+	opacity: 1;
+	background: #ff4500;
+	width: 14px;
+	height: 14px;
+}
+
+/* Better spacing for the card slides */
+@media (min-width: 1024px) {
+	.carousel-3D-swiper .swiper-slide {
+		max-width: 350px;
+	}
+}
+
+@media (max-width: 768px) {
+	.carousel-3D-swiper-title {
+		font-size: 2.5rem;
+	}
+	
+	.carousel-3D-swiper-section {
+		min-height: 500px;
+	}
+	
+	.details h3 {
+		font-size: 20px;
+	}
+	
+	.carousel-3D-swiper .swiper-slide {
+		transform: scale(0.6);
+	}
+	
+	.carousel-3D-swiper .swiper-slide-active {
+		transform: scale(1) !important;
+	}
+}
+
+@media (max-width: 576px) {
+	.carousel-3D-swiper-title {
+		font-size: 2rem;
+	}
+	
+	.carousel-3D-swiper-section {
+		min-height: 400px;
+	}
+	
+	.swiper-button-prev,
+	.swiper-button-next {
+		width: 36px !important;
+		height: 36px !important;
+	}
+	
+	.carousel-3D-swiper .swiper-slide-active {
+		transform: scale(0.9) !important;
+	}
+}

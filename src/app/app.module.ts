@@ -16,12 +16,11 @@ import { NgxSonnerToaster } from 'ngx-sonner';
 import { ThemeService } from './core/services/theme.service';
 import { RouterOutlet } from '@angular/router';
 import { jwtGoogleInterceptor } from './core/interceptor/jwt-google.interceptor';
+import { SwiperModule } from 'swiper/angular';
 registerLocaleData(localeVi, 'vi-VN');
 
 @NgModule({
-  declarations: [
-    AppComponent,
-  ],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
@@ -32,17 +31,16 @@ registerLocaleData(localeVi, 'vi-VN');
     ResponsiveHelperComponent,
     NgxSonnerToaster,
     RouterOutlet,
-    TuiRoot
+    TuiRoot,
+    SwiperModule
   ],
   providers: [
     ThemeService,
     AuthenticationService,
-    provideHttpClient(
-      withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])
-    ),
-    { provide: localeVi, useValue: 'vi-VN' }
+    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
+    { provide: localeVi, useValue: 'vi-VN' },
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppModule { }
+export class AppModule {}

@@ -27,6 +27,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ClickOutsideDirective } from 'src/app/shared/directives/click-outside.directive';
 import { NotificationModalComponent } from './pages/notification-modal/notification-modal.component';
+import { SoftwareComponent } from './pages/software/software.component';
+import { SwiperModule } from 'swiper/angular';
+import { LandingDeviceComponent } from './pages/landing-device/landing-device.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -37,7 +40,9 @@ import { NotificationModalComponent } from './pages/notification-modal/notificat
     HomeHeroComponent,
     HomeSolutionsComponent,
     HomeAboutUsComponent,
-    NotificationModalComponent
+    NotificationModalComponent,
+    SoftwareComponent,
+    LandingDeviceComponent,
   ],
   imports: [
     CommonModule,
@@ -55,6 +60,7 @@ import { NotificationModalComponent } from './pages/notification-modal/notificat
     AngularSvgIconModule.forRoot(),
     NgClass,
     ClickOutsideDirective,
+    SwiperModule,
     LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones, CheckCircle }),
   ],
   providers: [SubscriptionService, provideHttpClient()],

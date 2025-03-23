@@ -90,6 +90,7 @@
     "ng-zorro-antd": "^18.2.1",
     "ngx-sonner": "^2.0.1",
     "rxjs": "~7.4.0",
+    "swiper": "^8.4.6",
     "tslib": "^2.3.0",
     "zone.js": "~0.14.2"
   },

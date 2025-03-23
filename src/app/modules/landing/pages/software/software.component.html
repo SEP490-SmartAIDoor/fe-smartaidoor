@@ -1,0 +1,92 @@
+<!-- Nội dung chính -->
+<div class="relative rounded-xl bg-background p-4 shadow-lg sm:rounded-2xl sm:p-6 md:p-8">
+  <div class="grid w-full grid-cols-1 gap-6 p-2 lg:grid-cols-2 lg:gap-8">
+    <!-- Cột trái: Text -->
+    <div class="flex h-full flex-col justify-center" @fadeInFromTop>
+      <div *ngIf="activeTab" [@fadeChange]>
+        <h1 class="mb-2 text-3xl font-bold uppercase text-white sm:text-4xl md:text-5xl">
+          {{ tabs[activeTab].title }}
+        </h1>
+        <p class="mb-4 text-sm text-gray-300 sm:mb-6 sm:text-base">
+          {{ tabs[activeTab].content }}
+        </p>
+        <button
+          class="w-28 rounded-lg bg-red-600 px-3 py-2 text-sm text-white transition-all hover:scale-110 hover:bg-opacity-90 sm:w-32 sm:text-base">
+          Learn more
+        </button>
+      </div>
+    </div>
+    <!-- Sidebar icons -->
+    <aside
+      class="absolute left-0 top-1/2 z-50 flex max-h-screen -translate-x-[50%] -translate-y-1/2 flex-col items-center space-y-6">
+      <div
+        *ngFor="let tab of tabKeys"
+        class="flex h-12 w-12 transform cursor-pointer items-center justify-center rounded-full transition-all duration-100 ease-in-out hover:rotate-45 hover:scale-125 sm:h-14 sm:w-14"
+        [ngClass]="{ 'bg-primary text-foreground': isActive(tab), 'bg-foreground': !isActive(tab) }"
+        (click)="switchTab(tab)"
+        (keydown)="handleKeydown($event, tab)"
+        tabindex="0"
+        @fadeInFromLeft>
+        <!-- Login Icon -->
+        <svg
+          *ngIf="tab === 'login'"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-person-badge-fill h-5 w-5 transform transition-transform sm:h-6 sm:w-6"
+          viewBox="0 0 16 16">
+          <path
+            d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm4.5 0a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m5 2.755C12.146 12.825 10.623 12 8 12s-4.146.826-5 1.755V14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1z" />
+        </svg>
+
+        <!-- Face Icon -->
+        <svg
+          *ngIf="tab === 'face'"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-person-bounding-box h-5 w-5 transform transition-transform sm:h-6 sm:w-6"
+          viewBox="0 0 16 16">
+          <path
+            d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5" />
+          <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm8-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+        </svg>
+
+        <!-- Accesslog Icon -->
+        <svg
+          *ngIf="tab === 'accesslog'"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-box-arrow-in-left h-5 w-5 transform transition-transform sm:h-6 sm:w-6"
+          viewBox="0 0 16 16">
+          <path
+            d="M16 14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2zm-4.5-6.5H5.707l2.147-2.146a.5.5 0 1 0-.708-.708l-3 3a.5.5 0 0 0 0 .708l3 3a.5.5 0 0 0 .708-.708L5.707 8.5H11.5a.5.5 0 0 0 0-1" />
+        </svg>
+        
+        <!-- Schedule Icon -->
+        <svg
+          *ngIf="tab === 'schedule'"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-calendar-week-fill h-5 w-5 transform transition-transform sm:h-6 sm:w-6"
+          viewBox="0 0 16 16">
+          <path
+            d="M4 .5a.5.5 0 0 0-1 0V1H2a2 2 0 0 0-2 2v1h16V3a2 2 0 0 0-2-2h-1V.5a.5.5 0 0 0-1 0V1H4zM16 14V5H0v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2M9.5 7h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5m3 0h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5M2 10.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5" />
+        </svg>
+      </div>
+    </aside>
+    <!-- Cột phải: Goal dashboard -->
+    <div *ngIf="activeTab" [@fadeChange] class="relative flex h-full items-center justify-center" @fadeInFromRight>
+      <img
+        [src]="tabs[activeTab].image"
+        alt="Goal Dashboard Background"
+        class="h-[80vh] w-full rounded-lg object-cover shadow-lg" />
+    </div>
+  </div>
+</div>

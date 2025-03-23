@@ -4,6 +4,8 @@ import { LandingComponent } from './landing.component';
 import { HomeComponent } from './pages/home/home.component';
 import { PricingComponent } from './pages/pricing/pricing.component';
 import { PaymentCallbackComponent } from './pages/order/components/payment-callback/payment-callback.component';
+import { SoftwareComponent } from './pages/software/software.component';
+import { LandingDeviceComponent } from './pages/landing-device/landing-device.component';
 
 const routes: Routes = [
   {
@@ -13,6 +15,8 @@ const routes: Routes = [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       { path: 'home', component: HomeComponent },
       { path: 'pricing', component: PricingComponent },
+      { path: 'lading-device', component: LandingDeviceComponent },
+      { path: 'software', component: SoftwareComponent },
       { path: 'payment-callback', component: PaymentCallbackComponent },
       {
         path: 'order',
