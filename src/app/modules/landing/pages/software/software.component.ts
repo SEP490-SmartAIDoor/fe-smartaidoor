@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { ThemeService } from 'src/app/core/services/theme.service';
 
@@ -102,18 +102,21 @@ interface TabContent {
     `,
   ],
 })
-export class SoftwareComponent implements OnInit, OnDestroy {
+export class SoftwareComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('gifElement') gifElement?: ElementRef;
+  @ViewChild('detailSection') detailSection?: ElementRef;
 
   private themeService = inject(ThemeService);
   isGifLoaded = false;
   currentTextIndex = 0;
   private interval: any;
-
+  private scrollObserver: IntersectionObserver | null = null;
   gifUrl = 'assets/videos/mobile.gif';
   lottieUrl = 'assets/animations/smart-door.lottie';
+  isDetailSectionLoaded = false;
+  isDetailVisible = false;
 
-  heroTexts = ['Kiểm soát cửa văn phòng bạn bằng AI nhận diện FaceID', 'Biến đổi không gian làm việc của bạn'];
+  heroTexts = ['Tải ngay ứng dụng của chúng tôi để trải nghiệm tiện ích vượt trội'];
 
   activeTab = 'login';
 
@@ -125,35 +128,92 @@ export class SoftwareComponent implements OnInit, OnDestroy {
 
   tabs: { [key: string]: TabContent & { image: string } } = {
     login: {
-      title: 'Login',
-      content: 'This is some random financial information including budgets, forecasts, and expense reports.',
+      title: 'Đăng nhập ',
+      content:
+        'Truy cập ứng dụng của bạn một cách nhanh chóng và bảo mật: chỉ cần nhập email của bạn, hệ thống sẽ gửi mã xác thực về email để bạn đăng nhập mà không cần mật khẩu. An toàn, tiện lợi và luôn bảo vệ thông tin cá nhân.',
       image: 'assets/images/login.png',
     },
     face: {
-      title: 'Alerts & Notifications',
-      content: 'Here you can see a summary of alerts such as system messages, warnings, and notifications.',
+      title: 'Đăng ký khuôn mặt',
+      content:
+        'Đăng ký khuôn mặt của bạn để được cấp quyền sử dụng cửa quét mặt bằng AI trên văn phòng. Quá trình đăng ký nhanh chóng, an toàn và chính xác, giúp bảo mật văn phòng và đảm bảo chỉ những người được ủy quyền mới có thể truy cập.',
       image: 'assets/images/face.png',
     },
     accesslog: {
-      title: 'Third-Party Integrations',
-      content: 'Discover integrations with external platforms. Random info: API connections, data sync, and more.',
+      title: 'Xem thời gian vào cửa',
+      content:
+        'Tính năng này cho phép nhân viên theo dõi lịch sử vào của chính mình một cách bảo mật và chi tiết. Bạn có thể xem thời gian vào, đăng ký làm thêm giờ, cũng như tổng thời gian làm việc hàng ngày qua giao diện trực quan. Dữ liệu được cập nhật tự động và chỉ hiển thị riêng cho từng nhân viên, đảm bảo quyền riêng tư và hỗ trợ quản lý thời gian hiệu quả.',
       image: 'assets/images/accesslog.png',
     },
     schedule: {
-      title: 'Dashboard Statistics',
+      title: 'Xem lịch làm việc',
       content:
-        'Random stats: Over 1000 users, 250 transactions today, and a 75% success rate for completed operations.',
+        'Quản lý lịch làm việc của bạn một cách chi tiết và trực quan với hệ thống lịch thông minh. Tính năng này cho phép bạn xem lịch trình công việc hàng ngày, theo dõi các cuộc họp, sự kiện quan trọng, và thậm chí đăng ký làm thêm giờ.',
       image: 'assets/images/schedule.png',
     },
   };
   ngOnInit(): void {
     this.startTextAnimation();
   }
-
+  ngAfterViewInit(): void {
+    // Set up intersection observer to detect when detail section is visible
+    if (this.detailSection) {
+      this.setupScrollObserver();
+    }
+  }
   ngOnDestroy(): void {
     if (this.interval) {
       clearInterval(this.interval);
     }
+
+    // Clean up the observer
+    if (this.scrollObserver) {
+      this.scrollObserver.disconnect();
+    }
+  }
+  private setupScrollObserver(): void {
+    this.scrollObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          // When section becomes visible in viewport
+          this.isDetailVisible = true;
+
+          // After the initial fade-in of the title,
+          // load the detailed content with a delay
+          setTimeout(() => {
+            this.isDetailSectionLoaded = true;
+          }, 500);
+
+          // Once loaded, we can disconnect the observer
+          if (this.scrollObserver) {
+            this.scrollObserver.disconnect();
+          }
+        }
+      },
+      { threshold: 0.3 }, // Trigger when 30% of the element is visible
+    );
+
+    if (this.detailSection) {
+      this.scrollObserver.observe(this.detailSection.nativeElement);
+    }
+  }
+
+  scrollToDetail(): void {
+    // First ensure the section is ready to be displayed
+    this.isDetailVisible = true;
+
+    // Load the content if not already loaded
+    setTimeout(() => {
+      this.isDetailSectionLoaded = true;
+
+      // Now scroll to the section
+      if (this.detailSection) {
+        this.detailSection.nativeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }
+    }, 100);
   }
 
   private startTextAnimation(): void {

@@ -1,20 +1,56 @@
-<!-- landing-device.component.html - Improved version -->
+<!-- landing-device.component.html - With Animated Header -->
 <section class="my-10">
-  <h2 class="carousel-3D-swiper-title">Our Services</h2>
-  <section class="carousel-3D-swiper-section">
+  <!-- Added Animated Badge -->
+  <div class="mb-8 flex justify-center">
+    <div
+      class="group inline-flex max-w-fit items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary backdrop-blur-sm transition-all hover:bg-primary/15"
+      @fadeIn>
+      <span class="flex h-2 w-2 rounded-full bg-primary"></span>
+      <span class="inline-block">Chào mừng bạn đến với ADSFO</span>
+      <svg
+        class="h-4 w-4 transition-transform group-hover:translate-x-1"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Main Heading with Animated Text instead of simple h2 -->
+  <h1 class="mb-10 text-center font-bold tracking-tight text-foreground" @fadeInUp>
+    <div
+      class="block text-4xl sm:text-5xl lg:text-6xl"
+      appTypewriter
+      [text]="heroTexts[currentTextIndex]"
+      [delay]="150"
+      [initialDelay]="500"
+      [eraseDelay]="100"
+      [loop]="true"
+      (typewritingComplete)="onTypewritingComplete()"></div>
+    <span class="mt-4 block text-xl text-primary">Thiết bị IoT – Nền tảng cho cửa quét mặt AI thông minh</span>
+  </h1>
+
+  <!-- Carousel Section -->
+  <section class="relative mx-auto flex min-h-[600px] max-w-6xl items-center justify-center overflow-hidden px-4">
     <!-- Slider main container -->
-    <div class="carousel-3D-swiper">
+    <div class="carousel-3D-swiper relative w-full overflow-visible py-[70px]">
       <!-- Additional required wrapper -->
-      <div class="swiper-wrapper">
+      <div class="swiper-wrapper py-8">
         <!-- Slides -->
         <div class="swiper-slide" *ngFor="let slide of slides">
-          <div class="image-wrapper aspect-video">
-            <img class="aspect-video" [src]="slide.image" [alt]="slide.title" />
+          <div class="max-h-[225px] transform-gpu overflow-hidden rounded-t-lg shadow-md transition-all duration-500">
+            <img
+              class="block h-full max-h-[225px] w-full rounded-t-lg object-cover"
+              [src]="slide.image"
+              [alt]="slide.title" />
           </div>
-          <div class="details">
-            <h3>{{ slide.title }}</h3>
-            <span>{{ slide.role }}</span>
-            <p>{{ slide.description }}</p>
+          <div class="rounded-b-lg bg-white p-5 text-center font-semibold shadow-md transition-all duration-300">
+            <h3 class="m-0 text-[22px] font-bold leading-tight text-gray-800">{{ slide.title }}</h3>
+            <span class="mt-1 block text-base text-red-500">{{ slide.role }}</span>
+            <p class="mt-2.5 line-clamp-2 overflow-hidden text-sm font-medium text-gray-600 opacity-75">
+              {{ slide.description }}
+            </p>
           </div>
         </div>
       </div>

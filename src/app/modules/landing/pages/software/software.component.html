@@ -1,8 +1,8 @@
 <div class="relative min-h-screen w-full overflow-hidden rounded-2xl from-background to-background/95">
-  <!-- Main Content Grid -->
-  <div class="container mx-auto grid h-full w-full grid-cols-1 gap-8 px-4 pt-24 lg:grid-cols-2 lg:px-8">
-    <!-- Left Content -->
-    <div class="relative z-10 flex flex-col justify-center">
+  <!-- Main Content -->
+  <div class="container mx-auto flex flex-col items-center gap-8 px-4 pt-24 lg:px-8">
+    <!-- Text Info Section (nội dung chính) -->
+    <div class="relative z-10 flex flex-col items-center justify-center">
       <!-- Animated Badge -->
       <div
         class="group mb-8 inline-flex max-w-fit items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary backdrop-blur-sm transition-all hover:bg-primary/15"
@@ -19,7 +19,7 @@
       </div>
 
       <!-- Main Heading with Animated Text -->
-      <h1 class="mb-6 font-bold tracking-tight text-foreground" @fadeInUp>
+      <h1 class="mb-6 text-center font-bold tracking-tight text-foreground" @fadeInUp>
         <div
           class="block text-4xl sm:text-5xl lg:text-6xl"
           appTypewriter
@@ -29,17 +29,17 @@
           [eraseDelay]="100"
           [loop]="true"
           (typewritingComplete)="onTypewritingComplete()"></div>
-        <span class="mt-4 block text-xl text-primary">Kiểm Soát Văn Phòng</span>
+        <span class="mt-4 block text-xl text-primary">Ứng dụng đa năng giúp quản lý công việc hiệu quả</span>
       </h1>
 
       <!-- Description with Enhanced Typography -->
-      <p class="mb-8 max-w-xl text-lg text-muted-foreground/90 sm:text-xl" @fadeInUp>
-        Nâng cao trải nghiệm kỹ thuật số của bạn với các giải pháp công nghệ tiên tiến của chúng tôi. Nâng cấp văn phòng
-        bằng cách triển khai Cửa thông minh hỗ trợ AI với nhận diện khuôn mặt.
+      <p class="mb-8 max-w-xl text-center text-lg text-muted-foreground/90 sm:text-xl" @fadeInUp>
+        Khám phá ứng dụng đột phá với giao diện thân thiện, tính năng thông minh và trải nghiệm người dùng đỉnh cao. Tải
+        về ngay để tận hưởng sự tiện lợi và nâng cao hiệu quả công việc của bạn.
       </p>
 
       <!-- CTA Buttons with Enhanced Styling -->
-      <div class="flex flex-wrap gap-4" @fadeInUp>
+      <div class="flex flex-wrap justify-center gap-4" @fadeInUp>
         <button
           onclick="window.location.href='/auth/sign-up'"
           class="group relative overflow-hidden rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition-all hover:shadow-xl">
@@ -48,39 +48,105 @@
             class="absolute inset-0 -z-0 bg-primary-foreground/10 opacity-0 transition-opacity group-hover:opacity-100"></div>
         </button>
         <button
-          onclick="window.location.href='/auth/pricing'"
+          (click)="scrollToDetail()"
           class="group rounded-lg border border-border bg-background/80 px-6 py-3 text-base font-semibold text-foreground backdrop-blur-sm transition-all hover:border-primary hover:text-primary">
-          Xem thêm
+          Tính năng
           <span class="ml-2 inline-block transition-transform group-hover:translate-x-1">→</span>
         </button>
       </div>
 
-      <!-- Features Grid -->
+      <!-- Download & Stats Grid -->
       <div class="mt-12 grid grid-cols-2 gap-4 pb-12 sm:grid-cols-3" @fadeInUp>
-        <div class="rounded-lg border border-border bg-background/50 p-4 backdrop-blur-sm">
-          <div class="mb-2 text-primary">🔒</div>
-          <h3 class="text-sm font-semibold text-foreground">Nâng cấp an ninh</h3>
-          <p class="mt-1 text-xs text-muted-foreground">Bằng nhận diện khuôn mặt với AI</p>
+        <!-- Downloads Stat -->
+        <div
+          class="group relative rounded-lg border border-border bg-background/50 p-4 text-center backdrop-blur-sm transition-all hover:border-primary hover:shadow-md">
+          <div class="mb-1 flex justify-center">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/20">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="h-5 w-5"
+                viewBox="0 0 16 16">
+                <path
+                  d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
+                <path
+                  d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z" />
+              </svg>
+            </div>
+          </div>
+          <!-- Số lượt tải về, đếm từ 0 đến 1500 trong 1.5s -->
+          <div class="mb-1 text-2xl font-bold text-primary" [app-counter]="1500" [duration]="1500"></div>
+          <h3 class="text-sm font-semibold text-foreground">Tải xuống</h3>
+          <p class="mt-1 text-xs text-muted-foreground">Số lượt tải về ứng dụng</p>
         </div>
-        <div class="rounded-lg border border-border bg-background/50 p-4 backdrop-blur-sm">
-          <div class="mb-2 text-primary">⚡</div>
-          <h3 class="text-sm font-semibold text-foreground">Truy cập thời gian thực</h3>
-          <p class="mt-1 text-xs text-muted-foreground">Xác minh và vào ngay lập tức</p>
+
+        <!-- Active Users Stat -->
+        <div
+          class="group relative rounded-lg border border-border bg-background/50 p-4 text-center backdrop-blur-sm transition-all hover:border-primary hover:shadow-md">
+          <div class="mb-1 flex justify-center">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/20">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="h-5 w-5"
+                viewBox="0 0 16 16">
+                <path
+                  d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4Zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10Z" />
+              </svg>
+            </div>
+          </div>
+          <!-- Số người dùng, đếm từ 0 đến 3200 -->
+          <div class="mb-1 text-2xl font-bold text-primary" [app-counter]="3200" [duration]="1500"></div>
+          <h3 class="text-sm font-semibold text-foreground">Người dùng</h3>
+          <p class="mt-1 text-xs text-muted-foreground">Số người dùng đang hoạt động</p>
         </div>
-        <div class="rounded-lg border border-border bg-background/50 p-4 backdrop-blur-sm">
-          <div class="mb-2 text-primary">📊</div>
-          <h3 class="text-sm font-semibold text-foreground">Xem lịch làm việc</h3>
-          <p class="mt-1 text-xs text-muted-foreground">/p></p>
+
+        <!-- Positive Reviews Stat -->
+        <div
+          class="group relative rounded-lg border border-border bg-background/50 p-4 text-center backdrop-blur-sm transition-all hover:border-primary hover:shadow-md">
+          <div class="mb-1 flex justify-center">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/20">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="h-5 w-5"
+                viewBox="0 0 16 16">
+                <path
+                  d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+              </svg>
+            </div>
+          </div>
+          <!-- Số đánh giá tích cực, đếm từ 0 đến 75 -->
+          <div class="mb-1 text-2xl font-bold text-primary" [app-counter]="75" [duration]="1500"></div>
+          <h3 class="text-sm font-semibold text-foreground">Đánh giá</h3>
+          <p class="mt-1 text-xs text-muted-foreground">Số đánh giá tích cực</p>
         </div>
       </div>
     </div>
 
-    <!-- Right Content - Interactive Visual -->
-    <div class="relative hidden lg:block">
-      <div class="absolute inset-0 overflow-hidden rounded-2xl">
-        <div class="relative h-full w-full">
-          <img #gifElement src="assets/images/iPhone 15 Pro.png" (load)="onGifLoad()" alt="iPhone 15 Pro" />
-        </div>
+    <div class="relative flex w-full justify-center">
+      <!-- Background Highlight Dynamic -->
+      <div class="absolute inset-0 flex items-center justify-center">
+        <div
+          class="h-80 w-80 animate-pulse rounded-full bg-gradient-to-r from-primary/50 via-transparent to-primary/50 blur-3xl"></div>
+      </div>
+      <!-- Image Section (hình ảnh được đặt bên dưới nội dung) -->
+      <div class="relative w-full max-w-2xl overflow-hidden rounded-2xl">
+        <img
+          #gifElement
+          src="assets/images/iPhone 15 Pro.png"
+          (load)="onGifLoad()"
+          alt="iPhone 15 Pro"
+          class="w-full" />
       </div>
     </div>
   </div>
@@ -91,29 +157,23 @@
     <div class="absolute right-1/4 top-1/4 -z-10 h-72 w-72 animate-float rounded-full bg-primary/20 blur-3xl"></div>
     <div
       class="absolute bottom-1/4 right-1/4 -z-10 h-48 w-48 animate-float-delayed rounded-full bg-primary/20 blur-3xl"></div>
-
     <!-- Decorative Grid -->
     <div
       class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:14px_24px]"></div>
   </div>
-
-  <!-- Scroll Indicator -->
-  <div class="absolute bottom-0 left-0 right-0 z-10 flex justify-center pb-8">
-    <div class="group flex flex-col items-center">
-      <span class="mb-2 text-sm text-muted-foreground/80">Lăn xuống để khám phá</span>
-      <div class="relative h-6 w-4">
-        <div
-          class="absolute inset-0 rounded-full border-2 border-muted transition-colors group-hover:border-primary"></div>
-        <div
-          class="animate-scroll-down absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted transition-colors group-hover:bg-primary"></div>
-      </div>
-    </div>
-  </div>
 </div>
 
-<div class="mb-16 mt-16 text-center">
-  <h2 class="mb-4 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Giải pháp Bảo mật Toàn diện</h2>
-  <p class="mx-auto max-w-2xl text-lg text-muted-foreground/80">
+<div class="mb-16 mt-16 text-center" #detailSection>
+  <h2
+    class="mb-4 text-4xl font-bold tracking-tight text-foreground transition-opacity duration-700 sm:text-5xl"
+    [class.opacity-0]="!isDetailVisible"
+    [class.opacity-100]="isDetailVisible">
+    Giải pháp Bảo mật Toàn diện
+  </h2>
+  <p
+    class="mx-auto max-w-2xl text-lg text-muted-foreground/80 transition-opacity delay-300 duration-700"
+    [class.opacity-0]="!isDetailVisible"
+    [class.opacity-100]="isDetailVisible">
     Khám phá các giải pháp quản lý truy cập tiên tiến của chúng tôi, được thiết kế để tăng cường bảo mật và tối ưu hóa
     hoạt động cho doanh nghiệp của bạn.
   </p>
@@ -121,6 +181,8 @@
 
 <!-- Nội dung chi tiết -->
 <div
+  *ngIf="isDetailSectionLoaded"
+  [@fadeInFromBottom]
   class="relative rounded-xl border border-border/5 bg-card/50 p-4 p-6 shadow-lg backdrop-blur-sm transition-all hover:bg-card sm:rounded-2xl sm:p-6 md:p-8">
   <!-- Floating Elements -->
   <div class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -131,7 +193,7 @@
   </div>
   <div class="grid w-full grid-cols-1 gap-6 p-2 lg:grid-cols-2 lg:gap-8">
     <!-- Cột trái: Text -->
-    <div class="flex h-full flex-col justify-center" @fadeInFromTop>
+    <div class="flex h-full flex-col justify-center pl-6" @fadeInFromTop>
       <div *ngIf="activeTab" [@fadeChange]>
         <h1 class="mb-2 text-3xl font-bold uppercase text-foreground sm:text-4xl md:text-5xl">
           {{ tabs[activeTab].title }}
@@ -139,22 +201,20 @@
         <p class="mb-4 text-sm text-muted-foreground/90 sm:mb-6 sm:text-base">
           {{ tabs[activeTab].content }}
         </p>
-        <button
-          class="w-28 rounded-lg bg-primary px-3 py-2 text-sm text-foreground transition-all hover:scale-110 hover:bg-opacity-90 sm:w-32 sm:text-base">
-          Learn more
-        </button>
       </div>
     </div>
     <!-- Sidebar icons -->
-    <aside
-      class="absolute left-0 top-1/2 z-50 flex max-h-screen -translate-x-[50%] -translate-y-1/2 flex-col items-center space-y-6">
+    <aside class="absolute left-0 top-1/2 z-50 flex -translate-x-[50%] -translate-y-1/2 flex-col items-center">
+      <!-- Loại bỏ space-y-6 và thêm styles mới -->
       <div
-        *ngFor="let tab of tabKeys"
-        class="flex h-12 w-12 transform cursor-pointer items-center justify-center rounded-full transition-all duration-100 ease-in-out hover:rotate-45 hover:scale-125 sm:h-14 sm:w-14"
+        *ngFor="let tab of tabKeys; let i = index"
+        class="flex h-12 w-12 transform cursor-pointer items-center justify-center rounded-full transition-all duration-300 ease-in-out hover:z-30 hover:rotate-45 hover:scale-125 sm:h-14 sm:w-14"
         [ngClass]="{
           'bg-primary text-foreground': isActive(tab),
           'bg-primary/50 text-primary-foreground': !isActive(tab)
         }"
+        [style.margin-top]="i === 0 ? '0' : '-8px'"
+        [style.z-index]="tabKeys.length - i"
         (click)="switchTab(tab)"
         (keydown)="handleKeydown($event, tab)"
         tabindex="0"

@@ -1,5 +1,5 @@
 // landing-device.component.ts - Centered prominent version
-import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 // Import required Swiper modules
 import Swiper, { Autoplay, EffectCoverflow, Navigation, Pagination } from 'swiper';
 
@@ -8,15 +8,19 @@ import Swiper, { Autoplay, EffectCoverflow, Navigation, Pagination } from 'swipe
   templateUrl: './landing-device.component.html',
   styleUrls: ['./landing-device.component.scss'],
 })
-export class LandingDeviceComponent implements AfterViewInit, OnDestroy {
+export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit {
   carousel3Dswiper: Swiper | undefined;
+  currentTextIndex = 0;
+  private interval: any;
+
+  // Added hero texts for the typewriter effect
+  heroTexts = ['Tích hợp IoT: Xây dựng hệ sinh thái cửa quét mặt AI cho văn phòng.'];
 
   slides = [
     {
-      image:
-        'https://images.pexels.com/photos/708440/pexels-photo-708440.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=800&w=450',
-      title: 'Modern Design',
-      role: 'Web Designer',
+      image: 'assets/images/raspberryPi5.png',
+      title: 'Paspberry Pi 5',
+      role: 'Thiết bị chính',
       description: 'Creative and innovative web solutions',
     },
     {
@@ -56,6 +60,10 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy {
     },
   ];
 
+  ngOnInit(): void {
+    this.startTextAnimation();
+  }
+
   ngAfterViewInit(): void {
     // Ensure modules are registered
     Swiper.use([Navigation, Pagination, Autoplay, EffectCoverflow]);
@@ -72,6 +80,23 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy {
       this.carousel3Dswiper.destroy(true, true);
     }
     window.removeEventListener('resize', this.handleResize.bind(this));
+
+    // Clear the text animation interval
+    if (this.interval) {
+      clearInterval(this.interval);
+    }
+  }
+  private startTextAnimation(): void {
+    this.interval = setInterval(() => {
+      this.currentTextIndex = (this.currentTextIndex + 1) % this.heroTexts.length;
+    }, 4000);
+  }
+
+  onTypewritingComplete(): void {
+    if (this.currentTextIndex === 0) {
+      this.currentTextIndex = 1;
+    }
+    this.currentTextIndex = 0;
   }
 
   initSwiper(): void {

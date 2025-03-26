@@ -30,6 +30,7 @@ import { NotificationModalComponent } from './pages/notification-modal/notificat
 import { SoftwareComponent } from './pages/software/software.component';
 import { SwiperModule } from 'swiper/angular';
 import { LandingDeviceComponent } from './pages/landing-device/landing-device.component';
+import { CounterDirective } from '../dashboard/pages/admin-dashboard/counter.directive';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -61,6 +62,7 @@ import { LandingDeviceComponent } from './pages/landing-device/landing-device.co
     NgClass,
     ClickOutsideDirective,
     SwiperModule,
+    CounterDirective,
     LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones, CheckCircle }),
   ],
   providers: [SubscriptionService, provideHttpClient()],
