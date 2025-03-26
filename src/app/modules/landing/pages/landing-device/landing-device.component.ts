@@ -1,5 +1,5 @@
-// landing-device.component.ts - Centered prominent version
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+// landing-device.component.ts
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 // Import required Swiper modules
 import Swiper, { Autoplay, EffectCoverflow, Navigation, Pagination } from 'swiper';
 
@@ -13,7 +13,10 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
   currentTextIndex = 0;
   private interval: any;
 
-  // Added hero texts for the typewriter effect
+  // Thêm biến để kiểm soát hiển thị carousel
+  carouselReady = false;
+
+  // Hero texts for the typewriter effect
   heroTexts = ['Tích hợp IoT: Xây dựng hệ sinh thái cửa quét mặt AI cho văn phòng.'];
 
   slides = [
@@ -60,19 +63,19 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
     },
   ];
 
+  constructor(private el: ElementRef, private renderer: Renderer2) {}
+
   ngOnInit(): void {
     this.startTextAnimation();
+    this.preloadImages();
   }
 
   ngAfterViewInit(): void {
     // Ensure modules are registered
     Swiper.use([Navigation, Pagination, Autoplay, EffectCoverflow]);
 
-    // Delay initialization slightly to ensure DOM is ready
-    setTimeout(() => {
-      this.initSwiper();
-      window.addEventListener('resize', this.handleResize.bind(this));
-    }, 300);
+    // Khởi tạo Swiper sau khi DOM & hình ảnh đã sẵn sàng
+    this.initSwiperWhenReady();
   }
 
   ngOnDestroy(): void {
@@ -86,6 +89,33 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
       clearInterval(this.interval);
     }
   }
+
+  // Preload images to avoid flicker on carousel initialization
+  private preloadImages(): void {
+    // Preload all carousel images
+    this.slides.forEach((slide) => {
+      const img = new Image();
+      img.onload = (): void => {
+        // Không cần đếm, chỉ muốn tải trước
+      };
+      img.src = slide.image;
+    });
+  }
+
+  private initSwiperWhenReady(): void {
+    // Delay initialization để DOM được render hoàn chỉnh
+    // Delay dài hơn để đảm bảo mọi thứ đã sẵn sàng
+    setTimeout(() => {
+      this.initSwiper();
+      window.addEventListener('resize', this.handleResize.bind(this));
+
+      // Đặt carouselReady = true sau khi đã khởi tạo
+      setTimeout(() => {
+        this.setCarouselReady();
+      }, 300); // Đợi thêm một chút nữa để đảm bảo Swiper đã sẵn sàng hoàn toàn
+    }, 800); // Delay dài hơn 300ms -> 800ms
+  }
+
   private startTextAnimation(): void {
     this.interval = setInterval(() => {
       this.currentTextIndex = (this.currentTextIndex + 1) % this.heroTexts.length;
@@ -143,6 +173,32 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
         },
       },
     });
+  }
+
+  private setCarouselReady(): void {
+    this.carouselReady = true;
+
+    // Thêm class carousel-ready vào host element để kích hoạt các hiệu ứng CSS
+    this.renderer.addClass(this.el.nativeElement, 'carousel-ready');
+
+    // Đánh dấu từng hình ảnh đã tải xong
+    const slideImages = this.el.nativeElement.querySelectorAll('.swiper-slide img');
+    slideImages.forEach((img: HTMLImageElement) => {
+      if (img.complete) {
+        this.renderer.addClass(img, 'loaded');
+      } else {
+        this.renderer.listen(img, 'load', () => {
+          this.renderer.addClass(img, 'loaded');
+        });
+      }
+    });
+
+    // Cập nhật Swiper sau khi đã thiết lập các hiệu ứng
+    setTimeout(() => {
+      if (this.carousel3Dswiper) {
+        this.carousel3Dswiper.update();
+      }
+    }, 100);
   }
 
   handleResize(): void {

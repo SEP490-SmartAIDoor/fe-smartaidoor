@@ -32,7 +32,7 @@ registerLocaleData(localeVi, 'vi-VN');
     NgxSonnerToaster,
     RouterOutlet,
     TuiRoot,
-    SwiperModule
+    SwiperModule,
   ],
   providers: [
     ThemeService,
