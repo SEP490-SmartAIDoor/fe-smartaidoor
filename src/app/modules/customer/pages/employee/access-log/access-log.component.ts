@@ -83,7 +83,7 @@ export class AccessLogComponent implements OnInit {
         this.loadData();
       }
     });
-    this.gateService.getGateById(Guid.parse(this.gateId)).subscribe({
+    this.gateService.getGateById(this.gateId).subscribe({
       next: (resp) => {
         if (resp.success) {
           this.gateName = resp.data.gateName;

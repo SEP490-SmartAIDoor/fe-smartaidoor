@@ -1,43 +1,30 @@
+/* eslint-disable @typescript-eslint/naming-convention */
+import { GateDevice } from './gatedevice.model';
+import { RoomGate } from './roomgate.model';
+
 export interface Gate {
     gateID: string;
     gateName: string;
     gateStatus: GateStatus;
-    price: number;
     model: string;
-    lastMaintenanceDate: Date | null;
     totalQuantity: number;
     totalAssigned: number;
-    gateAssignments: GateAssignment[];
+    createdDate: Date;
+    companyID?: string;
+    companyName?: string;
+    organizationID?: string;
+    organizationName?: string;
+    gateDevices?: GateDevice[];
+    gateAssignments: RoomGate[] | null;
 }
 
-export interface GateAssignment {
-    roomId: string;
-    roomNumber: string;
-    floor: number;
-    address: string;
-    companyName: string;
-    organizationName: string;
-    installDate: Date;
-    assignedQuantity: number;
-    assignedPermissionLevel: string;
-    assignedGateDirection: string;
+export enum RoomType {
+    OFFICE = 'OFFICE',
+    MEETING = 'MEETING'
 }
 
 export enum GateStatus {
-    Active = 'Active',
-    Inactive = 'Inactive',
-    Maintenance = 'Maintenance'
-}
-
-export enum PermissionLevel {
-    Basic = 'Basic',
-    Advanced = 'Advanced',
-    Full = 'Full',
-    Retricted = 'Retricted'
-}
-
-export enum GateDirection {
-    In = 'In',
-    Out = 'Out',
-    Both = 'Both'
+    ACTIVE = 'ACTIVE',
+    INACTIVE = 'INACTIVE',
+    MAINTENANCE = 'MAINTENANCE'
 }

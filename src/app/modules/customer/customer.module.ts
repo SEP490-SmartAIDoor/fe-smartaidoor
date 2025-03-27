@@ -27,6 +27,7 @@ import { CompanyDetailsDialogComponent } from './components/company/company-deta
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzMessageModule } from 'ng-zorro-antd/message';
 import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
@@ -100,6 +101,7 @@ import { InvoiceDetailsDialogComponent } from './components/company/invoice-deta
     NzInputModule,
     NzSelectModule,
     NzTimePickerModule,
+    NzDatePickerModule
   ],
   providers: [
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),

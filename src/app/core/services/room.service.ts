@@ -38,6 +38,29 @@ export class RoomService {
         );
     }
 
+    getPagedRooms(
+        pageIndex: number = 1,
+        pageSize: number = 10,
+        searchTerm: string = '',
+        orderBy: string = '',
+        sortDirection: string = 'asc'
+    ): Observable<BasePagedResponse<RoomResponse[]>> {
+        let params = new HttpParams()
+            .set('pageIndex', pageIndex.toString())
+            .set('pageSize', pageSize.toString());
+
+        if (searchTerm) {
+            params = params.set('searchTerm', searchTerm);
+        }
+
+        if (orderBy) {
+            params = params.set('orderBy', orderBy);
+            params = params.set('sortDirection', sortDirection);
+        }
+
+        return this.http.get<BasePagedResponse<RoomResponse[]>>(`${this.apiUrl}/paged`, { params });
+    }
+
     getRoomById(id: Guid): Observable<BaseResponse<RoomResponse>> {
         return this.http.get<BaseResponse<RoomResponse>>(`${this.apiUrl}/${id}`);
     }

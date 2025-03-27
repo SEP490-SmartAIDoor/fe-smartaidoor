@@ -1,0 +1,30 @@
+.drawer-content {
+  padding-bottom: 70px; /* Add padding to the bottom to ensure content isn't hidden behind the close button */
+  overflow-y: auto;
+  max-height: calc(100vh - 180px);
+}
+
+/* Make text in drawer details more visible */
+.text-xs.text-muted-foreground {
+  font-weight: 500;
+}
+
+/* Fix dialog animations */
+.animate-fade-in-down {
+  animation: fadeInDown 0.3s ease-out;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-text {
+  @apply text-foreground; /* thay vì text-white hoặc text-gray-300 */
+}

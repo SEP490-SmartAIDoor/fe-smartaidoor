@@ -4,11 +4,8 @@ import { GateAssignmentDetailResponse } from './gate-assigment.model';
 export interface Gate {
   gateID: string;
   gateName: string;
-  direction: GateDirection;
   status: GateStatus;
-  price: number;
   model: string;
-  permissionLevel: PermissionLevel;
   lastMaintenanceDate: Date;
   totalQuantity: number;
   totalAssigned: number;
@@ -21,15 +18,3 @@ export enum GateStatus {
   MAINTENANCE = 'MAINTENANCE',
 }
 
-export enum GateDirection {
-  IN = 'IN',
-  OUT = 'OUT',
-  BOTH = 'BOTH',
-}
-
-export enum PermissionLevel {
-  BASIC = 'BASIC',
-  ADVANCED = 'ADVANCED',
-  FULL = 'FULL',
-  RETRICTED = 'RETRICTED',
-}

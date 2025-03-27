@@ -1,4 +1,4 @@
-import { DeviceStatus } from '../device.model';
+import { DeviceStatus } from 'src/app/core/models/device.model';
 
 export interface CreateOrUpdateDeviceRequest {
   deviceName: string;
@@ -6,16 +6,14 @@ export interface CreateOrUpdateDeviceRequest {
   manufactureDate: Date;
   manufacturer: string;
   model: string;
-  price: number;
   status?: DeviceStatus;
-  lastMaintenanceDate?: Date;
   quantity: number;
   createdBy?: string;
 }
 
 export interface AssignDeviceBatchRequest {
-  gateID: string;
-  installDate: Date;
+  deviceID: string;
+  startDate: Date;
   quantity: number;
   createdBy?: string;
 }
