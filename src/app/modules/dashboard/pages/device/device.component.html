@@ -23,7 +23,7 @@
         </div>
 
         <button
-          (click)="loadAllDevices()"
+          (click)="toggleDeviceView(false)"
           [disabled]="isRefreshing"
           [class.bg-primary]="!showAssignedDevices"
           [class.bg-gray-100]="showAssignedDevices"
@@ -45,7 +45,7 @@
 
         <!-- Toggle for assigned devices -->
         <button
-          (click)="loadAssignedDevicesToCustomers()"
+          (click)="toggleDeviceView(true)"
           [class.bg-primary]="showAssignedDevices"
           [class.bg-gray-100]="!showAssignedDevices"
           [class.text-white]="showAssignedDevices"
@@ -261,7 +261,7 @@
                   </div>
                 </td>
                 <td class="px-6 py-4 text-center text-foreground">
-                  {{ device.totalAssigned }}/{{ device.totalQuantity }}
+                  {{ getAssignedQuantity(device) }}/{{ device.totalQuantity }}
                 </td>
                 <td class="px-6 py-4">
                   <div class="flex items-center justify-end space-x-2">
@@ -295,7 +295,9 @@
                     <!-- Delete button -->
                     <button
                       (click)="deleteDevice(device.deviceID)"
+                      [disabled]="device.status === DeviceStatus.INSTALLED"
                       class="rounded-full p-2 text-red-500 hover:bg-red-50"
+                      [class.opacity-50]="device.status === DeviceStatus.INSTALLED"
                       title="Xóa">
                       <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                     </button>
@@ -364,7 +366,7 @@
                   </div>
                 </td>
                 <td class="px-6 py-4 text-center text-foreground">
-                  {{ device.totalAssigned || 0 }}/{{ device.totalQuantity }}
+                  {{ getAssignedQuantity(device) }}/{{ device.totalQuantity }}
                 </td>
                 <td class="px-6 py-4 text-center">
                   <div class="flex items-center justify-center space-x-2">
@@ -382,14 +384,6 @@
                       class="rounded-full p-2 text-primary hover:bg-primary/10"
                       title="Gỡ bỏ thiết bị khỏi khách hàng">
                       <svg-icon src="assets/icons/heroicons/outline/user-minus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-                    </button>
-
-                    <!-- Nút Delete -->
-                    <button
-                      (click)="deleteDevice(device.deviceId)"
-                      class="rounded-full p-2 text-red-500 hover:bg-red-50"
-                      title="Xóa">
-                      <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                     </button>
                   </div>
                 </td>
@@ -727,7 +721,7 @@
                 <div class="space-y-1">
                   <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Số lượng</p>
                   <p class="font-semibold text-foreground dark:text-white">
-                    <span class="text-primary">{{ selectedDevice.totalAssigned }}</span>
+                    <span class="text-primary">{{ getAssignedQuantity(selectedDevice) }}</span>
                     <span class="text-muted-foreground">/{{ selectedDevice.totalQuantity }}</span>
                   </p>
                 </div>
@@ -763,7 +757,7 @@
                 <h2 class="text-xl font-bold text-foreground dark:text-white">Phân công thiết bị</h2>
                 <p class="text-sm text-muted-foreground dark:text-gray-400">
                   {{ selectedDevice.deviceName }} - Còn lại:
-                  {{ selectedDevice.totalQuantity - selectedDevice.totalAssigned }}
+                  {{ selectedDevice.totalQuantity - getAssignedQuantity(selectedDevice) }}
                 </p>
               </div>
               <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
@@ -906,7 +900,10 @@
                   Gỡ bỏ thiết bị khỏi khách hàng
                 </h2>
                 <p class="text-sm text-muted-foreground dark:text-gray-400">
-                  {{ selectedDevice.deviceName }}
+                  {{ selectedDevice.deviceName }} - Hiện tại: {{ selectedDevice.totalAssigned }}/{{
+                    selectedDevice.totalQuantity
+                  }}
+                  - Sau khi gỡ bỏ: {{ getRemainingAfterUnassign() }}/{{ selectedDevice.totalQuantity }}
                 </p>
               </div>
               <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">

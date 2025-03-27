@@ -2,9 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { BaseResponse } from '../models/base-response.model';
-import { AssignGateBatchRequest, CreateOrUpdateGateRequest, Gate, GateRoomAssignmentResponse, UnassignGateFromRoomRequest, UnassignGateFromRoomResponse } from '../models/gate.model';
 import { Observable } from 'rxjs';
 import { BasePagedResponse } from '../models/paged-response.model';
+import { Gate } from '../models/gate.model';
+import { AssignGateBatchRequest, CreateOrUpdateGateRequest } from '../models/gate-request';
+import { GateRoomAssignmentResponse, UnassignGateFromRoomResponse } from '../models/gateroom-response';
+import { UnassignGateFromRoomRequest } from '../models/roomgate-request';
 
 @Injectable({
     providedIn: 'root'

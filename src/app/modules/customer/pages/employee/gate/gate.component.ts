@@ -3,13 +3,14 @@ import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, V
 import { ActivatedRoute, Router } from '@angular/router';
 import { toast } from 'ngx-sonner';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { AssignGateBatchRequest, Gate, GateStatus } from 'src/app/core/models/gate.model';
+import { Gate, GateStatus } from 'src/app/core/models/gate.model';
 import { GateService } from 'src/app/core/services/gate.service';
 import { RoomResponse } from 'src/app/core/models/room.model';
 import { RoomService } from 'src/app/core/services/room.service';
 import { CustomerDeviceResponse } from 'src/app/modules/dashboard/models/device-response.model';
 import { DeviceManagementService } from 'src/app/core/services/device-management.service';
 import { AssignDeviceBatchRequest } from 'src/app/modules/dashboard/models/requests/device-requests.model';
+import { AssignGateBatchRequest } from 'src/app/core/models/gate-request';
 
 @Component({
   selector: 'app-gate',

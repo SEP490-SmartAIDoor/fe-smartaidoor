@@ -3,17 +3,16 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { BaseResponse } from '../models/base-response.model';
-import { CustomerDeviceResponse, CustomerSubscriptionInfo, Device, DeviceAssignedByAdminResponse, UnassignDeviceFromCustomerResponse, UnassignDeviceFromGateResponse } from 'src/app/modules/dashboard/models/device-response.model';
-import {
-  AssignDeviceBatchRequest,
-  AssignDeviceToCustomerRequest,
-  CreateOrUpdateDeviceRequest,
-  UnassignDeviceFromCustomerRequest,
-  UnassignDeviceFromGateRequest,
-} from 'src/app/modules/dashboard/models/requests/device-requests.model';
 import { BasePagedResponse } from '../models/paged-response.model';
 import { Gate } from 'src/app/modules/dashboard/models/gate.model';
 import { DevicePagedRequest } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
+import { Device } from '../models/device.model';
+import { AssignDeviceBatchRequest, CreateOrUpdateDeviceRequest } from 'src/app/modules/dashboard/models/requests/device-requests.model';
+import { DeviceAssignedByAdminResponse, UnassignDeviceFromCustomerResponse } from '../models/userdevice-response';
+import { AssignDeviceToCustomerRequest, UnassignDeviceFromCustomerRequest } from '../models/userdevice-request';
+import { CustomerSubscriptionInfo } from '../models/subscription-response';
+import { CustomerDeviceResponse, UnassignDeviceFromGateResponse } from 'src/app/modules/dashboard/models/device-response.model';
+import { UnassignDeviceFromGateRequest } from '../models/gatedevice-request';
 
 @Injectable({
   providedIn: 'root',

@@ -1,4 +1,4 @@
-import { DeviceStatus } from '../device-response.model';
+import { DeviceStatus } from 'src/app/core/models/device.model';
 
 export interface DevicePagedRequest {
     pageIndex: number;
