@@ -54,12 +54,17 @@
                 [src]="slide.image"
                 [alt]="slide.title" />
             </div>
-            <div class="rounded-b-lg bg-white p-5 text-center font-semibold shadow-md transition-all duration-300">
-              <h3 class="m-0 text-[22px] font-bold leading-tight text-gray-800">{{ slide.title }}</h3>
-              <span class="mt-1 block text-base text-red-500">{{ slide.role }}</span>
-              <p class="mt-2.5 line-clamp-2 overflow-hidden text-sm font-medium text-gray-600 opacity-75">
-                {{ slide.description }}
-              </p>
+            <div
+              class="rounded-b-lg bg-background/50 p-5 text-center font-semibold shadow-md transition-all duration-300">
+              <h3 class="m-0 text-[22px] font-bold leading-tight text-foreground">{{ slide.title }}</h3>
+              <span class="mt-1 block text-base text-primary">{{ slide.role }}</span>
+              <a
+                (click)="scrollToDetails(slide.title)"
+                (keydown.enter)="scrollToDetails(slide.title)"
+                tabindex="0"
+                class="mt-3 inline-flex cursor-pointer items-center text-sm font-medium text-muted-foreground underline hover:text-primary/40">
+                Chi tiết
+              </a>
             </div>
           </div>
         </div>
@@ -84,4 +89,170 @@
       </div>
     </div>
   </section>
+</section>
+<!-- Device Details Section - To be placed after the slider section -->
+<section class="my-20 px-4 md:px-8">
+  <div class="mx-auto max-w-6xl">
+    <!-- Section Header -->
+    <div class="mb-16 text-center">
+      <h2 class="mb-4 text-3xl font-bold text-foreground sm:text-4xl">Chi tiết thiết bị</h2>
+      <p class="mx-auto max-w-2xl text-lg text-muted-foreground">
+        Các thiết bị hiện đại cung cấp nền tảng cho hệ thống cửa quét mặt AI
+      </p>
+    </div>
+
+    <!-- Device Details Alternating Layout -->
+    <div class="space-y-24">
+      <!-- Cập nhật phần device details với ID -->
+
+      <!-- Device 1: Raspberry Pi 5 -->
+      <div
+        id="device-raspberry-pi-5"
+        class="grid grid-cols-1 items-center gap-8 rounded-xl border border-border/5 bg-card/50 shadow-lg lg:grid-cols-2">
+        <!-- Content -->
+        <div data-aos="fade-right" class="ml-4 space-y-6">
+          <div class="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+            Thiết bị chính
+          </div>
+          <h3 class="text-2xl font-bold leading-tight text-foreground sm:text-3xl">Raspberry Pi 5</h3>
+          <p class="text-muted-foreground">
+            Raspberry Pi 5 là bộ vi xử lý mạnh mẽ phục vụ làm nền tảng chính cho hệ thống nhận diện khuôn mặt AI. Với
+            sức mạnh tính toán vượt trội, thiết bị này có thể xử lý các thuật toán AI phức tạp ngay tại cạnh.
+          </p>
+          <ul class="space-y-2">
+            <li class="flex items-center text-foreground">
+              <svg class="mr-2 h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              Bộ xử lý quad-core 64-bit ARM Cortex-A76
+            </li>
+            <li class="flex items-center text-foreground">
+              <svg class="mr-2 h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              Tích hợp GPIO để kết nối với các cảm biến
+            </li>
+            <li class="flex items-center text-foreground">
+              <svg class="mr-2 h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              Hỗ trợ xử lý hình ảnh tốc độ cao
+            </li>
+          </ul>
+        </div>
+
+        <!-- Image -->
+        <div
+          data-aos="fade-left"
+          class="to-secondary/5 relative overflow-hidden rounded-lg bg-gradient-to-br from-primary/5 p-2 shadow-lg lg:ml-12">
+          <img
+            app-image-loader
+            src="assets/images/IoT/raspberryPi5.png"
+            alt="Raspberry Pi 5"
+            class="h-auto w-full rounded-lg object-cover transition-transform duration-500 hover:scale-105" />
+          <div class="absolute bottom-4 right-4 rounded-full bg-primary/90 p-3 text-white shadow-lg">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Device 2: Camera 5MP Raspberry Pi -->
+      <div
+        id="device-camera-5mp-raspberry-pi"
+        class="grid grid-cols-1 items-center gap-8 rounded-xl border border-border/5 bg-card/50 shadow-lg lg:grid-cols-2">
+        <!-- Image (on left for desktop, will stack properly on mobile) -->
+        <div
+          data-aos="fade-right"
+          class="from-secondary/5 relative order-2 overflow-hidden rounded-lg bg-gradient-to-br to-primary/20 p-2 shadow-lg lg:order-1 lg:mr-12">
+          <img
+            app-image-loader
+            src="assets/images/IoT/camera.jpg"
+            alt="Camera Module"
+            class="h-auto w-full rounded-lg object-cover transition-transform duration-500 hover:scale-105" />
+          <div class="absolute bottom-4 right-4 rounded-full bg-primary/90 p-3 text-white shadow-lg">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div data-aos="fade-left" class="order-1 ml-4 space-y-6 lg:order-2">
+          <div class="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+            Thiết bị chính
+          </div>
+          <h3 class="text-2xl font-bold leading-tight text-foreground sm:text-3xl">Camera 5MP Raspberry Pi</h3>
+          <p class="text-muted-foreground">
+            Camera 5MP Raspberry Pi là một mô-đun máy ảnh 5MP được trang bị cáp linh hoạt để gắn với Raspberry Pi, nó có
+            độ phân giải cao mang lại những bức ảnh nổi bật nhưng cũng có thể quay video, lý tưởng cho máy bay không
+            người lái hoặc một dự án camera quan sát.
+          </p>
+          <ul class="space-y-2">
+            <li class="flex items-center text-foreground">
+              <svg class="mr-2 h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              1080p ở 30 khung hình / giây
+            </li>
+            <li class="flex items-center text-foreground">
+              <svg class="mr-2 h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              720p ở 60 khung hình / giây
+            </li>
+            <li class="flex items-center text-foreground">
+              <svg class="mr-2 h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              Kết nối CSI trực tiếp với Raspberry Pi
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Section at the bottom of device details -->
+    <div class="to-secondary/10 mt-24 rounded-lg bg-gradient-to-r from-primary/10 px-8 py-12 text-center shadow-lg">
+      <h3 class="mb-3 text-2xl font-bold text-foreground sm:text-3xl">Sẵn sàng xây dựng hệ thống của bạn?</h3>
+      <p class="mx-auto mb-8 max-w-2xl text-muted-foreground">
+        Liên hệ với chúng tôi ngay hôm nay để được tư vấn về giải pháp cửa quét mặt AI phù hợp với nhu cầu của doanh
+        nghiệp bạn.
+      </p>
+      <div class="flex flex-col items-center justify-center space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
+        <button
+          class="inline-flex items-center rounded-md bg-primary px-5 py-2.5 text-base font-medium text-white focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 hover:bg-primary/90">
+          Liên hệ tư vấn
+          <svg class="ml-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+        </button>
+        <button
+          class="inline-flex items-center rounded-md border border-primary/30 bg-transparent px-5 py-2.5 text-base font-medium text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 hover:bg-primary/5">
+          Tải xuống tài liệu
+          <svg class="ml-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
 </section>

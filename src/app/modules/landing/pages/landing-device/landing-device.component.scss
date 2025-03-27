@@ -1,80 +1,160 @@
-/* Styles bổ sung cho landing-device.component.scss */
+/* Thêm vào landing-device.component.scss */
 
-/* Style cho swiper-slide để mờ dần khi chưa sẵn sàng */
-.carousel-3D-swiper .swiper-slide {
-	opacity: 0;
-	transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+// Styles cho Swiper carousel
+.carousel-3D-swiper {
+	padding: 40px 0;
+	
+	// Style chung cho tất cả slides
+	.swiper-slide {
+	  opacity: 0.4;
+	  transform: scale(0.8);
+	  filter: blur(1px);
+	  transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+	  transform-origin: center;
+	  
+	  // Chỉnh màu nền cho slide không active
+	  .rounded-b-lg {
+		background-color: hsl(var(--card) / 0.7);
+		border-bottom: 1px solid hsl(var(--border) / 0.5);
+		transition: all 0.3s ease;
+	  }
+	  
+	  // Chỉnh style cho tiêu đề và mô tả
+	  h3 {
+		color: hsl(var(--foreground) / 0.8);
+		transition: color 0.3s ease;
+	  }
+	  
+	  // Hiệu ứng cho hình ảnh
+	  img {
+		transition: transform 0.5s ease, filter 0.5s ease;
+		filter: saturate(0.8) brightness(0.9);
+	  }
+	}
+  
+	// Style đặc biệt cho slide active
+	.swiper-slide-active {
+	  opacity: 1 !important;
+	  transform: scale(1.15) !important;
+	  filter: blur(0) !important;
+	  z-index: 10;
+	  
+	  // Thêm shadow glow cho slide active, sử dụng màu primary từ theme
+	  box-shadow: 0 10px 25px -5px hsl(var(--primary) / 0.25), 
+				  0 5px 10px -5px hsl(var(--primary) / 0.15);
+	  
+	  // Chỉnh màu nền cho slide active
+	  .rounded-b-lg {
+		background-color: hsl(var(--card));
+		border-bottom: 2px solid hsl(var(--primary));
+	  }
+	  
+	  // Làm nổi bật tiêu đề
+	  h3 {
+		color: hsl(var(--foreground));
+	  }
+	  
+	  // Cải thiện chất lượng hình ảnh trong slide active
+	  img {
+		filter: saturate(1.1) brightness(1.05);
+	  }
+  
+	  // Hiệu ứng đặc biệt cho liên kết "Chi tiết" trong slide active
+	  a {
+		color: hsl(var(--primary));
+		
+		&:hover {
+		  text-decoration-thickness: 2px;
+		}
+	  }
+	}
+  
+	// Style cho slide kế bên slide active
+	.swiper-slide-prev,
+	.swiper-slide-next {
+	  opacity: 0.7;
+	  transform: scale(0.9);
+	  filter: blur(0.5px);
+	  z-index: 5;
+	}
+  
+	// Hiệu ứng hover chung cho tất cả slide
+	.swiper-slide:hover {
+	  cursor: pointer;
+	  
+	  img {
+		transform: scale(1.05);
+	  }
+	}
+  
+	// Hiệu ứng hover đặc biệt cho slide active
+	.swiper-slide-active:hover {
+	  transform: scale(1.18) translateY(-5px) !important;
+	  
+	  .rounded-b-lg {
+		box-shadow: 0 5px 15px hsl(var(--primary) / 0.2);
+	  }
+	}
   }
   
-  /* Hiệu ứng fade-in cho slide khi carousel đã sẵn sàng */
-  :host(.carousel-ready) .carousel-3D-swiper .swiper-slide {
-	opacity: 0.35; /* Khôi phục lại opacity tiêu chuẩn cho slide không active */
-  }
-  
-  /* Đảm bảo các hình ảnh trong slide được load mượt mà */
-  .carousel-3D-swiper .image-wrapper img {
-	opacity: 0;
-	transition: opacity 0.5s ease-in;
-  }
-  
-  .carousel-3D-swiper .image-wrapper img.loaded {
-	opacity: 1;
-  }
-  
-  /* Thêm animation cho navigation button */
+  // Hiệu ứng cho nút navigation
   .swiper-button-prev,
   .swiper-button-next {
-	opacity: 0;
-	transition: opacity 0.8s ease, transform 0.3s ease, background-color 0.3s ease;
+	color: hsl(var(--primary));
+	transition: all 0.3s ease;
+	
+	&:hover {
+	  transform: scale(1.2);
+	  color: hsl(var(--primary) / 0.8);
+	}
+	
+	&::after {
+	  font-size: 20px;
+	  font-weight: bold;
+	}
   }
   
-  :host(.carousel-ready) .swiper-button-prev,
-  :host(.carousel-ready) .swiper-button-next {
-	opacity: 1;
+  // Hiệu ứng cho pagination
+  .swiper-pagination-bullet {
+	background: hsl(var(--muted-foreground));
+	opacity: 0.5;
+	transition: all 0.3s ease;
+	
+	&-active {
+	  background: hsl(var(--primary));
+	  opacity: 1;
+	  transform: scale(1.2);
+	}
   }
   
-  /* Thêm animation cho pagination */
-  .swiper-pagination {
-	opacity: 0;
-	transform: translateY(10px);
-	transition: opacity 0.8s ease, transform 0.5s ease;
-  }
-  
-  :host(.carousel-ready) .swiper-pagination {
-	opacity: 1;
-	transform: translateY(0);
-  }
-  
-  /* Style bổ sung để tránh FOUC (Flash of Unstyled Content) */
-  .carousel-3D-swiper {
-	visibility: hidden;
-  }
-  
+  // Hiệu ứng xuất hiện
   :host(.carousel-ready) .carousel-3D-swiper {
-	visibility: visible;
+	.swiper-slide-active {
+	  animation: slide-pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+	}
   }
   
-  /* Hiệu ứng xuất hiện mượt mà cho active slide */
-  .carousel-3D-swiper .swiper-slide-active {
-	transform: scale(0); /* Bắt đầu từ kích thước 0 */
-	opacity: 0;
-	transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.8s ease;
+  // Keyframes cho hiệu ứng xuất hiện
+  @keyframes slide-pop {
+	0% {
+	  transform: scale(0.5);
+	  opacity: 0;
+	}
+	
+	50% {
+	  transform: scale(1.2);
+	}
+	
+	100% {
+	  transform: scale(1.15);
+	  opacity: 1;
+	}
   }
   
-  :host(.carousel-ready) .carousel-3D-swiper .swiper-slide-active {
-	transform: scale(1.15) !important; /* Khôi phục kích thước và scale chuẩn */
-	opacity: 1 !important;
-  }
-  
-  /* Đảm bảo transition mượt mà cho tất cả các phần tử trong carousel */
-  .carousel-3D-swiper * {
-	backface-visibility: hidden;
-	-webkit-font-smoothing: antialiased;
-  }
-  
-  /* Hiệu ứng mượt mà khi hover vào slide */
-  .carousel-3D-swiper .swiper-slide:hover {
-	transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
-				opacity 0.4s ease, 
-				filter 0.4s ease;
+  // Thêm style đặc biệt cho class được thêm bởi JS
+  .slide-active-highlighted {
+	.rounded-b-lg {
+	  background-color: hsl(var(--background)) !important;
+	  border-bottom: 2px solid hsl(var(--primary)) !important;
+	}
   }

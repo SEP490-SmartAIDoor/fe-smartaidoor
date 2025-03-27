@@ -21,45 +21,16 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
 
   slides = [
     {
-      image: 'assets/images/raspberryPi5.png',
-      title: 'Paspberry Pi 5',
+      image: 'assets/images/IoT/raspberryPi5.png',
+      title: 'Raspberry Pi 5',
       role: 'Thiết bị chính',
       description: 'Creative and innovative web solutions',
     },
     {
-      image:
-        'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=800&w=450',
-      title: 'Digital Marketing',
-      role: 'Marketing Expert',
+      image: 'assets/images/IoT/camera.jpg',
+      title: 'Camera 5MP Raspberry Pi',
+      role: 'Thiết bị chính',
       description: 'Strategies for online growth',
-    },
-    {
-      image:
-        'https://images.pexels.com/photos/3184306/pexels-photo-3184306.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=800&w=450',
-      title: 'Cloud Solutions',
-      role: 'System Architect',
-      description: 'Scalable and secure infrastructure',
-    },
-    {
-      image:
-        'https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=800&w=450',
-      title: 'Mobile Development',
-      role: 'App Developer',
-      description: 'Cross-platform mobile applications',
-    },
-    {
-      image:
-        'https://images.pexels.com/photos/3182750/pexels-photo-3182750.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=800&w=450',
-      title: 'Data Analytics',
-      role: 'Data Scientist',
-      description: 'Insights from your business data',
-    },
-    {
-      image:
-        'https://images.pexels.com/photos/3184328/pexels-photo-3184328.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=800&w=450',
-      title: 'UI/UX Design',
-      role: 'Experience Designer',
-      description: 'User-centered interface design',
     },
   ];
 
@@ -136,19 +107,20 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
       grabCursor: true,
       centeredSlides: true,
       slidesPerView: 'auto',
-      initialSlide: 2,
-      speed: 800, // Slightly slower for smoother transitions
-      spaceBetween: 30, // Added space between slides
+      initialSlide: 0,
+      speed: 700,
+      spaceBetween: 10, // Giảm khoảng cách để các slide gần nhau hơn
       autoplay: {
-        delay: 4000, // Longer delay for better viewing
+        delay: 4000,
         disableOnInteraction: false,
+        pauseOnMouseEnter: true, // Tạm dừng khi hover
       },
       coverflowEffect: {
-        rotate: 15, // Slightly more rotation for better 3D effect
-        stretch: 0, // Reduced stretch for better center focus
-        depth: 200, // Moderate depth for 3D effect
-        modifier: 1, // Standard modifier
-        slideShadows: false, // No shadows for cleaner look
+        rotate: 8, // Giảm góc xoay để nhìn rõ hơn
+        stretch: 0,
+        depth: 250, // Tăng độ sâu
+        modifier: 1.8, // Tăng hiệu ứng phối cảnh
+        slideShadows: false, // Tắt shadow mặc định của Swiper
       },
       navigation: {
         nextEl: '.swiper-button-next',
@@ -157,19 +129,64 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
       pagination: {
         el: '.swiper-pagination',
         clickable: true,
+        dynamicBullets: true,
+        dynamicMainBullets: 3,
+      },
+      keyboard: {
+        enabled: true, // Cho phép điều khiển bằng bàn phím
+      },
+      a11y: {
+        enabled: true, // Hỗ trợ accessibility
+        prevSlideMessage: 'Thiết bị trước',
+        nextSlideMessage: 'Thiết bị tiếp theo',
       },
       breakpoints: {
+        320: {
+          slidesPerView: 1.2,
+          coverflowEffect: {
+            depth: 100,
+            modifier: 1.2,
+          },
+        },
         480: {
-          slidesPerView: 1.5,
-          spaceBetween: 20,
+          slidesPerView: 1.8,
+          spaceBetween: 15,
         },
         768: {
-          slidesPerView: 2.5,
-          spaceBetween: 30,
+          slidesPerView: 2.2,
+          spaceBetween: 20,
         },
         1024: {
-          slidesPerView: 3.5, // Show more slides for wider screens
-          spaceBetween: 40,
+          slidesPerView: 2.5, // Hiển thị 2.5 slide thay vì 3.5 để slide giữa nổi bật hơn
+          spaceBetween: 30,
+        },
+      },
+      on: {
+        slideChange: (): void => {
+          // Custom transition cho slide active
+          setTimeout(() => {
+            const activeSlide = this.el.nativeElement.querySelector('.swiper-slide-active');
+            if (activeSlide) {
+              // Thêm class đặc biệt cho slide active
+              this.renderer.addClass(activeSlide, 'slide-active-highlighted');
+            }
+          }, 50);
+        },
+        slideChangeTransitionEnd: (): void => {
+          // Xóa class highlight từ tất cả non-active slides
+          const allSlides = this.el.nativeElement.querySelectorAll('.swiper-slide:not(.swiper-slide-active)');
+          allSlides.forEach((slide: HTMLElement) => {
+            this.renderer.removeClass(slide, 'slide-active-highlighted');
+          });
+        },
+        init: (): void => {
+          // Khi Swiper khởi tạo, highlight slide active
+          setTimeout(() => {
+            const activeSlide = this.el.nativeElement.querySelector('.swiper-slide-active');
+            if (activeSlide) {
+              this.renderer.addClass(activeSlide, 'slide-active-highlighted');
+            }
+          }, 100);
         },
       },
     });
@@ -205,5 +222,32 @@ export class LandingDeviceComponent implements AfterViewInit, OnDestroy, OnInit 
     if (this.carousel3Dswiper) {
       this.carousel3Dswiper.update();
     }
+  }
+  scrollToDetails(title: string): void {
+    // Tạo id dựa trên tiêu đề
+    const id = this.createIdFromTitle(title);
+
+    // Tìm phần tử có id tương ứng
+    const element = document.getElementById(id);
+
+    if (element) {
+      // Cuộn đến phần tử với hiệu ứng mượt mà
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }
+  private createIdFromTitle(title: string): string {
+    // Chuyển đổi tiêu đề thành ID hợp lệ
+    // Loại bỏ dấu, khoảng trắng và chuyển thành chữ thường
+    return (
+      'device-' +
+      title
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, '') // Loại bỏ ký tự đặc biệt
+        .replace(/[\s_-]+/g, '-') // Thay thế khoảng trắng bằng dấu gạch ngang
+        .replace(/^-+|-+$/g, '')
+    ); // Loại bỏ dấu gạch ngang ở đầu và cuối
   }
 }
