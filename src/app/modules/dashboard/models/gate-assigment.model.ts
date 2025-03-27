@@ -5,7 +5,6 @@ export interface GateAssignmentDetailResponse {
   locationAddress: string;
   companyName: string;
   organizationName: string;
-  installDate: Date;
   assignedQuantity: number;
   isActive: boolean;
 }

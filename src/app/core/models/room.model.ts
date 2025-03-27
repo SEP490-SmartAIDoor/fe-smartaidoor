@@ -6,6 +6,8 @@ export interface RoomResponse {
     locationID: Guid;
     companyID: Guid;
     organizationID: Guid;
+    companyName: string;
+    organizationName: string;
     roomNumber: string;
     description: string;
     roomType: RoomType;

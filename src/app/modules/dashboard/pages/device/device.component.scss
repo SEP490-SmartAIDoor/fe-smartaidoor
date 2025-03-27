@@ -2,3 +2,42 @@
   display: block;
   padding: 1rem;
 }
+
+@media (prefers-color-scheme: dark) {
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+}
+
+.dark-mode-calendar::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+:host-context(.dark) input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+:host-context(.dark) {
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+}
+
+/* Alternative cho Angular Material */
+::ng-deep .mat-form-field-appearance-fill .mat-form-field-flex {
+  background-color: transparent;
+}
+
+::ng-deep .dark-theme {
+  .mat-datepicker-toggle {
+    color: white;
+  }
+
+  .mat-calendar-body-cell-content {
+    color: white;
+  }
+
+  .mat-datepicker-toggle-default-icon {
+    fill: white;
+  }
+}
