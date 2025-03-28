@@ -6,6 +6,7 @@ import { PricingComponent } from './pages/pricing/pricing.component';
 import { PaymentCallbackComponent } from './pages/order/components/payment-callback/payment-callback.component';
 import { SoftwareComponent } from './pages/software/software.component';
 import { LandingDeviceComponent } from './pages/landing-device/landing-device.component';
+import { ContactFormComponent } from './pages/contact/contact-form.component';
 
 const routes: Routes = [
   {
@@ -17,6 +18,7 @@ const routes: Routes = [
       { path: 'pricing', component: PricingComponent },
       { path: 'lading-device', component: LandingDeviceComponent },
       { path: 'software', component: SoftwareComponent },
+      { path: 'contact', component: ContactFormComponent },
       { path: 'payment-callback', component: PaymentCallbackComponent },
       {
         path: 'order',

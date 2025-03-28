@@ -106,6 +106,7 @@ export class HomeHeaderComponent implements OnInit {
     { label: 'Thiết bị', path: '/landing/lading-device', active: false },
     { label: 'Phần mềm', path: '/landing/software', active: false },
     { label: 'Bảng giá', path: '/landing/pricing', active: false },
+    { label: 'Liên hệ', path: '/landing/contact', active: false },
   ];
 
   // Theme colors and mode

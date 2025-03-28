@@ -1,0 +1,129 @@
+<!-- contact-form.component.html -->
+<section class="my-10">
+  <!-- Animated Badge -->
+  <div class="mb-8 flex justify-center">
+    <div
+      class="group inline-flex max-w-fit items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary backdrop-blur-sm transition-all hover:bg-primary/15">
+      <span class="flex h-2 w-2 rounded-full bg-primary"></span>
+      <span class="inline-block">Chào mừng bạn đến với ADSFO</span>
+      <svg
+        class="h-4 w-4 transition-transform group-hover:translate-x-1"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Main Heading with Animated Text -->
+  <h1 class="mb-10 text-center font-bold tracking-tight text-foreground">
+    <div
+      class="block text-4xl sm:text-5xl lg:text-6xl"
+      appTypewriter
+      [text]="heroTexts[currentTextIndex]"
+      [delay]="150"
+      [initialDelay]="500"
+      [eraseDelay]="100"
+      [loop]="true"
+      (typewritingComplete)="onTypewritingComplete()"></div>
+    <span class="mt-4 block text-xl text-primary">Đội ngũ chuyên nghiệp, hỗ trợ tận tâm</span>
+  </h1>
+
+  <!-- Contact Form -->
+  <div class="w-full rounded-lg bg-card p-6 shadow-md transition-all duration-300 hover:shadow-lg">
+    <div class="iframe-container">
+      <iframe
+        [src]="formUrl"
+        width="100%"
+        height="1200"
+        frameborder="0"
+        marginheight="0"
+        marginwidth="0"
+        scrolling="no"
+        style="border: none; overflow: hidden">
+        Đang tải biểu mẫu...
+      </iframe>
+    </div>
+    <div class="mt-4 text-center text-sm text-muted-foreground">
+      <p>Vui lòng điền đầy đủ thông tin để chúng tôi có thể liên hệ với bạn.</p>
+    </div>
+  </div>
+
+  <div class="mb-16 mt-16 text-center">
+    <h2 class="mb-4 text-4xl font-bold tracking-tight text-foreground transition-opacity duration-700 sm:text-5xl">
+      Các thông tin liên hệ khác
+    </h2>
+  </div>
+
+  <!-- Thông tin liên hệ bổ sung -->
+  <div class="mx-auto mt-12 max-w-3xl rounded-lg bg-card p-6 shadow-md">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-foreground">Điện thoại</p>
+          <p class="mt-1 text-sm text-muted-foreground">+84 xxx xxx xxx</p>
+        </div>
+      </div>
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-foreground">Email</p>
+          <p class="mt-1 text-sm text-muted-foreground">adsfoproject2025&#64;gmail.com</p>
+        </div>
+      </div>
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-foreground">Địa chỉ</p>
+          <p class="mt-1 text-sm text-muted-foreground">123 Đường ABC, Quận XYZ, Thành phố HCM</p>
+        </div>
+      </div>
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-foreground">Giờ làm việc</p>
+          <p class="mt-1 text-sm text-muted-foreground">Thứ 2 - Thứ 6: 8:00 - 17:00</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

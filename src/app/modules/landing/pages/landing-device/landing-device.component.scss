@@ -158,3 +158,168 @@
 	  border-bottom: 2px solid hsl(var(--primary)) !important;
 	}
   }
+  @keyframes fadeIn {
+	from {
+	  opacity: 0;
+	}
+	to {
+	  opacity: 1;
+	}
+  }
+  
+  @keyframes fadeInUp {
+	from {
+	  opacity: 0;
+	  transform: translateY(20px);
+	}
+	to {
+	  opacity: 1;
+	  transform: translateY(0);
+	}
+  }
+  
+  @keyframes fadeInRight {
+	from {
+	  opacity: 0;
+	  transform: translateX(-20px);
+	}
+	to {
+	  opacity: 1;
+	  transform: translateX(0);
+	}
+  }
+  
+  @keyframes fadeInLeft {
+	from {
+	  opacity: 0;
+	  transform: translateX(20px);
+	}
+	to {
+	  opacity: 1;
+	  transform: translateX(0);
+	}
+  }
+  
+  @keyframes pulseAttention {
+	0% {
+	  box-shadow: 0 0 0 0 rgba(var(--primary) / 0.7);
+	}
+	70% {
+	  box-shadow: 0 0 0 10px rgba(var(--primary) / 0);
+	}
+	100% {
+	  box-shadow: 0 0 0 0 rgba(var(--primary) / 0);
+	}
+  }
+  
+  /* Hiệu ứng mặc định - ẩn cho đến khi animation được kích hoạt */
+  .fade-in,
+  .fade-in-up,
+  .fade-in-right,
+  .fade-in-left {
+	opacity: 0;
+	will-change: opacity, transform;
+  }
+  
+  /* Khi được thêm class 'animate' thì hiệu ứng sẽ được kích hoạt */
+  .fade-in.animate {
+	animation: fadeIn 0.8s ease-in-out forwards;
+  }
+  
+  .fade-in-up.animate {
+	animation: fadeInUp 0.8s ease-out forwards;
+  }
+  
+  .fade-in-right.animate {
+	animation: fadeInRight 0.8s ease-out forwards;
+  }
+  
+  .fade-in-left.animate {
+	animation: fadeInLeft 0.8s ease-out forwards;
+  }
+  
+  /* Các device container với hiệu ứng xuất hiện */
+  #device-raspberry-pi-5,
+  #device-camera-5mp-raspberry-pi,
+  #device-nguon-raspberry,
+  #device-mang-hinh-lcd,
+  #device-the-nho-32gb,
+  #device-hop-raspberry-pi {
+	opacity: 0;
+	transform: translateY(20px);
+	transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  
+  #device-raspberry-pi-5.visible,
+  #device-camera-5mp-raspberry-pi.visible,
+  #device-nguon-raspberry.visible,
+  #device-mang-hinh-lcd.visible,
+  #device-the-nho-32gb.visible,
+  #device-hop-raspberry-pi.visible {
+	opacity: 1;
+	transform: translateY(0);
+  }
+  
+  
+  /* Hiệu ứng nhấp nháy khi cuộn đến phần tử */
+  .highlight-attention {
+	animation: pulseAttention 1.5s ease-out;
+	border-color: hsl(var(--primary) / 0.5) !important;
+  }
+  
+
+  /* Tối ưu hiệu năng animation */
+  .carousel-3D-swiper,
+  .device-details {
+	will-change: opacity, transform;
+	backface-visibility: hidden;
+	perspective: 1000px;
+	transform-style: preserve-3d;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+	.fade-in-right,
+	.fade-in-left {
+	  animation-name: fadeInUp; /* Đổi thành fadeInUp trên thiết bị di động */
+	}
+  }
+
+#device-raspberry-pi-5.visible ul li,
+#device-camera-5mp-raspberry-pi.visible ul li,
+#device-nguon-raspberry.visible ul li,
+#device-mang-hinh-lcd.visible ul li,
+#device-the-nho-32gb.visible ul li,
+#device-hop-raspberry-pi.visible ul li {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+  animation: fadeIn 0.5s ease forwards;
+}
+
+/* Staggered animation */
+#device-raspberry-pi-5.visible ul li:nth-child(1),
+#device-camera-5mp-raspberry-pi.visible ul li:nth-child(1),
+#device-nguon-raspberry.visible ul li:nth-child(1),
+#device-mang-hinh-lcd.visible ul li:nth-child(1),
+#device-the-nho-32gb.visible ul li:nth-child(1),
+#device-hop-raspberry-pi.visible ul li:nth-child(1) {
+  animation-delay: 0.2s;
+}
+
+#device-raspberry-pi-5.visible ul li:nth-child(2),
+#device-camera-5mp-raspberry-pi.visible ul li:nth-child(2),
+#device-nguon-raspberry.visible ul li:nth-child(2),
+#device-mang-hinh-lcd.visible ul li:nth-child(2),
+#device-the-nho-32gb.visible ul li:nth-child(2),
+#device-hop-raspberry-pi.visible ul li:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+#device-raspberry-pi-5.visible ul li:nth-child(3),
+#device-camera-5mp-raspberry-pi.visible ul li:nth-child(3),
+#device-nguon-raspberry.visible ul li:nth-child(3),
+#device-mang-hinh-lcd.visible ul li:nth-child(3),
+#device-the-nho-32gb.visible ul li:nth-child(3),
+#device-hop-raspberry-pi.visible ul li:nth-child(3) {
+  animation-delay: 0.6s;
+}

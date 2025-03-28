@@ -16,8 +16,11 @@ import {
   Activity,
   Brain,
   Building,
+  Building2,
   Calendar,
   CheckCircle,
+  CreditCard,
+  DoorOpen,
   Headphones,
   LucideAngularModule,
   ScanFace,
@@ -32,6 +35,7 @@ import { SwiperModule } from 'swiper/angular';
 import { LandingDeviceComponent } from './pages/landing-device/landing-device.component';
 import { CounterDirective } from '../dashboard/pages/admin-dashboard/counter.directive';
 import { ImageLoaderDirective } from 'src/app/modules/landing/pages/landing-device/image-loader.directive';
+import { ContactFormComponent } from './pages/contact/contact-form.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -45,6 +49,7 @@ import { ImageLoaderDirective } from 'src/app/modules/landing/pages/landing-devi
     NotificationModalComponent,
     SoftwareComponent,
     LandingDeviceComponent,
+    ContactFormComponent,
   ],
   imports: [
     CommonModule,
@@ -65,7 +70,18 @@ import { ImageLoaderDirective } from 'src/app/modules/landing/pages/landing-devi
     SwiperModule,
     CounterDirective,
     ImageLoaderDirective,
-    LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones, CheckCircle }),
+    LucideAngularModule.pick({
+      ScanFace,
+      Brain,
+      Activity,
+      Building,
+      Calendar,
+      Headphones,
+      CheckCircle,
+      DoorOpen,
+      Building2,
+      CreditCard,
+    }),
   ],
   providers: [SubscriptionService, provideHttpClient()],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
