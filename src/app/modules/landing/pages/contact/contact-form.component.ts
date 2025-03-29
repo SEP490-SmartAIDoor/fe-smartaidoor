@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
@@ -28,7 +28,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     `,
   ],
 })
-export class ContactFormComponent implements OnInit, OnDestroy {
+export class ContactFormComponent {
   formUrl: SafeResourceUrl;
   currentTextIndex = 0;
   private interval: any;
@@ -42,25 +42,5 @@ export class ContactFormComponent implements OnInit, OnDestroy {
       'https://docs.google.com/forms/d/1hsIu2W2pBMDT6d-RrHFEiaj0aAwS5PyYc0tH3KkILRw/viewform?embedded=true';
 
     this.formUrl = this.sanitizer.bypassSecurityTrustResourceUrl(googleFormUrl);
-  }
-
-  ngOnInit(): void {
-    this.startTextAnimation();
-  }
-
-  ngOnDestroy(): void {
-    if (this.interval) {
-      clearInterval(this.interval);
-    }
-  }
-
-  private startTextAnimation(): void {
-    this.interval = setInterval(() => {
-      this.currentTextIndex = (this.currentTextIndex + 1) % this.heroTexts.length;
-    }, 4000);
-  }
-
-  onTypewritingComplete(): void {
-    this.currentTextIndex = 0;
   }
 }

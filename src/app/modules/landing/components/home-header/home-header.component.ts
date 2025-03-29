@@ -130,7 +130,7 @@ export class HomeHeaderComponent implements OnInit {
     },
     {
       label: 'Hồ sơ của bạn',
-      path: '/profile',
+      path: '/landing/profile',
       icon: './assets/icons/heroicons/outline/user.svg',
     },
     {

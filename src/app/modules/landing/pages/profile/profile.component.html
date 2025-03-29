@@ -1,0 +1,388 @@
+<!-- Thành phần Hồ sơ Người dùng với Tailwind CSS -->
+<div class="container mx-auto px-4 py-8">
+  <!-- Phần đầu Hồ sơ -->
+  <div class="overflow-hidden rounded-lg bg-card shadow-md">
+    <!-- Cover Image với hiệu ứng phân rã -->
+    <div class="relative h-48 overflow-hidden">
+      <!-- Layer nền gradient chính -->
+      <div class="absolute inset-0 bg-gradient-to-r from-primary to-primary/80"></div>
+
+      <!-- Layer hiệu ứng hình học -->
+      <div class="pattern-overlay absolute inset-0 opacity-20"></div>
+
+      <!-- Layer hiệu ứng ánh sáng -->
+      <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white opacity-10 blur-3xl"></div>
+      <div class="absolute left-1/4 top-0 h-32 w-32 rounded-full bg-white opacity-5 blur-xl"></div>
+
+      <!-- Layer hiệu ứng hạt nhỏ phân tán -->
+      <div class="particles-container absolute inset-0"></div>
+
+      <!-- Layer hiệu ứng sóng ở dưới -->
+      <div class="wave-effect absolute bottom-0 w-full"></div>
+    </div>
+
+    <!-- Avatar đặt ở giữa cover image và thông tin hồ sơ -->
+    <div class="relative mx-8 -mt-16 mb-6">
+      <div
+        class="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-gray-200 shadow-lg">
+        <ng-container *ngIf="user?.personName; else defaultAvatar">
+          <div class="text-3xl font-bold text-gray-500">{{ getUserInitials() }}</div>
+        </ng-container>
+        <ng-template #defaultAvatar>
+          <svg class="h-20 w-20 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
+          </svg>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Thông tin hồ sơ - điều chỉnh padding phía trên -->
+    <div class="px-8 pb-6">
+      <h1 class="text-2xl font-bold text-foreground">{{ user?.personName || 'Tên người dùng' }}</h1>
+      <p class="mt-1 text-muted-foreground">{{ user?.role || 'Người dùng' }}</p>
+
+      <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="flex items-center">
+          <div class="mr-3 text-primary">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">Thư điện tử</p>
+            <p class="text-foreground">{{ user?.email || 'email@example.com' }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <div class="mr-3 text-primary">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">Số điện thoại</p>
+            <p class="text-foreground">{{ user?.phoneNumber || 'Chưa cung cấp' }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <div class="mr-3 text-primary">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">Ngày sinh</p>
+            <p class="text-foreground">{{ user?.dob ? (user?.dob | date : 'dd/MM/yyyy') : 'Chưa cung cấp' }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <div class="mr-3 text-primary">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">Địa chỉ</p>
+            <p class="text-foreground">{{ user?.address || 'Chưa cung cấp' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bộ chỉ báo tải cho quá trình tải dữ liệu ban đầu -->
+  <div *ngIf="loading && !editMode" class="mt-4 flex justify-center">
+    <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+  </div>
+
+  <!-- Các tab Hồ sơ -->
+  <div class="mt-8">
+    <div class="border-b border-gray-200">
+      <nav class="-mb-px flex">
+        <button
+          *ngFor="let tab of tabs"
+          (click)="activeTab = tab.id"
+          class="nav-link border-b-2 px-6 py-4 text-center text-sm font-medium"
+          [class.border-primary]="activeTab === tab.id"
+          [class.text-primary]="activeTab === tab.id"
+          [class.border-transparent]="activeTab !== tab.id"
+          [class.text-muted-foreground]="activeTab !== tab.id"
+          [class.hover:text-foreground]="activeTab !== tab.id"
+          [class.active]="activeTab === tab.id">
+          {{ tab.label }}
+        </button>
+      </nav>
+    </div>
+
+    <!-- Nội dung các tab -->
+    <div class="py-6">
+      <!-- Thông tin cá nhân -->
+      <div *ngIf="activeTab === 'personal'" class="rounded-lg bg-card p-6 shadow-md">
+        <h2 class="mb-4 text-xl font-semibold text-foreground">Thông tin cá nhân</h2>
+        <div class="space-y-4">
+          <!-- Các trường biểu mẫu cho thông tin cá nhân -->
+          <div *ngIf="editMode; else viewMode">
+            <!-- Chế độ chỉnh sửa -->
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="space-y-4">
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <!-- Họ và tên -->
+                <div>
+                  <label for="personName" class="mb-1 block text-sm font-medium text-foreground">Họ và tên</label>
+                  <input
+                    id="personName"
+                    type="text"
+                    formControlName="personName"
+                    class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" />
+                  <div
+                    *ngIf="profileForm.get('personName')?.invalid && profileForm.get('personName')?.touched"
+                    class="mt-1 text-xs text-destructive">
+                    Họ và tên là bắt buộc
+                  </div>
+                </div>
+
+                <!-- Thư điện tử (chỉ hiển thị thông tin) -->
+                <div>
+                  <label for="email" class="mb-1 block text-sm font-medium text-foreground">Thư điện tử</label>
+                  <p class="w-full rounded-md px-3 py-2 text-foreground">
+                    {{ user?.email || 'email@example.com' }}
+                  </p>
+                </div>
+
+                <!-- Số điện thoại -->
+                <div>
+                  <label for="phoneNumber" class="mb-1 block text-sm font-medium text-foreground">Số điện thoại</label>
+                  <input
+                    id="phoneNumber"
+                    type="tel"
+                    formControlName="phoneNumber"
+                    class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" />
+                </div>
+
+                <!-- Vai trò (chỉ hiển thị thông tin) -->
+                <div>
+                  <label for="role" class="mb-1 block text-sm font-medium text-foreground">Vai trò</label>
+                  <p class="w-full rounded-md px-3 py-2 text-foreground">
+                    {{ user?.role || 'Chưa cung cấp' }}
+                  </p>
+                </div>
+
+                <!-- Ngày sinh -->
+                <div>
+                  <label for="dob" class="mb-1 block text-sm font-medium text-foreground">Ngày sinh</label>
+                  <input
+                    id="dob"
+                    type="date"
+                    formControlName="dob"
+                    class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" />
+                </div>
+
+                <!-- Giới tính -->
+                <div>
+                  <label for="gender" class="mb-1 block text-sm font-medium text-foreground">Giới tính</label>
+                  <select
+                    id="gender"
+                    formControlName="gender"
+                    class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="">Giới tính</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                    <option value="Khác">Khác</option>
+                  </select>
+                </div>
+
+                <!-- Địa chỉ -->
+                <div class="md:col-span-2">
+                  <label for="address" class="mb-1 block text-sm font-medium text-foreground">Địa chỉ</label>
+                  <textarea
+                    id="address"
+                    formControlName="address"
+                    rows="3"
+                    class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                </div>
+              </div>
+
+              <div class="mt-6 flex justify-end space-x-3">
+                <button
+                  type="button"
+                  (click)="cancelEdit()"
+                  class="rounded-md border border-border bg-background px-4 py-2 text-foreground hover:bg-muted">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="profileForm.invalid || loading"
+                  class="rounded-md bg-primary px-4 py-2 text-primary-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 hover:bg-primary/90">
+                  <span *ngIf="loading" class="mr-2 inline-block animate-spin">↻</span>
+                  Lưu thay đổi
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Chế độ xem -->
+          <ng-template #viewMode>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div>
+                <h3 class="text-sm font-medium text-muted-foreground">Họ và tên</h3>
+                <p class="mt-1 text-foreground">{{ user?.personName || 'Chưa cung cấp' }}</p>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-medium text-muted-foreground">Thư điện tử</h3>
+                <p class="mt-1 text-foreground">{{ user?.email || 'Chưa cung cấp' }}</p>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-medium text-muted-foreground">Số điện thoại</h3>
+                <p class="mt-1 text-foreground">{{ user?.phoneNumber || 'Chưa cung cấp' }}</p>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-medium text-muted-foreground">Ngày sinh</h3>
+                <p class="mt-1 text-foreground">
+                  {{ user?.dob ? (user?.dob | date : 'dd/MM/yyyy') : 'Chưa cung cấp' }}
+                </p>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-medium text-muted-foreground">Giới tính</h3>
+                <p class="mt-1 text-foreground">{{ user?.gender || 'Chưa cung cấp' }}</p>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-medium text-muted-foreground">Vai trò</h3>
+                <p class="mt-1 text-foreground">{{ user?.role || 'Chưa cung cấp' }}</p>
+              </div>
+
+              <div class="md:col-span-2">
+                <h3 class="text-sm font-medium text-muted-foreground">Địa chỉ</h3>
+                <p class="mt-1 text-foreground">{{ user?.address || 'Chưa cung cấp' }}</p>
+              </div>
+            </div>
+
+            <div class="mt-6" *ngIf="isCurrentUser">
+              <button
+                (click)="editMode = true"
+                class="rounded-md bg-primary px-4 py-2 text-primary-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 hover:bg-primary/90">
+                Chỉnh sửa thông tin
+              </button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Bảo mật -->
+      <div *ngIf="activeTab === 'security'" class="rounded-lg bg-card p-6 shadow-md">
+        <!-- Đổi mật khẩu -->
+        <div class="mb-8">
+          <h3 class="mb-4 text-lg font-medium text-foreground">Đổi mật khẩu</h3>
+          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="max-w-md space-y-4">
+            <div>
+              <label for="oldPassword" class="mb-1 block text-sm font-medium text-foreground">Mật khẩu cũ</label>
+              <input
+                id="oldPassword"
+                type="password"
+                formControlName="oldPassword"
+                class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" />
+              <div
+                *ngIf="passwordForm.get('oldPassword')?.invalid && passwordForm.get('oldPassword')?.touched"
+                class="mt-1 text-xs text-destructive">
+                Mật khẩu cũ là bắt buộc
+              </div>
+            </div>
+
+            <div>
+              <label for="newPassword" class="mb-1 block text-sm font-medium text-foreground">Mật khẩu mới</label>
+              <input
+                id="newPassword"
+                type="password"
+                formControlName="newPassword"
+                class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" />
+              <div
+                *ngIf="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched"
+                class="mt-1 text-xs text-destructive">
+                <span *ngIf="passwordForm.get('newPassword')?.errors?.['required']">Mật khẩu mới là bắt buộc</span>
+                <span *ngIf="passwordForm.get('newPassword')?.errors?.['minlength']">
+                  Mật khẩu phải có ít nhất 8 ký tự</span
+                >
+              </div>
+            </div>
+
+            <div>
+              <label for="confirmNewPassword" class="mb-1 block text-sm font-medium text-foreground">
+                Xác nhận mật khẩu mới</label
+              >
+              <input
+                id="confirmNewPassword"
+                type="password"
+                formControlName="confirmNewPassword"
+                class="w-full rounded-md border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" />
+              <div
+                *ngIf="
+                  passwordForm.get('confirmNewPassword')?.invalid && passwordForm.get('confirmNewPassword')?.touched
+                "
+                class="mt-1 text-xs text-destructive">
+                Xác nhận mật khẩu là bắt buộc
+              </div>
+              <div
+                *ngIf="passwordForm.errors?.['passwordMismatch'] && passwordForm.get('confirmNewPassword')?.touched"
+                class="mt-1 text-xs text-destructive">
+                Mật khẩu không khớp
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="submit"
+                [disabled]="passwordForm.invalid || pwdLoading"
+                class="rounded-md bg-primary px-4 py-2 text-primary-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 hover:bg-primary/90">
+                <span *ngIf="pwdLoading" class="mr-2 inline-block animate-spin">↻</span>
+                Cập nhật mật khẩu
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tình trạng tài khoản -->
+        <div>
+          <h3 class="mb-4 text-lg font-medium text-foreground">Tình trạng tài khoản</h3>
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <span
+                class="inline-block h-4 w-4 rounded-full"
+                [ngClass]="user?.isActived ? 'bg-green-500' : 'bg-destructive'"></span>
+            </div>
+            <div class="ml-3">
+              <p class="text-foreground">{{ user?.isActived ? 'Hoạt động' : 'Không hoạt động' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
