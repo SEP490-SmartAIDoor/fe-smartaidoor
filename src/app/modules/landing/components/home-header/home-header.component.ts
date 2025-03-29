@@ -103,9 +103,10 @@ export class HomeHeaderComponent implements OnInit {
 
   navigationItems = [
     { label: 'Trang chủ', path: '/landing/home', active: false },
-    { label: 'Sản phẩm', path: '/landing/products', active: false },
+    { label: 'Thiết bị', path: '/landing/lading-device', active: false },
     { label: 'Phần mềm', path: '/landing/software', active: false },
     { label: 'Bảng giá', path: '/landing/pricing', active: false },
+    { label: 'Liên hệ', path: '/landing/contact', active: false },
   ];
 
   // Theme colors and mode
@@ -129,7 +130,7 @@ export class HomeHeaderComponent implements OnInit {
     },
     {
       label: 'Hồ sơ của bạn',
-      path: '/profile',
+      path: '/landing/profile',
       icon: './assets/icons/heroicons/outline/user.svg',
     },
     {
@@ -170,7 +171,12 @@ export class HomeHeaderComponent implements OnInit {
     return this.profileMenu.filter((item) => !item.role || item.role.includes(this.userRole || ''));
   }
 
-  constructor(private authService: AuthenticationService, private router: Router, private notificationService: NotificationService, public themeService: ThemeService) {
+  constructor(
+    private authService: AuthenticationService,
+    private router: Router,
+    private notificationService: NotificationService,
+    public themeService: ThemeService,
+  ) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.updateActiveRoute(event.urlAfterRedirects);
@@ -281,13 +287,13 @@ export class HomeHeaderComponent implements OnInit {
         if (response.success) {
           this.notifications = response.data;
           this.totalCount = response.totalCount;
-          this.unreadCount = this.notifications.filter(n => !n.isRead).length;
+          this.unreadCount = this.notifications.filter((n) => !n.isRead).length;
           this.filterNotifications();
         }
       },
-      error: error => {
+      error: (error) => {
         console.error('Error fetching notifications in background', error);
-      }
+      },
     });
   }
 
@@ -307,7 +313,7 @@ export class HomeHeaderComponent implements OnInit {
     if (this.activeNotificationTab === 'all') {
       this.filteredNotifications = this.notifications;
     } else {
-      this.filteredNotifications = this.notifications.filter(notification => !notification.isRead);
+      this.filteredNotifications = this.notifications.filter((notification) => !notification.isRead);
     }
   }
 
@@ -325,7 +331,7 @@ export class HomeHeaderComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error marking notification as read', err);
-      }
+      },
     });
   }
 

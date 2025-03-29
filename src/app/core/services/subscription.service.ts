@@ -133,7 +133,7 @@ export class SubscriptionService {
   }
 
   private formatPeriod(months: number): string {
-    return months === 1 ? 'month' : `${months} months`;
+    return months === 1 ? '1 tháng' : `${months} tháng`;
   }
 
   private getFeatures(subscription: Subscription): { text: string }[] {
@@ -146,25 +146,14 @@ export class SubscriptionService {
       features.push({ text: subscription.description });
     }
 
-    if (subscription.companyType && subscription.packageType === 'PREMIUM') {
-      features.push({ text: `Dịch vụ hỗ trợ 24/7` });
-    }
-
     return features;
   }
 
   private getFeaturesList(subscription: Subscription): string[] {
-    const features = [
-      `Có ${subscription.deviceCount} thiết bị`,
-      `Tối đa ${subscription.maxEmployees} nhân viên`,
-    ];
+    const features = [`Có ${subscription.deviceCount} thiết bị`, `Tối đa ${subscription.maxEmployees} nhân viên`];
 
     if (subscription.description) {
       features.push(subscription.description);
-    }
-
-    if (subscription.companyType && subscription.packageType === 'PREMIUM') {
-      features.push(`Dịch vụ hỗ trợ 24/7`);
     }
 
     return features;

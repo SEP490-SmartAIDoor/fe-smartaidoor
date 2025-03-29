@@ -23,7 +23,7 @@ export class PricingComponent implements OnInit {
   plans: PricingPlan[] = [];
   tableData: PricingTableData[] = [];
   allSubscriptions: Subscription[] = [];
-  protected readonly columns = ['tier', 'price', 'period', 'features'];
+  protected readonly columns = ['tên gói', 'giá', 'hạn', 'dịch vụ'];
 
   isLoading = false;
   error: string | null = null;
