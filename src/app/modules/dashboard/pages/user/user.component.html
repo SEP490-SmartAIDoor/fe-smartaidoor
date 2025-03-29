@@ -1,20 +1,20 @@
-<div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
+<div class="min-h-screen rounded-lg bg-background p-6 text-muted-foreground">
   <div class="space-y-6">
     <!-- Header Section -->
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-foreground">QUẢN LÍ DANH SÁCH KHÁCH HÀNG</h1>
+      <h1 class="text-3xl font-bold text-foreground">Quản lí danh sách khách hàng</h1>
     </div>
     <!-- Search and Refresh Section -->
     <div class="flex items-center gap-4">
-      <div class="relative w-64">
+      <div class="flex items-center gap-4">
         <svg-icon src="assets/icons/heroicons/outline/search.svg"
           [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'">
         </svg-icon>
         <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="onSearch($event)" placeholder="Tìm kiếm người dùng..."
-          class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+          class="w-full rounded-lg border border-border py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
       </div>
       <button (click)="loadPagedUsers()" [disabled]="isRefreshing"
-        class="inline-flex items-center gap-2 rounded-lg bg-background px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50">
+        class="inline-flex items-center gap-2 rounded-lg border border-border bg-muted px-4 py-2.5 text-sm font-medium text-foreground shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-muted/20">
         <ng-container *ngIf="!isRefreshing">
           <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
           <span>Làm mới dữ liệu</span>
@@ -77,7 +77,6 @@
         </button>
       </div>
     </div>
-
 
     <!-- Table Section -->
     <div class="relative">

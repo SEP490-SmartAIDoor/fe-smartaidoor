@@ -160,19 +160,19 @@ export class UserComponent implements OnInit {
   }
 
   openEditModal(user: UserDetailResponse): void {
-  this.selectedUser = user;
-  const normalizedDate = user.dateOfBirth
-    ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
-    : null;
-  this.userForm.patchValue({
-    personName: user.personName,
-    email: user.email,
-    dateOfBirth: normalizedDate,
-    gender: user.gender || 'Nam',
-    phoneNumber: user.phoneNumber,
-    address: user.address,
-  });
-  this.showEditModal = true;
+    this.selectedUser = user;
+    const normalizedDate = user.dateOfBirth
+      ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
+      : null;
+    this.userForm.patchValue({
+      personName: user.personName,
+      email: user.email,
+      dateOfBirth: normalizedDate,
+      gender: user.gender || 'Nam',
+      phoneNumber: user.phoneNumber,
+      address: user.address,
+    });
+    this.showEditModal = true;
   }
 
   viewDetails(userId: string): void {
@@ -305,11 +305,11 @@ export class UserComponent implements OnInit {
   getOrderTypeText(type: string): string {
     switch (type.toLowerCase()) {
       case 'new':
-        return 'New';
+        return 'Mới';
       case 'upgrade':
-        return 'Upgrade';
+        return 'Nâng cấp';
       case 'device':
-        return 'Device';
+        return 'Thiết bị';
       default:
         return type;
     }

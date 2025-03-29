@@ -21,6 +21,16 @@ export class Menu {
           label: 'Lịch sử ra vào',
           route: '/my-organization/access-logs',
         },
+        {
+          icon: 'assets/icons/heroicons/solid/door-open-fill.svg',
+          label: 'Cổng của tôi',
+          route: '/my-organization/gate',
+        },
+        {
+          icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
+          label: 'Hóa đơn',
+          route: '/my-organization/orders',
+        },
       ],
     },
     {

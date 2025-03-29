@@ -2,7 +2,7 @@ import { Guid } from 'guid-typescript';
 import { CompanyType } from './company-type.model';
 
 export interface Subscription {
-  companyTypeId?: string;
+  companyTypeID?: string;
   id?: Guid;
   createdBy?: string;
   createdDate?: Date;

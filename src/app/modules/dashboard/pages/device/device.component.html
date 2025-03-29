@@ -1,820 +1,997 @@
 <div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
-<div class="space-y-6 p-6">
-  <!-- Header Section -->
-  <div class="mb-6 flex items-center justify-between">
-    <!-- Title -->
-    <h1 class="text-3xl font-bold text-foreground dark:text-white">QUẢN LÝ THIẾT BỊ</h1>
-
-    <!-- Metrics Container -->
-    <div class="flex rounded-lg bg-background p-4 shadow-sm">
-      <!-- Active Device Card -->
-      <div class="border-r border-gray-100 px-6">
-        <div class="mb-1 flex items-center gap-2">
-          <svg-icon src="assets/icons/heroicons/outline/server.svg" [svgClass]="'h-5 w-5 text-blue-600'"> </svg-icon>
-          <span class="text-sm font-medium text-muted-foreground">ĐANG HOẠT ĐỘNG</span>
-        </div>
-        <p class="text-center text-3xl font-bold text-blue-600">{{ installedDevicesCount }}</p>
-      </div>
-
-      <!-- Available Device Card -->
-      <div class="border-r border-gray-100 px-6">
-        <div class="mb-1 flex items-center gap-2">
-          <svg-icon src="assets/icons/heroicons/outline/check-circle.svg" [svgClass]="'h-5 w-5 text-green-600'">
-          </svg-icon>
-          <span class="text-sm font-medium text-muted-foreground">SẴN CÓ</span>
-        </div>
-        <p class="text-center text-3xl font-bold text-green-600">{{ availableDevicesCount }}</p>
-      </div>
-
-      <!-- Maintenance Device Card -->
-      <div class="px-6">
-        <div class="mb-1 flex items-center gap-2">
-          <svg-icon src="assets/icons/heroicons/outline/wrench.svg" [svgClass]="'h-5 w-5 text-yellow-600'"> </svg-icon>
-          <span class="text-sm font-medium text-muted-foreground">BẢO TRÌ</span>
-        </div>
-        <p class="text-center text-3xl font-bold text-yellow-600">{{ maintenanceDevicesCount }}</p>
-      </div>
+  <div class="space-y-6 p-6">
+    <!-- Header Section -->
+    <div class="mb-6 flex items-center justify-between">
+      <!-- Title -->
+      <h1 class="text-3xl font-bold text-foreground dark:text-white">Quản lý thiết bị</h1>
     </div>
-  </div>
 
-  <!-- Search and Refresh Section -->
-  <div class="mb-6 flex items-center justify-between gap-4">
-    <div class="flex items-center gap-4">
-      <div class="relative w-64">
-        <svg-icon
-          src="assets/icons/heroicons/outline/search.svg"
-          [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'">
-        </svg-icon>
-        <input
-          type="text"
-          [(ngModel)]="searchTerm"
-          (input)="onSearch($event)"
-          placeholder="Tìm kiếm thiết bị..."
-          class="w-full rounded-lg bg-background border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
-      </div>
-      <button
-        (click)="loadPagedDevices()"
-        [disabled]="isRefreshing"
-        class="inline-flex items-center gap-2 rounded-lg bg-background px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50 dark:text-white dark:ring-gray-600">
-        <ng-container *ngIf="!isRefreshing">
-          <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg" [svgClass]="'h-5 w-5 text-gray-500'">
+    <!-- Action Bar Section -->
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="relative w-64">
+          <svg-icon
+            src="assets/icons/heroicons/outline/search.svg"
+            [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'">
           </svg-icon>
-          <span>Làm mới dữ liệu</span>
-        </ng-container>
-        <ng-container *ngIf="isRefreshing">
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="onSearch($event)"
+            placeholder="Tìm kiếm thiết bị..."
+            class="w-full rounded-lg border-gray-200 bg-background py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <button
+          (click)="toggleDeviceView(false)"
+          [disabled]="isRefreshing"
+          [class.bg-primary]="!showAssignedDevices"
+          [class.bg-gray-100]="showAssignedDevices"
+          [class.text-white]="!showAssignedDevices"
+          [class.text-gray-800]="showAssignedDevices"
+          class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50 hover:bg-primary hover:text-white dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
+          <ng-container *ngIf="!isRefreshing">
+            <svg-icon src="assets/icons/heroicons/outline/cube.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            <span>Thiết bị hệ thống</span>
+          </ng-container>
+          <ng-container *ngIf="isRefreshing">
+            <svg-icon
+              src="assets/icons/heroicons/outline/arrow-path.svg"
+              [svgClass]="'h-5 w-5 text-gray-400 animate-spin'">
+            </svg-icon>
+            <span>Đang tải...</span>
+          </ng-container>
+        </button>
+
+        <!-- Toggle for assigned devices -->
+        <button
+          (click)="toggleDeviceView(true)"
+          [class.bg-primary]="showAssignedDevices"
+          [class.bg-gray-100]="!showAssignedDevices"
+          [class.text-white]="showAssignedDevices"
+          [class.text-gray-800]="!showAssignedDevices"
+          class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50 hover:bg-primary hover:text-white dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700">
+          <svg-icon src="assets/icons/heroicons/outline/users.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          <span>Thiết bị đã phân công</span>
+        </button>
+      </div>
+
+      <button
+        (click)="openCreateModal()"
+        class="flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-white transition-colors hover:bg-primary/90">
+        <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+        Thêm thiết bị mới
+      </button>
+    </div>
+
+    <!-- Table Section - Admin Devices List -->
+    <div class="relative">
+      <!-- Filter Button - Only show for system devices view -->
+      <div *ngIf="!showAssignedDevices" class="mb-4 flex justify-end">
+        <button
+          (click)="toggleFilters()"
+          class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+          <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
+        </button>
+      </div>
+
+      <!-- Form filter panel -->
+      <div
+        *ngIf="showFilters && !showAssignedDevices"
+        class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
+        <div class="grid grid-cols-3 gap-4">
+          <!-- Status Filter -->
+          <div class="space-y-2">
+            <label for="statusFilter" class="text-sm font-medium text-gray-700 dark:text-gray-400">Trạng thái</label>
+            <select
+              id="statusFilter"
+              [(ngModel)]="filterConfig.status"
+              class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+              <option value="">Tất cả</option>
+              <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
+              <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
+              <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+            </select>
+          </div>
+
+          <!-- Model Filter-->
+          <div class="space-y-2">
+            <label for="modelFilter" class="text-sm font-medium text-gray-700 dark:text-gray-400">Mô hình</label>
+            <input
+              id="modelFilter"
+              type="text"
+              [(ngModel)]="filterConfig.model"
+              placeholder="Tìm theo model thiết bị"
+              class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 placeholder-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500" />
+          </div>
+
+          <!-- Quantity Filter -->
+          <div class="space-y-2">
+            <label for="quantityMin" class="text-sm font-medium text-gray-700 dark:text-gray-400">Số lượng</label>
+            <div class="flex items-center gap-2">
+              <input
+                id="quantityMin"
+                type="number"
+                [(ngModel)]="filterConfig.quantity.min"
+                placeholder="Từ"
+                class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 placeholder-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500" />
+              <span class="text-gray-500 dark:text-gray-400">-</span>
+              <input
+                id="quantityMax"
+                type="number"
+                [(ngModel)]="filterConfig.quantity.max"
+                placeholder="Đến"
+                class="w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-800 placeholder-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Actions -->
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            (click)="resetFilters()"
+            class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+            Đặt lại
+          </button>
+          <button
+            (click)="applyFilters()"
+            class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+            Áp dụng
+          </button>
+        </div>
+      </div>
+
+      <!-- System Devices Table -->
+      <div
+        *ngIf="!showAssignedDevices"
+        class="overflow-hidden rounded-lg bg-card shadow"
+        [class.opacity-50]="isRefreshing">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="w-64 px-6 py-3 text-left">
+                  <button
+                    (click)="toggleSort('deviceName')"
+                    class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
+                    Tên thiết bị
+                    <svg-icon [src]="getSortIcon('deviceName')" [svgClass]="'h-4 w-4'"></svg-icon>
+                  </button>
+                </th>
+                <th class="w-32 px-6 py-3 text-left">
+                  <button
+                    (click)="toggleSort('serialNumber')"
+                    class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
+                    Số sê-ri
+                    <svg-icon [src]="getSortIcon('serialNumber')" [svgClass]="'h-4 w-4'"></svg-icon>
+                  </button>
+                </th>
+                <th class="w-32 px-6 py-3 text-left">
+                  <button
+                    (click)="toggleSort('model')"
+                    class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
+                    Mô hình
+                    <svg-icon [src]="getSortIcon('model')" [svgClass]="'h-4 w-4'"></svg-icon>
+                  </button>
+                </th>
+                <th class="w-32 px-6 py-3 text-center">
+                  <button
+                    (click)="toggleSort('status')"
+                    class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
+                    Trạng thái
+                    <svg-icon [src]="getSortIcon('status')" [svgClass]="'h-4 w-4'"></svg-icon>
+                  </button>
+                </th>
+                <th class="w-24 px-6 py-3 text-center">
+                  <button
+                    (click)="toggleSort('totalQuantity')"
+                    class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
+                    Số lượng
+                    <svg-icon [src]="getSortIcon('totalQuantity')" [svgClass]="'h-4 w-4'"></svg-icon>
+                  </button>
+                </th>
+                <th class="w-44 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr *ngFor="let device of devices" class="hover:bg-muted/5">
+                <td class="px-6 py-4 text-foreground">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <svg-icon
+                        src="assets/icons/heroicons/outline/cube.svg"
+                        [svgClass]="'h-5 w-5 text-primary'"></svg-icon>
+                    </div>
+                    <div>
+                      <div class="font-medium">{{ device.deviceName }}</div>
+                      <div class="text-sm text-muted-foreground">{{ device.manufacturer }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-foreground">{{ device.serialNumber }}</td>
+                <td class="px-6 py-4 text-foreground">{{ device.model }}</td>
+                <td class="px-6 py-4">
+                  <div class="flex justify-center">
+                    <span [class]="getStatusClass(device.status)">
+                      <!-- Status icon based on status -->
+                      <svg
+                        *ngIf="device.status === DeviceStatus.AVAILABLE"
+                        class="h-4 w-4 text-emerald-600"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round" />
+                      </svg>
+
+                      <svg
+                        *ngIf="device.status === DeviceStatus.INSTALLED"
+                        class="h-4 w-4 text-blue-600"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M17 8L12 13L7 8M19 11V16M19 16C19 17.1046 18.1046 18 17 18H7C5.89543 18 5 17.1046 5 16M19 16L19.0001 16.0001M5 16L5.00006 16.0001M5 16V11M7 6H17C18.1046 6 19 6.89543 19 8V8M5 8V8C5 6.89543 5.89543 6 7 6"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round" />
+                      </svg>
+
+                      <svg
+                        *ngIf="device.status === DeviceStatus.MAINTENANCE"
+                        class="h-4 w-4 text-yellow-600"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M10.3427 3.42694C10.6745 2.75976 11.3255 2.75976 11.6573 3.42694L13.4618 7.10724C13.5961 7.38013 13.8555 7.56823 14.1561 7.60186L18.2122 8.09362C18.9481 8.17939 19.2097 8.79326 18.6781 9.30946L15.7634 12.1506C15.5412 12.3663 15.4401 12.6791 15.4935 12.9846L16.2422 17.0155C16.3813 17.7472 15.8555 18.1514 15.2106 17.8064L11.5493 15.8591C11.2743 15.7133 10.9257 15.7133 10.6507 15.8591L6.98936 17.8064C6.34453 18.1514 5.81869 17.7472 5.95782 17.0155L6.70651 12.9846C6.75986 12.6791 6.65878 12.3663 6.43659 12.1506L3.52188 9.30946C2.99027 8.79326 3.25189 8.17939 3.98781 8.09362L8.04386 7.60186C8.34447 7.56823 8.60392 7.38013 8.73817 7.10724L10.3427 3.42694Z"
+                          stroke="currentColor"
+                          stroke-width="2" />
+                        <path d="M12 12L12 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="12" cy="17" r="1" fill="currentColor" />
+                      </svg>
+
+                      {{ getStatusText(device.status) }}
+                    </span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-center text-foreground">
+                  {{ getAssignedQuantity(device) }}/{{ device.totalQuantity }}
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center justify-end space-x-2">
+                    <!-- View details button -->
+                    <button
+                      (click)="viewDetails(device.deviceID)"
+                      class="rounded-full p-2 text-primary hover:bg-primary/10"
+                      title="Xem chi tiết">
+                      <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+
+                    <!-- Assign to customer button -->
+                    <button
+                      *ngIf="device.status === DeviceStatus.AVAILABLE"
+                      (click)="openAssignToCustomerModal(device)"
+                      class="rounded-full p-2 text-primary hover:bg-primary/10"
+                      title="Phân công thiết bị cho khách hàng">
+                      <svg-icon src="assets/icons/heroicons/outline/user-plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+
+                    <!-- Edit button -->
+                    <button
+                      (click)="openEditModal(device)"
+                      class="rounded-full p-2 text-primary hover:bg-primary/10"
+                      title="Chỉnh sửa">
+                      <svg-icon
+                        src="assets/icons/heroicons/outline/pencil-square.svg"
+                        [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+
+                    <!-- Delete button -->
+                    <button
+                      (click)="deleteDevice(device.deviceID)"
+                      [disabled]="device.status === DeviceStatus.INSTALLED"
+                      class="rounded-full p-2 text-red-500 hover:bg-red-50"
+                      [class.opacity-50]="device.status === DeviceStatus.INSTALLED"
+                      title="Xóa">
+                      <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Empty state -->
+              <tr *ngIf="devices.length === 0 && !loading">
+                <td colspan="6" class="px-6 py-10 text-center text-muted-foreground">
+                  <div class="flex flex-col items-center justify-center space-y-3">
+                    <svg-icon
+                      src="assets/icons/heroicons/outline/inbox.svg"
+                      [svgClass]="'h-12 w-12 text-gray-300'"></svg-icon>
+                    <p>Không có thiết bị nào</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Assigned Devices Table (when showAssignedDevices is true) -->
+      <div *ngIf="showAssignedDevices" class="overflow-hidden rounded-lg bg-card shadow">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="w-64 px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">
+                  Tên thiết bị
+                </th>
+                <th class="w-32 px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">Số sê-ri</th>
+                <th class="w-32 px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">Mô hình</th>
+                <th class="w-64 px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground">Khách hàng</th>
+                <th class="w-24 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Số lượng</th>
+                <th class="w-44 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr *ngFor="let device of devicesAssignedToCustomers" class="hover:bg-muted/5">
+                <td class="px-6 py-4 text-foreground">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <svg-icon
+                        src="assets/icons/heroicons/outline/cube.svg"
+                        [svgClass]="'h-5 w-5 text-primary'"></svg-icon>
+                    </div>
+                    <div>
+                      <div class="font-medium">{{ device.deviceName }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-foreground">{{ device.serialNumber }}</td>
+                <td class="px-6 py-4 text-foreground">{{ device.model }}</td>
+                <td class="px-6 py-4 text-foreground">
+                  <div class="flex items-center gap-2">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                      {{ device.customerInfo.personName.charAt(0) }}
+                    </div>
+                    <div>
+                      <div class="font-medium">{{ device.customerInfo.personName }}</div>
+                      <div class="text-xs text-muted-foreground">{{ device.customerInfo.email }}</div>
+                      <div class="text-xs text-muted-foreground">{{ device.customerInfo.organizationName }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-center text-foreground">
+                  {{ getAssignedQuantity(device) }}/{{ device.totalQuantity }}
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <div class="flex items-center justify-center space-x-2">
+                    <!-- Nút xem ngày lắp đặt (icon con mắt) -->
+                    <button
+                      (click)="openInstallationDatesModal(device)"
+                      class="rounded-full p-2 text-primary hover:bg-primary/10"
+                      title="Xem ngày lắp đặt">
+                      <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+
+                    <!-- Nút Unassign -->
+                    <button
+                      (click)="openUnassignFromCustomerModal(device.deviceId, device.customerInfo.userId)"
+                      class="rounded-full p-2 text-primary hover:bg-primary/10"
+                      title="Gỡ bỏ thiết bị khỏi khách hàng">
+                      <svg-icon src="assets/icons/heroicons/outline/user-minus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Empty state -->
+              <tr *ngIf="devicesAssignedToCustomers.length === 0 && !loading">
+                <td colspan="6" class="px-6 py-10 text-center text-muted-foreground">
+                  <div class="flex flex-col items-center justify-center space-y-3">
+                    <svg-icon
+                      src="assets/icons/heroicons/outline/inbox.svg"
+                      [svgClass]="'h-12 w-12 text-gray-300'"></svg-icon>
+                    <p>Không có thiết bị nào được phân công cho khách hàng</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Installation Dates Dialog -->
+      <div *ngIf="showInstallationDatesModal && selectedDevice" class="fixed inset-0 z-50 overflow-y-auto">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
+
+        <!-- Dialog Container -->
+        <div class="flex min-h-full items-center justify-center p-4">
+          <div class="relative w-full max-w-lg rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
+            <div class="p-6">
+              <!-- Header -->
+              <div class="mb-6 flex items-center justify-between">
+                <div>
+                  <h2 class="text-xl font-bold text-foreground dark:text-white">Danh sách ngày lắp đặt</h2>
+                  <p class="text-sm text-muted-foreground dark:text-gray-400">
+                    Thiết bị: {{ selectedDevice.deviceName }}
+                  </p>
+                </div>
+                <button
+                  (click)="closeInstallationDatesModal()"
+                  class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700">
+                  <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                </button>
+              </div>
+
+              <!-- Content with scrollable area -->
+              <div class="max-h-64 overflow-y-auto pr-2">
+                <div
+                  *ngIf="
+                    selectedDevice.installationDates && selectedDevice.installationDates.length > 0;
+                    else noInstallation
+                  ">
+                  <div
+                    *ngFor="let installation of selectedDevice.installationDates"
+                    class="mb-3 rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
+                    <div class="flex items-center justify-between">
+                      <span class="font-medium text-foreground dark:text-white">Cổng: {{ installation.gateName }}</span>
+                      <span class="text-sm text-muted-foreground">
+                        {{ installation.startDate | date : 'dd/MM/yyyy' }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <ng-template #noInstallation>
+                  <div class="py-4 text-center text-sm text-muted-foreground">
+                    Chưa có ngày lắp đặt nào được ghi nhận
+                  </div>
+                </ng-template>
+              </div>
+
+              <!-- Footer -->
+              <div class="mt-6 flex justify-end">
+                <button
+                  (click)="closeInstallationDatesModal()"
+                  class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
+                  Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination Section - Only show for assigned devices view -->
+      <div *ngIf="showAssignedDevices" class="flex justify-end rounded-lg bg-background px-6 py-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-medium text-foreground dark:text-gray-300">Hiển thị</span>
+          <select
+            [(ngModel)]="pageSize"
+            (change)="onPageSizeChange($event)"
+            class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+            <option [value]="50">50</option>
+          </select>
+          <span class="text-sm font-medium text-foreground dark:text-gray-300">kết quả</span>
+
+          <span class="mx-4 text-gray-300 dark:text-gray-600">|</span>
+
+          <span class="text-sm font-medium text-foreground dark:text-gray-300">Trang</span>
+          <select
+            [(ngModel)]="pageIndex"
+            (change)="onPageChange($event)"
+            class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+            <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
+              {{ i + 1 }}
+            </option>
+          </select>
+          <span class="text-sm font-medium text-foreground dark:text-gray-300">trên {{ totalPages }}</span>
+        </div>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div
+        *ngIf="loading && !isRefreshing"
+        class="absolute inset-0 z-10 flex items-center justify-center bg-white/50 dark:bg-gray-900/50">
+        <div class="flex flex-col items-center">
           <svg-icon
             src="assets/icons/heroicons/outline/arrow-path.svg"
-            [svgClass]="'h-5 w-5 text-gray-500 animate-spin'">
+            [svgClass]="'h-10 w-10 text-primary animate-spin'">
           </svg-icon>
-          <span>Đang tải...</span>
-        </ng-container>
-      </button>
-    </div>
-    <button
-      (click)="openCreateModal()"
-      class="flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-white transition-colors hover:bg-primary/90">
-      <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-      Thêm thiết bị mới
-    </button>
-  </div>
-
-  <!-- Table Section -->
-  <div class="relative">
-    <!-- Filter Button -->
-    <div class="mb-4 flex justify-end">
-      <button
-        (click)="toggleFilters()"
-        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
-        <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-        {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
-      </button>
-    </div>
-
-    <!-- Filters Panel -->
-    <div
-      *ngIf="showFilters"
-      class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:text-gray-300">
-      <div class="grid grid-cols-3 gap-4">
-        <!-- Price Filter -->
-        <div class="space-y-2">
-          <label for="priceMin" class="text-sm font-medium dark:text-gray-400">Giá (VND)</label>
-          <div class="flex items-center gap-2">
-            <input
-              id="priceMin"
-              type="number"
-              [(ngModel)]="filterConfig.price.min"
-              placeholder="Từ"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
-            <span class="dark:text-gray-400">-</span>
-            <input
-              id="priceMax"
-              type="number"
-              [(ngModel)]="filterConfig.price.max"
-              placeholder="Đến"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
-          </div>
-        </div>
-
-        <!-- Status Filter -->
-        <div class="space-y-2">
-          <label for="statusFilter" class="text-sm font-medium dark:text-gray-400">Trạng thái</label>
-          <select
-            id="statusFilter"
-            [(ngModel)]="filterConfig.status"
-            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
-            <option value="">Tất cả</option>
-            <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
-            <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
-            <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
-          </select>
-        </div>
-
-        <!-- Quantity Filter -->
-        <div class="space-y-2">
-          <label for="quantityMin" class="text-sm font-medium dark:text-gray-400">Số lượng</label>
-          <div class="flex items-center gap-2">
-            <input
-              id="quantityMin"
-              type="number"
-              [(ngModel)]="filterConfig.quantity.min"
-              placeholder="Từ"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
-            <span class="dark:text-gray-400">-</span>
-            <input
-              id="quantityMax"
-              type="number"
-              [(ngModel)]="filterConfig.quantity.max"
-              placeholder="Đến"
-              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
-          </div>
+          <p class="mt-2 text-sm text-muted-foreground">Đang tải dữ liệu...</p>
         </div>
       </div>
+    </div>
 
-      <!-- Filter Actions -->
-      <div class="mt-4 flex justify-end gap-2">
-        <button
-          (click)="resetFilters()"
-          class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
-          Đặt lại
-        </button>
-        <button
-          (click)="applyFilters()"
-          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
-          Áp dụng
-        </button>
+    <!-- Pagination Section - Only show for system devices view -->
+    <div *ngIf="!showAssignedDevices" class="flex justify-end rounded-lg bg-background px-6 py-3">
+      <div class="flex items-center space-x-2">
+        <span class="text-sm font-medium text-foreground dark:text-gray-300">Hiển thị</span>
+        <select
+          [(ngModel)]="pageSize"
+          (change)="onPageSizeChange($event)"
+          class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+        </select>
+        <span class="text-sm font-medium text-foreground dark:text-gray-300">kết quả</span>
+
+        <span class="mx-4 text-gray-300 dark:text-gray-600">|</span>
+
+        <span class="text-sm font-medium text-foreground dark:text-gray-300">Trang</span>
+        <select
+          [(ngModel)]="pageIndex"
+          (change)="onPageChange($event)"
+          class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+          <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
+            {{ i + 1 }}
+          </option>
+        </select>
+        <span class="text-sm font-medium text-foreground dark:text-gray-300">trên {{ totalPages }}</span>
       </div>
     </div>
 
-    <div class="overflow-hidden rounded-lg bg-card shadow" [class.opacity-50]="isRefreshing">
-      <div class="overflow-x-auto">
-        <table class="w-full">
-          <thead class="bg-muted/50">
-            <tr>
-              <th class="w-64 px-6 py-3 text-left">
-                <button
-                  (click)="toggleSort('deviceName')"
-                  class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
-                  Tên thiết bị
-                  <svg-icon [src]="getSortIcon('deviceName')" [svgClass]="'h-4 w-4'"></svg-icon>
-                </button>
-              </th>
-              <th class="w-32 px-6 py-3 text-left">
-                <button
-                  (click)="toggleSort('serialNumber')"
-                  class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
-                  Số sê-ri
-                  <svg-icon [src]="getSortIcon('serialNumber')" [svgClass]="'h-4 w-4'"></svg-icon>
-                </button>
-              </th>
-              <th class="w-32 px-6 py-3 text-left">
-                <button
-                  (click)="toggleSort('model')"
-                  class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
-                  Mô hình
-                  <svg-icon [src]="getSortIcon('model')" [svgClass]="'h-4 w-4'"></svg-icon>
-                </button>
-              </th>
-              <th class="w-32 px-6 py-3 text-center">
-                <button
-                  (click)="toggleSort('price')"
-                  class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
-                  Giá
-                  <svg-icon [src]="getSortIcon('price')" [svgClass]="'h-4 w-4'"></svg-icon>
-                </button>
-              </th>
-              <th class="w-32 px-6 py-3 text-center">
-                <button
-                  (click)="toggleSort('status')"
-                  class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
-                  Trạng thái
-                  <svg-icon [src]="getSortIcon('status')" [svgClass]="'h-4 w-4'"></svg-icon>
-                </button>
-              </th>
-              <th class="w-24 px-6 py-3 text-center">
-                <button
-                  (click)="toggleSort('totalQuantity')"
-                  class="inline-flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground hover:text-foreground">
-                  Số lượng
-                  <svg-icon [src]="getSortIcon('totalQuantity')" [svgClass]="'h-4 w-4'"></svg-icon>
-                </button>
-              </th>
-              <th class="w-44 px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-border">
-            <tr *ngFor="let device of devices" class="hover:bg-muted/5">
-              <td class="px-6 py-4 text-foreground">
-                <div class="flex items-center gap-3">
-                  <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <svg-icon
-                      src="assets/icons/heroicons/outline/cube.svg"
-                      [svgClass]="'h-5 w-5 text-primary'"></svg-icon>
-                  </div>
-                  <div>
-                    <div class="font-medium">{{ device.deviceName }}</div>
-                    <div class="text-sm text-muted-foreground">{{ device.manufacturer }}</div>
-                  </div>
-                </div>
-              </td>
-              <td class="px-6 py-4 text-foreground">{{ device.serialNumber }}</td>
-              <td class="px-6 py-4 text-foreground">{{ device.model }}</td>
-              <td class="px-6 py-4 text-center text-foreground">
-                {{ device.price | currency : 'VND' : 'symbol' : '1.0-0' }}
-              </td>
-              <td class="px-6 py-4">
-                <div class="flex justify-center">
-                  <span [class]="getStatusClass(device.status)">
-                    <!-- Icon cho trạng thái AVAILABLE -->
-                    <svg
-                      *ngIf="device.status === DeviceStatus.AVAILABLE"
-                      class="h-4 w-4 text-emerald-600"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round" />
-                    </svg>
+    <!-- MODALS -->
 
-                    <!-- Icon cho trạng thái INSTALLED -->
-                    <svg
-                      *ngIf="device.status === DeviceStatus.INSTALLED"
-                      class="h-4 w-4 text-blue-600"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M17 8L12 13L7 8M19 11V16M19 16C19 17.1046 18.1046 18 17 18H7C5.89543 18 5 17.1046 5 16M19 16L19.0001 16.0001M5 16L5.00006 16.0001M5 16V11M7 6H17C18.1046 6 19 6.89543 19 8V8M5 8V8C5 6.89543 5.89543 6 7 6"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round" />
-                    </svg>
-
-                    <!-- Icon cho trạng thái MAINTENANCE -->
-                    <svg
-                      *ngIf="device.status === DeviceStatus.MAINTENANCE"
-                      class="h-4 w-4 text-yellow-600"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M10.3427 3.42694C10.6745 2.75976 11.3255 2.75976 11.6573 3.42694L13.4618 7.10724C13.5961 7.38013 13.8555 7.56823 14.1561 7.60186L18.2122 8.09362C18.9481 8.17939 19.2097 8.79326 18.6781 9.30946L15.7634 12.1506C15.5412 12.3663 15.4401 12.6791 15.4935 12.9846L16.2422 17.0155C16.3813 17.7472 15.8555 18.1514 15.2106 17.8064L11.5493 15.8591C11.2743 15.7133 10.9257 15.7133 10.6507 15.8591L6.98936 17.8064C6.34453 18.1514 5.81869 17.7472 5.95782 17.0155L6.70651 12.9846C6.75986 12.6791 6.65878 12.3663 6.43659 12.1506L3.52188 9.30946C2.99027 8.79326 3.25189 8.17939 3.98781 8.09362L8.04386 7.60186C8.34447 7.56823 8.60392 7.38013 8.73817 7.10724L10.3427 3.42694Z"
-                        stroke="currentColor"
-                        stroke-width="2" />
-                      <path d="M12 12L12 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                      <circle cx="12" cy="17" r="1" fill="currentColor" />
-                    </svg>
-
-                    {{ getStatusText(device.status) }}
-                  </span>
-                </div>
-              </td>
-              <td class="px-6 py-4 text-center text-foreground">
-                {{ device.totalAssigned }}/{{ device.totalQuantity }}
-              </td>
-              <td class="px-6 py-4">
-                <div class="flex items-center justify-end space-x-2">
-                  <button
-                    (click)="viewDetails(device.deviceID)"
-                    class="rounded-full p-2 text-primary hover:bg-primary/10"
-                    title="Xem chi tiết">
-                    <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-                  </button>
-                  <button
-                    *ngIf="device.status !== DeviceStatus.MAINTENANCE"
-                    (click)="openAssignBatchModal(device)"
-                    class="rounded-full p-2 text-primary hover:bg-primary/10"
-                    title="Cấp phát thiết bị">
-                    <svg-icon src="assets/icons/heroicons/outline/share.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-                  </button>
-                  <button
-                    (click)="openEditModal(device)"
-                    class="rounded-full p-2 text-primary hover:bg-primary/10"
-                    title="Chỉnh sửa">
-                    <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-                  </button>
-                  <button
-                    (click)="deleteDevice(device.deviceID)"
-                    class="rounded-full p-2 text-red-500 hover:bg-red-50"
-                    title="Xóa">
-                    <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Refresh Overlay -->
-    <div *ngIf="isRefreshing" class="absolute inset-0 z-10 flex items-center justify-center bg-white/50">
-      <div class="flex flex-col items-center">
-        <svg-icon
-          src="assets/icons/heroicons/outline/arrow-path.svg"
-          [svgClass]="'h-10 w-10 text-primary animate-spin'">
-        </svg-icon>
-        <p class="mt-2 text-sm text-muted-foreground">Đang làm mới dữ liệu...</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pagination Section -->
-  <div
-    class="flex justify-end rounded-lg  bg-background px-6 py-3">
-    <div class="flex items-center space-x-2">
-      <span class="text-sm font-medium text-foreground dark:text-gray-300">Hiển thị</span>
-      <select
-        [(ngModel)]="pageSize"
-        (change)="onPageSizeChange($event)"
-        class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
-        <option [value]="10">10</option>
-        <option [value]="20">20</option>
-        <option [value]="50">50</option>
-      </select>
-      <span class="text-sm font-medium text-foreground dark:text-gray-300">kết quả</span>
-
-      <span class="mx-4 text-gray-300 dark:text-gray-600">|</span>
-
-      <span class="text-sm font-medium text-foreground dark:text-gray-300">Trang</span>
-      <select
-        [(ngModel)]="pageIndex"
-        (change)="onPageChange($event)"
-        class="h-9 w-20 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-foreground dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
-        <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
-          {{ i + 1 }}
-        </option>
-      </select>
-      <span class="text-sm font-medium text-foreground dark:text-gray-300">trên {{ totalPages }}</span>
-    </div>
-  </div>
-
-  <!-- Modals -->
-  <!-- Create/Edit Modal -->
-  <div *ngIf="showCreateModal || showEditModal" class="fixed inset-0 z-50 overflow-y-auto">
-    <!-- Backdrop -->
-    <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
-    <!-- Modal Container -->
-    <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-2xl rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
-        <div class="p-6">
-          <!-- Modal header -->
-          <div class="mb-6 flex items-center justify-between">
-            <h2 class="text-2xl font-bold uppercase text-foreground dark:text-white">
-              {{ showCreateModal ? 'Thêm thiết bị mới' : 'Chỉnh sửa thiết bị' }}
-            </h2>
-            <button
-              (click)="closeModals()"
-              class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700">
-              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-            </button>
-          </div>
-
-          <form
-            [formGroup]="deviceForm"
-            (ngSubmit)="showCreateModal ? onSubmitCreate() : onSubmitEdit()"
-            class="space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-              <!-- Device Name -->
-              <div class="space-y-2">
-                <label for="deviceName" class="text-sm font-medium text-foreground dark:text-gray-200"
-                  >Tên thiết bị</label
-                >
-                <input
-                  type="text"
-                  id="deviceName"
-                  formControlName="deviceName"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
-                  placeholder="Nhập tên thiết bị" />
-              </div>
-
-              <!-- Serial Number -->
-              <div class="space-y-2">
-                <label for="serialNumber" class="text-sm font-medium text-foreground dark:text-gray-200"
-                  >Số sê-ri</label
-                >
-                <input
-                  type="text"
-                  id="serialNumber"
-                  formControlName="serialNumber"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
-                  placeholder="Nhập số sê-ri" />
-              </div>
-
-              <!-- Manufacturer -->
-              <div class="space-y-2">
-                <label for="manufacturer" class="text-sm font-medium text-foreground dark:text-gray-200"
-                  >Nhà sản xuất</label
-                >
-                <input
-                  type="text"
-                  id="manufacturer"
-                  formControlName="manufacturer"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
-                  placeholder="Nhập tên nhà sản xuất" />
-              </div>
-
-              <!-- Model -->
-              <div class="space-y-2">
-                <label for="model" class="text-sm font-medium text-foreground dark:text-gray-200">Model</label>
-                <input
-                  type="text"
-                  id="model"
-                  formControlName="model"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
-                  placeholder="Nhập model thiết bị" />
-              </div>
-
-              <!-- Price -->
-              <div class="space-y-2">
-                <label for="price" class="text-sm font-medium text-foreground dark:text-gray-200">Giá</label>
-                <input
-                  type="number"
-                  id="price"
-                  formControlName="price"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
-                  placeholder="Nhập giá thiết bị" />
-              </div>
-
-              <!-- Quantity -->
-              <div class="space-y-2">
-                <label for="quantity" class="text-sm font-medium text-foreground dark:text-gray-200">Số lượng</label>
-                <input
-                  type="number"
-                  id="quantity"
-                  formControlName="quantity"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
-                  placeholder="Nhập số lượng thiết bị" />
-              </div>
-
-              <!-- Manufacture Date -->
-              <div class="space-y-2">
-                <label for="manufactureDate" class="text-sm font-medium text-foreground dark:text-gray-200"
-                  >Ngày sản xuất</label
-                >
-                <input
-                  type="date"
-                  id="manufactureDate"
-                  formControlName="manufactureDate"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200" />
-              </div>
-
-              <!-- Last Maintenance Date -->
-              <div class="space-y-2">
-                <label for="lastMaintenanceDate" class="text-sm font-medium text-foreground dark:text-gray-200"
-                  >Ngày bảo trì cuối</label
-                >
-                <input
-                  type="date"
-                  id="lastMaintenanceDate"
-                  formControlName="lastMaintenanceDate"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200" />
-              </div>
-
-              <!-- Status -->
-              <div class="space-y-2">
-                <label for="status" class="text-sm font-medium text-foreground dark:text-gray-200">Trạng thái</label>
-                <select
-                  id="status"
-                  formControlName="status"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200">
-                  <option [ngValue]="null">Chọn trạng thái</option>
-                  <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
-                  <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
-                  <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Form Actions -->
-            <div class="mt-6 flex justify-end space-x-4">
+    <!-- Create/Edit Modal -->
+    <div *ngIf="showCreateModal || showEditModal" class="fixed inset-0 z-50 overflow-y-auto">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
+      <!-- Modal Container -->
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative w-full max-w-2xl rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
+          <div class="p-6">
+            <!-- Modal header -->
+            <div class="mb-6 flex items-center justify-between">
+              <h2 class="text-2xl font-bold text-foreground dark:text-white">
+                {{ showCreateModal ? 'Thêm thiết bị mới' : 'Chỉnh sửa thiết bị' }}
+              </h2>
               <button
-                type="button"
                 (click)="closeModals()"
-                class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
-                Hủy
-              </button>
-              <button
-                type="submit"
-                [disabled]="deviceForm.invalid || loading"
-                class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
-                {{ loading ? 'Đang xử lý...' : showCreateModal ? 'Thêm thiết bị' : 'Cập nhật' }}
+                class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
               </button>
             </div>
-          </form>
+
+            <form
+              [formGroup]="deviceForm"
+              (ngSubmit)="showCreateModal ? onSubmitCreate() : onSubmitEdit()"
+              class="space-y-4">
+              <div class="grid grid-cols-2 gap-4">
+                <!-- Device Name -->
+                <div class="space-y-2">
+                  <label for="deviceName" class="text-sm font-medium text-foreground dark:text-gray-200"
+                    >Tên thiết bị</label
+                  >
+                  <input
+                    type="text"
+                    id="deviceName"
+                    formControlName="deviceName"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
+                    placeholder="Nhập tên thiết bị" />
+                </div>
+
+                <!-- Serial Number -->
+                <div class="space-y-2">
+                  <label for="serialNumber" class="text-sm font-medium text-foreground dark:text-gray-200"
+                    >Số sê-ri</label
+                  >
+                  <input
+                    type="text"
+                    id="serialNumber"
+                    formControlName="serialNumber"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
+                    placeholder="Nhập số sê-ri" />
+                </div>
+
+                <!-- Manufacturer -->
+                <div class="space-y-2">
+                  <label for="manufacturer" class="text-sm font-medium text-foreground dark:text-gray-200"
+                    >Nhà sản xuất</label
+                  >
+                  <input
+                    type="text"
+                    id="manufacturer"
+                    formControlName="manufacturer"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
+                    placeholder="Nhập tên nhà sản xuất" />
+                </div>
+
+                <!-- Model -->
+                <div class="space-y-2">
+                  <label for="model" class="text-sm font-medium text-foreground dark:text-gray-200">Mô hình</label>
+                  <input
+                    type="text"
+                    id="model"
+                    formControlName="model"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
+                    placeholder="Nhập model thiết bị" />
+                </div>
+
+                <!-- Quantity -->
+                <div class="space-y-2">
+                  <label for="quantity" class="text-sm font-medium text-foreground dark:text-gray-200">Số lượng</label>
+                  <input
+                    type="number"
+                    id="quantity"
+                    formControlName="quantity"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
+                    placeholder="Nhập số lượng thiết bị" />
+                </div>
+
+                <!-- Manufacture Date -->
+                <div class="space-y-2">
+                  <label for="manufactureDate" class="text-sm font-medium text-foreground dark:text-gray-200"
+                    >Ngày sản xuất</label
+                  >
+                  <input
+                    type="date"
+                    id="manufactureDate"
+                    formControlName="manufactureDate"
+                    class="dark-mode-calendar w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200" />
+                </div>
+
+                <!-- Status -->
+                <div class="space-y-2">
+                  <label for="status" class="text-sm font-medium text-foreground dark:text-gray-200">Trạng thái</label>
+                  <select
+                    id="status"
+                    formControlName="status"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200">
+                    <option [ngValue]="null">Chọn trạng thái</option>
+                    <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
+                    <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
+                    <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="mt-6 flex justify-end space-x-4">
+                <button
+                  type="button"
+                  (click)="closeModals()"
+                  class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="deviceForm.invalid || loading"
+                  class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
+                  {{ loading ? 'Đang xử lý...' : showCreateModal ? 'Thêm thiết bị' : 'Cập nhật' }}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Details Modal -->
-  <div *ngIf="showDetailsModal && selectedDevice" class="fixed inset-0 z-50 overflow-y-auto">
-    <!-- Backdrop -->
-    <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
-    <!-- Modal Container -->
-    <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-2xl rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
-        <div class="p-6">
-          <!-- Header -->
-          <div class="mb-8 flex items-center justify-between">
-            <div>
-              <h2 class="text-2xl font-bold uppercase text-foreground dark:text-white">Chi tiết thiết bị</h2>
-              <p class="text-sm text-muted-foreground dark:text-gray-400">
-                Thông tin chi tiết về {{ selectedDevice.deviceName }}
-              </p>
-            </div>
-            <button
-              (click)="closeModals()"
-              class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700">
-              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-            </button>
-          </div>
-
-          <!-- Content -->
-          <div class="space-y-6">
-            <!-- Info Grid -->
-            <div class="grid grid-cols-2 gap-6">
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Tên thiết bị</p>
-                <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.deviceName }}</p>
-              </div>
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Số sê-ri</p>
-                <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.serialNumber }}</p>
-              </div>
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Nhà sản xuất</p>
-                <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.manufacturer }}</p>
-              </div>
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Model</p>
-                <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.model }}</p>
-              </div>
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Giá thiết bị</p>
-                <p class="font-semibold text-foreground text-foreground dark:text-white">
-                  {{ selectedDevice.price | currency : 'VND' : 'symbol' : '1.0-0' }}
+    <!-- Details Modal -->
+    <div *ngIf="showDetailsModal && selectedDevice" class="fixed inset-0 z-50 overflow-y-auto">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
+      <!-- Modal Container -->
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative w-full max-w-2xl rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
+          <div class="p-6">
+            <!-- Header -->
+            <div class="mb-8 flex items-center justify-between">
+              <div>
+                <h2 class="text-2xl font-bold text-foreground dark:text-white">Chi tiết thiết bị</h2>
+                <p class="text-sm text-muted-foreground dark:text-gray-400">
+                  Thông tin chi tiết về {{ selectedDevice.deviceName }}
                 </p>
               </div>
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Số lượng</p>
-                <p class="font-semibold text-foreground dark:text-white">
-                  <span class="text-primary">{{ selectedDevice.totalAssigned }}</span>
-                  <span class="text-muted-foreground">/{{ selectedDevice.totalQuantity }}</span>
-                </p>
-              </div>
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Ngày sản xuất</p>
-                <p class="font-semibold text-foreground dark:text-white">
-                  {{ selectedDevice.manufactureDate | date : 'dd/MM/yyyy' }}
-                </p>
-              </div>
-              <div class="space-y-1">
-                <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Ngày bảo trì cuối</p>
-                <p class="font-semibold text-foreground dark:text-white">
-                  {{
-                    selectedDevice.lastMaintenanceDate
-                      ? (selectedDevice.lastMaintenanceDate | date : 'dd/MM/yyyy')
-                      : 'Chưa có dữ liệu'
-                  }}
-                </p>
-              </div>
+              <button
+                (click)="closeModals()"
+                class="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+              </button>
             </div>
 
-            <!-- Status -->
-            <div class="rounded-lg bg-muted/40 p-4">
-              <div class="flex items-center justify-between">
-                <div>
+            <!-- Content -->
+            <div class="space-y-6">
+              <!-- Info Grid -->
+              <div class="grid grid-cols-2 gap-6">
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Tên thiết bị</p>
+                  <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.deviceName }}</p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Số sê-ri</p>
+                  <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.serialNumber }}</p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Nhà sản xuất</p>
+                  <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.manufacturer }}</p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Mô hình</p>
+                  <p class="font-semibold text-foreground dark:text-white">{{ selectedDevice.model }}</p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Số lượng</p>
+                  <p class="font-semibold text-foreground dark:text-white">
+                    <span class="text-primary">{{ getAssignedQuantity(selectedDevice) }}</span>
+                    <span class="text-muted-foreground">/{{ selectedDevice.totalQuantity }}</span>
+                  </p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Ngày sản xuất</p>
+                  <p class="font-semibold text-foreground dark:text-white">
+                    {{ selectedDevice.manufactureDate | date : 'dd/MM/yyyy' }}
+                  </p>
+                </div>
+                <div class="space-y-1">
                   <p class="text-sm font-medium text-muted-foreground dark:text-gray-400">Trạng thái</p>
                   <span [class]="getStatusClass(selectedDevice.status)" class="mt-1">
                     {{ getStatusText(selectedDevice.status) }}
                   </span>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assign to Customer Modal -->
+    <div *ngIf="showAssignToCustomerModal && selectedDevice" class="fixed inset-0 z-50 overflow-y-auto">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
+      <!-- Modal Container -->
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative w-full max-w-xl rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
+          <div class="p-6">
+            <div class="mb-6 flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-bold text-foreground dark:text-white">Phân công thiết bị</h2>
+                <p class="text-sm text-muted-foreground dark:text-gray-400">
+                  {{ selectedDevice.deviceName }} - Còn lại:
+                  {{ selectedDevice.totalQuantity - getAssignedQuantity(selectedDevice) }}
+                </p>
+              </div>
+              <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+              </button>
+            </div>
+
+            <form [formGroup]="assignToCustomerForm" (ngSubmit)="onSubmitAssignToCustomer()" class="space-y-4">
+              <div class="space-y-4">
+                <!-- Customer selection -->
+                <div class="space-y-2">
+                  <label for="customerId" class="text-sm font-medium text-foreground dark:text-gray-200">
+                    Khách hàng
+                  </label>
+                  <select
+                    id="customerId"
+                    formControlName="customerId"
+                    (change)="onCustomerSelected()"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200">
+                    <option [ngValue]="null">Chọn khách hàng</option>
+                    <option
+                      *ngFor="let customer of customers"
+                      [value]="customer.originalData.companyID"
+                      [disabled]="
+                        selectedDevice?.companyID && selectedDevice.companyID !== customer.originalData.companyID
+                      ">
+                      {{ customer.name }} - {{ customer.company }} ({{ customer.organization }}) - Còn lại:
+                      {{ customer.remainingDevices }}/{{ customer.devicesLimit }} thiết bị
+                    </option>
+                  </select>
+                  <div
+                    *ngIf="
+                      assignToCustomerForm.get('customerId')?.invalid && assignToCustomerForm.get('customerId')?.touched
+                    "
+                    class="mt-1 text-xs text-red-500">
+                    Vui lòng chọn khách hàng
+                  </div>
+                </div>
+
+                <!-- Selected customer details -->
+                <div
+                  *ngIf="assignToCustomerForm.get('customerId')?.value"
+                  class="rounded-lg bg-muted/30 p-3 text-sm dark:bg-gray-800">
+                  <ng-container *ngIf="getSelectedCustomer() as customer">
+                    <div *ngIf="customer" class="space-y-2">
+                      <div class="flex justify-between">
+                        <span class="font-medium">Tổ chức:</span>
+                        <span>{{ customer.organization }}</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="font-medium">Công ty:</span>
+                        <span>{{ customer.company }}</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="font-medium">Email:</span>
+                        <span>{{ customer.email }}</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="font-medium">Giới hạn thiết bị:</span>
+                        <span class="font-medium" [class.text-red-500]="customer.remainingDevices <= 0">
+                          {{ customer.remainingDevices }}/{{ customer.devicesLimit }} còn lại
+                        </span>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+
+                <!-- Quantity -->
+                <div class="space-y-2">
+                  <label for="quantity" class="text-sm font-medium text-foreground dark:text-gray-200">Số lượng</label>
+                  <input
+                    id="quantity"
+                    type="number"
+                    formControlName="quantity"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
+                    [max]="getMaxAssignableQuantity()" />
+                  <div
+                    *ngIf="
+                      assignToCustomerForm.get('quantity')?.invalid && assignToCustomerForm.get('quantity')?.touched
+                    "
+                    class="mt-1 text-xs text-red-500">
+                    <span *ngIf="assignToCustomerForm.get('quantity')?.errors?.['required']">
+                      Vui lòng nhập số lượng
+                    </span>
+                    <span *ngIf="assignToCustomerForm.get('quantity')?.errors?.['min']"> Số lượng phải lớn hơn 0 </span>
+                    <span *ngIf="assignToCustomerForm.get('quantity')?.errors?.['max']">
+                      Số lượng vượt quá giới hạn
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  *ngIf="
+                    selectedDevice?.companyID &&
+                    getSelectedCustomer() &&
+                    selectedDevice.companyID !== getSelectedCustomer()?.originalData?.companyID
+                  "
+                  class="mt-2 rounded-md bg-yellow-50 p-3 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-500">
+                  <div class="flex items-center gap-2">
+                    <svg-icon
+                      src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                      [svgClass]="'h-5 w-5'"></svg-icon>
+                    <p>Thiết bị này đã được phân công cho công ty khác. Không thể phân công cho công ty này.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="mt-6 flex justify-end space-x-4">
                 <button
-                  (click)="viewAssignments(selectedDevice)"
-                  class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90">
-                  <svg-icon src="assets/icons/heroicons/outline/users.svg" [svgClass]="'h-4 w-4'"></svg-icon>
-                  Xem danh sách cấp phát
+                  type="button"
+                  (click)="closeModals()"
+                  class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-black dark:text-white dark:hover:bg-gray-600">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="assignToCustomerForm.invalid || loading || !canAssignToCustomer()"
+                  class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
+                  {{ loading ? 'Đang xử lý...' : 'Phân công' }}
                 </button>
               </div>
-            </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Assignments Modal -->
-  <div *ngIf="showAssignmentsModal && selectedDevice" class="fixed inset-0 z-50 overflow-y-auto">
-    <!-- Backdrop -->
-    <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
-    <!-- Modal Container -->
-    <div class="flex min-h-full items-center justify-center p-4">
-      <div
-        class="relative mx-4 flex max-h-[80vh] w-full max-w-4xl flex-col rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
-        <div class="flex flex-1 flex-col p-6">
-          <!-- Header -->
-          <div class="mb-6 flex flex-shrink-0 items-center justify-between">
-            <div>
-              <h2 class="text-xl font-semibold text-foreground dark:text-white">{{ selectedDevice.deviceName }}</h2>
-              <p class="text-sm text-muted-foreground dark:text-gray-400">Danh sách cấp phát</p>
+    <!-- Unassign from Customer Modal -->
+    <div *ngIf="showUnassignFromCustomerModal && selectedDevice" class="fixed inset-0 z-50 overflow-y-auto">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
+      <!-- Modal Container -->
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative w-full max-w-lg rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
+          <div class="p-6">
+            <div class="mb-6 flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-bold uppercase text-foreground dark:text-white">
+                  Gỡ bỏ thiết bị khỏi khách hàng
+                </h2>
+                <p class="text-sm text-muted-foreground dark:text-gray-400">
+                  {{ selectedDevice.deviceName }} - Hiện tại: {{ selectedDevice.totalAssigned }}/{{
+                    selectedDevice.totalQuantity
+                  }}
+                  - Sau khi gỡ bỏ: {{ getRemainingAfterUnassign() }}/{{ selectedDevice.totalQuantity }}
+                </p>
+              </div>
+              <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+              </button>
             </div>
-            <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
-              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-            </button>
-          </div>
 
-          <!-- Content with scroll -->
-          <div class="flex-1 overflow-auto">
-            <table class="w-full">
-              <thead class="sticky top-0 bg-muted/50 dark:bg-gray-700">
-                <tr>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground dark:text-gray-300">Cổng</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground dark:text-gray-300">
-                    Vị trí
-                  </th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground dark:text-gray-300">
-                    Tổ chức
-                  </th>
-                  <th
-                    class="w-24 whitespace-nowrap px-6 py-3 text-center text-xs font-medium uppercase text-muted-foreground dark:text-gray-300">
-                    Số lượng
-                  </th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-muted-foreground dark:text-gray-300">
-                    Ngày lắp đặt
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-border dark:divide-gray-700">
-                <tr
-                  *ngFor="let assignment of selectedDevice.deviceAssignments"
-                  class="hover:bg-muted/5 dark:hover:bg-gray-700">
-                  <td class="px-4 py-3 text-foreground dark:text-gray-200">{{ assignment.gateName }}</td>
-                  <td class="px-4 py-3 text-foreground dark:text-gray-200">
-                    Phòng {{ assignment.roomNumber }} - Tầng {{ assignment.floor }}
-                  </td>
-                  <td class="px-4 py-3 text-foreground dark:text-gray-200">{{ assignment.companyName }}</td>
-                  <td class="px-4 py-3 text-center text-foreground dark:text-gray-200">
-                    {{ assignment.assignedQuantity }}
-                  </td>
-                  <td class="px-4 py-3 text-foreground dark:text-gray-200">
-                    {{ assignment.installDate | date : 'dd/MM/yyyy' }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <div *ngIf="!selectedDevice?.deviceAssignments?.length" class="py-4 text-center text-muted-foreground">
-              Không có dữ liệu cấp phát
-            </div>
+            <form [formGroup]="assignToCustomerForm" (ngSubmit)="onSubmitUnassignFromCustomer()" class="space-y-4">
+              <div class="space-y-4">
+                <!-- Quantity -->
+                <div class="space-y-2">
+                  <label for="quantity" class="text-sm font-medium text-foreground dark:text-gray-200">Số lượng</label>
+                  <input
+                    id="quantity"
+                    type="number"
+                    formControlName="quantity"
+                    class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
+                    min="1"
+                    [max]="selectedDevice.totalQuantity" />
+                </div>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="mt-6 flex justify-end space-x-4">
+                <button
+                  type="button"
+                  (click)="closeModals()"
+                  class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-black dark:text-white dark:hover:bg-gray-600">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="assignToCustomerForm.invalid || loading"
+                  class="rounded-md bg-red-500 px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-red-600">
+                  {{ loading ? 'Đang xử lý...' : 'Gỡ bỏ' }}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Assign Devices Modal -->
-  <div *ngIf="showAssignBatchModal && selectedDevice" class="fixed inset-0 z-50 overflow-y-auto">
-    <!-- Backdrop -->
-    <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
-    <!-- Modal Container -->
-    <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-2xl rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
-        <div class="p-6">
-          <div class="mb-6 flex items-center justify-between">
-            <div>
-              <h2 class="text-2xl font-bold uppercase text-foreground dark:text-white">Cấp phát thiết bị</h2>
-              <p class="text-sm text-muted-foreground dark:text-gray-400">
-                {{ selectedDevice.deviceName }} - Còn lại:
-                {{ selectedDevice.totalQuantity - selectedDevice.totalAssigned }}
+    <!-- Delete Confirmation Modal -->
+    <div *ngIf="showDeleteModal" class="fixed inset-0 z-50 overflow-y-auto">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
+      <!-- Modal Container -->
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative w-full max-w-md rounded-lg bg-background shadow-xl dark:border dark:border-white/20">
+          <div class="p-6">
+            <div class="mb-6 flex items-start justify-between">
+              <p class="flex-1 text-muted-foreground dark:text-gray-400">
+                Bạn có chắc chắn muốn xóa thiết bị này không? Hành động này không thể hoàn tác.
               </p>
+              <button (click)="closeModals()" class="ml-4 rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+              </button>
             </div>
-            <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
-              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-            </button>
-          </div>
-
-          <form [formGroup]="assignmentForm" (ngSubmit)="onSubmitAssignment()" class="space-y-4">
-            <div class="grid gap-4">
-              <div class="space-y-2">
-                <label for="gateID" class="text-sm font-medium text-foreground dark:text-gray-200">Cổng</label>
-                <select
-                  id="gateID"
-                  formControlName="gateID"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200">
-                  <option [ngValue]="null">Chọn cổng</option>
-                  <option *ngFor="let gate of availableGates" [value]="gate.gateID">
-                    {{ gate.displayName }}
-                  </option>
-                </select>
-              </div>
-
-              <div class="space-y-2">
-                <label for="quantity" class="text-sm font-medium text-foreground dark:text-gray-200">Số lượng</label>
-                <input
-                  id="quantity"
-                  type="number"
-                  formControlName="quantity"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200"
-                  [max]="selectedDevice.totalQuantity - selectedDevice.totalAssigned" />
-              </div>
-
-              <div class="space-y-2">
-                <label for="installDate" class="text-sm font-medium text-foreground dark:text-gray-200"
-                  >Ngày lắp đặt</label
-                >
-                <input
-                  id="installDate"
-                  type="date"
-                  formControlName="installDate"
-                  class="w-full rounded-lg border border-gray-200 bg-white p-2 text-foreground dark:border-gray-600 dark:bg-black dark:text-gray-200" />
+            <div class="mb-6">
+              <div
+                class="flex items-center gap-2 rounded-lg bg-red-50 p-4 text-sm text-red-500 dark:bg-red-900/20 dark:text-red-400">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                  [svgClass]="'h-5 w-5'"></svg-icon>
+                <p>Thiết bị sẽ bị xóa vĩnh viễn khỏi hệ thống.</p>
               </div>
             </div>
-
-            <div class="mt-6 flex justify-end space-x-4">
+            <div class="flex justify-end space-x-4">
               <button
-                type="button"
                 (click)="closeModals()"
-                class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-black dark:text-white dark:hover:bg-gray-600">
+                class="rounded-md border border-gray-200 px-4 py-2 text-sm text-foreground hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
                 Hủy
               </button>
               <button
-                type="submit"
-                [disabled]="assignmentForm.invalid || loading"
-                class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
-                {{ loading ? 'Đang xử lý...' : 'Cấp phát' }}
+                (click)="confirmDelete()"
+                [disabled]="loading"
+                class="rounded-md bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600">
+                <svg-icon
+                  *ngIf="loading"
+                  src="assets/icons/heroicons/outline/arrow-path.svg"
+                  [svgClass]="'h-4 w-4 animate-spin'"></svg-icon>
+                {{ loading ? 'Đang xử lý...' : 'Xác nhận' }}
               </button>
             </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Delete Confirmation Modal -->
-  <div *ngIf="showDeleteModal" class="fixed inset-0 z-50 overflow-y-auto">
-    <!-- Backdrop -->
-    <div class="fixed inset-0 bg-black/30 transition-opacity"></div>
-    <!-- Modal Container -->
-    <div class="flex min-h-full items-center justify-center p-4">
-      <div class="relative w-full max-w-md rounded-lg bg-background shadow-xl black:border black:border-white/20">
-        <div class="p-6">
-          <div class="mb-6 flex items-start justify-between">
-            <p class="flex-1 text-muted-foreground dark:text-gray-400">
-              Bạn có chắc chắn muốn xóa thiết bị này không? Hành động này không thể hoàn tác.
-            </p>
-            <button (click)="closeModals()" class="ml-4 rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
-              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-            </button>
-          </div>
-          <div class="mb-6">
-            <div class="flex items-center gap-2 rounded-lg bg-red-50 p-4 text-sm text-red-500">
-              <svg-icon src="assets/icons/heroicons/outline/exclamation-triangle.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-              <p>Thiết bị sẽ bị xóa vĩnh viễn khỏi hệ thống.</p>
-            </div>
-          </div>
-          <div class="flex justify-end space-x-4">
-            <button
-              (click)="closeModals()"
-              class="rounded-md border border-gray-200 px-4 py-2 text-sm text-foreground hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
-              Hủy
-            </button>
-            <button
-              (click)="confirmDelete()"
-              [disabled]="loading"
-              class="rounded-md bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600">
-              <svg-icon
-                *ngIf="loading"
-                src="assets/icons/heroicons/outline/arrow-path.svg"
-                [svgClass]="'h-4 w-4 animate-spin'"></svg-icon>
-              {{ loading ? 'Đang xử lý...' : 'Xác nhận' }}
-            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 </div>

@@ -1,4 +1,4 @@
-import { DeviceStatus } from '../device.model';
+import { DeviceStatus } from 'src/app/core/models/device.model';
 
 export interface DevicePagedRequest {
     pageIndex: number;
@@ -6,8 +6,8 @@ export interface DevicePagedRequest {
     searchTerm?: string;
     sortColumn?: string;
     sortDirection?: 'asc' | 'desc';
-    priceMin?: number | null;
-    priceMax?: number | null;
+    orderBy?: string;
+    model?: string;
     status?: DeviceStatus | '';
     quantityMin?: number | null;
     quantityMax?: number | null;
@@ -19,7 +19,7 @@ export interface SortConfig {
 }
 
 export interface FilterConfig {
-    price: { min: number | null; max: number | null };
     status: DeviceStatus | '';
+    model: string;
     quantity: { min: number | null; max: number | null };
 }
