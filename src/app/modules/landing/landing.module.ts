@@ -10,7 +10,7 @@ import { HomeHeaderComponent } from './components/home-header/home-header.compon
 import { TypewriterDirective } from './directive/typewriter.directive';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { HomeSolutionsComponent } from './components/home-solutions/home-solutions.component';
 import {
   Activity,
