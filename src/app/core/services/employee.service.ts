@@ -6,13 +6,14 @@ import { BaseListResponse, BaseResponse } from '../models/base-response.model';
 import { EmployeeResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-response';
 import { EmployeeDetailResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-detail-response';
 import { EmployeeCreateOrUpdateRequest } from 'src/app/modules/uikit/pages/table/model/requests/employee-create-or-update-request';
+import { EmployeeImportResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-import-response';
 
 @Injectable({
   providedIn: 'root'
 })
 export class EmployeeService {
-private baseUrl = `${environment.BACKEND_API_URL}/api/employees`;
-  constructor(private http: HttpClient) {}
+  private baseUrl = `${environment.BACKEND_API_URL}/api/employees`;
+  constructor(private http: HttpClient) { }
 
   getEmployees(
     companyId: string,
@@ -23,11 +24,11 @@ private baseUrl = `${environment.BACKEND_API_URL}/api/employees`;
     searchTerm: string = ''
   ): Observable<BaseListResponse<EmployeeResponse>> {
     const params = new HttpParams()
-        .set('pageNumber', pageNumber.toString())
-        .set('pageSize', pageSize.toString())
-        .set('sortBy', sortBy)
-        .set('sortDirection', sortDirection)
-        .set('searchTerm', searchTerm);
+      .set('pageNumber', pageNumber.toString())
+      .set('pageSize', pageSize.toString())
+      .set('sortBy', sortBy)
+      .set('sortDirection', sortDirection)
+      .set('searchTerm', searchTerm);
     return this.http.get<BaseListResponse<EmployeeResponse>>(`${this.baseUrl}/company/${companyId}`, { params });
   }
 
@@ -45,5 +46,20 @@ private baseUrl = `${environment.BACKEND_API_URL}/api/employees`;
 
   deleteEmployee(id: string): Observable<BaseResponse<string>> {
     return this.http.delete<BaseResponse<string>>(`${this.baseUrl}/${id}`);
+  }
+
+  downloadEmployeeTemplate(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/template`, {
+      responseType: 'blob'
+    });
+  }
+
+  importEmployeesFromExcel(companyId: string, file: File, includeFaceData: boolean = false): Observable<BaseResponse<EmployeeImportResponse>> {
+    const formData = new FormData();
+    formData.append('CompanyId', companyId);
+    formData.append('ExcelFile', file);
+    formData.append('IncludeFaceData', includeFaceData.toString());
+
+    return this.http.post<BaseResponse<EmployeeImportResponse>>(`${this.baseUrl}/import`, formData);
   }
 }

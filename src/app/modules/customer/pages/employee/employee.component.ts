@@ -6,11 +6,13 @@ import { toast } from 'ngx-sonner';
 import { EmployeeService } from 'src/app/core/services/employee.service';
 import { EmployeeResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-response';
 import { EmployeeDetailResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-detail-response';
-import { BaseListResponse } from 'src/app/core/models/base-response.model';
+import { BaseListResponse, BaseResponse } from 'src/app/core/models/base-response.model';
 import { EmployeeCreateOrUpdateRequest } from 'src/app/modules/uikit/pages/table/model/requests/employee-create-or-update-request';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Guid } from 'guid-typescript';
 import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
+import { EmployeeImportResponse, EmployeeImportResult } from 'src/app/modules/uikit/pages/table/model/responses/employee-import-response';
+import saveAs from 'file-saver';
 
 @Component({
   selector: 'app-employee',
@@ -45,6 +47,12 @@ export class EmployeeComponent implements OnInit {
   showDeleteModal: boolean = false;
   employeeToDelete: EmployeeResponse | null = null;
   sortConfig: SortConfig = { column: '', direction: 'asc' };
+  showImportModal: boolean = false;
+  selectedFile: File | null = null;
+  isImporting: boolean = false;
+  importResults: BaseResponse<EmployeeImportResponse> | null = null;
+  importError: string = '';
+  importTab: 'all' | 'success' | 'failure' = 'all';
 
   constructor(
     private employeeService: EmployeeService,
@@ -71,6 +79,106 @@ export class EmployeeComponent implements OnInit {
         this.loadCompanyInfo(this.companyId);
       }
       this.loadEmployees();
+    });
+  }
+
+  getFilteredResults(): EmployeeImportResult[] {
+    if (!this.importResults || !this.importResults.data) {
+      return [];
+    }
+
+    let results: EmployeeImportResult[] = [];
+
+    switch (this.importTab) {
+      case 'success':
+        results = this.importResults.data.results.filter(r => r.success);
+        break;
+      case 'failure':
+        results = this.importResults.data.results.filter(r => !r.success);
+        break;
+      default:
+        results = [...this.importResults.data.results];
+        break;
+    }
+
+    return results.sort((a, b) => {
+      if (this.importTab === 'all' && a.success !== b.success) {
+        return a.success ? -1 : 1;
+      }
+
+      return a.employeeName.localeCompare(b.employeeName);
+    });
+  }
+
+  openImportModal(): void {
+    this.showImportModal = true;
+    this.selectedFile = null;
+    this.importResults = null;
+    this.importError = '';
+  }
+
+  closeImportModal(): void {
+    this.showImportModal = false;
+  }
+
+  onFileSelected(event: any): void {
+    this.selectedFile = event.target.files[0] as File;
+    this.importResults = null;
+    this.importError = '';
+  }
+
+  downloadTemplate(): void {
+    this.employeeService.downloadEmployeeTemplate().subscribe(
+      (blob: Blob) => {
+        saveAs(blob, 'Employee_Import_Template.xlsx');
+      },
+      error => {
+        console.error('Error downloading template:', error);
+        toast.error('Không thể tải xuống template');
+      }
+    );
+  }
+
+  importEmployees(): void {
+    if (!this.selectedFile) {
+      this.importError = 'Vui lòng chọn file Excel để import';
+      return;
+    }
+
+    if (!this.companyId) {
+      this.importError = 'Không tìm thấy ID công ty';
+      return;
+    }
+
+    this.isImporting = true;
+    this.importError = '';
+
+    this.employeeService.importEmployeesFromExcel(
+      this.companyId,
+      this.selectedFile,
+    ).pipe(
+      finalize(() => {
+        this.isImporting = false;
+      })
+    ).subscribe({
+      next: (response) => {
+        this.importResults = response;
+        if (response.success) {
+          toast.success(`Đã nhập ${response.data.successCount} nhân viên thành công`);
+          if (response.data.failureCount > 0) {
+            toast.warning(`${response.data.failureCount} nhân viên không thể nhập do lỗi`);
+          }
+
+          this.loadEmployees();
+        } else {
+          toast.error(response.message);
+        }
+      },
+      error: (error) => {
+        console.error('Error importing employees:', error);
+        this.importError = error.error?.message || error.message || 'Lỗi khi import nhân viên';
+        toast.error(this.importError);
+      }
     });
   }
 
