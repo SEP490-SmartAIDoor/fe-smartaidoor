@@ -1,0 +1,18 @@
+.chat-container {
+    max-height: 400px; /* Giới hạn chiều cao khung chat */
+    overflow-y: auto; /* Thêm cuộn dọc */
+  }
+  
+  /* Tùy chỉnh thanh cuộn */
+  .chat-container::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  .chat-container::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 4px;
+  }
+  
+  .chat-container::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+  }

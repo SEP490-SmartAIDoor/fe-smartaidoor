@@ -37,6 +37,7 @@ import { CounterDirective } from '../dashboard/pages/admin-dashboard/counter.dir
 import { ImageLoaderDirective } from 'src/app/modules/landing/pages/landing-device/image-loader.directive';
 import { ContactFormComponent } from './pages/contact/contact-form.component';
 import { ProfileComponent } from './pages/profile/profile.component';
+import { ChatboxComponent } from './pages/chatbox/chatbox.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -52,6 +53,7 @@ import { ProfileComponent } from './pages/profile/profile.component';
     LandingDeviceComponent,
     ContactFormComponent,
     ProfileComponent,
+    ChatboxComponent
   ],
   imports: [
     CommonModule,
