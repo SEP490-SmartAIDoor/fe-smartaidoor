@@ -323,6 +323,13 @@ Nếu không sử dụng hệ thống một thời gian, tôi có thể tạm ng
 Trả lời:
 Chưa hỗ trợ tính năng tạm ngưng dịch vụ. Nếu bạn không muốn tiếp tục dùng, bạn có thể hủy gói. Khi cần dùng lại, bạn sẽ phải đăng ký dịch vụ mới, và dữ liệu cũ có thể không được khôi phục.
 
+cách để đăng ký gói dịch vụ: 
+- b1: trên thanh header chọn "Bảng giá"
+- b2: chọn gói dịch vụ
+- b3: chọn organization và company của bạn
+- b4: chọn cách thanh toán
+- b5: thanh toán và thành công
+
 --- END DOCUMENT ---
 
 **Quy tắc trả lời:**

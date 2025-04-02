@@ -7,7 +7,7 @@
 
 <div
   *ngIf="isChatOpen"
-  class="fixed bottom-20 right-4 w-96 h-[500px] bg-white border border-gray-300 rounded-xl shadow-xl flex flex-col z-50"
+  class="fixed bottom-20 right-4 w-96 h-[500px] bg-background text-foreground border border-gray-300 rounded-xl shadow-xl flex flex-col z-50"
 >
   <!-- Header -->
   <div class="flex items-center justify-between p-4 border-b">
@@ -31,7 +31,7 @@
     </button>
   </div>
 
-  <div class="flex-1 overflow-y-auto p-4 bg-gray-50 chat-container">
+  <div class="flex-1 overflow-y-auto p-4 bg-background chat-container">
     <div *ngFor="let msg of messages" class="mb-4">
       <div *ngIf="msg.sender === 'user'" class="text-right">
         <div class="inline-block bg-blue-600 text-white rounded-lg px-3 py-2 max-w-[80%]">
@@ -41,7 +41,7 @@
       </div>
 
       <div *ngIf="msg.sender === 'bot'" class="text-left">
-        <div class="inline-block bg-blue-700 text-white rounded-lg px-3 py-2 max-w-[80%]">
+        <div class="inline-block dark:bg-my-dark-gray bg-blue-600 text-white rounded-lg px-3 py-2 max-w-[80%]">
           <span class="block whitespace-pre-wrap">{{ msg.text }}</span>
           <span class="block text-xs text-right mt-1 opacity-70">{{ msg.timestamp }}</span>
         </div>
@@ -53,7 +53,7 @@
     <input
       [(ngModel)]="userInput"
       (keyup.enter)="onUserSend()"
-      class="flex-1 bg-white border text-black border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none mr-2"
+      class="flex-1 bg-background border text-foreground border-gray-300 rounded-full px-3 py-2 text-sm focus:outline-none mr-2"
       placeholder="Nhập tin nhắn..."
       type="text"
     />
