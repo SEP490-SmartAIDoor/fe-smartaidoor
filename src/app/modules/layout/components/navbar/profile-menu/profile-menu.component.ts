@@ -51,17 +51,17 @@ export class ProfileMenuComponent implements OnInit {
   };
   public profileMenu = [
     {
-      title: 'Home Page',
+      title: 'Trang chủ',
       icon: './assets/icons/heroicons/outline/home.svg',
       link: '/landing/home',
     },
     {
-      title: 'Settings',
+      title: 'Hồ sơ',
       icon: './assets/icons/heroicons/outline/cog-6-tooth.svg',
-      link: '/settings',
+      link: '/landing/profile',
     },
     {
-      title: 'Log out',
+      title: 'Đăng xuất',
       icon: './assets/icons/heroicons/outline/logout.svg',
       link: '/auth/sign-in',
     },

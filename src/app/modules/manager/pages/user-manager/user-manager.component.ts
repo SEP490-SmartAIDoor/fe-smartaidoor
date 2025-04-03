@@ -38,9 +38,21 @@ export class UserManagerComponent implements OnInit {
   filterConfig = {
     personName: '',
     email: '',
-    gender: ''
+    gender: '',
   };
   sortConfig: SortConfig = { column: '', direction: 'asc' };
+  // Thuộc tính cho phân trang đơn hàng
+  orderCurrentPage: number = 1;
+  orderPageSize: number = 3;
+  orderTotalPages: number = 1;
+  paginatedOrders: any[] = [];
+
+  // Thuộc tính cho phân trang gói dịch vụ
+  subscriptionCurrentPage: number = 1;
+  subscriptionPageSize: number = 2;
+  subscriptionTotalPages: number = 1;
+  paginatedSubscriptions: any[] = [];
+  subscriptions: any[] = [];
 
   constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe) {
     this.userForm = this.fb.group({
@@ -67,7 +79,7 @@ export class UserManagerComponent implements OnInit {
     this.filterConfig = {
       personName: '',
       email: '',
-      gender: ''
+      gender: '',
     };
     this.loadPagedUsers();
   }
@@ -91,18 +103,18 @@ export class UserManagerComponent implements OnInit {
           if (response.success) {
             let processedData = [...response.data];
             if (this.filterConfig.personName) {
-              processedData = processedData.filter(user =>
-                user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase())
+              processedData = processedData.filter((user) =>
+                user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase()),
               );
             }
             if (this.filterConfig.email) {
-              processedData = processedData.filter(user =>
-                user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase())
+              processedData = processedData.filter((user) =>
+                user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase()),
               );
             }
             if (this.filterConfig.gender) {
-              processedData = processedData.filter(user =>
-                user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase()
+              processedData = processedData.filter(
+                (user) => user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase(),
               );
             }
             this.users = processedData;
@@ -154,9 +166,7 @@ export class UserManagerComponent implements OnInit {
 
   openEditModal(user: UserDetailResponse): void {
     this.selectedUser = user;
-    const normalizedDate = user.dateOfBirth
-      ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
-      : null;
+    const normalizedDate = user.dateOfBirth ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd') : null;
     this.userForm.patchValue({
       personName: user.personName,
       email: user.email,
@@ -166,7 +176,7 @@ export class UserManagerComponent implements OnInit {
       address: user.address,
     });
     this.showEditModal = true;
-    }
+  }
 
   // Hiển thị thông tin chi tiết
   viewDetails(userId: string): void {
@@ -175,6 +185,12 @@ export class UserManagerComponent implements OnInit {
         if (response.success) {
           this.selectedUser = response.data;
           this.showDetailsModal = true;
+
+          // Reset trang về 1 và cập nhật phân trang
+          this.orderCurrentPage = 1;
+          this.subscriptionCurrentPage = 1;
+          this.updateOrderPagination();
+          this.updateSubscriptionPagination();
         } else {
           toast.error('Không thể tải thông tin người dùng');
         }
@@ -184,6 +200,18 @@ export class UserManagerComponent implements OnInit {
         toast.error('Đã xảy ra lỗi khi tải thông tin người dùng');
       },
     });
+  }
+
+  // Khi chuyển tab
+  setSelectedTab(tab: 'orders' | 'subscriptions'): void {
+    this.selectedTab = tab;
+
+    // Cập nhật phân trang cho tab được chọn
+    if (tab === 'orders') {
+      this.updateOrderPagination();
+    } else if (tab === 'subscriptions') {
+      this.updateSubscriptionPagination();
+    }
   }
 
   // Đóng tất cả modal
@@ -272,11 +300,9 @@ export class UserManagerComponent implements OnInit {
   getOrderTypeText(type: string): string {
     switch (type.toLowerCase()) {
       case 'new':
-        return 'New';
-      case 'upgrade':
-        return 'Upgrade';
-      case 'device':
-        return 'Device';
+        return 'Mới';
+      case 'renew':
+        return 'Gia hạn';
       default:
         return type;
     }
@@ -289,5 +315,62 @@ export class UserManagerComponent implements OnInit {
     return this.sortConfig.direction === 'asc'
       ? 'assets/icons/heroicons/outline/arrow-up.svg'
       : 'assets/icons/heroicons/outline/arrow-down.svg';
+  }
+
+  // Thêm phương thức này vào class của bạn
+  hasSubscriptions(): boolean {
+    if (!this.selectedUser || !this.selectedUser.orders) {
+      return false;
+    }
+
+    return this.selectedUser.orders.some((order) => order.subscription);
+  }
+
+  // Helper method để tạo mảng số trang (bắt đầu từ 1)
+  getPages(totalPages: number): number[] {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  // Cập nhật dữ liệu phân trang đơn hàng
+  updateOrderPagination(): void {
+    if (!this.selectedUser || !this.selectedUser.orders) {
+      this.paginatedOrders = [];
+      this.orderTotalPages = 1;
+      return;
+    }
+
+    this.orderTotalPages = Math.ceil(this.selectedUser.orders.length / this.orderPageSize);
+    const startIndex = (this.orderCurrentPage - 1) * this.orderPageSize;
+    const endIndex = Math.min(startIndex + this.orderPageSize, this.selectedUser.orders.length);
+    this.paginatedOrders = this.selectedUser.orders.slice(startIndex, endIndex);
+  }
+
+  // Cập nhật dữ liệu phân trang gói dịch vụ
+  updateSubscriptionPagination(): void {
+    // Tạo mảng subscriptions từ các đơn hàng của người dùng
+    this.subscriptions = [];
+    if (this.selectedUser?.orders) {
+      this.selectedUser.orders.forEach((order) => {
+        if (order.subscription) {
+          this.subscriptions.push(order.subscription);
+        }
+      });
+    }
+
+    this.subscriptionTotalPages = Math.ceil(this.subscriptions.length / this.subscriptionPageSize);
+    const startIndex = (this.subscriptionCurrentPage - 1) * this.subscriptionPageSize;
+    const endIndex = Math.min(startIndex + this.subscriptionPageSize, this.subscriptions.length);
+    this.paginatedSubscriptions = this.subscriptions.slice(startIndex, endIndex);
+  }
+
+  // Sửa các hàm onPageChange để nhận giá trị truyền vào và chuyển sang số
+  onOrderPageChange(page: string | number): void {
+    this.orderCurrentPage = Number(page);
+    this.updateOrderPagination();
+  }
+
+  onSubscriptionPageChange(page: string | number): void {
+    this.subscriptionCurrentPage = Number(page);
+    this.updateSubscriptionPagination();
   }
 }

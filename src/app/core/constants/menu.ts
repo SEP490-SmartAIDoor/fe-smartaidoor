@@ -17,19 +17,7 @@ export class Menu {
             // { label: 'Podcast', route: '/dashboard/podcast' },
             { label: 'Thiết bị', route: '/dashboard/dashboard/devices' },
             { label: 'Huấn luyện AI', route: '/dashboard/dashboard/models' },
-            { label: 'Gói dịch vụ', route: '/dashboard/dashboard/subscriptions' }
-          ],
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/lock-closed.svg',
-          label: 'Auth',
-          route: '/auth',
-          children: [
-            { label: 'Sign up', route: '/auth/sign-up' },
-            { label: 'Sign in', route: '/auth/sign-in' },
-            { label: 'Forgot Password', route: '/auth/forgot-password' },
-            { label: 'New Password', route: '/auth/new-password' },
-            //{ label: 'Two Steps', route: '/auth/two-steps' },
+            { label: 'Gói dịch vụ', route: '/dashboard/dashboard/subscriptions' },
           ],
         },
       ],
