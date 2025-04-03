@@ -93,11 +93,11 @@
         class="overflow-hidden rounded-lg border border-border bg-background bg-card shadow"
         [class.opacity-50]="isRefreshing">
         <div class="overflow-x-auto">
-          <table class="w-full dark:bg-black">
-            <thead class="bg-muted/50 dark:bg-my-dark-gray">
+          <table class="w-full">
+            <thead class="bg-muted/50">
               <tr>
                 <th
-                  class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
+                  class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-foreground"
                   (click)="onSort('code')">
                   <div class="flex items-center">
                     <span class="mr-2">Mã đơn</span>
@@ -105,7 +105,7 @@
                   </div>
                 </th>
                 <th
-                  class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
+                  class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-foreground"
                   (click)="onSort('orderType')">
                   <div class="flex items-center">
                     <span class="mr-2">Loại đơn</span>
@@ -113,7 +113,7 @@
                   </div>
                 </th>
                 <th
-                  class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-muted-foreground dark:text-white"
+                  class="cursor-pointer px-6 py-3 text-left text-xs font-medium uppercase text-foreground"
                   (click)="onSort('orderStatus')">
                   <div class="flex items-center">
                     <span class="mr-2">Trạng thái</span>
@@ -121,7 +121,7 @@
                   </div>
                 </th>
                 <th
-                  class="cursor-pointer px-6 py-3 text-right text-xs font-medium uppercase text-muted-foreground dark:text-white"
+                  class="cursor-pointer px-6 py-3 text-right text-xs font-medium uppercase text-foreground"
                   (click)="onSort('totalPrice')">
                   <div class="flex items-center justify-end">
                     <span class="mr-2">Tổng tiền</span>
@@ -129,7 +129,7 @@
                   </div>
                 </th>
                 <th
-                  class="cursor-pointer px-6 py-3 text-right text-xs font-medium uppercase text-muted-foreground dark:text-white"
+                  class="cursor-pointer px-6 py-3 text-right text-xs font-medium uppercase text-foreground"
                   (click)="onSort('companyName')">
                   <div class="flex items-center justify-end">
                     <span class="mr-2">Công ty</span>

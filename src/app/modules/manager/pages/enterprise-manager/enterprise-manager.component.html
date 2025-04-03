@@ -1,0 +1,277 @@
+<!-- Template cho trang quản lý yêu cầu đăng ký doanh nghiệp -->
+<div class="min-h-screen rounded-2xl bg-background">
+  <div class="container mx-auto p-6">
+    <!-- Header với tiêu đề và tìm kiếm -->
+    <div class="mb-8 flex items-center justify-between">
+      <h1 class="text-2xl font-semibold text-foreground">Danh sách thông tin liên hệ đăng ký doanh nghiệp</h1>
+      <div class="relative w-64">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          placeholder="Tìm kiếm yêu cầu đăng ký..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+          class="w-full rounded-lg border border-border bg-card px-4 py-3 pl-10 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div *ngIf="isLoading" class="flex items-center justify-center py-12">
+      <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path
+          class="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span class="ml-3 text-muted-foreground">Đang tải dữ liệu...</span>
+    </div>
+
+    <!-- Danh sách yêu cầu đăng ký -->
+    <div *ngIf="!isLoading && requests.length > 0" class="overflow-x-auto rounded-lg border border-border">
+      <table class="w-full text-left text-sm">
+        <!-- Header -->
+        <thead class="bg-muted/50 text-foreground">
+          <tr>
+            <th class="w-16 px-4 py-3 font-bold">No.</th>
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('fullName')">
+              <div class="flex items-center">
+                Họ và tên
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('organizationName')">
+              <div class="flex items-center">
+                Tổ chức
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('companyName')">
+              <div class="flex items-center">
+                Công ty
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('email')">
+              <div class="flex items-center">
+                Email
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <!-- Gộp cột "Trạng thái" và "Hành động" thành 1 -->
+            <th class="min-w-[14rem] px-4 py-3 text-center font-bold">Trạng thái</th>
+          </tr>
+        </thead>
+
+        <!-- Body -->
+        <tbody>
+          <ng-container *ngFor="let req of requests; let i = index">
+            <!-- Row chính -->
+            <tr
+              class="cursor-pointer bg-card text-foreground transition-colors hover:bg-muted/50"
+              (click)="toggleRow(req.id)">
+              <td class="px-4 py-3">{{ i + 1 }}</td>
+              <td class="px-4 py-3">{{ req.fullName }}</td>
+              <td class="px-4 py-3">{{ req.organizationName }}</td>
+              <td class="px-4 py-3">{{ req.companyName }}</td>
+              <td class="px-4 py-3">{{ req.email }}</td>
+              <td class="px-4 py-3">
+                <!-- Nếu đã có status -->
+                <ng-container *ngIf="req.status; else noStatusBlock">
+                  <div class="flex justify-center">
+                    <span
+                      class="inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium"
+                      [ngClass]="{
+                        'border border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400':
+                          req.status === 'Đã duyệt',
+                        'border border-red-200 bg-red-100 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400':
+                          req.status === 'Đã từ chối'
+                      }">
+                      <span
+                        class="mr-1.5 flex h-2 w-2 rounded-full"
+                        [ngClass]="{
+                          'bg-emerald-500': req.status === 'Đã duyệt',
+                          'bg-red-500': req.status === 'Đã từ chối'
+                        }"></span>
+                      {{ req.status }}
+                    </span>
+                  </div>
+                </ng-container>
+
+                <!-- Nếu chưa có status, hiển thị nút Chấp nhận/Từ chối -->
+                <ng-template #noStatusBlock>
+                  <div class="flex items-center justify-center gap-2">
+                    <button
+                      (click)="approveRequest(req.id); $event.stopPropagation()"
+                      class="flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400 dark:hover:bg-emerald-900/30">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="mr-1 h-3.5 w-3.5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                      </svg>
+                      Duyệt
+                    </button>
+                    <button
+                      (click)="openRejectDialog(req); $event.stopPropagation()"
+                      class="flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="mr-1 h-3.5 w-3.5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                      Từ chối
+                    </button>
+                  </div>
+                </ng-template>
+              </td>
+
+              <!-- Row chi tiết phụ (ẩn/hiện) -->
+            </tr>
+
+            <tr *ngIf="expandedRequestId === req.id">
+              <td colspan="6" class="border-t border-border bg-card px-4 py-4">
+                <div class="rounded-lg bg-muted/10 p-4">
+                  <div class="grid grid-cols-2 gap-4 text-foreground">
+                    <div><strong>Địa chỉ:</strong> {{ req.address }}</div>
+                    <div><strong>Số điện thoại:</strong> {{ req.phoneNumber }}</div>
+                    <div><strong>Ghi chú:</strong> {{ req.note }}</div>
+                    <div><strong>Số lượng thiết bị:</strong> {{ req.deviceCount }}</div>
+                    <div><strong>Số lượng nhân viên:</strong> {{ req.employeeCount }}</div>
+                    <div><strong>Thời hạn:</strong> {{ req.durationMonths }} tháng</div>
+                    <div class="col-span-2"><strong>Ngày tạo:</strong> {{ req.createdDate }}</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && requests.length === 0" class="py-12 text-center text-muted-foreground">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="mx-auto mb-4 h-12 w-12 text-muted-foreground"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <p>{{ searchTerm ? 'Không tìm thấy kết quả phù hợp' : 'Không tìm thấy yêu cầu đăng ký nào' }}</p>
+    </div>
+
+    <!-- Pagination (nếu cần) -->
+    <div *ngIf="!isLoading && requests.length > 0" class="mt-4 flex items-center justify-between">
+      <div class="text-sm text-muted-foreground">Tổng số: {{ totalItems }} yêu cầu</div>
+      <div class="flex items-center gap-2">
+        <button
+          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(currentPage - 1)">
+          Trước
+        </button>
+        <span class="text-sm text-muted-foreground">Trang {{ currentPage }} / {{ getTotalPages() || 1 }}</span>
+        <button
+          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
+          [disabled]="currentPage >= getTotalPages()"
+          (click)="onPageChange(currentPage + 1)">
+          Sau
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog nhập lý do từ chối -->
+<div *ngIf="showRejectDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+  <div class="w-96 rounded-lg border border-border bg-card p-6">
+    <h2 class="mb-4 text-xl font-semibold text-foreground">Nhập lý do từ chối</h2>
+    <textarea
+      [(ngModel)]="rejectReason"
+      rows="4"
+      class="mb-4 w-full rounded-md border border-border bg-background px-3 py-3 text-xs text-foreground placeholder-muted-foreground focus:z-10 focus:border-primary focus:outline-none focus:ring-primary"
+      placeholder="Nhập lý do từ chối..."></textarea>
+    <div class="flex justify-end gap-2">
+      <button
+        (click)="closeRejectDialog()"
+        class="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-muted/50">
+        Hủy
+      </button>
+      <button
+        (click)="confirmReject()"
+        class="rounded-lg border border-border bg-destructive px-4 py-2 text-sm text-white hover:bg-destructive/80">
+        Xác nhận
+      </button>
+    </div>
+  </div>
+</div>

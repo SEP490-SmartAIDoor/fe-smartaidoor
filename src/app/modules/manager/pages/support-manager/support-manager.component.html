@@ -1,0 +1,338 @@
+<div class="min-h-screen bg-background">
+  <div class="container mx-auto p-6">
+    <!-- Header with title and search -->
+    <div class="mb-8 flex items-center justify-between">
+      <h1 class="text-2xl font-semibold text-foreground">Danh sách yêu cầu hỗ trợ kỹ thuật</h1>
+      <div class="relative w-64">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          placeholder="Tìm kiếm yêu cầu hỗ trợ..."
+          [(ngModel)]="searchTerm"
+          class="w-full rounded-lg border border-border bg-card px-4 py-3 pl-10 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div *ngIf="isLoading" class="flex items-center justify-center py-12">
+      <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path
+          class="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span class="ml-3 text-muted-foreground">Đang tải dữ liệu...</span>
+    </div>
+
+    <!-- Support requests table -->
+    <div *ngIf="!isLoading && filteredRequests.length > 0" class="overflow-hidden rounded-lg border border-border">
+      <table class="w-full text-left text-sm text-foreground">
+        <!-- Header -->
+        <thead class="bg-muted/50 text-foreground">
+          <tr>
+            <th class="w-16 px-4 py-3 font-bold">No.</th>
+            <th class="min-w-[180px] cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('contactName')">
+              <div class="flex items-center">
+                Họ tên
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('email')">
+              <div class="flex items-center">
+                Email
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="min-w-[120px] cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('organization')">
+              <div class="flex items-center">
+                Tổ chức
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="min-w-[120px] cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('company')">
+              <div class="flex items-center">
+                Công ty
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="min-w-[150px] cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('issueType')">
+              <div class="flex items-center">
+                Vấn đề
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="sortBy('impactLevel')">
+              <div class="flex items-center">
+                Mức độ
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    [attr.d]="sortDirection === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'"></path>
+                </svg>
+              </div>
+            </th>
+          </tr>
+        </thead>
+
+        <!-- Body -->
+        <tbody>
+          <ng-container *ngFor="let request of paginatedRequests; let i = index">
+            <!-- Main row -->
+            <tr
+              class="cursor-pointer border-b border-border bg-card text-card-foreground transition-colors hover:bg-muted/50"
+              tabindex="0"
+              (click)="toggleRow(request.id)"
+              (keydown.enter)="toggleRow(request.id)"
+              (keydown.space)="toggleRow(request.id)">
+              <td class="px-4 py-3">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+              <td class="px-4 py-3">{{ request.contactName }}</td>
+              <td class="px-4 py-3">{{ request.email }}</td>
+              <td class="px-4 py-3">{{ request.organization }}</td>
+              <td class="px-4 py-3">{{ request.company }}</td>
+              <td class="px-4 py-3">
+                <div class="flex items-center">
+                  <span class="truncate max-w-[150px]" [title]="request.issueType">{{ request.issueType }}</span>
+                  <button 
+                    *ngIf="isLongText(request.issueType, 20)"
+                    class="ml-1 text-xs text-primary hover:text-primary/80 focus:outline-none"
+                    (click)="$event.stopPropagation(); toggleIssueExpand(request.id)">
+                    {{ isIssueExpanded(request.id) ? 'Thu gọn' : 'Xem thêm' }}
+                  </button>
+                </div>
+                <div *ngIf="isIssueExpanded(request.id)" class="mt-1 text-xs bg-muted/20 p-2 rounded">
+                  {{ request.issueType }}
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  class="inline-flex min-w-[100px] items-center justify-center whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium"
+                  [ngClass]="{
+                    'border border-red-300 bg-red-50 text-red-600 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300':
+                      request.impactLevel === 'Nghiêm trọng (Hệ thống không hoạt động)',
+                    'border border-orange-300 bg-orange-50 text-orange-600 dark:border-orange-700 dark:bg-orange-900/30 dark:text-orange-300':
+                      request.impactLevel === 'Trung bình (Một số tính năng không hoạt động)',
+                    'border border-emerald-300 bg-emerald-50 text-emerald-600 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300':
+                      request.impactLevel === 'Nhẹ (Không ảnh hưởng đến hoạt động chính)',
+                  }"
+                  [title]="request.impactLevel">
+                  <span class="flex items-center">
+                    <span
+                      class="mr-1.5 h-2 w-2 rounded-full"
+                      [ngClass]="{
+                        'bg-red-500': request.impactLevel === 'Nghiêm trọng (Hệ thống không hoạt động)',
+                        'bg-orange-500': request.impactLevel === 'Trung bình (Một số tính năng không hoạt động)',
+                        'bg-emerald-500': request.impactLevel === 'Nhẹ (Không ảnh hưởng đến hoạt động chính)',
+                      }"></span>
+                    <ng-container [ngSwitch]="true">
+                      <ng-container *ngSwitchCase="request.impactLevel === 'Nghiêm trọng (Hệ thống không hoạt động)'">Nghiêm trọng</ng-container>
+                      <ng-container *ngSwitchCase="request.impactLevel === 'Trung bình (Một số tính năng không hoạt động)'">Trung bình</ng-container>
+                      <ng-container *ngSwitchCase="request.impactLevel === 'Nhẹ (Không ảnh hưởng đến hoạt động chính)'">Nhẹ</ng-container>
+                      <ng-container *ngSwitchDefault>{{ request.impactLevel }}</ng-container>
+                    </ng-container>
+                  </span>
+                </span>
+              </td>
+            </tr>
+
+            <!-- Detail row (hidden/shown) -->
+            <tr *ngIf="expandedRequestId === request.id">
+              <td colspan="7" class="border-t border-border bg-card px-4 py-4">
+                <div class="rounded-lg bg-muted/10 p-4">
+                  <div class="grid grid-cols-3 gap-4 text-foreground">
+                    <div class="col-span-3 md:col-span-2">
+                      <div class="space-y-4">
+                        <div>
+                          <strong class="mb-1 block">Mô tả vấn đề:</strong>
+                          <div class="rounded-md bg-card p-3 text-card-foreground">{{ request.issueDescription }}</div>
+                        </div>
+                        <div>
+                          <strong class="mb-1 block">Hệ thống:</strong>
+                          <div class="rounded-md bg-card p-3 text-card-foreground">{{ request.systemUsed }}</div>
+                        </div>
+                        <div>
+                          <strong class="mb-1 block">Góp ý bổ sung:</strong>
+                          <div class="rounded-md bg-card p-3 text-card-foreground">
+                            {{ request.additionalFeedback || 'Không có' }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Hiển thị hình ảnh bên phải -->
+                    <div class="col-span-3 md:col-span-1">
+                      <div *ngIf="request.attachmentFileId" class="h-full">
+                        <strong class="mb-2 block">Hình ảnh đính kèm:</strong>
+                        <div *ngIf="request.attachmentBase64" class="flex h-full max-h-60 items-center justify-center">
+                          <img
+                            [src]="request.attachmentBase64"
+                            alt="File đính kèm"
+                            class="max-h-full max-w-full cursor-pointer rounded border border-border object-contain hover:opacity-90"
+                            tabindex="0"
+                            (click)="openImagePreview(request.attachmentBase64)"
+                            (keydown.enter)="openImagePreview(request.attachmentBase64)"
+                            (keydown.space)="openImagePreview(request.attachmentBase64)" />
+                        </div>
+                        <div *ngIf="!request.attachmentBase64" class="mt-2 text-muted-foreground">
+                          <div class="flex items-center">
+                            <svg
+                              class="mr-2 h-4 w-4 animate-spin"
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24">
+                              <circle
+                                class="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                stroke-width="4"></circle>
+                              <path
+                                class="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Đang tải hình ảnh...
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && filteredRequests.length === 0" class="py-12 text-center text-muted-foreground">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="mx-auto mb-4 h-12 w-12 text-muted-foreground"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <p>Không tìm thấy yêu cầu hỗ trợ nào</p>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="!isLoading && filteredRequests.length > 0" class="mt-4 flex items-center justify-between">
+      <div class="text-sm text-muted-foreground">Tổng số: {{ filteredRequests.length }} yêu cầu</div>
+      <div class="flex items-center gap-2">
+        <button
+          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50 hover:bg-muted/50"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(currentPage - 1)">
+          Trước
+        </button>
+        <span class="text-sm text-muted-foreground">Trang {{ currentPage }} / {{ getTotalPages() || 1 }}</span>
+        <button
+          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50 hover:bg-muted/50"
+          [disabled]="currentPage >= getTotalPages()"
+          (click)="onPageChange(currentPage + 1)">
+          Sau
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Image preview modal -->
+<div
+  *ngIf="previewImageSrc"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90"
+  tabindex="0"
+  (click)="closeImagePreview()"
+  (keydown)="handleKeydown($event)">
+  <div class="relative max-h-[90vh] max-w-[90vw]">
+    <img [src]="previewImageSrc" alt="Xem chi tiết" class="max-h-[90vh] max-w-[90vw] rounded object-contain" />
+  </div>
+  <button
+    class="absolute right-4 top-4 rounded-full bg-white bg-opacity-10 p-2 text-white hover:bg-opacity-20"
+    (click)="closeImagePreview()">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+    </svg>
+  </button>
+</div>
