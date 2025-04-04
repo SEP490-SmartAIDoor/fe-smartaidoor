@@ -1,480 +1,285 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Subscription } from 'src/app/core/models/subscription.model';
-import { PackageType, SubscriptionService, SubscriptionType } from 'src/app/core/services/subscription.service';
-import { toast } from 'ngx-sonner';
+// Keep your Subscription model if it's still relevant, or define simpler ones for fake data
+// import { Subscription } from 'src/app/core/models/subscription.model';
+// import { PackageType, SubscriptionService, SubscriptionType } from 'src/app/core/services/subscription.service';
+import { toast } from 'ngx-sonner'; // Keep if you use it for notifications
+
+// --- FAKE DATA STRUCTURES ---
+interface MainPackage {
+  id: string;
+  name: string;
+  icon?: string; // Placeholder for icon if needed
+  deviceLimit: number;
+  employeeLimit: number;
+  monthlyPrice: number;
+  yearlyPrice: number;
+  isCurrent?: boolean; // To show the radio button selected
+}
+
+interface ChildPackage {
+  id: string;
+  parentId: string; // Link to main package if needed for logic
+  name: string;
+  description: string; // e.g., "Bổ sung thêm X thiết bị"
+  price: number;
+}
+
+interface FeaturePrice {
+  id: string;
+  name: string;
+  icon: string; // Icon name (e.g., 'device', 'user', 'cloud', 'mobile')
+  price: number;
+  createdDate: string; // Format: DD/MM/YYYY
+}
 
 @Component({
   selector: 'app-subscription',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './subscription.component.html',
-  styleUrl: './subscription.component.scss'
+  styleUrls: ['./subscription.component.scss'] // Corrected styleUrls
 })
 export class SubscriptionComponent implements OnInit {
-  parentSubscriptions: Subscription[] = [];
-  filteredParentSubscriptions: Subscription[] = [];
-  childSubscriptionsMap: { [key: string]: Subscription[] } = {};
-  searchTerm: string = '';
-  selectedParents: Subscription[] = [];
-  isLoading: boolean = false;
-  showChildModal: boolean = false;
-  showEditModal: boolean = false;
-  showBatchEditModal: boolean = false;
-  subscriptionForm: FormGroup;
-  updateForm: FormGroup;
-  batchUpdateForm: FormGroup;
-  currentSubscription: Subscription | null = null;
-  packageTypes = Object.values(PackageType);
-  subscriptionTypes = Object.values(SubscriptionType);
-  filters = {
-    small: false,
-    large: false
-  };
-  showCompanyTypeFilter: boolean = false;
-  expandedCards: { [key: string]: boolean } = {};
-  loadingChildren: { [key: string]: boolean } = {};
-  formattedPrice = '';
-  formattedBatchPrice = '';
-  updateMode: 'common' | 'individual' = 'common';
-  individualPrices: { [subscriptionId: string]: number } = {};
-  individualDisplayPrices: { [subscriptionId: string]: string } = {};
-  errorMessages: { [id: string]: string | null } = {};
 
-  constructor(
-    private subscriptionService: SubscriptionService,
-    private fb: FormBuilder
-  ) {
-    this.subscriptionForm = this.fb.group({
-      subscriptionName: ['', [Validators.required]],
-      description: ['', [Validators.required]],
-      deviceCount: [1, [Validators.required, Validators.min(1)]],
-      basePrice: [0, [Validators.required, Validators.min(0)]],
-      minEmployees: [1, [Validators.required, Validators.min(1)]],
-      maxEmployees: [10, [Validators.required, Validators.min(1)]],
-      packageType: ['', [Validators.required]],
-      subscriptionType: ['', [Validators.required]]
+  // --- UI State ---
+  activeTab: 'packages' | 'features' = 'packages';
+  durationType: 'monthly' | 'yearly' = 'yearly'; // Default to yearly like image 1
+  isLoading: boolean = false; // Keep for potential future API calls
+
+  // --- Modal State ---
+  showEditMainPackageModal: boolean = false;
+  showCreateChildPackageModal: boolean = false;
+  showEditFeaturePriceModal: boolean = false;
+  editingMainPackage: MainPackage | null = null;
+  editingFeaturePrice: FeaturePrice | null = null;
+  parentForNewChild: MainPackage | null = null; // Track which main package to add child to
+
+  // --- FAKE DATA ---
+  mainPackages: MainPackage[] = [
+    { id: 'basic', name: 'BASIC', deviceLimit: 10, employeeLimit: 100, monthlyPrice: 23000000, yearlyPrice: 23000000 * 11, isCurrent: false }, // Assuming 1 month free for yearly
+    { id: 'standard', name: 'STANDARD', deviceLimit: 30, employeeLimit: 500, monthlyPrice: 67000000, yearlyPrice: 67000000 * 11, isCurrent: false },
+    { id: 'premium', name: 'PREMIUM', deviceLimit: 50, employeeLimit: 1000, monthlyPrice: 112000000, yearlyPrice: 112000000 * 11, isCurrent: true }, // Premium selected in image 1
+  ];
+
+  childPackages: ChildPackage[] = [
+    { id: 'child1', parentId: 'basic', name: 'BASIC 1', description: 'Bổ sung thêm 10 thiết bị', price: 20000000 },
+    { id: 'child2', parentId: 'basic', name: 'BASIC 2', description: 'Bổ sung thêm 50 nhân viên', price: 500000 },
+    { id: 'child3', parentId: 'premium', name: 'BASIC 3', description: 'Bổ sung thêm 10 thiết bị\nBổ sung thêm 50 nhân viên', price: 20500000 }, // Multi-line description
+  ];
+
+  featurePrices: FeaturePrice[] = [
+    { id: 'feat1', name: 'Thiết bị', icon: 'device', price: 2000000, createdDate: '01/01/2025' },
+    { id: 'feat2', name: 'Nhân viên', icon: 'user', price: 10000, createdDate: '01/01/2025' },
+    { id: 'feat3', name: 'Cloud huấn luyện AI', icon: 'cloud', price: 2000000, createdDate: '01/01/2025' },
+    { id: 'feat4', name: 'Bảo trì Mobile App', icon: 'mobile', price: 0, createdDate: '01/01/2025' },
+  ];
+  filteredFeaturePrices: FeaturePrice[] = []; // For search/filter
+  featureSearchTerm: string = '';
+
+  // --- Forms (Keep if needed for modals) ---
+  mainPackageForm: FormGroup;
+  childPackageForm: FormGroup;
+  featurePriceForm: FormGroup;
+
+  constructor(private fb: FormBuilder) {
+    // Initialize forms (adjust fields based on modal screenshots)
+    this.mainPackageForm = this.fb.group({
+      packageName: ['', Validators.required], // Tên gói
+      packageType: ['Cơ bản', Validators.required], // Loại gói (Dropdown?)
+      deviceCount: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+      employeeCount: [0, [Validators.required, Validators.min(0), Validators.max(1000)]],
+      // Add price fields if they are editable in this modal
     });
-    this.updateForm = this.fb.group({
-      basePrice: [
-        5000000,
-        [
-          Validators.required,
-          Validators.min(5000000),
-          Validators.max(50000000),
-        ],
-      ],
+
+    this.childPackageForm = this.fb.group({
+      childPackageName: ['', Validators.required], // Tên gói
+      addedDevices: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+      addedEmployees: [0, [Validators.required, Validators.min(0), Validators.max(1000)]],
+      estimatedPrice: [0, Validators.required], // Readonly or calculated?
     });
-    this.batchUpdateForm = this.fb.group({
-      basePrice: [
-        5000000,
-        [
-          Validators.required,
-          Validators.min(5000000),
-          Validators.max(50000000),
-        ],
-      ],
+
+    this.featurePriceForm = this.fb.group({
+      featureName: [{ value: '', disabled: true }], // Readonly Tên chức năng
+      price: [0, [Validators.required, Validators.min(0)]], // Nhập đơn giá
     });
   }
 
   ngOnInit(): void {
-    this.loadParentSubscriptions();
+    // Initialize filtered data
+    this.filteredFeaturePrices = [...this.featurePrices];
   }
 
-  loadParentSubscriptions(): void {
-    this.isLoading = true;
-    this.subscriptionService.getParentSubscriptions().subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.parentSubscriptions = response.data;
-          this.filteredParentSubscriptions = [...this.parentSubscriptions];
-          this.isLoading = false;
-        }
-      },
-      error: (error) => {
-        console.error('Error loading parent subscriptions:', error);
-        this.isLoading = false;
-      }
+  // --- Tab and Toggle Functions ---
+  setActiveTab(tab: 'packages' | 'features'): void {
+    this.activeTab = tab;
+  }
+
+  setDurationType(type: 'monthly' | 'yearly'): void {
+    this.durationType = type;
+  }
+
+  // --- Modal Open/Close Functions ---
+  openEditMainPackage(pkg: MainPackage): void {
+    this.editingMainPackage = pkg;
+    // --- Pre-fill form based on pkg ---
+    this.mainPackageForm.patchValue({
+      packageName: pkg.name,
+      // packageType: ?? // Map pkg properties to form fields
+      deviceCount: pkg.deviceLimit,
+      employeeCount: pkg.employeeLimit,
     });
+    this.showEditMainPackageModal = true;
   }
 
-  getSubscriptionsByDuration(duration: number): Subscription[] {
-    return this.filteredParentSubscriptions.filter(sub => sub.durationMonths === duration);
-  }
-
-  expandCard(subscription: Subscription): void {
-    const id = subscription.id?.toString() || '';
-
-    this.expandedCards[id] = !this.expandedCards[id];
-
-    if (!this.childSubscriptionsMap[id]) {
-      this.childSubscriptionsMap[id] = [];
-    }
-
-    if (this.expandedCards[id] && this.childSubscriptionsMap[id].length === 0 && !this.loadingChildren[id]) {
-      this.loadChildSubscriptions(subscription);
-    }
-  }
-
-  hasChildSubscriptions(subscriptionId: string): boolean {
-    return (this.childSubscriptionsMap[subscriptionId]?.length || 0) > 0;
-  }
-
-  isLoadingChildren(subscriptionId: string): boolean {
-    return !!this.loadingChildren[subscriptionId];
-  }
-
-  getChildSubscriptions(subscriptionId: string): Subscription[] {
-    return this.childSubscriptionsMap[subscriptionId] || [];
-  }
-
-  isCardExpanded(subscriptionId: string): boolean {
-    return !!this.expandedCards[subscriptionId];
-  }
-
-  loadChildSubscriptions(subscription: Subscription): void {
-    const id = subscription.id?.toString() || '';
-    if (!id) return;
-
-    if (!this.childSubscriptionsMap[id]) {
-      this.childSubscriptionsMap[id] = [];
-    }
-
-    if (this.loadingChildren[id]) return;
-
-    const originalId = id.endsWith('-12') ? id.slice(0, -3) : id;
-
-    this.loadingChildren[id] = true;
-    this.subscriptionService.getChildSubscriptions(originalId).subscribe({
-      next: (response) => {
-        if (response.success) {
-          const children = response.data;
-          this.childSubscriptionsMap[id] = children;
-        } else {
-          this.childSubscriptionsMap[id] = [];
-        }
-        this.loadingChildren[id] = false;
-      },
-      error: (error) => {
-        console.error('Error loading child subscriptions:', error);
-        this.childSubscriptionsMap[id] = [];
-        this.loadingChildren[id] = false;
-      }
+  openAddChildPackage(): void {
+    // You might need logic to determine the parent if it matters
+    // For now, just open the modal
+    this.childPackageForm.reset({ // Reset form for new entry
+      addedDevices: 0,
+      addedEmployees: 0,
+      estimatedPrice: 0
     });
+    // Optional: Set parentForNewChild if needed
+    this.showCreateChildPackageModal = true;
   }
 
-  filterSubscriptions(): void {
-    if (!this.searchTerm.trim() && !this.filters.small && !this.filters.large) {
-      this.filteredParentSubscriptions = [...this.parentSubscriptions];
-      return;
+  openEditChildPackage(childPkg: ChildPackage): void {
+    // Similar to openEditMainPackage, but for child modal
+    // You might need a separate modal/form state for editing children
+    console.log("Edit child package:", childPkg.name);
+    this.childPackageForm.patchValue({
+      childPackageName: childPkg.name,
+      // Extract added devices/employees from description or have separate fields
+      // estimatedPrice: childPkg.price
+    });
+    // Use the same modal or a dedicated one? For now, reusing:
+    this.showCreateChildPackageModal = true;
+  }
+
+
+  openEditFeaturePrice(feature: FeaturePrice): void {
+    this.editingFeaturePrice = feature;
+    this.featurePriceForm.patchValue({
+      featureName: feature.name,
+      price: feature.price
+    });
+    this.showEditFeaturePriceModal = true;
+  }
+
+  closeModal(): void {
+    this.showEditMainPackageModal = false;
+    this.showCreateChildPackageModal = false;
+    this.showEditFeaturePriceModal = false;
+    this.editingMainPackage = null;
+    this.editingFeaturePrice = null;
+    this.parentForNewChild = null; // Reset parent context
+  }
+
+  // --- Fake Save/Delete Functions ---
+  saveMainPackage(): void {
+    if (this.mainPackageForm.invalid || !this.editingMainPackage) return;
+    console.log("Saving Main Package:", this.editingMainPackage.name, this.mainPackageForm.value);
+    // Add logic here to update the fake mainPackages array
+    const index = this.mainPackages.findIndex(p => p.id === this.editingMainPackage!.id);
+    if (index > -1) {
+      // Update properties based on form values
+      this.mainPackages[index].name = this.mainPackageForm.value.packageName;
+      this.mainPackages[index].deviceLimit = this.mainPackageForm.value.deviceCount;
+      this.mainPackages[index].employeeLimit = this.mainPackageForm.value.employeeCount;
+      // Update other fields as needed
     }
+    toast.success(`Đã cập nhật ${this.editingMainPackage.name}`);
+    this.closeModal();
+  }
 
-    let filtered = [...this.parentSubscriptions];
+  createChildPackage(): void {
+    if (this.childPackageForm.invalid) return;
+    const newId = `child${this.childPackages.length + 1}`;
+    const formValue = this.childPackageForm.value;
+    console.log("Creating Child Package:", formValue);
 
-    if (this.filters.small || this.filters.large) {
-      filtered = filtered.filter(sub => {
-        if (this.filters.small && sub.companyType?.typeName === 'SMALL') return true;
-        if (this.filters.large && sub.companyType?.typeName === 'LARGE') return true;
-        return false;
-      });
+    const newChild: ChildPackage = {
+      id: newId,
+      parentId: this.parentForNewChild?.id || 'unknown', // Assign parent if tracked
+      name: formValue.childPackageName,
+      description: `Bổ sung ${formValue.addedDevices} thiết bị\nBổ sung ${formValue.addedEmployees} nhân viên`, // Example description
+      price: formValue.estimatedPrice // Or recalculate based on devices/employees
+    };
+    this.childPackages.push(newChild);
+    toast.success(`Đã tạo ${newChild.name}`);
+    this.closeModal();
+  }
+
+  saveChildPackage(): void { // Combine create/update logic maybe?
+    if (this.childPackageForm.invalid) return;
+    // If editing, find and update. If creating, add new.
+    // This example assumes the modal is reused and context determines action
+    // For now, let's log it - you'll need logic to determine if it's create or edit
+    console.log("Saving/Updating Child Package:", this.childPackageForm.value);
+    toast.success(`Đã lưu gói dịch vụ con`);
+    this.closeModal();
+  }
+
+
+  deleteChildPackage(childPkg: ChildPackage, event: MouseEvent): void {
+    event.stopPropagation(); // Prevent card click if delete icon is inside
+    console.log("Deleting Child Package:", childPkg.name);
+    if (confirm(`Bạn có chắc chắn muốn xóa ${childPkg.name}?`)) {
+      this.childPackages = this.childPackages.filter(c => c.id !== childPkg.id);
+      toast.success(`Đã xóa ${childPkg.name}`);
     }
+  }
 
-    if (this.searchTerm.trim()) {
-      const term = this.searchTerm.toLowerCase().trim();
-      filtered = filtered.filter(sub =>
-        sub.subscriptionName.toLowerCase().includes(term) ||
-        (sub.subscriptionDescription && sub.subscriptionDescription.toLowerCase().includes(term)) ||
-        (sub.description && sub.description.toLowerCase().includes(term)) ||
-        sub.packageType.toLowerCase().includes(term)
+  saveFeaturePrice(): void {
+    if (this.featurePriceForm.invalid || !this.editingFeaturePrice) return;
+    console.log("Saving Feature Price:", this.editingFeaturePrice.name, this.featurePriceForm.value);
+    // Add logic here to update the fake featurePrices array
+    const index = this.featurePrices.findIndex(f => f.id === this.editingFeaturePrice!.id);
+    if (index > -1) {
+      this.featurePrices[index].price = this.featurePriceForm.value.price;
+      // Trigger filtering update if necessary
+      this.filterFeatures();
+    }
+    toast.success(`Đã cập nhật giá cho ${this.editingFeaturePrice.name}`);
+    this.closeModal();
+  }
+
+  // --- Helper Functions ---
+  formatPrice(price: number): string {
+    // Use 'vi-VN' for Vietnamese Dong formatting
+    return price.toLocaleString('vi-VN') + 'đ';
+  }
+
+  // --- Feature Price Filtering ---
+  filterFeatures(): void {
+    const term = this.featureSearchTerm.toLowerCase().trim();
+    if (!term) {
+      this.filteredFeaturePrices = [...this.featurePrices];
+    } else {
+      this.filteredFeaturePrices = this.featurePrices.filter(feature =>
+        feature.name.toLowerCase().includes(term)
       );
     }
-
-    this.filteredParentSubscriptions = filtered;
   }
 
-  onSearchChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.searchTerm = input.value;
-    this.filterSubscriptions();
-  }
-
-  toggleCompanyTypeFilter(): void {
-    this.showCompanyTypeFilter = !this.showCompanyTypeFilter;
-  }
-
-  applyFilters(): void {
-    this.filterSubscriptions();
-  }
-
-  isSelected(subscription: Subscription): boolean {
-    return this.selectedParents.some(s => s.id === subscription.id);
-  }
-
-  toggleSubscriptionSelection(subscription: Subscription): void {
-    if (this.isSelected(subscription)) {
-      this.selectedParents = this.selectedParents.filter(s => s.id !== subscription.id);
-    } else {
-      this.selectedParents.push(subscription);
-    }
-  }
-
-  openCreateChildModal(parent: Subscription): void {
-    this.currentSubscription = parent;
-    this.subscriptionForm.reset({
-      subscriptionName: '',
-      description: '',
-      deviceCount: 1,
-      basePrice: 0,
-      minEmployees: 1,
-      maxEmployees: 10,
-      packageType: parent.packageType,
-      subscriptionType: ''
-    });
-    this.showChildModal = true;
-  }
-
-  openEditModal(subscription: Subscription): void {
-    this.currentSubscription = subscription;
-    this.updateForm.patchValue({
-      basePrice: subscription.basePrice
-    });
-    this.showEditModal = true;
-  }
-
-  openBatchEditModal(): void {
-    if (this.selectedParents.length === 0) return;
-    this.batchUpdateForm.reset({ basePrice: 0 });
-    this.updateMode = 'common';
-    this.individualPrices = {};
-    this.individualDisplayPrices = {};
-    this.showBatchEditModal = true;
-    this.selectedParents.forEach(sub => {
-      const subId = sub.id?.toString();
-      if (subId) {
-        this.individualPrices[subId] = 5000000;
-        this.individualDisplayPrices[subId] = '5.000.000';
-      }
-    });
-  }
-
-  onIndividualPriceChange(event: Event, subscriptionId: string): void {
-    const input = event.target as HTMLInputElement;
-    const rawValue = input.value.replace(/\./g, '');
-    let numeric = parseInt(rawValue, 10);
-
-    if (isNaN(numeric)) {
-      numeric = 0;
-    }
-
-    if (numeric < 5000000 && numeric !== 0) {
-      this.errorMessages[subscriptionId] = 'Giá hiện nhỏ hơn 5.000.000';
-    } else if (numeric > 50000000) {
-      this.errorMessages[subscriptionId] = 'Giá hiện lớn hơn 50.000.000';
-    } else {
-      this.errorMessages[subscriptionId] = null;
-    }
-
-    this.individualDisplayPrices[subscriptionId] = numeric > 0
-      ? numeric.toLocaleString('vi-VN')
-      : '';
-
-    input.value = this.individualDisplayPrices[subscriptionId];
-  }
-
-  onIndividualPriceBlur(event: Event, subscriptionId: string): void {
-    const input = event.target as HTMLInputElement;
-    const rawValue = input.value.replace(/\./g, '');
-    let numeric = parseInt(rawValue, 10);
-
-    if (isNaN(numeric)) {
-      numeric = 0;
-    }
-
-    if (numeric < 5000000) {
-      numeric = 5000000;
-    } else if (numeric > 50000000) {
-      numeric = 50000000;
-    }
-
-    this.individualPrices[subscriptionId] = numeric;
-
-    this.individualDisplayPrices[subscriptionId] = numeric.toLocaleString('vi-VN');
-    input.value = this.individualDisplayPrices[subscriptionId];
-
-    if (numeric === 5000000 || numeric === 50000000) {
-      this.errorMessages[subscriptionId] = 'Giá đã được ép về trong khoảng 5.000.000 - 50.000.000';
-    } else {
-      this.errorMessages[subscriptionId] = null;
-    }
-  }
-
-  closeModals(): void {
-    this.showChildModal = false;
-    this.showEditModal = false;
-    this.showBatchEditModal = false;
-    this.currentSubscription = null;
-  }
-
-  createChildSubscription(): void {
-    if (this.subscriptionForm.invalid || !this.currentSubscription) return;
-
-    const formValue = this.subscriptionForm.value;
-    const parentId = this.currentSubscription.id?.toString() || '';
-    const originalParentId = parentId.endsWith('-12') ? parentId.slice(0, -3) : parentId;
-
-    const newSubscription = {
-      ...formValue,
-      parentSubscriptionId: originalParentId,
-      companyTypeID: this.currentSubscription.companyTypeID,
-    };
-
+  refreshFeatures(): void {
+    console.log("Refreshing feature prices...");
     this.isLoading = true;
-    this.subscriptionService.createSubscription(newSubscription).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.loadChildSubscriptions(this.currentSubscription!);
-          this.closeModals();
-        }
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Error creating subscription:', error);
-        this.isLoading = false;
-      }
-    });
-  }
-
-  updateSubscription(): void {
-    if (this.updateForm.invalid || !this.currentSubscription) return;
-
-    const updatedSubscription = {
-      ...this.currentSubscription,
-      basePrice: this.updateForm.value.basePrice
-    };
-
-    this.isLoading = true;
-    if (!updatedSubscription.id) {
-      console.error('Subscription ID is undefined');
+    // Simulate API call
+    setTimeout(() => {
+      this.featureSearchTerm = '';
+      // Reload or reset data if needed from a source
+      this.filteredFeaturePrices = [...this.featurePrices];
       this.isLoading = false;
-      return;
-    }
-
-    const originalId = updatedSubscription.id.toString().endsWith('-12')
-      ? updatedSubscription.id.toString().slice(0, -3)
-      : updatedSubscription.id.toString();
-
-    this.subscriptionService.updateSubscription(originalId, updatedSubscription).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.loadParentSubscriptions();
-          Object.keys(this.expandedCards).forEach(key => {
-            if (this.expandedCards[key]) {
-              const parent = this.parentSubscriptions.find(p => p.id?.toString() === key);
-              if (parent) {
-                this.loadChildSubscriptions(parent);
-              }
-            }
-          });
-          this.closeModals();
-        }
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Error updating subscription:', error);
-        toast(error.message);
-        this.isLoading = false;
-      }
-    });
+      toast.success("Đã làm mới danh sách chức năng");
+    }, 500);
   }
 
-  updateBatchPrices(): void {
-    if (this.updateMode === 'common') {
-      const basePrice = this.batchUpdateForm.value.basePrice;
-      this.isLoading = true;
-      const updatePromises = this.selectedParents.map(subscription => {
-        const effectivePrice = basePrice;
-        const updatedSubscription = { ...subscription, basePrice: effectivePrice };
-        const originalId = subscription.id!.toString().endsWith('-12')
-          ? subscription.id!.toString().slice(0, -3)
-          : subscription.id!.toString();
-        return this.subscriptionService.updateSubscription(originalId, updatedSubscription).toPromise();
-      });
-
-      Promise.all(updatePromises)
-        .then(() => {
-          this.loadParentSubscriptions();
-          this.selectedParents = [];
-          this.closeModals();
-          this.isLoading = false;
-        })
-        .catch(error => {
-          console.error('Error in batch update:', error);
-          this.isLoading = false;
-        });
-    } else if (this.updateMode === 'individual') {
-      this.isLoading = true;
-      const updatePromises = this.selectedParents.map(subscription => {
-        const price = this.individualPrices[subscription.id!.toString()] ?? 0;
-        if (price < 0) {
-          return Promise.reject(`Giá cho ${subscription.subscriptionName} không hợp lệ`);
-        }
-        const updatedSubscription = { ...subscription, basePrice: price };
-        const originalId = subscription.id!.toString().endsWith('-12')
-          ? subscription.id!.toString().slice(0, -3)
-          : subscription.id!.toString();
-        return this.subscriptionService.updateSubscription(originalId, updatedSubscription).toPromise();
-      });
-
-      Promise.all(updatePromises)
-        .then(() => {
-          this.loadParentSubscriptions();
-          this.selectedParents = [];
-          this.closeModals();
-          this.isLoading = false;
-        })
-        .catch(error => {
-          console.error('Error in individual batch update:', error);
-          toast(error.message);
-          this.isLoading = false;
-        });
-    }
-  }
-
-  formatPrice(price: number): string {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(price);
-  }
-
-  get basePrice(): number {
-    return this.updateForm.value.basePrice ?? 0;
-  }
-
-  onPriceChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const rawValue = input.value.replace(/\./g, '');
-    const numeric = parseInt(rawValue, 10) || 0;
-    this.updateForm.get('basePrice')?.patchValue(numeric);
-    this.updateForm.get('basePrice')?.markAsTouched({ onlySelf: true });
-    this.formattedPrice = numeric > 0 ? numeric.toLocaleString('vi-VN') : '';
-    input.value = this.formattedPrice;
-  }
-
-  onBatchPriceChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const rawValue = input.value.replace(/\./g, '');
-    let numeric = parseInt(rawValue, 10);
-
-    if (isNaN(numeric) || numeric < 0) {
-      numeric = 0;
-    }
-    this.batchUpdateForm.get('basePrice')?.setValue(numeric);
-    this.batchUpdateForm.get('basePrice')?.markAsTouched();
-    this.formattedBatchPrice = numeric > 0 ? numeric.toLocaleString('vi-VN') : '';
-    input.value = this.formattedBatchPrice;
+  selectMainPackage(selectedPkg: MainPackage): void {
+    this.mainPackages.forEach(pkg => pkg.isCurrent = (pkg.id === selectedPkg.id));
+    console.log("Selected package:", selectedPkg.name);
+    // Add any other logic needed when a package is selected
   }
 }
