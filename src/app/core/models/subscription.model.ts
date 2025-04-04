@@ -1,27 +1,51 @@
 import { Guid } from 'guid-typescript';
-import { CompanyType } from './company-type.model';
+
+// Define subscription type enum from your models
+export enum SubscriptionType {
+  Device = 'DEVICE',
+  Employee = 'EMPLOYEE',
+  Both = 'BOTH',
+}
+
+// Define package type enum from your models
+export enum PackageType {
+  Basic = 'BASIC',
+  Standard = 'STANDARD',
+  Premium = 'PREMIUM',
+  Enterprise = 'ENTERPRISE',
+}
 
 export interface Subscription {
-  companyTypeID?: string;
-  id?: Guid;
-  createdBy?: string;
-  createdDate?: Date;
-  lastUpdatedBy?: string;
-  lastUpdatedDate?: Date;
-  isDeleted?: boolean;
+  id?: string | Guid;
+  companyTypeID?: string | Guid;
+  parentSubscriptionId?: string | Guid;
   subscriptionName: string;
-  subscriptionDescription: string;
+  packageType: PackageType;
+  subscriptionType?: SubscriptionType;
+  maxEmployees: number;
+  description?: string;
   deviceCount: number;
   basePrice: number;
-  minEmployees: number;
-  maxEmployees: number;
   durationMonths: number;
-  packageType: string;
-  subscriptionType: string;
-  description?: string;
+  isDeleted?: boolean;
+  createdDate?: Date;
+  createdBy?: string;
+  updatedDate?: Date;
+  updatedBy?: string;
   code?: string;
-  companyType?: CompanyType;
-  features?: string[];
-  CompanyId?: Guid;
-  OrganizationId?: Guid;
+  minEmployees?: number;
+
+  // Optional properties for UI components
+  totalUsers?: number;
+
+  // Features for subscription display - this property is used in select-subscription component
+  features?: string[] | { text: string }[];
+}
+
+// If you need BaseResponse interface
+export interface BaseResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+  errors?: any[];
 }

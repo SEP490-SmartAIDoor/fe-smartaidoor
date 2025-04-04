@@ -1,395 +1,669 @@
 <div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
-    <!-- Header Section -->
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold flex items-center">
-            Quản lí danh sách nhân viên của
-            <span *ngIf="companyName" class="ml-2 text-3xl font-bold text-gray-700 dark:text-gray-200">
-                công ty {{ companyName }}
-            </span>
-        </h1>
+  <!-- Header Section -->
+  <div class="mb-6">
+    <h1 class="flex items-center text-3xl font-bold">
+      Quản lí danh sách nhân viên của
+      <span *ngIf="companyName" class="ml-2 text-3xl font-bold text-gray-700 dark:text-gray-200">
+        công ty {{ companyName }}
+      </span>
+    </h1>
+  </div>
+
+  <!-- Section Search & Refresh + Create Button -->
+  <div class="mb-6 flex items-center justify-between">
+    <!-- Bên trái: Search Input + Refresh Button -->
+    <div class="flex items-center gap-4">
+      <!-- Search Input with Icon -->
+      <div class="relative w-64">
+        <svg-icon
+          src="assets/icons/heroicons/outline/search.svg"
+          [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'"></svg-icon>
+        <input
+          type="text"
+          placeholder="Tìm kiếm employee..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearch($event)"
+          class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-600 dark:bg-my-dark-gray dark:text-gray-200" />
+      </div>
+
+      <!-- Refresh Button -->
+      <button
+        (click)="loadEmployees()"
+        [disabled]="loading"
+        class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+        <ng-container *ngIf="!loading">
+          <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
+          <span>Làm mới</span>
+        </ng-container>
+        <ng-container *ngIf="loading">
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-gray-500 animate-spin'"></svg-icon>
+          <span>Đang tải...</span>
+        </ng-container>
+      </button>
     </div>
 
-    <!-- Section Search & Refresh + Create Button -->
-    <div class="flex items-center justify-between mb-6">
-        <!-- Bên trái: Search Input + Refresh Button -->
-        <div class="flex items-center gap-4">
-            <!-- Search Input with Icon -->
-            <div class="relative w-64">
-                <svg-icon src="assets/icons/heroicons/outline/search.svg"
-                    [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'"></svg-icon>
-                <input type="text" placeholder="Tìm kiếm employee..." [(ngModel)]="searchTerm"
-                    (keyup.enter)="onSearch($event)" class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm
-                      focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
-                      dark:border-gray-600 dark:bg-my-dark-gray dark:text-gray-200" />
-            </div>
+    <!-- Bên phải: Nút tạo mới employee -->
+    <div class="flex gap-2">
+      <button
+        (click)="openImportModal()"
+        class="flex items-center gap-2 rounded-md bg-green-600 px-4 py-2 font-medium text-white transition-colors hover:bg-green-700">
+        <svg-icon src="assets/icons/heroicons/outline/document-plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+        Import từ Excel
+      </button>
+      <button
+        (click)="createEmployee()"
+        class="flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-white transition-colors hover:bg-primary/90">
+        <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+        Thêm nhân viên mới
+      </button>
+    </div>
+  </div>
 
-            <!-- Refresh Button -->
-            <button (click)="loadEmployees()" [disabled]="loading" class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium
-                  text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300
-                  focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50
-                  hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
-                <ng-container *ngIf="!loading">
-                    <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg"
-                        [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
-                    <span>Làm mới</span>
-                </ng-container>
-                <ng-container *ngIf="loading">
-                    <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg"
-                        [svgClass]="'h-5 w-5 text-gray-500 animate-spin'"></svg-icon>
-                    <span>Đang tải...</span>
-                </ng-container>
-            </button>
-        </div>
+  <!-- Nút Toggle Filter -->
+  <div class="mb-4 flex justify-end">
+    <button
+      (click)="toggleFilters()"
+      class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+      <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+      {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
+    </button>
+  </div>
 
-        <!-- Bên phải: Nút tạo mới employee -->
-        <button (click)="createEmployee()" class="flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-medium
-             text-white transition-colors hover:bg-primary/90">
-            <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-            Thêm nhân viên mới
-        </button>
+  <!-- Filter Panel -->
+  <div
+    *ngIf="showFilters"
+    class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:text-gray-300">
+    <div class="grid grid-cols-3 gap-4">
+      <!-- Bộ lọc Employee Name -->
+      <div class="space-y-2">
+        <label for="employeeNameFilter" class="text-sm font-medium dark:text-gray-400">Tên nhân viên</label>
+        <input
+          id="employeeNameFilter"
+          type="text"
+          [(ngModel)]="filterConfig.employeeName"
+          placeholder="Nhập tên employee"
+          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300" />
+      </div>
+      <!-- Bộ lọc Employee Email -->
+      <div class="space-y-2">
+        <label for="employeeEmail" class="text-sm font-medium dark:text-gray-400">Email</label>
+        <input
+          type="text"
+          [(ngModel)]="filterConfig.employeeEmail"
+          placeholder="Nhập email"
+          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300" />
+      </div>
+      <!-- Bộ lọc Phone Number -->
+      <div class="space-y-2">
+        <label for="phoneNumber" class="text-sm font-medium dark:text-gray-400">SĐT</label>
+        <input
+          id="phoneNumber"
+          type="text"
+          [(ngModel)]="filterConfig.phoneNumber"
+          placeholder="Nhập số điện thoại"
+          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300" />
+      </div>
     </div>
 
-    <!-- Nút Toggle Filter -->
-    <div class="flex justify-end mb-4">
-        <button (click)="toggleFilters()" class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium
-             hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
-            <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-            {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
-        </button>
+    <div class="mt-4 grid grid-cols-2 gap-4">
+      <!-- Bộ lọc Trạng thái -->
+      <div class="space-y-2">
+        <label for="status" class="text-sm font-medium dark:text-gray-400">Trạng thái</label>
+        <select
+          [(ngModel)]="filterConfig.status"
+          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300"
+          title="status">
+          <option value="">Tất cả</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="SUSPENDED">Suspended</option>
+        </select>
+      </div>
+
+      <!-- Bộ lọc Chức vụ -->
+      <div class="space-y-2">
+        <label for="position" class="text-sm font-medium dark:text-gray-400">Chức vụ</label>
+        <select
+          [(ngModel)]="filterConfig.position"
+          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300"
+          title="position">
+          <option value="">Tất cả</option>
+          <option value="MANAGER">Manager</option>
+          <option value="OFFICER">Officer</option>
+          <option value="DIRECTOR">Director</option>
+        </select>
+      </div>
     </div>
 
-    <!-- Filter Panel -->
-    <div *ngIf="showFilters"
-        class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:text-gray-300">
-        <div class="grid grid-cols-3 gap-4">
-            <!-- Bộ lọc Employee Name -->
-            <div class="space-y-2">
-                <label for="employeeNameFilter" class="text-sm font-medium dark:text-gray-400">Tên nhân viên</label>
-                <input id="employeeNameFilter" type="text" [(ngModel)]="filterConfig.employeeName"
-                    placeholder="Nhập tên employee"
-                    class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 bg-background dark:bg-black/30 dark:text-gray-300" />
-            </div>
-            <!-- Bộ lọc Employee Email -->
-            <div class="space-y-2">
-                <label for="employeeEmail" class="text-sm font-medium dark:text-gray-400">Email</label>
-                <input type="text" [(ngModel)]="filterConfig.employeeEmail" placeholder="Nhập email"
-                    class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 bg-background dark:bg-black/30 dark:text-gray-300" />
-            </div>
-            <!-- Bộ lọc Phone Number -->
-            <div class="space-y-2">
-                <label for="phoneNumber" class="text-sm font-medium dark:text-gray-400">SĐT</label>
-                <input id="phoneNumber" type="text" [(ngModel)]="filterConfig.phoneNumber"
-                    placeholder="Nhập số điện thoại"
-                    class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 bg-background dark:bg-black/30 dark:text-gray-300" />
-            </div>
-        </div>
-
-        <div class="mt-4 grid grid-cols-2 gap-4">
-            <!-- Bộ lọc Trạng thái -->
-            <div class="space-y-2">
-                <label for="status" class="text-sm font-medium dark:text-gray-400">Trạng thái</label>
-                <select [(ngModel)]="filterConfig.status"
-                    class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 bg-background dark:bg-black/30 dark:text-gray-300"
-                    title="status">
-                    <option value="">Tất cả</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                    <option value="SUSPENDED">Suspended</option>
-                </select>
-            </div>
-
-            <!-- Bộ lọc Chức vụ -->
-            <div class="space-y-2">
-                <label for="position" class="text-sm font-medium dark:text-gray-400">Chức vụ</label>
-                <select [(ngModel)]="filterConfig.position"
-                    class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 bg-background dark:bg-black/30 dark:text-gray-300"
-                    title="position">
-                    <option value="">Tất cả</option>
-                    <option value="MANAGER">Manager</option>
-                    <option value="OFFICER">Officer</option>
-                    <option value="DIRECTOR">Director</option>
-                </select>
-            </div>
-        </div>
-          
-        <!-- Hành động filter -->
-        <div class="mt-4 flex justify-end gap-2">
-            <button (click)="resetFilters()" class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50
-               dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
-                Đặt lại
-            </button>
-            <button (click)="applyFilters()" class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90
-               dark:bg-primary dark:hover:bg-primary/80">
-                Áp dụng
-            </button>
-        </div>
+    <!-- Hành động filter -->
+    <div class="mt-4 flex justify-end gap-2">
+      <button
+        (click)="resetFilters()"
+        class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+        Đặt lại
+      </button>
+      <button
+        (click)="applyFilters()"
+        class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+        Áp dụng
+      </button>
     </div>
+  </div>
 
-    <!-- Employee Table -->
-    <div class="relative">
-        <div class="overflow-hidden rounded-lg bg-card shadow" [class.opacity-50]="isRefreshing">
-            <div class="overflow-x-auto rounded-lg border border-border">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-muted/50">
-                        <tr>
-                            <!-- STT Column -->
-                            <th class="px-4 py-2 text-center">STT </th>
-                            <!-- Employee Name Column -->
-                            <th class="px-4 py-2 cursor-pointer" (click)="onSort('employeeName')">
-                                <div class="flex items-center">
-                                    <span class="mr-2">Tên</span>
-                                    <svg-icon [src]="getSortIcon('employeeName')" [svgClass]="'h-4 w-4'"></svg-icon>
-                                </div>
-                            </th>
-                            <!-- Employee Email Column -->
-                            <th class="px-4 py-2 cursor-pointer" (click)="onSort('employeeEmail')">
-                                <div class="flex items-center">
-                                    <span class="mr-2">Email </span>
-                                    <svg-icon [src]="getSortIcon('employeeEmail')" [svgClass]="'h-4 w-4'"></svg-icon>
-                                </div>
-                            </th>
-                            <!-- Phone Number Column -->
-                            <th class="px-4 py-2 cursor-pointer" (click)="onSort('phoneNumber')">
-                                <div class="flex items-center">
-                                    <span class="mr-2">SĐT </span>
-                                    <svg-icon [src]="getSortIcon('phoneNumber')" [svgClass]="'h-4 w-4'"></svg-icon>
-                                </div>
-                            </th>
-                            <!-- Status Column -->
-                            <th class="px-4 py-2 cursor-pointer" (click)="onSort('status')">
-                                <div class="flex items-center">
-                                    <span class="mr-2">Trạng thái</span>
-                                    <svg-icon [src]="getSortIcon('status')" [svgClass]="'h-4 w-4'"></svg-icon>
-                                </div>
-                            </th>
-                            <!-- Position Column -->
-                            <th class="px-4 py-2 cursor-pointer" (click)="onSort('position')">
-                                <div class="flex items-center">
-                                    <span class="mr-2">Chức vụ</span>
-                                    <svg-icon [src]="getSortIcon('position')" [svgClass]="'h-4 w-4'"></svg-icon>
-                                </div>
-                            </th>
-                            <!-- Avatar Column (moved) -->
-                            <th class="px-4 py-2 text-center">Hình ảnh</th>
-                            <!-- Actions Column -->
-                            <th class="px-4 py-2">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border">
-                        <tr *ngFor="let emp of employees; let i = index"
-                            class="bg-card text-foreground hover:bg-muted/50">
-                            <!-- STT Cell -->
-                            <td class="px-4 py-2 text-center">{{ i + 1 }}</td>
-                            <!-- Employee Name -->
-                            <td class="px-4 py-2">{{ emp.employeeName }}</td>
-                            <!-- Employee Email -->
-                            <td class="px-4 py-2">{{ emp.employeeEmail }}</td>
-                            <!-- Phone Number -->
-                            <td class="px-4 py-2">{{ emp.phoneNumber }}</td>
-                            <!-- Status -->
-                            <td class="px-4 py-2">
-                                <div class="flex justify-center">
-                                    <span [class]="getStatusClass(emp.status)">
-                                        <!-- Icon cho trạng thái Active -->
-                                        <svg *ngIf="emp.status.toLowerCase() === 'active'"
-                                            class="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round" />
-                                            <path
-                                                d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
-                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                                stroke-linejoin="round" />
-                                        </svg>
-                                        <!-- Icon cho trạng thái Inactive -->
-                                        <svg *ngIf="emp.status.toLowerCase() === 'inactive'"
-                                            class="h-4 w-4 text-red-600" viewBox="0 0 24 24" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" />
-                                            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" />
-                                        </svg>
-                                        {{ getStatusText(emp.status) }}
-                                    </span>
-                                </div>
-                            </td>
-                            <!-- Position -->
-                            <td class="px-4 py-2">{{ emp.position }}</td>
-                            <!-- New Avatar Cell -->
-                            <td class="px-4 py-2 text-center">
-                                <img [src]="(emp.employeeFaces && emp.employeeFaces.length > 0 
-                                    ? emp.employeeFaces[0].faceImageURL 
-                                    : 'https://i.pinimg.com/474x/b2/23/86/b2238609d1dcef59d33d4fbcfd8c2cff.jpg')"
-                                    alt="{{ emp.employeeName }} Avatar" class="h-10 w-10 rounded-full object-cover" />
-                            </td>
-                            <!-- Actions -->
-                            <td class="px-6 py-4 text-right">
-                                <div class="flex items-center justify-center space-x-2">
-                                    <button (click)="viewEmployee(emp)"
-                                        class="rounded-full p-2 text-primary hover:bg-primary/10" title="Xem chi tiết">
-                                        <svg-icon src="assets/icons/heroicons/outline/eye.svg"
-                                            [svgClass]="'h-5 w-5'"></svg-icon>
-                                    </button>
-                                    <button (click)="editEmployee(emp.id)"
-                                        class="rounded-full p-2 text-blue-500 hover:bg-primary/10" title="Chỉnh sửa">
-                                        <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg"
-                                            [svgClass]="'h-5 w-5'"></svg-icon>
-                                    </button>
-                                    <button (click)="deleteEmployee(emp)"
-                                        class="rounded-full p-2 text-red-500 hover:bg-red-50" title="Xóa">
-                                        <svg-icon src="assets/icons/heroicons/outline/trash.svg"
-                                            [svgClass]="'h-5 w-5'"></svg-icon>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination Section & Tổng số nhân viên -->
-            <div class="flex justify-between rounded-lg bg-background px-6 py-3 mt-4">
-                <!-- Phần bên trái: Hiển thị tổng số nhân viên -->
-                <div class="text-gray-700 text-sm font-medium dark:text-gray-200">
-                    Tổng số nhân viên: {{ totalCount }}
+  <!-- Employee Table -->
+  <div class="relative">
+    <div class="overflow-hidden rounded-lg bg-card shadow" [class.opacity-50]="isRefreshing">
+      <div class="overflow-x-auto rounded-lg border border-border">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-muted/50">
+            <tr>
+              <!-- STT Column -->
+              <th class="px-4 py-2 text-center">STT</th>
+              <!-- Employee Name Column -->
+              <th class="cursor-pointer px-4 py-2" (click)="onSort('employeeName')">
+                <div class="flex items-center">
+                  <span class="mr-2">Tên</span>
+                  <svg-icon [src]="getSortIcon('employeeName')" [svgClass]="'h-4 w-4'"></svg-icon>
                 </div>
-
-                <!-- Phần bên phải: Paging controls -->
+              </th>
+              <!-- Employee Email Column -->
+              <th class="cursor-pointer px-4 py-2" (click)="onSort('employeeEmail')">
+                <div class="flex items-center">
+                  <span class="mr-2">Email </span>
+                  <svg-icon [src]="getSortIcon('employeeEmail')" [svgClass]="'h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <!-- Phone Number Column -->
+              <th class="cursor-pointer px-4 py-2" (click)="onSort('phoneNumber')">
+                <div class="flex items-center">
+                  <span class="mr-2">SĐT </span>
+                  <svg-icon [src]="getSortIcon('phoneNumber')" [svgClass]="'h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <!-- Status Column -->
+              <th class="cursor-pointer px-4 py-2" (click)="onSort('status')">
+                <div class="flex items-center">
+                  <span class="mr-2">Trạng thái</span>
+                  <svg-icon [src]="getSortIcon('status')" [svgClass]="'h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <!-- Position Column -->
+              <th class="cursor-pointer px-4 py-2" (click)="onSort('position')">
+                <div class="flex items-center">
+                  <span class="mr-2">Chức vụ</span>
+                  <svg-icon [src]="getSortIcon('position')" [svgClass]="'h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <!-- Avatar Column (moved) -->
+              <th class="px-4 py-2 text-center">Hình ảnh</th>
+              <!-- Actions Column -->
+              <th class="px-4 py-2 text-left">Hành động</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr *ngFor="let emp of employees; let i = index" class="bg-card text-foreground hover:bg-muted/50">
+              <!-- STT Cell -->
+              <td class="px-4 py-2 text-center">{{ i + 1 }}</td>
+              <!-- Employee Name -->
+              <td class="px-4 py-2">{{ emp.employeeName }}</td>
+              <!-- Employee Email -->
+              <td class="px-4 py-2">{{ emp.employeeEmail }}</td>
+              <!-- Phone Number -->
+              <td class="px-4 py-2">{{ emp.phoneNumber }}</td>
+              <!-- Status -->
+              <td class="px-4 py-2">
+                <div class="flex justify-center">
+                  <span [class]="getStatusClass(emp.status)">
+                    <!-- Icon cho trạng thái Active -->
+                    <svg
+                      *ngIf="emp.status.toLowerCase() === 'active'"
+                      class="h-4 w-4 text-emerald-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M9 12L11 14L15 10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                      <path
+                        d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    </svg>
+                    <!-- Icon cho trạng thái Inactive -->
+                    <svg
+                      *ngIf="emp.status.toLowerCase() === 'inactive'"
+                      class="h-4 w-4 text-red-600"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <line
+                        x1="18"
+                        y1="6"
+                        x2="6"
+                        y2="18"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round" />
+                      <line
+                        x1="6"
+                        y1="6"
+                        x2="18"
+                        y2="18"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round" />
+                    </svg>
+                    {{ getStatusText(emp.status) }}
+                  </span>
+                </div>
+              </td>
+              <!-- Position -->
+              <td class="px-4 py-2">{{ emp.position }}</td>
+              <!-- New Avatar Cell -->
+              <td class="px-4 py-2 text-center">
+                <img
+                  [src]="
+                    emp.employeeFaces && emp.employeeFaces.length > 0
+                      ? emp.employeeFaces[0].faceImageURL
+                      : 'https://i.pinimg.com/474x/b2/23/86/b2238609d1dcef59d33d4fbcfd8c2cff.jpg'
+                  "
+                  alt="{{ emp.employeeName }} Avatar"
+                  class="h-10 w-10 rounded-full object-cover" />
+              </td>
+              <!-- Actions -->
+              <td class="px-4 py-2">
                 <div class="flex items-center space-x-2">
-                    <span class="text-gray-700 text-sm font-medium dark:text-gray-200">Hiển thị</span>
-                    <select [(ngModel)]="pageSize" (change)="onPageSizeChange($event)" title="pageSize"
-                        class="h-9 w-20 rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200 appearance-none">
-                        <option [value]="10">10</option>
-                        <option [value]="20">20</option>
-                        <option [value]="50">50</option>
-                    </select>
-                    <span class="text-gray-700 text-sm font-medium dark:text-gray-200">kết quả</span>
-                    <span class="mx-4 text-gray-300">|</span>
-                    <span class="text-gray-700 text-sm font-medium dark:text-gray-200">Trang</span>
-                    <select [(ngModel)]="pageIndex" (change)="onPageChange($event)" title="pageIndex"
-                        class="h-9 w-20 rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200 appearance-none">
-                        <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
-                            {{ i + 1 }}
-                        </option>
-                    </select>
-                    <span class="text-gray-700 text-sm font-medium dark:text-gray-200">trên {{ totalPages }}</span>
+                  <button
+                    (click)="viewEmployee(emp)"
+                    class="rounded-full p-2 text-primary hover:bg-primary/10"
+                    title="Xem chi tiết">
+                    <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  </button>
+                  <button
+                    (click)="editEmployee(emp.id)"
+                    class="rounded-full p-2 text-blue-500 hover:bg-primary/10"
+                    title="Chỉnh sửa">
+                    <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  </button>
+                  <button
+                    (click)="deleteEmployee(emp)"
+                    class="rounded-full p-2 text-red-500 hover:bg-red-50"
+                    title="Xóa">
+                    <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  </button>
                 </div>
-            </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Section & Tổng số nhân viên -->
+      <div class="mt-4 flex justify-between rounded-lg bg-background px-6 py-3">
+        <!-- Phần bên trái: Hiển thị tổng số nhân viên -->
+        <div class="text-sm font-medium text-gray-700 dark:text-gray-200">Tổng số nhân viên: {{ totalCount }}</div>
+
+        <!-- Phần bên phải: Paging controls -->
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Hiển thị</span>
+          <select
+            [(ngModel)]="pageSize"
+            (change)="onPageSizeChange($event)"
+            title="pageSize"
+            class="h-9 w-20 appearance-none rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200">
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+            <option [value]="50">50</option>
+          </select>
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">kết quả</span>
+          <span class="mx-4 text-gray-300">|</span>
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Trang</span>
+          <select
+            [(ngModel)]="pageIndex"
+            (change)="onPageChange($event)"
+            title="pageIndex"
+            class="h-9 w-20 appearance-none rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200">
+            <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
+              {{ i + 1 }}
+            </option>
+          </select>
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">trên {{ totalPages }}</span>
         </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <!-- Modal delete Employee -->
 <div *ngIf="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-    <div
-        class="bg-background text-gray-800 p-6 rounded-lg shadow-md w-full max-w-md dark:text-white dark:border dark:border-white/20">
-        <h2 class="text-xl font-bold mb-4">Xác nhận xóa</h2>
-        <p>Bạn có chắc muốn xóa nhân viên <strong>{{ employeeToDelete?.employeeName }}</strong> không?</p>
-        <div class="mt-6 flex justify-end space-x-4">
-            <button (click)="closeDeleteModal()" class="px-4 py-2 rounded bg-gray-500 hover:bg-gray-400">Hủy</button>
-            <button (click)="confirmDeleteEmployee()"
-                class="px-4 py-2 rounded bg-primary text-white hover:bg-primary/80">Xóa</button>
-        </div>
+  <div
+    class="w-full max-w-md rounded-lg bg-background p-6 text-gray-800 shadow-md dark:border dark:border-white/20 dark:text-white">
+    <h2 class="mb-4 text-xl font-bold">Xác nhận xóa</h2>
+    <p>
+      Bạn có chắc muốn xóa nhân viên <strong>{{ employeeToDelete?.employeeName }}</strong> không?
+    </p>
+    <div class="mt-6 flex justify-end space-x-4">
+      <button (click)="closeDeleteModal()" class="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">Hủy</button>
+      <button (click)="confirmDeleteEmployee()" class="rounded bg-primary px-4 py-2 text-white hover:bg-primary/80">
+        Xóa
+      </button>
     </div>
+  </div>
 </div>
 
 <!-- Modal Create/Update Employee -->
 <div *ngIf="showEditModal" class="fixed inset-0 z-50 overflow-y-auto">
-    <!-- Nền mờ -->
-    <div class="fixed inset-0 bg-black/30 dark:bg-black/50"></div>
-    <div class="relative flex min-h-screen items-center justify-center p-4">
-        <!-- Modal Container -->
-        <div
-            class="w-full max-w-2xl rounded-lg bg-background p-6 dark:border dark:border-white/20 text-gray-800 dark:text-gray-200">
-            <!-- Header -->
-            <div class="mb-6 flex items-center justify-between">
-                <h2 class="text-xl font-semibold">
-                    {{ selectedEmployee ? 'Chỉnh sửa Employee' : 'Tạo Employee mới' }}
-                </h2>
-                <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    title="Đóng">
-                    <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
-                </button>
-            </div>
+  <!-- Nền mờ -->
+  <div class="fixed inset-0 bg-black/30 dark:bg-black/50"></div>
+  <div class="relative flex min-h-screen items-center justify-center p-4">
+    <!-- Modal Container -->
+    <div
+      class="w-full max-w-2xl rounded-lg bg-background p-6 text-gray-800 dark:border dark:border-white/20 dark:text-gray-200">
+      <!-- Header -->
+      <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-xl font-semibold">
+          {{ selectedEmployee ? 'Chỉnh sửa Employee' : 'Tạo Employee mới' }}
+        </h2>
+        <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700" title="Đóng">
+          <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+        </button>
+      </div>
 
-            <!-- Form -->
-            <form [formGroup]="employeeForm" (ngSubmit)="onSubmitEdit()" class="space-y-4">
-                <!-- Nếu cần, CompanyId có thể ẩn hoặc hiển thị dưới dạng readonly -->
-                <input type="hidden" formControlName="companyId" />
+      <!-- Form -->
+      <form [formGroup]="employeeForm" (ngSubmit)="onSubmitEdit()" class="space-y-4">
+        <!-- Nếu cần, CompanyId có thể ẩn hoặc hiển thị dưới dạng readonly -->
+        <input type="hidden" formControlName="companyId" />
 
-                <div class="grid grid-cols-2 gap-4">
-                    <!-- Employee Name -->
-                    <div class="space-y-2">
-                        <label for="employeeName" class="text-sm font-medium dark:text-gray-200">
-                            Tên Employee <span class="text-red-500">*</span>
-                        </label>
-                        <input type="text" id="employeeName" formControlName="employeeName" required
-                            class="w-full rounded-md border p-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-black/30 text-gray-800 dark:text-gray-200"
-                            placeholder="Nhập tên employee" />
-                    </div>
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Employee Name -->
+          <div class="space-y-2">
+            <label for="employeeName" class="text-sm font-medium dark:text-gray-200">
+              Tên Employee <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="employeeName"
+              formControlName="employeeName"
+              required
+              class="w-full rounded-md border border-gray-300 bg-white p-2 text-gray-800 dark:border-gray-600 dark:bg-black/30 dark:text-gray-200"
+              placeholder="Nhập tên employee" />
+          </div>
 
-                    <!-- Employee Email -->
-                    <div class="space-y-2">
-                        <label for="employeeEmail" class="text-sm font-medium dark:text-gray-200">
-                            Email <span class="text-red-500">*</span>
-                        </label>
-                        <input type="email" id="employeeEmail" formControlName="employeeEmail" required
-                            class="w-full rounded-md border p-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-black/30 text-gray-800 dark:text-gray-200"
-                            placeholder="Nhập email" />
-                    </div>
+          <!-- Employee Email -->
+          <div class="space-y-2">
+            <label for="employeeEmail" class="text-sm font-medium dark:text-gray-200">
+              Email <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="email"
+              id="employeeEmail"
+              formControlName="employeeEmail"
+              required
+              class="w-full rounded-md border border-gray-300 bg-white p-2 text-gray-800 dark:border-gray-600 dark:bg-black/30 dark:text-gray-200"
+              placeholder="Nhập email" />
+          </div>
 
-                    <!-- Phone Number -->
-                    <div class="space-y-2">
-                        <label for="phoneNumber" class="text-sm font-medium dark:text-gray-200">
-                            SĐT <span class="text-red-500">*</span>
-                        </label>
-                        <input type="text" id="phoneNumber" formControlName="phoneNumber" required
-                            class="w-full rounded-md border p-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-black/30 text-gray-800 dark:text-gray-200"
-                            placeholder="Nhập số điện thoại" />
-                    </div>
+          <!-- Phone Number -->
+          <div class="space-y-2">
+            <label for="phoneNumber" class="text-sm font-medium dark:text-gray-200">
+              SĐT <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="phoneNumber"
+              formControlName="phoneNumber"
+              required
+              class="w-full rounded-md border border-gray-300 bg-white p-2 text-gray-800 dark:border-gray-600 dark:bg-black/30 dark:text-gray-200"
+              placeholder="Nhập số điện thoại" />
+          </div>
 
-                    <!-- Status -->
-                    <div class="space-y-2">
-                        <label for="status" class="text-sm font-medium dark:text-gray-200">
-                            Trạng thái <span class="text-red-500">*</span>
-                        </label>
-                        <select id="status" formControlName="status" required
-                            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-background dark:text-gray-200">
-                            <option value="">Chọn trạng thái</option>
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
-                            <option value="SUSPENDED">Suspended</option>
-                        </select>
-                    </div>
+          <!-- Status -->
+          <div class="space-y-2">
+            <label for="status" class="text-sm font-medium dark:text-gray-200">
+              Trạng thái <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="status"
+              formControlName="status"
+              required
+              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-background dark:text-gray-200">
+              <option value="">Chọn trạng thái</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+              <option value="SUSPENDED">Suspended</option>
+            </select>
+          </div>
 
-                    <!-- Position -->
-                    <div class="space-y-2">
-                        <label for="position" class="text-sm font-medium dark:text-gray-200">
-                            Chức vụ <span class="text-red-500">*</span>
-                        </label>
-                        <select id="position" formControlName="position" required
-                            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-background dark:text-gray-200">
-                            <option value="">Chọn chức vụ</option>
-                            <option value="MANAGER">Manager</option>
-                            <option value="OFFICER">Officer</option>
-                            <option value="DIRECTOR">Director</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Buttons -->
-                <div class="mt-6 flex justify-end space-x-4">
-                    <button type="button" (click)="closeModals()"
-                        class="rounded-md border px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200">
-                        Hủy
-                    </button>
-                    <button type="submit" [disabled]="employeeForm.invalid || loading"
-                        class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
-                        {{ loading ? 'Đang xử lý...' : (selectedEmployee ? 'Cập nhật' : 'Tạo mới') }}
-                    </button>
-                </div>
-            </form>
+          <!-- Position -->
+          <div class="space-y-2">
+            <label for="position" class="text-sm font-medium dark:text-gray-200">
+              Chức vụ <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="position"
+              formControlName="position"
+              required
+              class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-background dark:text-gray-200">
+              <option value="">Chọn chức vụ</option>
+              <option value="MANAGER">Manager</option>
+              <option value="OFFICER">Officer</option>
+              <option value="DIRECTOR">Director</option>
+            </select>
+          </div>
         </div>
+
+        <!-- Buttons -->
+        <div class="mt-6 flex justify-end space-x-4">
+          <button
+            type="button"
+            (click)="closeModals()"
+            class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-800 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="employeeForm.invalid || loading"
+            class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+            {{ loading ? 'Đang xử lý...' : selectedEmployee ? 'Cập nhật' : 'Tạo mới' }}
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
+</div>
+
+<!-- Modal Import Employee -->
+<div *ngIf="showImportModal" class="fixed inset-0 z-50 overflow-y-auto">
+  <div class="fixed inset-0 bg-black/30 dark:bg-black/50"></div>
+  <div class="relative flex min-h-screen items-center justify-center p-4">
+    <!-- Modal Container -->
+    <div
+      class="w-full max-w-2xl rounded-lg bg-background p-6 text-gray-800 dark:border dark:border-white/20 dark:text-gray-200">
+      <!-- Header -->
+      <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-xl font-semibold">Import Nhân viên từ Excel</h2>
+        <button
+          (click)="closeImportModal()"
+          class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+          title="Đóng">
+          <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div *ngIf="!importResults">
+        <div class="mb-6">
+          <p class="mb-4">Tải xuống template Excel, điền thông tin nhân viên và tải lên để nhập vào hệ thống.</p>
+          <button
+            (click)="downloadTemplate()"
+            class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+            <svg-icon src="assets/icons/heroicons/outline/arrow-down-tray.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            Tải xuống Template Excel
+          </button>
+        </div>
+
+        <div class="mb-4">
+          <label for="excelFile" class="mb-2 block text-sm font-medium">Chọn file Excel</label>
+          <input
+            type="file"
+            id="excelFile"
+            (change)="onFileSelected($event)"
+            accept=".xlsx,.xls"
+            class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-gray-500 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-gray-600 dark:border-gray-600 dark:bg-black/30 dark:text-gray-300 dark:file:bg-gray-700 dark:file:text-gray-200" />
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Chỉ chấp nhận file Excel (.xlsx, .xls)</p>
+        </div>
+
+        <div
+          *ngIf="importError"
+          class="mb-4 rounded-lg bg-red-50 p-4 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+          {{ importError }}
+        </div>
+
+        <div class="flex justify-end space-x-4">
+          <button
+            type="button"
+            (click)="closeImportModal()"
+            class="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+            Hủy
+          </button>
+          <button
+            type="button"
+            [disabled]="!selectedFile || isImporting"
+            (click)="importEmployees()"
+            class="rounded-md bg-primary px-4 py-2 text-sm text-white disabled:opacity-50 hover:bg-primary/90">
+            <ng-container *ngIf="!isImporting">
+              <svg-icon
+                src="assets/icons/heroicons/outline/arrow-up-tray.svg"
+                [svgClass]="'h-5 w-5 mr-2 inline'"></svg-icon>
+              Bắt đầu Import
+            </ng-container>
+            <ng-container *ngIf="isImporting">
+              <svg-icon
+                src="assets/icons/heroicons/outline/arrow-path.svg"
+                [svgClass]="'h-5 w-5 mr-2 inline animate-spin'"></svg-icon>
+              Đang xử lý...
+            </ng-container>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hiển thị kết quả import -->
+      <div *ngIf="importResults && importResults.success">
+        <div class="mb-6">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-lg font-medium">Kết quả Import</h3>
+            <button (click)="loadEmployees(); closeImportModal()" class="text-sm text-primary hover:underline">
+              Đóng và làm mới danh sách
+            </button>
+          </div>
+
+          <div class="mb-6 grid grid-cols-3 gap-4">
+            <div class="rounded-lg bg-gray-100 p-4 text-center dark:bg-black/20">
+              <div class="text-2xl font-bold">{{ importResults.data.totalRecords }}</div>
+              <div class="text-sm text-gray-500 dark:text-gray-400">Tổng số bản ghi</div>
+            </div>
+            <div class="rounded-lg bg-green-50 p-4 text-center dark:bg-green-900/20">
+              <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+                {{ importResults.data.successCount }}
+              </div>
+              <div class="text-sm text-green-600 dark:text-green-400">Thành công</div>
+            </div>
+            <div class="rounded-lg bg-red-50 p-4 text-center dark:bg-red-900/20">
+              <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ importResults.data.failureCount }}</div>
+              <div class="text-sm text-red-600 dark:text-red-400">Thất bại</div>
+            </div>
+          </div>
+
+          <!-- Tabs cho kết quả -->
+          <div class="mb-4 border-b border-gray-200 dark:border-gray-700">
+            <ul class="-mb-px flex flex-wrap text-center text-sm font-medium">
+              <li class="mr-2">
+                <a
+                  href="javascript:void(0)"
+                  [ngClass]="{ 'border-b-2 border-primary text-primary': importTab === 'all' }"
+                  (click)="importTab = 'all'"
+                  class="inline-block p-4">
+                  Tất cả ({{ importResults.data.totalRecords }})
+                </a>
+              </li>
+              <li class="mr-2">
+                <a
+                  href="javascript:void(0)"
+                  [ngClass]="{ 'border-b-2 border-primary text-primary': importTab === 'success' }"
+                  (click)="importTab = 'success'"
+                  class="inline-block p-4">
+                  Thành công ({{ importResults.data.successCount }})
+                </a>
+              </li>
+              <li class="mr-2">
+                <a
+                  href="javascript:void(0)"
+                  [ngClass]="{ 'border-b-2 border-primary text-primary': importTab === 'failure' }"
+                  (click)="importTab = 'failure'"
+                  class="inline-block p-4">
+                  Thất bại ({{ importResults.data.failureCount }})
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Bảng kết quả -->
+          <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-gray-100 dark:bg-gray-800">
+                <tr>
+                  <th class="px-4 py-2 text-center">#</th>
+                  <th class="px-4 py-2">Tên</th>
+                  <th class="px-4 py-2">Email</th>
+                  <th class="px-4 py-2">Trạng thái</th>
+                  <th class="px-4 py-2">Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                <ng-container *ngFor="let result of getFilteredResults(); let i = index">
+                  <tr
+                    [ngClass]="{
+                      'bg-green-50 dark:bg-green-900/10': result.success,
+                      'bg-red-50 dark:bg-red-900/10': !result.success
+                    }">
+                    <td class="px-4 py-2 text-center">{{ i + 1 }}</td>
+                    <td class="px-4 py-2">{{ result.employeeName }}</td>
+                    <td class="px-4 py-2">{{ result.employeeEmail }}</td>
+                    <td class="px-4 py-2">
+                      <span
+                        *ngIf="result.success"
+                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-600 dark:bg-emerald-900/20">
+                        <svg-icon
+                          src="assets/icons/heroicons/outline/check-circle.svg"
+                          [svgClass]="'h-4 w-4'"></svg-icon>
+                        Thành công
+                      </span>
+                      <span
+                        *ngIf="!result.success"
+                        class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-600 dark:bg-red-900/20">
+                        <svg-icon src="assets/icons/heroicons/outline/x-circle.svg" [svgClass]="'h-4 w-4'"></svg-icon>
+                        Lỗi
+                      </span>
+                    </td>
+                    <td class="px-4 py-2">
+                      <span *ngIf="!result.success" class="text-red-600 dark:text-red-400">{{
+                        result.errorMessage
+                      }}</span>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
