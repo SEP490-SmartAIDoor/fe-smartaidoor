@@ -3,25 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
-import { Subscription } from '../models/subscription.model';
+import { PackageType, Subscription } from '../models/subscription.model';
 import { BaseResponse } from '../models/base-response.model';
 import { PricingPlan, PricingTableData } from '../models/pricing-plan.model';
 import { Guid } from 'guid-typescript';
-
-// Define package type enum
-export enum PackageType {
-  Basic = 'BASIC',
-  Standard = 'STANDARD',
-  Premium = 'PREMIUM',
-  Optional = 'OPTIONAL'
-}
-
-export enum SubscriptionType {
-  Tier1 = 'TIER1',
-  Tier2 = 'TIER2',
-  Tier3 = 'TIER3',
-  Main = 'MAIN'
-}
 
 @Injectable({
   providedIn: 'root',
@@ -34,25 +19,13 @@ export class SubscriptionService {
     [PackageType.Basic]: 0,
     [PackageType.Standard]: 1,
     [PackageType.Premium]: 2,
-    [PackageType.Optional]: 3,
+    [PackageType.Enterprise]: 3,
   };
 
   constructor(private http: HttpClient) {}
 
   getSubscriptions(): Observable<Subscription[]> {
     return this.http.get<BaseResponse<Subscription[]>>(this.apiUrl).pipe(map((response) => response.data));
-  }
-
-  getParentSubscriptions(): Observable<BaseResponse<Subscription[]>> {
-    return this.http.get<BaseResponse<Subscription[]>>(`${this.apiUrl}/parent`);
-  }
-
-  getChildSubscriptions(parentId: string | Guid | undefined): Observable<BaseResponse<Subscription[]>> {
-    if (!parentId) {
-      throw new Error('Parent ID is required');
-    }
-    const id = parentId instanceof Guid ? parentId.toString() : parentId;
-    return this.http.get<BaseResponse<Subscription[]>>(`${this.apiUrl}/child?id=${id}`);
   }
 
   createSubscription(subscription: any): Observable<BaseResponse<Subscription>> {
@@ -87,7 +60,7 @@ export class SubscriptionService {
     organizationId: string | null,
   ): PricingPlan[] {
     return subscriptions
-      .filter((sub) => !sub.isDeleted)
+      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0) // Only main packages
       .map((sub) => ({
         id: sub.id as Guid,
         tier: sub.subscriptionName,
@@ -108,7 +81,7 @@ export class SubscriptionService {
 
   mapToPricingTableData(subscriptions: Subscription[]): PricingTableData[] {
     return subscriptions
-      .filter((sub) => !sub.isDeleted)
+      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0) // Only main packages
       .map((sub) => ({
         tier: sub.subscriptionName,
         price: this.formatPrice(sub.basePrice),
@@ -119,8 +92,8 @@ export class SubscriptionService {
       .sort((a, b) => a.orderPriority - b.orderPriority);
   }
 
-  private getPackageOrder(packageType: string): number {
-    return this.packageOrder[packageType as PackageType] || 999;
+  private getPackageOrder(packageType: PackageType): number {
+    return this.packageOrder[packageType] || 999;
   }
 
   private formatPrice(price: number): string {
@@ -161,16 +134,19 @@ export class SubscriptionService {
 
   mapToCreateOrUpdateRequest(subscription: any, isUpdate: boolean = false): any {
     return {
-      companyTypeID: subscription.companyTypeId || subscription.companyTypeID,
+      id: isUpdate ? subscription.id : undefined,
+      companyTypeID: subscription.companyTypeID || subscription.companyTypeId,
       parentSubscriptionId: subscription.parentSubscriptionId,
       subscriptionName: subscription.subscriptionName,
       subscriptionType: subscription.subscriptionType,
       packageType: subscription.packageType,
-      description: subscription.description || subscription.subscriptionDescription,
+      description: subscription.description,
       deviceCount: subscription.deviceCount,
       basePrice: subscription.basePrice,
-      minEmployees: subscription.minEmployees,
-      maxEmployees: subscription.maxEmployees
+      minEmployees: subscription.minEmployees || 0,
+      maxEmployees: subscription.maxEmployees,
+      durationMonths: subscription.durationMonths || 0,
+      code: subscription.code,
     };
   }
 }

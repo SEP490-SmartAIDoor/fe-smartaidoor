@@ -84,18 +84,16 @@ export class SelectSubscriptionComponent implements OnInit {
 
   hasFeatures(subscription: Subscription): boolean {
     return (
-      Object.prototype.hasOwnProperty.call(subscription, 'features') &&
-      Array.isArray(subscription.features) &&
-      subscription.features.length > 0
+      subscription.features !== undefined && Array.isArray(subscription.features) && subscription.features.length > 0
     );
   }
 
-  getFeatures(subscription: Subscription): string[] {
-    return Object.prototype.hasOwnProperty.call(subscription, 'features') ? subscription.features || [] : [];
+  getFeatures(subscription: Subscription): any[] {
+    return subscription.features || [];
   }
 
   getFeatureCount(subscription: Subscription): number {
-    return this.getFeatures(subscription).length;
+    return subscription.features ? subscription.features.length : 0;
   }
 
   changePage(page: number): void {
