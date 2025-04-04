@@ -18,7 +18,6 @@ export enum PackageType {
 export interface Subscription {
   id?: string | Guid;
   companyTypeID?: string | Guid;
-  parentSubscriptionId?: string | Guid;
   subscriptionName: string;
   packageType: PackageType;
   subscriptionType?: SubscriptionType;

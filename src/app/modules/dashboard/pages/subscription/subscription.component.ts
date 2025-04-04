@@ -23,7 +23,6 @@ interface MainPackage {
 
 interface ChildPackage {
   id: string | Guid;
-  parentId?: string | Guid;
   name: string;
   description: string;
   price: number;
@@ -219,7 +218,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
     return {
       id: subscription.id || '',
-      parentId: subscription.parentSubscriptionId,
       name: subscription.subscriptionName,
       description: description,
       price: subscription.basePrice,
@@ -457,7 +455,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       addedDevices: childPkg.deviceCount,
       addedEmployees: childPkg.employeeCount,
       estimatedPrice: childPkg.price,
-      parentSubscriptionId: childPkg.parentId,
       subscriptionType: childPkg.subscriptionType,
     });
     this.showCreateChildPackageModal = true;
