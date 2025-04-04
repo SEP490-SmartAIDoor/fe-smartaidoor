@@ -100,7 +100,7 @@
         <!-- Subscription Cards Grid: Split by Duration -->
         <div *ngIf="!isLoading && filteredParentSubscriptions.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- 1-month Duration Column -->
-          <div>
+          <div> 
             <h3 class="text-md font-medium text-foreground mb-4">Gói 1 tháng</h3>
             <div class="space-y-4">
               <div *ngFor="let subscription of getSubscriptionsByDuration(1)"

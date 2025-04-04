@@ -41,15 +41,16 @@ export class UserManagerComponent implements OnInit {
     gender: '',
   };
   sortConfig: SortConfig = { column: '', direction: 'asc' };
-  // Thuộc tính cho phân trang đơn hàng
+
+  // Phân trang Orders
   orderCurrentPage: number = 1;
   orderPageSize: number = 3;
   orderTotalPages: number = 1;
   paginatedOrders: any[] = [];
 
-  // Thuộc tính cho phân trang gói dịch vụ
+  // Phân trang Subscriptions
   subscriptionCurrentPage: number = 1;
-  subscriptionPageSize: number = 2;
+  subscriptionPageSize: number = 3;
   subscriptionTotalPages: number = 1;
   paginatedSubscriptions: any[] = [];
   subscriptions: any[] = [];
@@ -72,24 +73,20 @@ export class UserManagerComponent implements OnInit {
   toggleFilters(): void {
     this.showFilters = !this.showFilters;
   }
+
   applyFilters(): void {
     this.loadPagedUsers();
   }
+
   resetFilters(): void {
-    this.filterConfig = {
-      personName: '',
-      email: '',
-      gender: '',
-    };
+    this.filterConfig = { personName: '', email: '', gender: '' };
     this.loadPagedUsers();
   }
 
   loadPagedUsers(): void {
-    if (this.users.length > 0) {
-      this.isRefreshing = true;
-    } else {
-      this.loading = true;
-    }
+    this.loading = this.users.length === 0;
+    this.isRefreshing = this.users.length > 0;
+
     this.userService
       .getUsers(this.pageIndex, this.pageSize, this.sortBy, this.sortDirection, this.searchTerm)
       .pipe(
@@ -120,10 +117,6 @@ export class UserManagerComponent implements OnInit {
             this.users = processedData;
             this.totalCount = response.totalCount;
             this.totalPages = Math.ceil(this.totalCount / this.pageSize);
-
-            if (!this.isRefreshing) {
-              toast.success('Tải danh sách người dùng thành công');
-            }
           }
         },
         error: (error) => {
@@ -139,15 +132,8 @@ export class UserManagerComponent implements OnInit {
     this.loadPagedUsers();
   }
 
-  onPageChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.pageIndex = Number(value);
-    this.loadPagedUsers();
-  }
-
-  onPageSizeChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.pageSize = Number(value);
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = Number(newSize);
     this.pageIndex = 1;
     this.loadPagedUsers();
   }
@@ -161,6 +147,12 @@ export class UserManagerComponent implements OnInit {
     }
     this.sortBy = this.sortConfig.column;
     this.sortDirection = this.sortConfig.direction;
+    this.loadPagedUsers();
+  }
+
+  // Main pagination handler cho danh sách người dùng
+  onMainPageChange(newPage: number): void {
+    this.pageIndex = newPage;
     this.loadPagedUsers();
   }
 
@@ -178,15 +170,12 @@ export class UserManagerComponent implements OnInit {
     this.showEditModal = true;
   }
 
-  // Hiển thị thông tin chi tiết
   viewDetails(userId: string): void {
     this.userService.getUserById(userId).subscribe({
       next: (response) => {
         if (response.success) {
           this.selectedUser = response.data;
           this.showDetailsModal = true;
-
-          // Reset trang về 1 và cập nhật phân trang
           this.orderCurrentPage = 1;
           this.subscriptionCurrentPage = 1;
           this.updateOrderPagination();
@@ -202,19 +191,15 @@ export class UserManagerComponent implements OnInit {
     });
   }
 
-  // Khi chuyển tab
   setSelectedTab(tab: 'orders' | 'subscriptions'): void {
     this.selectedTab = tab;
-
-    // Cập nhật phân trang cho tab được chọn
     if (tab === 'orders') {
       this.updateOrderPagination();
-    } else if (tab === 'subscriptions') {
+    } else {
       this.updateSubscriptionPagination();
     }
   }
 
-  // Đóng tất cả modal
   closeModals(): void {
     this.showEditModal = false;
     this.showDetailsModal = false;
@@ -222,10 +207,8 @@ export class UserManagerComponent implements OnInit {
     this.userForm.reset();
   }
 
-  // Submit form edit
   onSubmitEdit(): void {
     if (this.userForm.invalid || !this.selectedUser) return;
-
     this.loading = true;
     this.userService
       .updateUser(this.selectedUser.id, this.userForm.value)
@@ -245,7 +228,6 @@ export class UserManagerComponent implements OnInit {
       });
   }
 
-  // Lấy chi tiết để edit
   fetchUserDetails(userId: string): void {
     this.userService.getUserById(userId).subscribe((response) => {
       if (response.success) {
@@ -286,12 +268,10 @@ export class UserManagerComponent implements OnInit {
 
   getOrderTypeClass(type: string): string {
     switch (type.toLowerCase()) {
-      case 'NEW':
+      case 'new':
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
-      case 'UPGRADE':
+      case 'renew':
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600 whitespace-nowrap';
-      case 'DEVICE':
-        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-600 whitespace-nowrap';
       default:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
     }
@@ -317,37 +297,31 @@ export class UserManagerComponent implements OnInit {
       : 'assets/icons/heroicons/outline/arrow-down.svg';
   }
 
-  // Thêm phương thức này vào class của bạn
   hasSubscriptions(): boolean {
     if (!this.selectedUser || !this.selectedUser.orders) {
       return false;
     }
-
     return this.selectedUser.orders.some((order) => order.subscription);
   }
 
-  // Helper method để tạo mảng số trang (bắt đầu từ 1)
+  // Helper: tạo mảng số trang (bắt đầu từ 1)
   getPages(totalPages: number): number[] {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
-  // Cập nhật dữ liệu phân trang đơn hàng
   updateOrderPagination(): void {
     if (!this.selectedUser || !this.selectedUser.orders) {
       this.paginatedOrders = [];
       this.orderTotalPages = 1;
       return;
     }
-
     this.orderTotalPages = Math.ceil(this.selectedUser.orders.length / this.orderPageSize);
     const startIndex = (this.orderCurrentPage - 1) * this.orderPageSize;
     const endIndex = Math.min(startIndex + this.orderPageSize, this.selectedUser.orders.length);
     this.paginatedOrders = this.selectedUser.orders.slice(startIndex, endIndex);
   }
 
-  // Cập nhật dữ liệu phân trang gói dịch vụ
   updateSubscriptionPagination(): void {
-    // Tạo mảng subscriptions từ các đơn hàng của người dùng
     this.subscriptions = [];
     if (this.selectedUser?.orders) {
       this.selectedUser.orders.forEach((order) => {
@@ -356,21 +330,19 @@ export class UserManagerComponent implements OnInit {
         }
       });
     }
-
     this.subscriptionTotalPages = Math.ceil(this.subscriptions.length / this.subscriptionPageSize);
     const startIndex = (this.subscriptionCurrentPage - 1) * this.subscriptionPageSize;
     const endIndex = Math.min(startIndex + this.subscriptionPageSize, this.subscriptions.length);
     this.paginatedSubscriptions = this.subscriptions.slice(startIndex, endIndex);
   }
 
-  // Sửa các hàm onPageChange để nhận giá trị truyền vào và chuyển sang số
-  onOrderPageChange(page: string | number): void {
-    this.orderCurrentPage = Number(page);
+  onOrderPageChange(newPage: number): void {
+    this.orderCurrentPage = Number(newPage);
     this.updateOrderPagination();
   }
 
-  onSubscriptionPageChange(page: string | number): void {
-    this.subscriptionCurrentPage = Number(page);
+  onSubscriptionPageChange(newPage: number): void {
+    this.subscriptionCurrentPage = Number(newPage);
     this.updateSubscriptionPagination();
   }
 }
