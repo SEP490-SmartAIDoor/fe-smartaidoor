@@ -3,13 +3,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { Guid } from 'guid-typescript';
-import { BaseResponse, FeaturePricing, FeatureType, PaginatedList } from '../models/feature-pircing.model';
+import { FeaturePricing, FeatureType } from '../models/feature-pricing.model';
+import { BaseResponse } from '../models/base-response.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FeaturePricingService {
-  private apiUrl = `${environment.BACKEND_API_URL}/api/feature-pircings`;
+  private apiUrl = `${environment.BACKEND_API_URL}/api/feature-pricings`;
 
   constructor(private http: HttpClient) {}
 
@@ -21,7 +22,7 @@ export class FeaturePricingService {
     pageSize: number = 10,
     searchTerm: string = '',
     featureType?: FeatureType,
-  ): Observable<BaseResponse<PaginatedList<FeaturePricing>>> {
+  ): Observable<BaseResponse<FeaturePricing[]>> {
     let params = new HttpParams().set('pageIndex', pageIndex.toString()).set('pageSize', pageSize.toString());
 
     if (searchTerm) {
@@ -32,7 +33,7 @@ export class FeaturePricingService {
       params = params.set('featureType', featureType);
     }
 
-    return this.http.get<BaseResponse<PaginatedList<FeaturePricing>>>(this.apiUrl, { params });
+    return this.http.get<BaseResponse<FeaturePricing[]>>(this.apiUrl, { params });
   }
 
   /**

@@ -16,10 +16,10 @@ export class SubscriptionService {
 
   // Define package order priority with proper typing
   private readonly packageOrder: Record<PackageType, number> = {
-    [PackageType.Basic]: 0,
-    [PackageType.Standard]: 1,
-    [PackageType.Premium]: 2,
-    [PackageType.Enterprise]: 3,
+    [PackageType.Basic]: 2, // Basic đứng đầu
+    [PackageType.Standard]: 0, // Standard đứng sau
+    [PackageType.Premium]: 1, // Premium đứng cuối
+    [PackageType.Enterprise]: 3, // Enterprise đứng cuối
   };
 
   constructor(private http: HttpClient) {}
@@ -59,41 +59,45 @@ export class SubscriptionService {
     companyId: string | null,
     organizationId: string | null,
   ): PricingPlan[] {
+    console.log('Subscriptions data:', subscriptions); // Check subscription data here
     return subscriptions
       .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0) // Only main packages
-      .map((sub) => ({
-        id: sub.id as Guid,
-        tier: sub.subscriptionName,
-        price: this.formatPrice(sub.basePrice),
-        period: this.formatPeriod(sub.durationMonths),
-        durationMonths: sub.durationMonths,
-        description: sub.description || '',
-        features: this.getFeatures(sub),
-        buttonText: 'Chọn gói',
-        isPopular: sub.packageType === PackageType.Premium,
-        code: sub.code,
-        orderPriority: this.getPackageOrder(sub.packageType),
-        companyId: companyId ? Guid.parse(companyId) : undefined,
-        organizationId: organizationId ? Guid.parse(organizationId) : undefined,
-      }))
-      .sort((a, b) => a.orderPriority - b.orderPriority);
+      .map((sub) => {
+        const packageType = sub.packageType || PackageType.Basic; // Fallback to 'Basic' if packageType is null
+        return {
+          id: sub.id as Guid,
+          tier: sub.subscriptionName,
+          price: this.formatPrice(sub.basePrice),
+          period: this.formatPeriod(sub.durationMonths),
+          durationMonths: sub.durationMonths,
+          description: sub.description || '',
+          features: this.getFeatures(sub),
+          buttonText: 'Chọn gói',
+          isPopular: packageType === PackageType.Premium,
+          code: sub.code,
+          orderPriority: this.getPackageOrder(packageType), // Sort based on packageType
+          companyId: companyId ? Guid.parse(companyId) : undefined,
+          organizationId: organizationId ? Guid.parse(organizationId) : undefined,
+        };
+      })
+      .sort((a, b) => a.orderPriority - b.orderPriority); // Sort based on orderPriority
+  }
+
+  private getPackageOrder(packageType: PackageType): number {
+    return this.packageOrder[packageType] || 999; // Đảm bảo giá trị mặc định là đúng
   }
 
   mapToPricingTableData(subscriptions: Subscription[]): PricingTableData[] {
     return subscriptions
-      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0) // Only main packages
+      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0) // Lọc các gói hợp lệ
       .map((sub) => ({
-        tier: sub.subscriptionName,
-        price: this.formatPrice(sub.basePrice),
-        period: this.formatPeriod(sub.durationMonths),
-        features: this.getFeaturesList(sub),
-        orderPriority: this.getPackageOrder(sub.packageType),
+        tier: sub.subscriptionName, // Tên gói dịch vụ
+        price: this.formatPrice(sub.basePrice), // Giá của gói dịch vụ
+        period: this.formatPeriod(sub.durationMonths), // Thời gian thanh toán
+        features: this.getFeaturesList(sub), // Tính năng của gói
+        orderPriority: this.getPackageOrder(sub.packageType), // Thứ tự sắp xếp theo loại gói
       }))
-      .sort((a, b) => a.orderPriority - b.orderPriority);
-  }
-
-  private getPackageOrder(packageType: PackageType): number {
-    return this.packageOrder[packageType] || 999;
+      .sort((a, b) => a.orderPriority - b.orderPriority); // Sắp xếp theo thứ tự ưu tiên từ Basic -> Standard -> Premium
   }
 
   private formatPrice(price: number): string {

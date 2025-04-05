@@ -157,7 +157,7 @@ export class EnterpriseManagerComponent implements OnInit {
           // Update local state
           const request = this.requests.find((r) => r.id === requestId);
           if (request) {
-            request.status = 'Approved';
+            request.status = 'Đã duyệt';
           }
         } else {
           toast.error(response.message || 'Lỗi khi phê duyệt yêu cầu');

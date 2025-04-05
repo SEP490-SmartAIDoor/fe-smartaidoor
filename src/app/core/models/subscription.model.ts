@@ -16,8 +16,8 @@ export enum PackageType {
 }
 
 export interface Subscription {
-  id?: string | Guid;
-  companyTypeID?: string | Guid;
+  id: Guid;
+  companyTypeID: Guid;
   subscriptionName: string;
   packageType: PackageType;
   subscriptionType?: SubscriptionType;
@@ -39,12 +39,4 @@ export interface Subscription {
 
   // Features for subscription display - this property is used in select-subscription component
   features?: string[] | { text: string }[];
-}
-
-// If you need BaseResponse interface
-export interface BaseResponse<T> {
-  success: boolean;
-  message?: string;
-  data: T;
-  errors?: any[];
 }

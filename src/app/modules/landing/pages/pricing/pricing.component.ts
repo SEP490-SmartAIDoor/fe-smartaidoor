@@ -106,6 +106,8 @@ export class PricingComponent implements OnInit {
 
           this.filterSubscriptions();
 
+          this.sortPlans();
+
           this.cdr.detectChanges();
         },
         error: (error) => {
@@ -127,17 +129,6 @@ export class PricingComponent implements OnInit {
     }, 200);
   }
 
-  private filterSubscriptions(): void {
-    const filteredSubscriptions = this.allSubscriptions.filter(
-      (sub) => sub.durationMonths === (this.isYearly ? 12 : 1),
-    );
-
-    this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions, this.companyId, this.organizationId);
-    this.tableData = this.subscriptionService.mapToPricingTableData(filteredSubscriptions);
-
-    this.cdr.detectChanges();
-  }
-
   navigateToOrderStepper(plan: PricingPlan): void {
     this.router.navigate(['/landing/order'], {
       queryParams: {
@@ -152,6 +143,30 @@ export class PricingComponent implements OnInit {
   handleKeydown(event: KeyboardEvent, plan: PricingPlan): void {
     if (event.key === 'Enter' || event.key === ' ') {
       this.navigateToOrderStepper(plan);
+    }
+  }
+
+  private filterSubscriptions(): void {
+    // Lọc các gói theo chu kỳ thanh toán
+    const filteredSubscriptions = this.allSubscriptions.filter(
+      (sub) => sub.durationMonths === (this.isYearly ? 12 : 1),
+    );
+
+    // Áp dụng cho cả plans và tableData
+    this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions, this.companyId, this.organizationId);
+    this.tableData = this.subscriptionService.mapToPricingTableData(filteredSubscriptions); // Cập nhật bảng so sánh
+
+    this.cdr.detectChanges();
+  }
+
+  private sortPlans(): void {
+    const popularPlan = this.plans.find((plan) => plan.isPopular); // Tìm gói phổ biến
+    if (popularPlan) {
+      const index = this.plans.indexOf(popularPlan); // Lấy chỉ số của gói phổ biến
+      this.plans.splice(index, 1); // Xóa gói phổ biến khỏi mảng
+      // Thêm gói phổ biến vào vị trí giữa mảng
+      const middleIndex = Math.floor(this.plans.length / 2);
+      this.plans.splice(middleIndex, 0, popularPlan); // Chèn gói phổ biến vào giữa
     }
   }
 }

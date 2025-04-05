@@ -65,7 +65,7 @@
       <!-- Main Package Cards -->
       <div class="mb-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div
-          *ngFor="let pkg of mainPackages"
+          *ngFor="let pkg of filteredMainPackages"
           class="relative flex flex-col justify-between overflow-hidden rounded-lg border border-gray-200 bg-white p-5 shadow-md dark:border-gray-700 dark:bg-gray-800">
           <!-- Radio button for selection -->
           <div class="absolute right-4 top-4">
@@ -275,6 +275,20 @@
               </svg>
             </div>
           </div>
+
+          <!-- Filter By Feature Type Dropdown -->
+          <div class="relative">
+            <select
+              [(ngModel)]="selectedFeatureType"
+              (change)="filterByFeatureType($any($event.target).value)"
+              class="block w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 text-base text-gray-900 focus:border-primary focus:outline-none focus:ring-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-400 sm:text-sm">
+              <option [ngValue]="undefined">Tất cả loại</option>
+              <option value="DEVICE">Thiết bị</option>
+              <option value="EMPLOYEE">Nhân viên</option>
+              <option value="BOTH">Cả hai</option>
+            </select>
+          </div>
+
           <!-- Refresh Button -->
           <button
             (click)="refreshFeatures()"
@@ -329,16 +343,15 @@
                 Đang tải...
               </td>
             </tr>
-            <tr *ngIf="!isLoading && filteredFeaturePrices.length === 0" class="text-center">
+            <tr *ngIf="!isLoading && featurePricingList.length === 0" class="text-center">
               <td colspan="4" class="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                 Không tìm thấy chức năng nào.
               </td>
             </tr>
-            <tr *ngFor="let feature of filteredFeaturePrices">
+            <tr *ngFor="let feature of featurePricingList">
               <td class="whitespace-nowrap px-6 py-4">
                 <div class="flex items-center">
-                  <!-- Icon based on feature.icon -->
-                  <div class="mr-3 text-primary dark:text-primary-foreground">
+                  <!-- <div class="mr-3 text-primary dark:text-primary-foreground">
                     <svg
                       *ngIf="feature.icon === 'device'"
                       xmlns="http://www.w3.org/2000/svg"
@@ -391,15 +404,15 @@
                         stroke-width="2"
                         d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                     </svg>
-                  </div>
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">{{ feature.name }}</div>
+                  </div> -->
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">{{ feature.featureName }}</div>
                 </div>
               </td>
               <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
                 {{ formatPrice(feature.price) }}
               </td>
               <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                {{ feature.createdDate }}
+                {{ feature.createdDate | date : 'dd/MM/yyyy' }}
               </td>
               <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                 <button
@@ -633,6 +646,7 @@
                 <select
                   id="subscriptionType"
                   formControlName="subscriptionType"
+                  (change)="onSubscriptionTypeChange()"
                   class="mt-1 block w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-base text-gray-900 focus:border-primary focus:outline-none focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 sm:text-sm">
                   <option [ngValue]="SubscriptionType.Device">Thiết bị</option>
                   <option [ngValue]="SubscriptionType.Employee">Nhân viên</option>
@@ -640,10 +654,25 @@
                 </select>
               </div>
 
+              <!-- Dropdown for Company Types -->
+              <div class="form-group">
+                <label for="companyType" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >Loại công ty <span class="text-red-500">*</span></label
+                >
+                <select
+                  id="companyType"
+                  formControlName="companyTypeID"
+                  class="mt-1 block w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-base text-gray-900 focus:border-primary focus:outline-none focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 sm:text-sm">
+                  <option *ngFor="let companyType of companyTypes" [value]="companyType.id">
+                    {{ companyType.typeName }}
+                  </option>
+                </select>
+              </div>
+
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label for="addedDevices" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                    >Bổ sung thiết bị <span class="text-red-500">*</span></label
+                    >Bổ sung thiết bị</label
                   >
                   <input
                     type="number"
@@ -651,12 +680,13 @@
                     formControlName="addedDevices"
                     min="0"
                     max="100"
+                    (input)="calculateEstimatedPrice()"
                     class="mt-1 block w-full rounded-md border-gray-300 bg-white text-gray-900 shadow-sm focus:border-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 sm:text-sm" />
                   <span class="text-xs text-gray-500 dark:text-gray-400">(Max: 100)</span>
                 </div>
                 <div>
                   <label for="addedEmployees" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                    >Bổ sung nhân viên <span class="text-red-500">*</span></label
+                    >Bổ sung nhân viên</label
                   >
                   <input
                     type="number"
@@ -664,26 +694,34 @@
                     formControlName="addedEmployees"
                     min="0"
                     max="1000"
+                    (input)="calculateEstimatedPrice()"
                     class="mt-1 block w-full rounded-md border-gray-300 bg-white text-gray-900 shadow-sm focus:border-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 sm:text-sm" />
                   <span class="text-xs text-gray-500 dark:text-gray-400">(Max: 1000)</span>
                 </div>
               </div>
 
               <div class="border-t border-gray-200 pt-4 dark:border-gray-700">
-                <label for="estimatedPrice" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                  >Số tiền ước tính <span class="text-red-500">*</span></label
-                >
+                <label for="estimatedPrice" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Số tiền ước tính
+                </label>
                 <div class="relative mt-1 rounded-md shadow-sm">
+                  <!-- Input để người dùng nhập số tiền -->
                   <input
                     type="number"
                     id="estimatedPrice"
                     formControlName="estimatedPrice"
+                    [(ngModel)]="estimatedPrice"
+                    (ngModelChange)="onEstimatedPriceChange($event)"
                     min="0"
-                    class="block w-full rounded-md border-gray-300 bg-white pr-12 text-gray-900 focus:border-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 sm:text-sm" />
+                    class="block hidden w-full rounded-md border-gray-300 bg-white pr-12 text-gray-900 focus:border-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 sm:text-sm" />
+                  <!-- Text hiển thị "đ / tháng" -->
                   <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                    <span class="text-gray-500 dark:text-gray-400 sm:text-sm"> đ / tháng </span>
+                    <span class="text-gray-500 dark:text-gray-400 sm:text-sm">đ / tháng</span>
                   </div>
                 </div>
+
+                <!-- Hiển thị số tiền đã định dạng -->
+                <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">Giá trị ước tính: {{ formattedPrice }}</p>
               </div>
 
               <div class="mt-5 gap-3 sm:mt-6 sm:flex sm:flex-row-reverse">
@@ -749,7 +787,7 @@
               Điều chỉnh đơn giá gói
             </h3>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Chức năng hiện tại: {{ editingFeaturePrice.name }}
+              Chức năng hiện tại: {{ editingFeaturePrice.featureName }}
             </p>
 
             <form [formGroup]="featurePriceForm" (ngSubmit)="saveFeaturePrice()" class="mt-6 space-y-4">
@@ -764,7 +802,7 @@
                   class="mt-1 block w-full cursor-not-allowed rounded-md border-gray-300 bg-gray-100 text-gray-600 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 sm:text-sm" />
               </div>
 
-              <div>
+              <!-- <div>
                 <label for="subscriptionType" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
                   >Loại chức năng <span class="text-red-500">*</span></label
                 >
@@ -776,7 +814,7 @@
                   <option [ngValue]="SubscriptionType.Employee">Nhân viên</option>
                   <option [ngValue]="SubscriptionType.Both">Cả hai</option>
                 </select>
-              </div>
+              </div> -->
 
               <div>
                 <label for="featurePrice" class="block text-sm font-medium text-gray-700 dark:text-gray-300"

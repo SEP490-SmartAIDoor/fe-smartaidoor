@@ -29,18 +29,27 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   ],
 })
 export class ContactFormComponent {
-  formUrl: SafeResourceUrl;
+  formUrl?: SafeResourceUrl;
   currentTextIndex = 0;
   private interval: any;
+
+  // Form URLs
+  formUrls = {
+    primary:
+      'https://docs.google.com/forms/d/e/1FAIpQLSfq6GH-feahL_hB2afiHMu7ozJqcIIZRTbudADa7IQkRVNxUQ/viewform?usp=header',
+    secondary:
+      'https://docs.google.com/forms/d/e/1FAIpQLSfq6GH-feahL_hB2afiHMu7ozJqcIIZRTbudADa7IQkRVNxUQ/viewform?usp=header',
+  };
 
   // Hero texts for the typewriter effect
   heroTexts = ['Liên hệ với chúng tôi để được tư vấn'];
 
   constructor(private sanitizer: DomSanitizer) {
-    // Đơn giản hóa URL, loại bỏ các tham số không cần thiết
-    const googleFormUrl =
-      'https://docs.google.com/forms/d/1hsIu2W2pBMDT6d-RrHFEiaj0aAwS5PyYc0tH3KkILRw/viewform?embedded=true';
+    // Default to the new form
+    this.setFormUrl('secondary');
+  }
 
-    this.formUrl = this.sanitizer.bypassSecurityTrustResourceUrl(googleFormUrl);
+  setFormUrl(formKey: 'primary' | 'secondary'): void {
+    this.formUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.formUrls[formKey]);
   }
 }

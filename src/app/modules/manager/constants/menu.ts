@@ -18,12 +18,12 @@ export class Menu {
         },
         {
           icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
-          label: 'Đăng ký doanh nghiệp',
+          label: 'Khách hàng liên hệ',
           route: '/manager/enterprise-manager',
         },
         {
           icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
-          label: 'Đăng ký doanh nghiệp',
+          label: 'Yêu cầu khách hàng',
           route: '/manager/support-manager',
         },
       ],

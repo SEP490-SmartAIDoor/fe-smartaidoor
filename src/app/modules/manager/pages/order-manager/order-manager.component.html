@@ -208,7 +208,9 @@
           </thead>
 
           <tbody class="divide-y divide-border bg-background">
-            <tr *ngFor="let order of orders; let i = index" class="cursor-pointer bg-card hover:bg-muted/50">
+            <tr
+              *ngFor="let order of orders; let i = index"
+              class="cursor-pointer bg-card text-foreground hover:bg-muted/50">
               <td class="px-4 py-3">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
               <td class="max-w-[160px] truncate px-4 py-3">{{ order.code }}</td>
               <td class="max-w-[160px] truncate px-4 py-3">
@@ -314,7 +316,7 @@
   <!-- Details Modal (giữ nguyên cấu trúc) -->
   <div
     *ngIf="showDetailsModal && selectedOrder"
-    class="fixed inset-0 z-50 flex items-center justify-center border border-border bg-background px-4 py-8">
+    class="fixed inset-0 z-50 flex items-center justify-center border border-border bg-background/30 px-4 py-8 backdrop-blur-sm">
     <div
       class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-white p-6 text-black shadow-lg dark:border dark:border-white/20 dark:bg-black dark:text-white">
       <!-- Header Modal -->

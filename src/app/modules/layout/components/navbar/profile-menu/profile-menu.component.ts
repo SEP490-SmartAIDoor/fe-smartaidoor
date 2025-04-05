@@ -63,7 +63,6 @@ export class ProfileMenuComponent implements OnInit {
     {
       title: 'Đăng xuất',
       icon: './assets/icons/heroicons/outline/logout.svg',
-      link: '/auth/sign-in',
     },
   ];
 
@@ -125,7 +124,7 @@ export class ProfileMenuComponent implements OnInit {
   }
 
   handleMenuItemClick(title: string): void {
-    if (title === 'Log out') {
+    if (title === 'Đăng xuất') {
       this.authService.logOut();
     }
   }
