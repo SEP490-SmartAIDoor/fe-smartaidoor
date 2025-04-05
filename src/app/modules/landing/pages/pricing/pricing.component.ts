@@ -20,6 +20,43 @@ export class PricingComponent implements OnInit {
     description: 'Hãy chọn một loại dịch vụ phù hợp với công ty của bạn, chúng tôi sẽ liên hệ bạn ngay sau khi mua gói',
   };
 
+  comparisonFeatures = [
+    { name: 'Thiết bị', key: 'devices', type: 'number' },
+    { name: 'Cloud AI Training', key: 'cloudAi', type: 'boolean' },
+    { name: 'SL Nhân viên', key: 'employees', type: 'number' },
+  ];
+
+  faqItems = [
+    {
+      question: 'Tôi có thể làm gì với dịch vụ này?',
+      answer:
+        'Sau khi mua gói dịch vụ, chúng tôi có thể tích hợp AI nhận diện khuôn mặt vô văn phòng của công ty của bạn bằng cách gắn thiết bị và cành của mà bạn đang có',
+      isOpen: true,
+    },
+    {
+      question: 'Tôi có thể tạm dừng gói dịch vụ đã mua không?',
+      answer: 'Không thể tạm dừng gói dịch vụ đã mua, bạn chỉ có thể chờ đến khi hết hạn gói dịch vụ.',
+      isOpen: false,
+    },
+    {
+      question: 'Các thiết bị của tôi bị hỏng, làm thế nào để liên hệ hỗ trợ dịch vụ?',
+      answer:
+        'Miễn là trước 7 ngày còn bảo hành, bạn có thể liên hệ với chúng tôi để được hỗ trợ thay thế thiết bị mới.',
+      isOpen: false,
+    },
+    {
+      question: 'Thiết bị của tôi có bảo hành sau khi mua gói không?',
+      answer: 'Thiết bị của bạn sẽ được bảo hành trong vòng 7 ngày kể từ ngày mua gói dịch vụ, không tính gói làm mới.',
+      isOpen: false,
+    },
+    {
+      question: 'Tại sao gói dịch vụ lần đầu mua với giá tiền cao?',
+      answer:
+        'Bởi vì bạn sẽ bàn giao thiết bị và không trả lại, do đó số tiền cao là do bạn sẽ trả thiết bị đó. Số tiền dịch vụ thanh toán hàng tháng sẽ trừ đi số tiền thiết bị nếu bạn làm mới dịch vụ.',
+      isOpen: false,
+    },
+  ];
+
   plans: PricingPlan[] = [];
   tableData: PricingTableData[] = [];
   allSubscriptions: Subscription[] = [];
@@ -46,6 +83,10 @@ export class PricingComponent implements OnInit {
     this.loadSubscriptions();
   }
 
+  toggleFaq(faq: any): void {
+    faq.isOpen = !faq.isOpen;
+  }
+
   private loadSubscriptions(): void {
     this.isLoading = true;
     this.error = null;
@@ -64,6 +105,8 @@ export class PricingComponent implements OnInit {
           this.allSubscriptions = subscriptions.filter((sub) => sub.subscriptionType === null);
 
           this.filterSubscriptions();
+
+          this.sortPlans();
 
           this.cdr.detectChanges();
         },
@@ -86,17 +129,6 @@ export class PricingComponent implements OnInit {
     }, 200);
   }
 
-  private filterSubscriptions(): void {
-    const filteredSubscriptions = this.allSubscriptions.filter(
-      (sub) => sub.durationMonths === (this.isYearly ? 12 : 1),
-    );
-
-    this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions, this.companyId, this.organizationId);
-    this.tableData = this.subscriptionService.mapToPricingTableData(filteredSubscriptions);
-
-    this.cdr.detectChanges();
-  }
-
   navigateToOrderStepper(plan: PricingPlan): void {
     this.router.navigate(['/landing/order'], {
       queryParams: {
@@ -111,6 +143,30 @@ export class PricingComponent implements OnInit {
   handleKeydown(event: KeyboardEvent, plan: PricingPlan): void {
     if (event.key === 'Enter' || event.key === ' ') {
       this.navigateToOrderStepper(plan);
+    }
+  }
+
+  private filterSubscriptions(): void {
+    // Lọc các gói theo chu kỳ thanh toán
+    const filteredSubscriptions = this.allSubscriptions.filter(
+      (sub) => sub.durationMonths === (this.isYearly ? 12 : 1),
+    );
+
+    // Áp dụng cho cả plans và tableData
+    this.plans = this.subscriptionService.mapToPricingPlans(filteredSubscriptions, this.companyId, this.organizationId);
+    this.tableData = this.subscriptionService.mapToPricingTableData(filteredSubscriptions); // Cập nhật bảng so sánh
+
+    this.cdr.detectChanges();
+  }
+
+  private sortPlans(): void {
+    const popularPlan = this.plans.find((plan) => plan.isPopular); // Tìm gói phổ biến
+    if (popularPlan) {
+      const index = this.plans.indexOf(popularPlan); // Lấy chỉ số của gói phổ biến
+      this.plans.splice(index, 1); // Xóa gói phổ biến khỏi mảng
+      // Thêm gói phổ biến vào vị trí giữa mảng
+      const middleIndex = Math.floor(this.plans.length / 2);
+      this.plans.splice(middleIndex, 0, popularPlan); // Chèn gói phổ biến vào giữa
     }
   }
 }

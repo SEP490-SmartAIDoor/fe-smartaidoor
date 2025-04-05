@@ -129,14 +129,9 @@ export class HomeHeaderComponent implements OnInit {
       role: ['CUSTOMER'],
     },
     {
-      label: 'Hồ sơ của bạn',
+      label: 'Hồ sơ',
       path: '/landing/profile',
       icon: './assets/icons/heroicons/outline/user.svg',
-    },
-    {
-      label: 'Cài đặt',
-      path: '/settings',
-      icon: './assets/icons/heroicons/outline/cog-6-tooth.svg',
     },
     {
       label: 'Đăng xuất',
@@ -208,7 +203,7 @@ export class HomeHeaderComponent implements OnInit {
     this.getCurrentUser();
 
     if (this.isAuthenticated && this.userRole === 'ADMIN') {
-      this.profileMenu = this.profileMenu.map(item => {
+      this.profileMenu = this.profileMenu.map((item) => {
         if (item.label === 'Bảng quản lý') {
           return { ...item, path: '/dashboard' };
         }
@@ -217,7 +212,7 @@ export class HomeHeaderComponent implements OnInit {
     }
 
     if (this.isAuthenticated && this.userRole === 'MANAGER') {
-      this.profileMenu = this.profileMenu.map(item => {
+      this.profileMenu = this.profileMenu.map((item) => {
         if (item.label === 'Bảng quản lý') {
           return { ...item, path: '/manager' };
         }

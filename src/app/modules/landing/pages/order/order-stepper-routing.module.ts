@@ -14,6 +14,7 @@ const routes: Routes = [
       { path: 'subscription', component: SelectSubscriptionComponent },
       { path: 'subscription/:subscriptionId', component: SelectSubscriptionComponent },
       { path: 'payment', component: PaymentComponent },
+      { path: 'payment/:orderId', component: PaymentComponent },
       { path: 'order-info', component: OrderInfoComponent },
     ],
   },

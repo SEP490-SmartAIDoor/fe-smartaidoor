@@ -21,29 +21,39 @@ import { SortConfig } from '../../models/requests/device-paged-requests.model';
 export class UserComponent implements OnInit {
   users: UserResponse[] = [];
   selectedTab: 'orders' | 'subscriptions' = 'orders';
-  loading: boolean = false;
-  isRefreshing: boolean = false;
-  searchTerm: string = '';
-  pageIndex: number = 1;
-  pageSize: number = 10;
-  totalCount: number = 0;
-  totalPages: number = 0;
-  sortBy: string = 'PersonName';
-  sortDirection: string = 'asc';
-  showEditModal: boolean = false;
-  showDetailsModal: boolean = false;
+  loading = false;
+  isRefreshing = false;
+  searchTerm = '';
+  pageIndex = 1;
+  pageSize = 10;
+  totalCount = 0;
+  totalPages = 0;
+  sortBy = 'PersonName';
+  sortDirection: 'asc' | 'desc' = 'asc';
+  showEditModal = false;
+  showDetailsModal = false;
   selectedUser: UserDetailResponse | null = null;
   userForm: FormGroup;
   showFilters = false;
   filterConfig = {
     personName: '',
     email: '',
-    gender: ''
+    gender: '',
   };
-  showDeleteModal: boolean = false;
-  userToDelete: UserResponse | null = null;
-  today: Date = new Date();
   sortConfig: SortConfig = { column: '', direction: 'asc' };
+
+  // Phân trang Orders
+  orderCurrentPage: number = 1;
+  orderPageSize: number = 3;
+  orderTotalPages: number = 1;
+  paginatedOrders: any[] = [];
+
+  // Phân trang Subscriptions
+  subscriptionCurrentPage: number = 1;
+  subscriptionPageSize: number = 3;
+  subscriptionTotalPages: number = 1;
+  paginatedSubscriptions: any[] = [];
+  subscriptions: any[] = [];
 
   constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe) {
     this.userForm = this.fb.group({
@@ -63,24 +73,20 @@ export class UserComponent implements OnInit {
   toggleFilters(): void {
     this.showFilters = !this.showFilters;
   }
+
   applyFilters(): void {
     this.loadPagedUsers();
   }
+
   resetFilters(): void {
-    this.filterConfig = {
-      personName: '',
-      email: '',
-      gender: ''
-    };
+    this.filterConfig = { personName: '', email: '', gender: '' };
     this.loadPagedUsers();
   }
 
   loadPagedUsers(): void {
-    if (this.users.length > 0) {
-      this.isRefreshing = true;
-    } else {
-      this.loading = true;
-    }
+    this.loading = this.users.length === 0;
+    this.isRefreshing = this.users.length > 0;
+
     this.userService
       .getUsers(this.pageIndex, this.pageSize, this.sortBy, this.sortDirection, this.searchTerm)
       .pipe(
@@ -92,33 +98,25 @@ export class UserComponent implements OnInit {
       .subscribe({
         next: (response: BaseListResponse<UserResponse>) => {
           if (response.success) {
-            // Tạo một bản sao của dữ liệu nhận về để áp dụng filter client-side
             let processedData = [...response.data];
-            // Lọc theo personName nếu có giá trị
             if (this.filterConfig.personName) {
-              processedData = processedData.filter(user =>
-                user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase())
+              processedData = processedData.filter((user) =>
+                user.personName.toLowerCase().includes(this.filterConfig.personName.toLowerCase()),
               );
             }
-            // Lọc theo email nếu có giá trị
             if (this.filterConfig.email) {
-              processedData = processedData.filter(user =>
-                user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase())
+              processedData = processedData.filter((user) =>
+                user.email.toLowerCase().includes(this.filterConfig.email.toLowerCase()),
               );
             }
-            // Lọc theo giới tính nếu có giá trị
             if (this.filterConfig.gender) {
-              processedData = processedData.filter(user =>
-                user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase()
+              processedData = processedData.filter(
+                (user) => user.gender?.toLowerCase() === this.filterConfig.gender.toLowerCase(),
               );
             }
-            // Gán dữ liệu đã được xử lý vào biến hiển thị và cập nhật tổng số, tổng trang
             this.users = processedData;
             this.totalCount = response.totalCount;
             this.totalPages = Math.ceil(this.totalCount / this.pageSize);
-            if (!this.isRefreshing) {
-              toast.success('Tải danh sách người dùng thành công');
-            }
           }
         },
         error: (error) => {
@@ -134,15 +132,8 @@ export class UserComponent implements OnInit {
     this.loadPagedUsers();
   }
 
-  onPageChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.pageIndex = Number(value);
-    this.loadPagedUsers();
-  }
-
-  onPageSizeChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.pageSize = Number(value);
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = Number(newSize);
     this.pageIndex = 1;
     this.loadPagedUsers();
   }
@@ -159,11 +150,15 @@ export class UserComponent implements OnInit {
     this.loadPagedUsers();
   }
 
+  // Main pagination handler cho danh sách người dùng
+  onMainPageChange(newPage: number): void {
+    this.pageIndex = newPage;
+    this.loadPagedUsers();
+  }
+
   openEditModal(user: UserDetailResponse): void {
     this.selectedUser = user;
-    const normalizedDate = user.dateOfBirth
-      ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd')
-      : null;
+    const normalizedDate = user.dateOfBirth ? this.datePipe.transform(user.dateOfBirth, 'yyyy-MM-dd') : null;
     this.userForm.patchValue({
       personName: user.personName,
       email: user.email,
@@ -181,6 +176,10 @@ export class UserComponent implements OnInit {
         if (response.success) {
           this.selectedUser = response.data;
           this.showDetailsModal = true;
+          this.orderCurrentPage = 1;
+          this.subscriptionCurrentPage = 1;
+          this.updateOrderPagination();
+          this.updateSubscriptionPagination();
         } else {
           toast.error('Không thể tải thông tin người dùng');
         }
@@ -192,6 +191,15 @@ export class UserComponent implements OnInit {
     });
   }
 
+  setSelectedTab(tab: 'orders' | 'subscriptions'): void {
+    this.selectedTab = tab;
+    if (tab === 'orders') {
+      this.updateOrderPagination();
+    } else {
+      this.updateSubscriptionPagination();
+    }
+  }
+
   closeModals(): void {
     this.showEditModal = false;
     this.showDetailsModal = false;
@@ -200,7 +208,7 @@ export class UserComponent implements OnInit {
   }
 
   onSubmitEdit(): void {
-    if (!this.selectedUser) return;
+    if (this.userForm.invalid || !this.selectedUser) return;
     this.loading = true;
     this.userService
       .updateUser(this.selectedUser.id, this.userForm.value)
@@ -211,8 +219,6 @@ export class UserComponent implements OnInit {
             toast.success('Cập nhật người dùng thành công');
             this.closeModals();
             this.loadPagedUsers();
-          }else {
-            toast.error(response.message);
           }
         },
         error: (error) => {
@@ -220,35 +226,6 @@ export class UserComponent implements OnInit {
           toast.error(error.message);
         },
       });
-  }
-
-  deleteUser(user: UserResponse): void {
-    this.userToDelete = user;
-    this.showDeleteModal = true;
-  }
-
-  confirmDeleteUser(): void {
-    if (!this.userToDelete) return;
-    this.userService.deleteUser(this.userToDelete.id).subscribe({
-      next: (response) => {
-        if (response.success) {
-          toast.success('Xóa người dùng thành công');
-          this.loadPagedUsers();
-        } else {
-          toast.error(response.message);
-        }
-      },
-      error: (error) => {
-        console.error('Error deleting user:', error);
-        toast.error('Đã xảy ra lỗi khi xóa người dùng');
-      },
-    });
-    this.closeDeleteModal();
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal = false;
-    this.userToDelete = null;
   }
 
   fetchUserDetails(userId: string): void {
@@ -291,12 +268,10 @@ export class UserComponent implements OnInit {
 
   getOrderTypeClass(type: string): string {
     switch (type.toLowerCase()) {
-      case 'NEW':
+      case 'new':
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
-      case 'UPGRADE':
+      case 'renew':
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600 whitespace-nowrap';
-      case 'DEVICE':
-        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-600 whitespace-nowrap';
       default:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
     }
@@ -306,10 +281,8 @@ export class UserComponent implements OnInit {
     switch (type.toLowerCase()) {
       case 'new':
         return 'Mới';
-      case 'upgrade':
-        return 'Nâng cấp';
-      case 'device':
-        return 'Thiết bị';
+      case 'renew':
+        return 'Gia hạn';
       default:
         return type;
     }
@@ -322,5 +295,54 @@ export class UserComponent implements OnInit {
     return this.sortConfig.direction === 'asc'
       ? 'assets/icons/heroicons/outline/arrow-up.svg'
       : 'assets/icons/heroicons/outline/arrow-down.svg';
+  }
+
+  hasSubscriptions(): boolean {
+    if (!this.selectedUser || !this.selectedUser.orders) {
+      return false;
+    }
+    return this.selectedUser.orders.some((order) => order.subscription);
+  }
+
+  // Helper: tạo mảng số trang (bắt đầu từ 1)
+  getPages(totalPages: number): number[] {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  updateOrderPagination(): void {
+    if (!this.selectedUser || !this.selectedUser.orders) {
+      this.paginatedOrders = [];
+      this.orderTotalPages = 1;
+      return;
+    }
+    this.orderTotalPages = Math.ceil(this.selectedUser.orders.length / this.orderPageSize);
+    const startIndex = (this.orderCurrentPage - 1) * this.orderPageSize;
+    const endIndex = Math.min(startIndex + this.orderPageSize, this.selectedUser.orders.length);
+    this.paginatedOrders = this.selectedUser.orders.slice(startIndex, endIndex);
+  }
+
+  updateSubscriptionPagination(): void {
+    this.subscriptions = [];
+    if (this.selectedUser?.orders) {
+      this.selectedUser.orders.forEach((order) => {
+        if (order.subscription) {
+          this.subscriptions.push(order.subscription);
+        }
+      });
+    }
+    this.subscriptionTotalPages = Math.ceil(this.subscriptions.length / this.subscriptionPageSize);
+    const startIndex = (this.subscriptionCurrentPage - 1) * this.subscriptionPageSize;
+    const endIndex = Math.min(startIndex + this.subscriptionPageSize, this.subscriptions.length);
+    this.paginatedSubscriptions = this.subscriptions.slice(startIndex, endIndex);
+  }
+
+  onOrderPageChange(newPage: number): void {
+    this.orderCurrentPage = Number(newPage);
+    this.updateOrderPagination();
+  }
+
+  onSubscriptionPageChange(newPage: number): void {
+    this.subscriptionCurrentPage = Number(newPage);
+    this.updateSubscriptionPagination();
   }
 }
