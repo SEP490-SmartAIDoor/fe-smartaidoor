@@ -58,6 +58,7 @@ export class SignUpComponent implements OnInit {
       {
         newPassword: ['', [Validators.required, Validators.minLength(6)]],
         confirmPassword: ['', [Validators.required]],
+        phoneNumber: ['', [Validators.required, Validators.pattern('^0[0-9]{9}$')]],
       },
       {
         validators: this.passwordMatchValidator,
@@ -171,9 +172,11 @@ export class SignUpComponent implements OnInit {
     }
     const newPassword = this.setPasswordForm.value.newPassword;
     const email = this.userEmail;
+    const phoneNumber = this.setPasswordForm.value.phoneNumber;
     const authRequest: SetPasswordRequest = {
       newPassword: newPassword,
       email: email,
+      phoneNumber: phoneNumber,
     };
     this.loading = true;
     this.authService.setPassword(authRequest).subscribe({
