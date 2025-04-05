@@ -147,7 +147,7 @@
                 <ng-container *ngIf="!isDataReady">
                   <span class="inline-block w-32 animate-pulse rounded bg-muted py-2"></span>
                 </ng-container>
-                <ng-container *ngIf="isDataReady">
+                <ng-container *ngIf="isDataReady && dashboardData?.monthlyRevenue?.length">
                   <span
                     [duration]="2000"
                     [formatCurrency]="true"

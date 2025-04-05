@@ -3,6 +3,7 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
+@import "~swiper/swiper-bundle.min.css";
 
 @layer base {
   :root {
@@ -270,5 +271,3 @@
     transform: translateY(0);
   }
 }
-
-

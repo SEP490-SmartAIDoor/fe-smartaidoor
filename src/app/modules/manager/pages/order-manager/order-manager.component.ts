@@ -17,10 +17,10 @@ import { OrderResponse } from 'src/app/modules/uikit/pages/table/model/responses
     SvgIconRegistryService,
     { provide: SvgLoader, useClass: SvgHttpLoader },
     { provide: LOCALE_ID, useValue: 'vi-VN' },
-    DatePipe
+    DatePipe,
   ],
   templateUrl: './order-manager.component.html',
-  styleUrls: ['./order-manager.component.scss']
+  styleUrls: ['./order-manager.component.scss'],
 })
 export class OrderManagerComponent implements OnInit {
   orders: OrderResponse[] = [];
@@ -39,7 +39,7 @@ export class OrderManagerComponent implements OnInit {
   showFilters = false;
   filterConfig = {
     code: '',
-    orderStatus: ''
+    orderStatus: '',
   };
 
   constructor(private orderService: OrderService) {}
@@ -49,11 +49,8 @@ export class OrderManagerComponent implements OnInit {
   }
 
   loadOrders(): void {
-    if (this.orders.length > 0) {
-      this.isRefreshing = true;
-    } else {
-      this.loading = true;
-    }
+    this.loading = this.orders.length === 0;
+    this.isRefreshing = this.orders.length > 0;
 
     this.orderService
       .getOrders(this.pageIndex, this.pageSize, this.sortBy, this.sortDirection, this.searchTerm)
@@ -61,20 +58,20 @@ export class OrderManagerComponent implements OnInit {
         finalize(() => {
           this.loading = false;
           this.isRefreshing = false;
-        })
+        }),
       )
       .subscribe({
         next: (response: BaseListResponse<OrderResponse>) => {
           if (response.success) {
             let processedData = [...response.data];
             if (this.filterConfig.code) {
-              processedData = processedData.filter(order =>
-                order.code.toLowerCase().includes(this.filterConfig.code.toLowerCase())
+              processedData = processedData.filter((order) =>
+                order.code.toLowerCase().includes(this.filterConfig.code.toLowerCase()),
               );
             }
             if (this.filterConfig.orderStatus) {
-              processedData = processedData.filter(order =>
-                order.orderStatus.toLowerCase() === this.filterConfig.orderStatus.toLowerCase()
+              processedData = processedData.filter(
+                (order) => order.orderStatus.toLowerCase() === this.filterConfig.orderStatus.toLowerCase(),
               );
             }
             this.orders = processedData;
@@ -87,7 +84,7 @@ export class OrderManagerComponent implements OnInit {
         error: (error) => {
           console.error('Error loading orders:', error);
           toast.error('Có lỗi khi tải đơn hàng');
-        }
+        },
       });
   }
 
@@ -96,15 +93,13 @@ export class OrderManagerComponent implements OnInit {
     this.loadOrders();
   }
 
-  onPageChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.pageIndex = Number(value);
+  onPageChange(newPage: number): void {
+    this.pageIndex = newPage;
     this.loadOrders();
   }
 
-  onPageSizeChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.pageSize = Number(value);
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = Number(newSize);
     this.pageIndex = 1;
     this.loadOrders();
   }
@@ -160,17 +155,23 @@ export class OrderManagerComponent implements OnInit {
     switch (type.toLowerCase()) {
       case 'new':
         return 'Mới';
-      case 'upgrade':
-        return 'Nâng cấp';
-      case 'device':
-        return 'Thiết bị';
       case 'renew':
-        return 'Đổi mới';
+        return 'Gia hạn';
       default:
         return type;
     }
   }
 
+  getOrderTypeClass(type: string): string {
+    switch (type.toLowerCase()) {
+      case 'new':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
+      case 'renew':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600 whitespace-nowrap';
+      default:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
+    }
+  }
   getSortIcon(column: string): string {
     if (this.sortBy !== column) {
       return 'assets/icons/heroicons/outline/bars-arrow-up.svg';
@@ -178,5 +179,10 @@ export class OrderManagerComponent implements OnInit {
     return this.sortDirection === 'asc'
       ? 'assets/icons/heroicons/outline/arrow-up.svg'
       : 'assets/icons/heroicons/outline/arrow-down.svg';
+  }
+
+  // Helper: tạo mảng số trang (bắt đầu từ 1)
+  getPages(totalPages: number): number[] {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 }

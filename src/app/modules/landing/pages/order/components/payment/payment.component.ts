@@ -4,6 +4,10 @@ import { Order } from 'src/app/core/models/order.model';
 import { CustomPaymentRequest } from 'src/app/core/models/payment.model';
 import { toast } from 'ngx-sonner';
 import { finalize } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { OrderService } from 'src/app/core/services/order.service';
+import { UserService } from 'src/app/core/services/user.service';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'app-payment',
@@ -14,6 +18,7 @@ export class PaymentComponent implements OnInit {
   @Output() paymentCompleted = new EventEmitter<string>();
   selectedMethod: 'MOMO' | 'VNPAY' | null = null;
   isProcessing = false;
+  isLoading = false; // dùng để hiển thị spinner khi load order
   retryCount = 0;
   maxRetries = 3;
 
@@ -25,16 +30,74 @@ export class PaymentComponent implements OnInit {
   successMessage: string = '';
   lastPaymentRequest: CustomPaymentRequest | null = null;
 
-  constructor(private paymentService: PaymentService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private paymentService: PaymentService,
+    private orderService: OrderService,
+    private userService: UserService,
+  ) {}
 
   ngOnInit(): void {
-    if (!this.order || !this.order.id) {
-      console.error('⚠️ Không có đơn hàng hợp lệ.');
-      toast.error('❌ Không tìm thấy đơn hàng!');
-      this.errorMessage = 'Không tìm thấy thông tin đơn hàng. Vui lòng kiểm tra lại.';
+    this.isLoading = true;
+    // Nhận orderId từ route param
+    this.route.paramMap.subscribe((paramMap) => {
+      const routeOrderId = paramMap.get('orderId');
+      if (routeOrderId) {
+        // Nếu có orderId từ URL, tự động load order từ API
+        this.loadOrderById(routeOrderId);
+      }
+    });
+
+    // Nếu đã nhận order từ input (chuyển từ bước khác), thì hiển thị luôn và tắt trạng thái loading
+    if (this.order?.id) {
+      console.log('✅ Order nhận từ Input:', this.order);
+      this.isLoading = false;
     }
-    console.log('✅ Order nhận được:', this.order);
-    console.log('✅ Người đại diện:', this.order?.user?.personName);
+  }
+
+  loadOrderById(orderId: string): void {
+    this.isProcessing = true;
+    this.orderService.getOrderById(orderId).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.order = res.data;
+          this.order.subscriptions = res.data.subscriptions ?? [];
+          if (!this.order.organizationName) this.order.organizationName = 'Chưa cập nhật';
+          if (!this.order.companyName) this.order.companyName = 'Chưa cập nhật';
+          this.successMessage = 'Đã tải thông tin đơn hàng thành công!';
+
+          // Thêm đoạn lấy thông tin người đại diện dựa trên userID
+          if (res.data.userID) {
+            this.userService.getUserById(res.data.userID.toString()).subscribe({
+              next: (userRes) => {
+                console.log('✅ Người đại diện:', userRes.data);
+                if (this.order) {
+                  this.order.user = {
+                    ...userRes.data,
+                    id: Guid.parse(userRes.data.id),
+                  };
+                }
+              },
+              error: (err) => {
+                console.error('❌ Lỗi khi lấy thông tin người đại diện:', err);
+              },
+            });
+          }
+        } else {
+          this.errorMessage = 'Không tìm thấy đơn hàng!';
+          toast.error(this.errorMessage);
+        }
+        this.isProcessing = false;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.errorMessage = 'Lỗi khi tải thông tin đơn hàng.';
+        console.error(err);
+        toast.error(this.errorMessage);
+        this.isProcessing = false;
+        this.isLoading = false;
+      },
+    });
   }
 
   selectPaymentMethod(method: 'MOMO' | 'VNPAY'): void {

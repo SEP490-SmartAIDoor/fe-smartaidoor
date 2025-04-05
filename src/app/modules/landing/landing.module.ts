@@ -10,14 +10,17 @@ import { HomeHeaderComponent } from './components/home-header/home-header.compon
 import { TypewriterDirective } from './directive/typewriter.directive';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { HomeSolutionsComponent } from './components/home-solutions/home-solutions.component';
 import {
   Activity,
   Brain,
   Building,
+  Building2,
   Calendar,
   CheckCircle,
+  CreditCard,
+  DoorOpen,
   Headphones,
   LucideAngularModule,
   ScanFace,
@@ -27,6 +30,14 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ClickOutsideDirective } from 'src/app/shared/directives/click-outside.directive';
 import { NotificationModalComponent } from './pages/notification-modal/notification-modal.component';
+import { SoftwareComponent } from './pages/software/software.component';
+import { SwiperModule } from 'swiper/angular';
+import { LandingDeviceComponent } from './pages/landing-device/landing-device.component';
+import { CounterDirective } from '../dashboard/pages/admin-dashboard/counter.directive';
+import { ImageLoaderDirective } from 'src/app/modules/landing/pages/landing-device/image-loader.directive';
+import { ContactFormComponent } from './pages/contact/contact-form.component';
+import { ProfileComponent } from './pages/profile/profile.component';
+import { ChatboxComponent } from './pages/chatbox/chatbox.component';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -37,7 +48,12 @@ import { NotificationModalComponent } from './pages/notification-modal/notificat
     HomeHeroComponent,
     HomeSolutionsComponent,
     HomeAboutUsComponent,
-    NotificationModalComponent
+    NotificationModalComponent,
+    SoftwareComponent,
+    LandingDeviceComponent,
+    ContactFormComponent,
+    ProfileComponent,
+    ChatboxComponent
   ],
   imports: [
     CommonModule,
@@ -55,7 +71,21 @@ import { NotificationModalComponent } from './pages/notification-modal/notificat
     AngularSvgIconModule.forRoot(),
     NgClass,
     ClickOutsideDirective,
-    LucideAngularModule.pick({ ScanFace, Brain, Activity, Building, Calendar, Headphones, CheckCircle }),
+    SwiperModule,
+    CounterDirective,
+    ImageLoaderDirective,
+    LucideAngularModule.pick({
+      ScanFace,
+      Brain,
+      Activity,
+      Building,
+      Calendar,
+      Headphones,
+      CheckCircle,
+      DoorOpen,
+      Building2,
+      CreditCard,
+    }),
   ],
   providers: [SubscriptionService, provideHttpClient()],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -54,19 +54,9 @@ export class Menu {
       separator: false,
       items: [
         {
-          icon: 'assets/icons/heroicons/outline/cog.svg',
-          label: 'Cài đặt',
-          route: '/settings',
-        },
-        {
-          icon: 'assets/icons/heroicons/outline/bell.svg',
-          label: 'Thông báo',
-          route: '/gift',
-        },
-        {
           icon: 'assets/icons/heroicons/outline/folder.svg',
           label: 'Trang cá nhân',
-          route: '/profiles',
+          route: '/landing/profile',
         },
       ],
     },

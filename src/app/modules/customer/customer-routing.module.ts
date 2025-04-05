@@ -13,6 +13,7 @@ import { AccessLogComponent as AccessLogByGate } from './pages/employee/access-l
 import { FaceApprovalComponent } from './pages/face-approval/face-approval.component';
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
 import { OrderComponent } from './pages/order/order.component';
+import { InvoiceComponent } from './pages/invoice/invoice.component';
 
 const routes: Routes = [
   {
@@ -36,8 +37,9 @@ const routes: Routes = [
       { path: 'gate', component: GateComponent },
       { path: 'gate/:roomId', component: GateComponent },
       { path: 'access-log', component: AccessLogByGate },
-      { path: 'access-log/:gateId', component: AccessLogByGate},
+      { path: 'access-log/:gateId', component: AccessLogByGate },
       { path: 'orders', component: OrderComponent },
+      { path: 'invoice/:companyId', component: InvoiceComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },

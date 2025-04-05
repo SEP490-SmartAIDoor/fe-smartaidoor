@@ -31,22 +31,28 @@ export class HomeAboutUsComponent {
 
   team = [
     {
-      name: 'Le Thanh Hai',
-      role: 'Chief Technology Officer',
-      image: '/assets/avatars/avt-01.jpg',
-      description: 'Expert in AI and security systems with 15+ years experience',
+      name: 'Lê Thanh Hải',
+      role: 'Nhóm Trưởng',
+      image: 'https://photo.znews.vn/Uploaded/qfssu/2025_03_25/viruss_2244.jpg',
+      description: 'IT Sotfware Engineer Fullstack',
     },
     {
-      name: 'Nguyen Le Vien Minh',
-      role: 'Head of Product Development',
-      image: '/assets/avatars/avt-01.jpg',
-      description: 'Specializes in biometric systems and access control solutions',
+      name: 'Nguyễn Lê Viên Minh',
+      role: 'Thành Viên',
+      image: 'https://th.bing.com/th/id/OIP.2r-VBweMaSRfftRH9f0GWwHaLF?rs=1&pid=ImgDetMain',
+      description: 'IT Sotfware Engineer Fullstack',
     },
     {
-      name: 'Nguyen Minh Huy',
-      role: 'Security Solutions Architect',
-      image: '/assets/avatars/avt-01.jpg',
-      description: 'Leading expert in enterprise security architecture',
+      name: 'Nguyễn Minh Huy',
+      role: 'Thành Viên',
+      image: 'https://th.bing.com/th/id/OIP.-nVPxRSQ2jkYUyLRo42XCQHaJH?rs=1&pid=ImgDetMain',
+      description: 'IT Sotfware Engineer Fullstack',
+    },
+    {
+      name: 'Kiều Trần Quốc Sơn',
+      role: 'Thành Viên',
+      image: 'https://th.bing.com/th/id/OIP.y9WdZL57esdK7v17cNBjBAHaHW?rs=1&pid=ImgDetMain',
+      description: 'IT Sotfware Engineer Fullstack',
     },
   ];
 }

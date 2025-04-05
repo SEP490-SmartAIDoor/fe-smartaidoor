@@ -8,9 +8,10 @@ import { BaseListResponse, BaseResponse } from '../models/base-response.model';
 import { UpdateRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/update-role-request';
 import { UpdateRoleResponse } from 'src/app/modules/uikit/pages/table/model/responses/update-role-response';
 import { DeleteUserRoleRequest } from 'src/app/modules/uikit/pages/table/model/requests/delete-user-role-request';
+import { ChangePasswordRequest } from '../models/change-password-request';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserService {
   private baseUrl = `${environment.BACKEND_API_URL}/api/users`;
@@ -20,7 +21,7 @@ export class UserService {
     pageSize: number = 10,
     sortBy: string = 'PersonName',
     sortDirection: string = 'asc',
-    searchTerm: string = ''
+    searchTerm: string = '',
   ): Observable<BaseListResponse<UserResponse>> {
     const params = new HttpParams()
       .set('pageNumber', pageNumber.toString())
@@ -50,5 +51,8 @@ export class UserService {
   deleteUserRole(request: DeleteUserRoleRequest): Observable<BaseResponse<boolean>> {
     const url = `${environment.BACKEND_API_URL}/api/users/role`;
     return this.http.put<BaseResponse<boolean>>(url, request);
+  }
+  changePassword(request: ChangePasswordRequest): Observable<BaseResponse<boolean>> {
+    return this.http.put<BaseResponse<boolean>>(`${this.baseUrl}/password`, request);
   }
 }

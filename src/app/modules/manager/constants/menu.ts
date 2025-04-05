@@ -16,7 +16,17 @@ export class Menu {
           label: 'Đơn hàng',
           route: '/manager/order-manager',
         },
+        {
+          icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
+          label: 'Khách hàng liên hệ',
+          route: '/manager/enterprise-manager',
+        },
+        {
+          icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
+          label: 'Yêu cầu khách hàng',
+          route: '/manager/support-manager',
+        },
       ],
     },
-];
+  ];
 }
