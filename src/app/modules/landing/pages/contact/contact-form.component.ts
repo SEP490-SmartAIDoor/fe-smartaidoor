@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
@@ -13,7 +13,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
       .iframe-container {
         position: relative;
         overflow: hidden;
-        height: 1500px; /* Chiều cao cố định lớn hơn */
+        height: 1200px;
         width: 100%;
       }
 
@@ -28,25 +28,24 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     `,
   ],
 })
-export class ContactFormComponent {
-  formUrl?: SafeResourceUrl;
-  currentTextIndex = 0;
-  private interval: any;
+export class ContactFormComponent implements OnInit {
+  formUrl: SafeResourceUrl;
 
   // Form URLs
   formUrls = {
     primary:
-      'https://docs.google.com/forms/d/e/1FAIpQLSfq6GH-feahL_hB2afiHMu7ozJqcIIZRTbudADa7IQkRVNxUQ/viewform?usp=header',
-    secondary:
-      'https://docs.google.com/forms/d/e/1FAIpQLSfq6GH-feahL_hB2afiHMu7ozJqcIIZRTbudADa7IQkRVNxUQ/viewform?usp=header',
+      'https://docs.google.com/forms/d/e/1FAIpQLSebkxfV-cM9RHhz3bdtgE2B5TACkjXgfQTuUjA6KrFQyZNAoQ/viewform?embedded=true',
+    secondary: 'https://docs.google.com/forms/d/1k8JKnxvJbRTNlhtCe5lCrTTgn7zFkNWbMS7QmxNQW4k/viewform?embedded=true',
   };
 
-  // Hero texts for the typewriter effect
-  heroTexts = ['Liên hệ với chúng tôi để được tư vấn'];
-
   constructor(private sanitizer: DomSanitizer) {
-    // Default to the new form
-    this.setFormUrl('secondary');
+    // Initialize with a default form
+    this.formUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.formUrls.primary);
+  }
+
+  ngOnInit(): void {
+    // Set default form on initialization
+    this.setFormUrl('primary');
   }
 
   setFormUrl(formKey: 'primary' | 'secondary'): void {
