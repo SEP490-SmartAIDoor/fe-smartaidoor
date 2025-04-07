@@ -318,7 +318,6 @@
               Xác nhận mật khẩu
             </label>
             <input type="password" id="confirmPassword" formControlName="confirmPassword"
-              (keydown.enter)="setPassword(); $event.preventDefault(); $event.stopPropagation()"
               class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-my-dark-gray dark:text-white dark:focus:border-indigo-500 sm:text-sm"
               placeholder="Xác nhận mật khẩu mới của bạn" />
 
@@ -343,6 +342,7 @@
               Số điện thoại
             </label>
             <input type="text" id="phoneNumber" formControlName="phoneNumber"
+              (keydown.enter)="setPassword(); $event.preventDefault(); $event.stopPropagation()"
               class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-my-dark-gray dark:text-white dark:focus:border-indigo-500 sm:text-sm"
               placeholder="Nhập số điện thoại của bạn" />
             <!-- Hiển thị lỗi nếu có -->
