@@ -152,15 +152,38 @@ export class SoftwareComponent implements OnInit, OnDestroy, AfterViewInit {
       image: 'assets/images/schedule.png',
     },
   };
+
+  isDownloadModalOpen = false;
+
+  // Hàm tải APK
+  downloadApk(): void {
+    const apkUrl =
+      'https://expo.dev/accounts/zienminh/projects/smartdoorai/builds/cc70c96d-64d5-4f8a-8962-60c1fdcb3d11';
+    // Tạo một thẻ a tạm thời
+    const link = document.createElement('a');
+    link.href = apkUrl;
+    link.download = 'ADSFO-App.apk';
+
+    // Gắn thẻ vào document, nhấp vào nó, và sau đó xóa nó
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Có thể thêm analytics tracking nếu cần
+    // this.analyticsService.trackEvent('download_apk');
+  }
+
   ngOnInit(): void {
     this.startTextAnimation();
   }
+
   ngAfterViewInit(): void {
     // Set up intersection observer to detect when detail section is visible
     if (this.detailSection) {
       this.setupScrollObserver();
     }
   }
+
   ngOnDestroy(): void {
     if (this.interval) {
       clearInterval(this.interval);
@@ -171,6 +194,7 @@ export class SoftwareComponent implements OnInit, OnDestroy, AfterViewInit {
       this.scrollObserver.disconnect();
     }
   }
+
   private setupScrollObserver(): void {
     this.scrollObserver = new IntersectionObserver(
       (entries) => {

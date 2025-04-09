@@ -24,12 +24,20 @@
   <!-- Form Selection Buttons -->
   <div class="mb-4 flex justify-center gap-4">
     <button
-      class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
+      class="rounded-md px-4 py-2 text-sm font-medium transition-colors"
+      [ngClass]="{
+        'bg-primary text-white shadow-md hover:bg-primary/90': activeForm === 'primary',
+        'bg-background text-primary ring-1 ring-primary hover:bg-primary/10': activeForm !== 'primary'
+      }"
       (click)="setFormUrl('primary')">
       Liên hệ gói đăng ký doanh nghiệp
     </button>
     <button
-      class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
+      class="rounded-md px-4 py-2 text-sm font-medium transition-colors"
+      [ngClass]="{
+        'bg-primary text-white shadow-md hover:bg-primary/90': activeForm === 'secondary',
+        'bg-background text-primary ring-1 ring-primary hover:bg-primary/10': activeForm !== 'secondary'
+      }"
       (click)="setFormUrl('secondary')">
       Yêu cầu hỗ trợ kỹ thuật
     </button>

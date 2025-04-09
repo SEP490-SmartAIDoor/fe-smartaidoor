@@ -263,16 +263,6 @@
                 </svg-icon>
                 <span class="text-sm font-medium text-foreground">Hồ sơ</span>
               </a>
-              <a
-                [routerLink]="['/settings']"
-                class="hover:bg-accent flex items-center space-x-2 rounded-md px-3 py-2 transition-colors hover:bg-muted">
-                <svg-icon
-                  src="assets/icons/heroicons/outline/cog.svg"
-                  [svgClass]="'h-5 w-5'"
-                  class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
-                </svg-icon>
-                <span class="text-sm font-medium text-foreground">Cài đặt</span>
-              </a>
               <div class="my-2 h-px bg-border"></div>
               <button
                 *ngIf="isAuthenticated"

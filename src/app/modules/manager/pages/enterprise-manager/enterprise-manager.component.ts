@@ -15,6 +15,7 @@ import { SupportRequestDto } from 'src/app/core/models/support-request-dto.model
   styleUrls: ['./enterprise-manager.component.scss'],
 })
 export class EnterpriseManagerComponent implements OnInit {
+  loadingRequestIds: Set<number> = new Set();
   allRequests: SubscriptionRequestDto[] = []; // Thêm mảng để lưu toàn bộ dữ liệu gốc
   requests: SubscriptionRequestDto[] = [];
   isLoading: boolean = false;
@@ -149,12 +150,13 @@ export class EnterpriseManagerComponent implements OnInit {
 
   // Gọi API phê duyệt yêu cầu
   approveRequest(requestId: number): void {
-    if (!requestId) return;
+    if (!requestId || this.loadingRequestIds.has(requestId)) return; // Ngăn click khi đang loading
+
+    this.loadingRequestIds.add(requestId); // Bắt đầu loading
     this.sheetsService.approveRequest(requestId).subscribe({
       next: (response) => {
         if (response.success) {
           toast.success('Phê duyệt yêu cầu thành công!');
-          // Update local state
           const request = this.requests.find((r) => r.id === requestId);
           if (request) {
             request.status = 'Đã duyệt';
@@ -162,9 +164,11 @@ export class EnterpriseManagerComponent implements OnInit {
         } else {
           toast.error(response.message || 'Lỗi khi phê duyệt yêu cầu');
         }
+        this.loadingRequestIds.delete(requestId); // Kết thúc loading
       },
       error: (err) => {
         toast.error(err.message || 'Lỗi khi phê duyệt yêu cầu');
+        this.loadingRequestIds.delete(requestId); // Kết thúc loading ngay cả khi lỗi
       },
     });
   }
@@ -178,25 +182,30 @@ export class EnterpriseManagerComponent implements OnInit {
 
   // Xác nhận từ chối yêu cầu
   confirmReject(): void {
-    if (!this.currentRejectRequest) return;
+    if (!this.currentRejectRequest || this.loadingRequestIds.has(this.currentRejectRequest.id)) return;
     if (!this.rejectReason.trim()) {
       toast.error('Vui lòng nhập lý do từ chối');
       return;
     }
-    this.sheetsService.rejectRequest(this.currentRejectRequest.id, this.rejectReason).subscribe({
+
+    const requestId = this.currentRejectRequest.id;
+    this.loadingRequestIds.add(requestId); // Bắt đầu loading
+    this.sheetsService.rejectRequest(requestId, this.rejectReason).subscribe({
       next: (response) => {
         if (response.success) {
           toast.success('Từ chối yêu cầu thành công!');
           if (this.currentRejectRequest) {
-            this.currentRejectRequest.status = 'Rejected';
+            this.currentRejectRequest.status = 'Đã từ chối'; // Cập nhật đúng trạng thái
           }
           this.closeRejectDialog();
         } else {
           toast.error(response.message || 'Lỗi khi từ chối yêu cầu');
         }
+        this.loadingRequestIds.delete(requestId); // Kết thúc loading
       },
       error: (err) => {
         toast.error(err.message || 'Lỗi khi từ chối yêu cầu');
+        this.loadingRequestIds.delete(requestId); // Kết thúc loading ngay cả khi lỗi
       },
     });
   }

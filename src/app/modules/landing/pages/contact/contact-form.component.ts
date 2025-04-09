@@ -30,6 +30,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 })
 export class ContactFormComponent implements OnInit {
   formUrl: SafeResourceUrl;
+  activeForm: 'primary' | 'secondary' = 'primary'; // Track the active form
 
   // Form URLs
   formUrls = {
@@ -49,6 +50,7 @@ export class ContactFormComponent implements OnInit {
   }
 
   setFormUrl(formKey: 'primary' | 'secondary'): void {
+    this.activeForm = formKey; // Update the active form
     this.formUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.formUrls[formKey]);
   }
 }

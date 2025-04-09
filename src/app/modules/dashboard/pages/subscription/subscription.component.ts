@@ -89,6 +89,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
   selectedFeature: FeaturePricing | null = null;
   // Subscriptions for cleanup
   private subscriptions: RxSubscription[] = [];
+  originalFeaturePricingList: FeaturePricing[] = [];
 
   featurePageIndex: number = 1;
   featurePageSize: number = 10;
@@ -141,11 +142,22 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     if (resetPage) {
       this.featurePageIndex = 1;
     }
-    this.featurePricingService
-      .getAll(1, 100) // Hoặc sử dụng tham số tùy chỉnh
-      .subscribe((response) => {
-        this.featurePricingList = response.data;
-      });
+
+    this.isLoading = true;
+    this.featurePricingService.getAll(this.featurePageIndex, this.featurePageSize).subscribe({
+      next: (response) => {
+        // Lưu lại danh sách gốc để có thể phục hồi khi refresh
+        this.originalFeaturePricingList = [...response.data];
+        // Danh sách hiển thị ban đầu
+        this.featurePricingList = [...response.data];
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Error loading feature pricing:', error);
+        toast.error('Không thể tải dữ liệu đơn giá chức năng');
+        this.isLoading = false;
+      },
+    });
   }
 
   calculateEstimatedPrice(): void {
@@ -529,40 +541,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     }
   }
 
-  // saveFeaturePrice(): void {
-  //   if (this.featurePriceForm.invalid || !this.editingFeaturePrice) return;
-
-  //   const formValues = this.featurePriceForm.value;
-  //   const originalData = this.editingFeaturePrice.originalSubscription || {};
-
-  //   const subscriptionData = {
-  //     ...originalData,
-  //     basePrice: formValues.price,
-  //     subscriptionType: formValues.subscriptionType || this.editingFeaturePrice.subscriptionType,
-  //   };
-
-  //   this.isLoading = true;
-  //   const sub = this.subscriptionService.updateSubscription(this.editingFeaturePrice.id, subscriptionData).subscribe({
-  //     next: () => {
-  //       this.isLoading = false;
-  //       // Update local data for immediate UI feedback
-  //       const index = this.featurePrices.findIndex((f) => f.id === this.editingFeaturePrice?.id);
-  //       if (index > -1) {
-  //         this.featurePrices[index].price = formValues.price;
-  //         this.filterFeatures(); // Refresh filtered list
-  //       }
-  //       toast.success(`Đã cập nhật giá cho ${this.editingFeaturePrice?.name}`);
-  //       this.closeModal();
-  //     },
-  //     error: (error) => {
-  //       this.isLoading = false;
-  //       console.error('Error updating feature price:', error);
-  //       toast.error('Không thể cập nhật đơn giá');
-  //     },
-  //   });
-  //   this.subscriptions.push(sub);
-  // }
-
   // Modal Functions
   openEditMainPackage(pkg: MainPackage): void {
     this.editingMainPackage = pkg;
@@ -627,21 +605,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     this.editingFeaturePrice = null;
   }
 
-  // filterFeatures(): void {
-  //   const term = this.featureSearchTerm.toLowerCase().trim();
-  //   if (!term) {
-  //     this.filteredFeaturePrices = [...this.featurePrices];
-  //   } else {
-  //     this.filteredFeaturePrices = this.featurePrices.filter((feature) => feature.name.toLowerCase().includes(term));
-  //   }
-  // }
-
-  // refreshFeatures(): void {
-  //   this.isLoading = true;
-  //   this.featureSearchTerm = '';
-  //   this.loadSubscriptions();
-  // }
-
   selectMainPackage(selectedPkg: MainPackage): void {
     this.mainPackages.forEach((pkg) => (pkg.isCurrent = pkg.id === selectedPkg.id));
   }
@@ -665,30 +628,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     const selectedCompanyType = this.companyTypeForm.get('companyType')?.value;
     console.log('Selected Company Type:', selectedCompanyType);
   }
-
-  // loadFeaturePricing(resetPage: boolean = false): void {
-  //   if (resetPage) {
-  //     this.featurePageIndex = 1;
-  //   }
-
-  //   this.isLoading = true;
-  //   this.featurePricingService
-  //     .getAll(this.featurePageIndex, this.featurePageSize, this.featureSearchTerm, this.selectedFeatureType)
-  //     .subscribe({
-  //       next: (response) => {
-  //         this.featurePricingItems = response.data;
-  //         // Chuyển đổi FeaturePricing[] thành FeaturePrice[] để hiển thị
-  //         this.featurePrices = this.mapFeaturePricingToFeaturePrice(this.featurePricingItems);
-  //         this.filteredFeaturePrices = [...this.featurePrices];
-  //         this.isLoading = false;
-  //       },
-  //       error: (error) => {
-  //         console.error('Error loading feature pricing:', error);
-  //         toast.error('Không thể tải dữ liệu đơn giá chức năng');
-  //         this.isLoading = false;
-  //       },
-  //     });
-  // }
 
   // Thêm phương thức chuyển đổi từ FeaturePricing sang FeaturePrice
   mapFeaturePricingToFeaturePrice(featurePricings: FeaturePricing[]): FeaturePrice[] {
@@ -729,32 +668,33 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Cập nhật phương thức filterFeatures()
   filterFeatures(): void {
-    // Nếu đang dùng tìm kiếm server-side, gọi API với searchTerm
-    if (this.featureSearchTerm.length > 2) {
-      this.loadFeaturePricing(true);
-    } else if (this.featureSearchTerm.length === 0) {
-      // Nếu xóa hết từ khóa tìm kiếm, tải lại tất cả
-      this.loadFeaturePricing(true);
-    }
+    console.log('filterFeatures called with term:', this.featureSearchTerm);
+    const term = this.featureSearchTerm?.toLowerCase().trim() || '';
+
+    // Lọc trực tiếp trên danh sách featurePricingList
+    const filtered = this.featurePricingList.filter((feature) => {
+      const matchesSearchTerm = !term || feature.featureName.toLowerCase().includes(term);
+
+      const matchesFeatureType = !this.selectedFeatureType || feature.featureType === this.selectedFeatureType;
+
+      return matchesSearchTerm && matchesFeatureType;
+    });
+
+    console.log('Filtered features count:', filtered.length);
+    this.featurePricingList = [...filtered];
   }
 
-  // Cập nhật phương thức refreshFeatures()
   refreshFeatures(): void {
     this.featureSearchTerm = '';
     this.selectedFeatureType = undefined;
-    this.loadFeaturePricing(true);
-  }
 
-  // Thêm phương thức lọc theo loại chức năng
-  filterByFeatureType(featureType?: any): void {
-    if (featureType && typeof featureType === 'string') {
-      this.selectedFeatureType = featureType as FeatureType;
+    // Phục hồi danh sách gốc
+    if (this.originalFeaturePricingList) {
+      this.featurePricingList = [...this.originalFeaturePricingList];
     } else {
-      this.selectedFeatureType = undefined;
+      this.loadFeaturePricing(true);
     }
-    this.loadFeaturePricing(true);
   }
 
   // Cập nhật phương thức saveFeaturePrice()
