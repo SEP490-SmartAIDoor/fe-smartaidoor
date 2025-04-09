@@ -318,7 +318,6 @@
               Xác nhận mật khẩu
             </label>
             <input type="password" id="confirmPassword" formControlName="confirmPassword"
-              (keydown.enter)="setPassword(); $event.preventDefault(); $event.stopPropagation()"
               class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-my-dark-gray dark:text-white dark:focus:border-indigo-500 sm:text-sm"
               placeholder="Xác nhận mật khẩu mới của bạn" />
 
@@ -335,6 +334,26 @@
               *ngIf="setPasswordForm.errors?.['passwordMismatch'] && (setPasswordForm.controls['confirmPassword'].dirty || setPasswordForm.controls['confirmPassword'].touched)"
               class="mt-1 text-sm text-red-500">
               <div>Mật khẩu không khớp.</div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label for="phoneNumber" class="block text-sm font-medium text-gray-700 dark:text-gray-200">
+              Số điện thoại
+            </label>
+            <input type="text" id="phoneNumber" formControlName="phoneNumber"
+              (keydown.enter)="setPassword(); $event.preventDefault(); $event.stopPropagation()"
+              class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-my-dark-gray dark:text-white dark:focus:border-indigo-500 sm:text-sm"
+              placeholder="Nhập số điện thoại của bạn" />
+            <!-- Hiển thị lỗi nếu có -->
+            <div *ngIf="setPasswordForm.controls['phoneNumber'].invalid && (setPasswordForm.controls['phoneNumber'].dirty || setPasswordForm.controls['phoneNumber'].touched)"
+              class="mt-1 text-sm text-red-500">
+              <div *ngIf="setPasswordForm.controls['phoneNumber'].errors?.['required']">
+                Số điện thoại là bắt buộc.
+              </div>
+              <div *ngIf="setPasswordForm.controls['phoneNumber'].errors?.['pattern']">
+                Số điện thoại không hợp lệ.
+              </div>
             </div>
           </div>
 
