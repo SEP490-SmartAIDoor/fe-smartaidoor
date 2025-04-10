@@ -33,25 +33,26 @@ export class HomeAboutUsComponent {
     {
       name: 'Lê Thanh Hải',
       role: 'Nhóm Trưởng',
-      image: 'https://photo.znews.vn/Uploaded/qfssu/2025_03_25/viruss_2244.jpg',
+      image: 'https://th.bing.com/th/id/OIP.C0eivypupINla4175iAheAHaEK?w=747&h=420&rs=1&pid=ImgDetMain',
       description: 'IT Sotfware Engineer Fullstack',
     },
     {
       name: 'Nguyễn Lê Viên Minh',
       role: 'Thành Viên',
-      image: 'https://th.bing.com/th/id/OIP.2r-VBweMaSRfftRH9f0GWwHaLF?rs=1&pid=ImgDetMain',
+      image: 'https://images.hdqwalls.com/download/4k-iron-man-new-2020-4n-1440x900.jpg',
       description: 'IT Sotfware Engineer Fullstack',
     },
     {
       name: 'Nguyễn Minh Huy',
       role: 'Thành Viên',
-      image: 'https://th.bing.com/th/id/OIP.-nVPxRSQ2jkYUyLRo42XCQHaJH?rs=1&pid=ImgDetMain',
+      image:
+        'https://w0.peakpx.com/wallpaper/446/435/HD-wallpaper-captain-america-2020-captain-america-superheroes-artwork-artist.jpg',
       description: 'IT Sotfware Engineer Fullstack',
     },
     {
       name: 'Kiều Trần Quốc Sơn',
       role: 'Thành Viên',
-      image: 'https://th.bing.com/th/id/OIP.y9WdZL57esdK7v17cNBjBAHaHW?rs=1&pid=ImgDetMain',
+      image: 'https://th.bing.com/th/id/OIP.RCWxBwyhuEoK_L6yp51IowHaEK?rs=1&pid=ImgDetMain',
       description: 'IT Sotfware Engineer Fullstack',
     },
   ];

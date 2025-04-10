@@ -13,6 +13,7 @@ export interface PricingPlan {
   orderPriority?: number;
   companyId?: Guid;
   organizationId?: Guid;
+  maxEmployees: number;
 }
 
 export interface PricingTableData {

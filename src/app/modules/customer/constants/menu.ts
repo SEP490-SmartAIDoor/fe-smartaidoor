@@ -23,7 +23,7 @@ export class Menu {
         },
         {
           icon: 'assets/icons/heroicons/solid/door-open-fill.svg',
-          label: 'Cổng của tôi',
+          label: 'Cửa của tôi',
           route: '/my-organization/gate',
         },
         {

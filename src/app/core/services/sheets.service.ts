@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http'; // Import HttpHeaders
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { BaseResponse } from '../models/base-response.model';
@@ -19,7 +19,14 @@ export class SheetsService {
   }
 
   rejectRequest(requestId: number, reason: string): Observable<BaseResponse<string>> {
-    return this.http.post<BaseResponse<string>>(`${this.apiUrl}/reject/${requestId}`, reason);
+    const url = `${this.apiUrl}/reject/${requestId}`;
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+    });
+
+    const body = JSON.stringify(reason);
+
+    return this.http.post<BaseResponse<string>>(url, body, { headers });
   }
 
   getRequestById(id: number): Observable<BaseResponse<SubscriptionRequestDto>> {

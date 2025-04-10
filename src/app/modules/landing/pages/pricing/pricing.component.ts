@@ -30,7 +30,7 @@ export class PricingComponent implements OnInit {
     {
       question: 'Tôi có thể làm gì với dịch vụ này?',
       answer:
-        'Sau khi mua gói dịch vụ, chúng tôi có thể tích hợp AI nhận diện khuôn mặt vô văn phòng của công ty của bạn bằng cách gắn thiết bị và cành của mà bạn đang có',
+        'Sau khi mua gói dịch vụ, chúng tôi có thể tích hợp AI nhận diện khuôn mặt vô văn phòng của công ty của bạn bằng cách gắn thiết bị và cánh cửa mà bạn đang có',
       isOpen: true,
     },
     {
@@ -106,6 +106,9 @@ export class PricingComponent implements OnInit {
 
           this.filterSubscriptions();
 
+          // Sort the first 3 packages manually in the order you want
+          this.sortFirstThreePackages();
+
           this.sortPlans();
 
           this.cdr.detectChanges();
@@ -118,6 +121,15 @@ export class PricingComponent implements OnInit {
           this.cdr.detectChanges();
         },
       });
+  }
+
+  private sortFirstThreePackages(): void {
+    // Ensure the first 3 packages are in the desired order (from left to right)
+    const desiredOrder = ['Gói cơ bản', 'Gói tiêu chuẩn', 'Gói nâng cao'];
+
+    this.plans = this.plans.sort((a, b) => {
+      return desiredOrder.indexOf(a.tier) - desiredOrder.indexOf(b.tier);
+    });
   }
 
   toggleDuration(): void {
@@ -160,12 +172,19 @@ export class PricingComponent implements OnInit {
   }
 
   private sortPlans(): void {
+    // Nếu bạn có các gói được sắp xếp theo mức độ ưu tiên, bạn có thể sắp xếp như thế này:
+    this.plans.sort((a, b) => (a.orderPriority ?? 0) - (b.orderPriority ?? 0));
+
+    // Hoặc nếu bạn muốn sắp xếp một cách đặc biệt dựa vào thuộc tính khác:
+    // Ví dụ, sắp xếp theo tên của gói (từ A đến Z)
+    // this.plans.sort((a, b) => a.tier.localeCompare(b.tier));
+
+    // Nếu bạn vẫn muốn ưu tiên một gói phổ biến ở giữa, bạn có thể làm như sau:
     const popularPlan = this.plans.find((plan) => plan.isPopular); // Tìm gói phổ biến
     if (popularPlan) {
       const index = this.plans.indexOf(popularPlan); // Lấy chỉ số của gói phổ biến
       this.plans.splice(index, 1); // Xóa gói phổ biến khỏi mảng
-      // Thêm gói phổ biến vào vị trí giữa mảng
-      const middleIndex = Math.floor(this.plans.length / 2);
+      const middleIndex = Math.floor(this.plans.length / 2); // Xác định vị trí giữa mảng
       this.plans.splice(middleIndex, 0, popularPlan); // Chèn gói phổ biến vào giữa
     }
   }
