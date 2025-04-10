@@ -3,7 +3,16 @@ import { DeviceManagementService } from 'src/app/core/services/device-management
 import { toast } from 'ngx-sonner';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import * as _ from 'lodash';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { finalize } from 'rxjs';
@@ -17,13 +26,7 @@ import { DeviceAssignedByAdminResponse, InstallationInfo } from 'src/app/core/mo
 @Component({
   selector: 'app-device',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    ReactiveFormsModule,
-    FormsModule,
-    AngularSvgIconModule
-  ],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, AngularSvgIconModule],
   templateUrl: './device.component.html',
   styleUrl: './device.component.scss',
 })
@@ -72,7 +75,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
   filterConfig: FilterConfig = {
     status: '',
     model: '',
-    quantity: { min: null, max: null }
+    quantity: { min: null, max: null },
   };
   showFilters = false;
 
@@ -101,7 +104,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     // Assign to customer form
     this.assignToCustomerForm = this.fb.group({
       customerId: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]]
+      quantity: [1, [Validators.required, Validators.min(1)]],
     });
   }
 
@@ -123,17 +126,14 @@ export class DeviceComponent implements OnInit, OnDestroy {
     const selectedValue = this.assignToCustomerForm.get('customerId')?.value;
     if (!selectedValue) return null;
 
-    return this.customers.find(c =>
-      c.originalData.companyID === selectedValue
-    ) || null;
+    return this.customers.find((c) => c.originalData.companyID === selectedValue) || null;
   }
 
   getMaxAssignableQuantity(): number {
     const selectedCustomer = this.getSelectedCustomer();
     if (!selectedCustomer || !this.selectedDevice) return 0;
 
-    if (this.selectedDevice.companyID &&
-      this.selectedDevice.companyID !== selectedCustomer.originalData.companyID) {
+    if (this.selectedDevice.companyID && this.selectedDevice.companyID !== selectedCustomer.originalData.companyID) {
       return 0;
     }
 
@@ -149,8 +149,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
     if (!selectedCustomer || !selectedDevice) return false;
 
-    if (selectedDevice.companyID &&
-      selectedDevice.companyID !== selectedCustomer.originalData.companyID) {
+    if (selectedDevice.companyID && selectedDevice.companyID !== selectedCustomer.originalData.companyID) {
       return false;
     }
 
@@ -165,15 +164,15 @@ export class DeviceComponent implements OnInit, OnDestroy {
     if (!selectedCustomer) return;
 
     const maxQuantity = this.getMaxAssignableQuantity();
-    this.assignToCustomerForm.get('quantity')?.setValidators([
-      Validators.required,
-      Validators.min(1),
-      Validators.max(maxQuantity)
-    ]);
+    this.assignToCustomerForm
+      .get('quantity')
+      ?.setValidators([Validators.required, Validators.min(1), Validators.max(maxQuantity)]);
     this.assignToCustomerForm.get('quantity')?.updateValueAndValidity();
 
-    if (!this.assignToCustomerForm.get('quantity')?.value ||
-      this.assignToCustomerForm.get('quantity')?.value > maxQuantity) {
+    if (
+      !this.assignToCustomerForm.get('quantity')?.value ||
+      this.assignToCustomerForm.get('quantity')?.value > maxQuantity
+    ) {
       this.assignToCustomerForm.get('quantity')?.setValue(maxQuantity > 0 ? 1 : 0);
     }
   }
@@ -188,7 +187,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.selectedDevice = device;
     this.assignToCustomerForm.reset();
     this.assignToCustomerForm.patchValue({
-      quantity: 1
+      quantity: 1,
     });
     this.showAssignToCustomerModal = true;
     this.loadCustomers();
@@ -197,9 +196,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
   hasCompanyMismatch(): boolean {
     const selectedCustomer = this.getSelectedCustomer();
-    return !!(this.selectedDevice?.companyID &&
+    return !!(
+      this.selectedDevice?.companyID &&
       selectedCustomer &&
-      this.selectedDevice.companyID !== selectedCustomer.originalData.companyID);
+      this.selectedDevice.companyID !== selectedCustomer.originalData.companyID
+    );
   }
 
   getDeviceCompanyName(): string {
@@ -210,15 +211,15 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   get installedDevicesCount(): number {
-    return this.devices.filter(d => d.status === DeviceStatus.INSTALLED).length;
+    return this.devices.filter((d) => d.status === DeviceStatus.INSTALLED).length;
   }
 
   get availableDevicesCount(): number {
-    return this.devices.filter(d => d.status === DeviceStatus.AVAILABLE).length;
+    return this.devices.filter((d) => d.status === DeviceStatus.AVAILABLE).length;
   }
 
   get maintenanceDevicesCount(): number {
-    return this.devices.filter(d => d.status === DeviceStatus.MAINTENANCE).length;
+    return this.devices.filter((d) => d.status === DeviceStatus.MAINTENANCE).length;
   }
 
   openInstallationDatesModal(device: any): void {
@@ -246,26 +247,26 @@ export class DeviceComponent implements OnInit, OnDestroy {
     const params: DevicePagedRequest = {
       pageIndex: 1,
       pageSize: 1000,
-      searchTerm: ''
+      searchTerm: '',
     };
 
-    this.deviceService.getPagedDevices(params)
-      .pipe(finalize(() => {
-        this.loading = false;
-      }))
+    this.deviceService
+      .getPagedDevices(params)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
       .subscribe({
         next: (response) => {
           if (response.success) {
-            this.allDevices = response.data.map(device => ({
+            this.allDevices = response.data.map((device) => ({
               ...device,
               deviceAssignments: device.deviceAssignments || [],
-              totalAssigned: device.totalAssigned || 0
+              totalAssigned: device.totalAssigned || 0,
             }));
             this.totalCount = response.totalCount;
             this.applyClientSideFiltering();
-            if (!this.isRefreshing) {
-              toast.success('Tải danh sách thiết bị thành công');
-            }
           } else {
             toast.error(response.message || 'Lỗi khi tải danh sách thiết bị');
           }
@@ -273,7 +274,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Error loading devices:', error);
           this.handleErrorMessages(error);
-        }
+        },
       });
   }
 
@@ -284,29 +285,30 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
     if (this.searchTerm) {
       const searchLower = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(device =>
-        device.deviceName?.toLowerCase().includes(searchLower) ||
-        device.serialNumber?.toLowerCase().includes(searchLower) ||
-        device.model?.toLowerCase().includes(searchLower) ||
-        device.manufacturer?.toLowerCase().includes(searchLower)
+      filtered = filtered.filter(
+        (device) =>
+          device.deviceName?.toLowerCase().includes(searchLower) ||
+          device.serialNumber?.toLowerCase().includes(searchLower) ||
+          device.model?.toLowerCase().includes(searchLower) ||
+          device.manufacturer?.toLowerCase().includes(searchLower),
       );
     }
 
     if (this.filterConfig.status) {
-      filtered = filtered.filter(device => device.status === this.filterConfig.status);
+      filtered = filtered.filter((device) => device.status === this.filterConfig.status);
     }
 
     if (this.filterConfig.model) {
       const modelLower = this.filterConfig.model.toLowerCase();
-      filtered = filtered.filter(device => device.model?.toLowerCase().includes(modelLower));
+      filtered = filtered.filter((device) => device.model?.toLowerCase().includes(modelLower));
     }
 
     if (this.filterConfig.quantity && this.filterConfig.quantity.min !== null) {
-      filtered = filtered.filter(device => device.totalQuantity >= (this.filterConfig.quantity?.min || 0));
+      filtered = filtered.filter((device) => device.totalQuantity >= (this.filterConfig.quantity?.min || 0));
     }
 
     if (this.filterConfig.quantity && this.filterConfig.quantity.max !== null) {
-      filtered = filtered.filter(device => device.totalQuantity <= (this.filterConfig.quantity?.max || Infinity));
+      filtered = filtered.filter((device) => device.totalQuantity <= (this.filterConfig.quantity?.max || Infinity));
     }
 
     if (this.sortConfig.column) {
@@ -349,11 +351,14 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
     this.showAssignedDevices = true;
 
-    this.deviceService.getDevicesAssignedToCustomer()
-      .pipe(finalize(() => {
-        this.loading = false;
-        this.isRefreshing = false;
-      }))
+    this.deviceService
+      .getDevicesAssignedToCustomer()
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.isRefreshing = false;
+        }),
+      )
       .subscribe({
         next: (response) => {
           if (response.success) {
@@ -361,10 +366,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
               ...device,
               assignedQuantity: device.totalAssigned || 0,
               totalAssigned: device.totalQuantity || 0,
-              installationDates: device.installationDates?.map((installation: InstallationInfo) => ({
-                ...installation,
-                startDate: installation.startDate ? new Date(installation.startDate) : null
-              })) || []
+              installationDates:
+                device.installationDates?.map((installation: InstallationInfo) => ({
+                  ...installation,
+                  startDate: installation.startDate ? new Date(installation.startDate) : null,
+                })) || [],
             }));
 
             this.totalCount = this.devicesAssignedToCustomers.length;
@@ -374,12 +380,8 @@ export class DeviceComponent implements OnInit, OnDestroy {
             const startIndex = (this.pageIndex - 1) * this.pageSize;
             this.devicesAssignedToCustomers = this.devicesAssignedToCustomers.slice(
               startIndex,
-              startIndex + this.pageSize
+              startIndex + this.pageSize,
             );
-
-            if (!this.isRefreshing) {
-              toast.success('Tải danh sách thiết bị đã phân công thành công');
-            }
           } else {
             toast.error(response.message || 'Lỗi khi tải danh sách thiết bị đã phân công');
           }
@@ -387,7 +389,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Error loading assigned devices:', error);
           this.handleErrorMessages(error);
-        }
+        },
       });
   }
 
@@ -448,7 +450,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
               devicesLimit: devicesLimit,
               devicesUsed: devicesUsed,
               remainingDevices: remaining,
-              originalData: customer
+              originalData: customer,
             };
           });
         }
@@ -456,7 +458,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       error: (error) => {
         console.error('Error loading customers:', error);
         this.handleErrorMessages(error);
-      }
+      },
     });
   }
 
@@ -476,10 +478,12 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   applyFilters(): void {
-    if (this.filterConfig.quantity &&
+    if (
+      this.filterConfig.quantity &&
       this.filterConfig.quantity.max !== null &&
       this.filterConfig.quantity.min !== null &&
-      this.filterConfig.quantity.max < this.filterConfig.quantity.min) {
+      this.filterConfig.quantity.max < this.filterConfig.quantity.min
+    ) {
       toast.error('Số lượng tối đa phải lớn hơn số lượng tối thiểu');
       return;
     }
@@ -492,7 +496,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.filterConfig = {
       status: '',
       model: '',
-      quantity: { min: null, max: null }
+      quantity: { min: null, max: null },
     };
     this.pageIndex = 1;
     this.loadPagedDevices();
@@ -537,7 +541,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
   openCreateModal(): void {
     this.deviceForm.reset();
     this.deviceForm.patchValue({
-      status: 'AVAILABLE'
+      status: 'AVAILABLE',
     });
     this.showCreateModal = true;
   }
@@ -579,7 +583,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   openUnassignFromCustomerModal(deviceId: string, customerId: string): void {
-    const device = this.devicesAssignedToCustomers.find(d => d.deviceId === deviceId);
+    const device = this.devicesAssignedToCustomers.find((d) => d.deviceId === deviceId);
     if (device) {
       const actualAssigned = device.totalQuantity;
       this.selectedDevice = {
@@ -597,14 +601,12 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
       this.assignToCustomerForm.patchValue({
         customerId: customerId,
-        quantity: 1
+        quantity: 1,
       });
 
-      this.assignToCustomerForm.get('quantity')?.setValidators([
-        Validators.required,
-        Validators.min(1),
-        Validators.max(device.actualAssigned)
-      ]);
+      this.assignToCustomerForm
+        .get('quantity')
+        ?.setValidators([Validators.required, Validators.min(1), Validators.max(device.actualAssigned)]);
       this.assignToCustomerForm.get('quantity')?.updateValueAndValidity();
 
       this.showUnassignFromCustomerModal = true;
@@ -668,7 +670,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       model: this.deviceForm.value.model,
       quantity: this.deviceForm.value.quantity,
       manufactureDate: this.deviceForm.value.manufactureDate,
-      status: this.deviceForm.value.status
+      status: this.deviceForm.value.status,
     };
 
     this.deviceService.createDevice(request).subscribe({
@@ -702,7 +704,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       model: this.deviceForm.value.model,
       quantity: this.deviceForm.value.quantity,
       manufactureDate: this.deviceForm.value.manufactureDate,
-      status: this.deviceForm.value.status
+      status: this.deviceForm.value.status,
     };
 
     this.loading = true;
@@ -757,7 +759,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       },
       complete: () => {
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -771,12 +773,14 @@ export class DeviceComponent implements OnInit, OnDestroy {
     }
 
     const quantity = this.assignToCustomerForm.value.quantity;
-    const requests: AssignDeviceToCustomerRequest[] = [{
-      deviceId: this.selectedDevice.deviceID,
-      customerId: selectedCustomer.originalData.userID,
-      companyId: selectedCustomer.originalData.companyID,
-      quantity: quantity
-    }];
+    const requests: AssignDeviceToCustomerRequest[] = [
+      {
+        deviceId: this.selectedDevice.deviceID,
+        customerId: selectedCustomer.originalData.userID,
+        companyId: selectedCustomer.originalData.companyID,
+        quantity: quantity,
+      },
+    ];
 
     this.loading = true;
     this.deviceService.assignDevicesToCustomer(requests).subscribe({
@@ -799,7 +803,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       },
       complete: () => {
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -809,7 +813,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     const request = {
       userID: this.assignToCustomerForm.value.customerId,
       deviceId: this.selectedDevice.deviceID,
-      quantity: this.assignToCustomerForm.value.quantity
+      quantity: this.assignToCustomerForm.value.quantity,
     };
 
     this.loading = true;
@@ -838,7 +842,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
         console.error('Error unassigning device from customer:', error);
         this.handleErrorMessages(error);
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -889,7 +893,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     if (error.validationErrors) {
       Object.values(error.validationErrors).forEach((messages: any) => {
         if (Array.isArray(messages)) {
-          messages.forEach(message => {
+          messages.forEach((message) => {
             toast.error(message);
           });
         }
