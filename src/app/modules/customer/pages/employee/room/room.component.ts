@@ -9,7 +9,7 @@ import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'app-room',
-  templateUrl: './room.component.html'
+  templateUrl: './room.component.html',
 })
 export class RoomComponent implements OnInit {
   // Lists and core data
@@ -17,7 +17,7 @@ export class RoomComponent implements OnInit {
   roomTypes = Object.values(RoomType);
   roomTypeLabels: Record<RoomType, string> = {
     [RoomType.OFFICE]: 'Phòng làm việc',
-    [RoomType.MEETING]: 'Phòng họp'
+    [RoomType.MEETING]: 'Phòng họp',
   };
 
   // State management
@@ -55,16 +55,16 @@ export class RoomComponent implements OnInit {
   showFilters: boolean = false;
   filterConfig: any = {
     roomNumber: '',
-    roomType: ''
+    roomType: '',
   };
 
   constructor(
     private roomService: RoomService,
     private route: ActivatedRoute,
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
   ) {
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       this.roomId = params['roomId'];
     });
 
@@ -73,7 +73,7 @@ export class RoomComponent implements OnInit {
 
   private initializeForms(): void {
     this.searchForm = this.fb.group({
-      searchTerm: ['']
+      searchTerm: [''],
     });
 
     this.roomForm = this.fb.group({
@@ -82,7 +82,7 @@ export class RoomComponent implements OnInit {
       description: [''], // Không bắt buộc
       roomType: [RoomType.OFFICE, [Validators.required]],
       capacity: [0, [Validators.required, Validators.min(1)]],
-      floor: ['', [Validators.required]]
+      floor: ['', [Validators.required]],
     });
   }
 
@@ -90,7 +90,7 @@ export class RoomComponent implements OnInit {
     this.setupSearch();
     this.searchTermControl = this.searchForm.get('searchTerm') as FormControl;
 
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       if (params['companyId']) {
         this.companyId = params['companyId'];
         this.roomForm.patchValue({ companyID: Guid.parse(this.companyId) });
@@ -100,11 +100,9 @@ export class RoomComponent implements OnInit {
   }
 
   setupSearch(): void {
-    this.searchForm.get('searchTerm')?.valueChanges
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged()
-      )
+    this.searchForm
+      .get('searchTerm')
+      ?.valueChanges.pipe(debounceTime(300), distinctUntilChanged())
       .subscribe((value) => {
         this.searchTerm = value;
         this.currentPage = 1;
@@ -118,43 +116,43 @@ export class RoomComponent implements OnInit {
     this.isLoading = true;
     const searchTerm = this.searchTerm;
 
-    this.roomService.getRooms({
-      pageNumber: this.currentPage,
-      pageSize: this.pageSize,
-      searchTerm: searchTerm,
-      sortBy: this.sortColumn,
-      sortDirection: this.sortDirection,
-      companyId: Guid.parse(this.companyId)
-    }).subscribe({
-      next: (response) => {
-        if (response.success) {
-          let filteredData = response.data;
+    this.roomService
+      .getRooms({
+        pageNumber: this.currentPage,
+        pageSize: this.pageSize,
+        searchTerm: searchTerm,
+        sortBy: this.sortColumn,
+        sortDirection: this.sortDirection,
+        companyId: Guid.parse(this.companyId),
+      })
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            let filteredData = response.data;
 
-          // Áp dụng bộ lọc theo số phòng nếu có
-          if (this.filterConfig.roomNumber) {
-            filteredData = filteredData.filter(room =>
-              room.roomNumber.toLowerCase().includes(this.filterConfig.roomNumber.toLowerCase())
-            );
-          }
-          // Áp dụng bộ lọc theo loại phòng nếu có
-          if (this.filterConfig.roomType) {
-            filteredData = filteredData.filter(room =>
-              room.roomType === this.filterConfig.roomType
-            );
-          }
+            // Áp dụng bộ lọc theo số phòng nếu có
+            if (this.filterConfig.roomNumber) {
+              filteredData = filteredData.filter((room) =>
+                room.roomNumber.toLowerCase().includes(this.filterConfig.roomNumber.toLowerCase()),
+              );
+            }
+            // Áp dụng bộ lọc theo loại phòng nếu có
+            if (this.filterConfig.roomType) {
+              filteredData = filteredData.filter((room) => room.roomType === this.filterConfig.roomType);
+            }
 
-          this.rooms = filteredData;
-          this.totalItems = response.totalCount;
-        } else {
-          toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách phòng');
-        }
-        this.isLoading = false;
-      },
-      error: () => {
-        toast.error('Đã có lỗi xảy ra khi tải danh sách phòng');
-        this.isLoading = false;
-      }
-    });
+            this.rooms = filteredData;
+            this.totalItems = response.totalCount;
+          } else {
+            toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách phòng');
+          }
+          this.isLoading = false;
+        },
+        error: () => {
+          toast.error('Đã có lỗi xảy ra khi tải danh sách phòng');
+          this.isLoading = false;
+        },
+      });
   }
 
   onSearch(event: any): void {
@@ -189,7 +187,7 @@ export class RoomComponent implements OnInit {
     this.roomForm.reset({
       companyID: Guid.parse(this.companyId),
       roomType: RoomType.OFFICE,
-      capacity: 0
+      capacity: 0,
     });
   }
 
@@ -221,7 +219,7 @@ export class RoomComponent implements OnInit {
       description: '',
       roomType: RoomType.OFFICE,
       capacity: 1,
-      floor: ''
+      floor: '',
     });
     this.showCreateDialog = true;
   }
@@ -234,7 +232,7 @@ export class RoomComponent implements OnInit {
       description: room.description,
       roomType: room.roomType,
       capacity: room.capacity,
-      floor: room.floor
+      floor: room.floor,
     });
     this.showUpdateDialog = true;
   }
@@ -258,7 +256,7 @@ export class RoomComponent implements OnInit {
     this.roomForm.reset({
       companyID: Guid.parse(this.companyId),
       roomType: RoomType.OFFICE,
-      capacity: 0
+      capacity: 0,
     });
   }
 
@@ -273,7 +271,7 @@ export class RoomComponent implements OnInit {
       description: formValue.description || '',
       roomType: formValue.roomType,
       capacity: formValue.capacity,
-      floor: formValue.floor
+      floor: formValue.floor,
     };
 
     this.roomService.createRoom(roomRequest).subscribe({
@@ -383,8 +381,13 @@ export class RoomComponent implements OnInit {
   resetFilters(): void {
     this.filterConfig = {
       roomNumber: '',
-      roomType: ''
+      roomType: '',
     };
     this.loadData();
+  }
+
+  // Thêm hàm getPages để sửa lỗi
+  getPages(totalPages: number): number[] {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 }

@@ -14,12 +14,11 @@ import { Guid } from 'guid-typescript';
 export class SubscriptionService {
   private apiUrl = `${environment.BACKEND_API_URL}/api/subscriptions`;
 
-  // Define package order priority with proper typing
   private readonly packageOrder: Record<PackageType, number> = {
-    [PackageType.Basic]: 2, // Basic đứng đầu
-    [PackageType.Standard]: 0, // Standard đứng sau
-    [PackageType.Premium]: 1, // Premium đứng cuối
-    [PackageType.Enterprise]: 3, // Enterprise đứng cuối
+    [PackageType.Basic]: 0,
+    [PackageType.Standard]: 1,
+    [PackageType.Premium]: 2,
+    [PackageType.Enterprise]: 3,
   };
 
   constructor(private http: HttpClient) {}
@@ -59,11 +58,11 @@ export class SubscriptionService {
     companyId: string | null,
     organizationId: string | null,
   ): PricingPlan[] {
-    console.log('Subscriptions data:', subscriptions); // Check subscription data here
+    console.log('Subscriptions data:', subscriptions);
     return subscriptions
-      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0) // Only main packages
+      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0)
       .map((sub) => {
-        const packageType = sub.packageType || PackageType.Basic; // Fallback to 'Basic' if packageType is null
+        const packageType = sub.packageType || PackageType.Basic;
         return {
           id: sub.id as Guid,
           tier: sub.subscriptionName,
@@ -73,31 +72,27 @@ export class SubscriptionService {
           description: sub.description || '',
           features: this.getFeatures(sub),
           buttonText: 'Chọn gói',
-          isPopular: packageType === PackageType.Premium,
-          code: sub.code,
-          orderPriority: this.getPackageOrder(packageType), // Sort based on packageType
+          isPopular: packageType === PackageType.Standard,
+          orderPriority: this.packageOrder[packageType],
           companyId: companyId ? Guid.parse(companyId) : undefined,
           organizationId: organizationId ? Guid.parse(organizationId) : undefined,
+          maxEmployees: sub.maxEmployees,
         };
       })
-      .sort((a, b) => a.orderPriority - b.orderPriority); // Sort based on orderPriority
-  }
-
-  private getPackageOrder(packageType: PackageType): number {
-    return this.packageOrder[packageType] || 999; // Đảm bảo giá trị mặc định là đúng
+      .sort((a, b) => a.orderPriority - b.orderPriority);
   }
 
   mapToPricingTableData(subscriptions: Subscription[]): PricingTableData[] {
     return subscriptions
-      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0) // Lọc các gói hợp lệ
+      .filter((sub) => !sub.isDeleted && !sub.subscriptionType && sub.durationMonths > 0)
       .map((sub) => ({
-        tier: sub.subscriptionName, // Tên gói dịch vụ
-        price: this.formatPrice(sub.basePrice), // Giá của gói dịch vụ
-        period: this.formatPeriod(sub.durationMonths), // Thời gian thanh toán
-        features: this.getFeaturesList(sub), // Tính năng của gói
-        orderPriority: this.getPackageOrder(sub.packageType), // Thứ tự sắp xếp theo loại gói
+        tier: sub.subscriptionName,
+        price: this.formatPrice(sub.basePrice),
+        period: this.formatPeriod(sub.durationMonths),
+        features: this.getFeaturesList(sub),
+        orderPriority: this.packageOrder[sub.packageType],
       }))
-      .sort((a, b) => a.orderPriority - b.orderPriority); // Sắp xếp theo thứ tự ưu tiên từ Basic -> Standard -> Premium
+      .sort((a, b) => a.orderPriority - b.orderPriority);
   }
 
   private formatPrice(price: number): string {
@@ -115,7 +110,7 @@ export class SubscriptionService {
 
   private getFeatures(subscription: Subscription): { text: string }[] {
     const features = [
-      { text: `Có ${subscription.deviceCount} thiết bị` },
+      { text: `${subscription.deviceCount} thiết bị` },
       { text: `Tối đa ${subscription.maxEmployees} nhân viên` },
     ];
 

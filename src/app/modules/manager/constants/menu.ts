@@ -17,12 +17,12 @@ export class Menu {
           route: '/manager/order-manager',
         },
         {
-          icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
+          icon: 'assets/icons/heroicons/outline/information-circle.svg',
           label: 'Khách hàng liên hệ',
           route: '/manager/enterprise-manager',
         },
         {
-          icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
+          icon: 'assets/icons/heroicons/outline/wrench.svg',
           label: 'Yêu cầu khách hàng',
           route: '/manager/support-manager',
         },

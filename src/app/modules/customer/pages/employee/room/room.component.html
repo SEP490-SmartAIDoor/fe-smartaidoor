@@ -2,7 +2,7 @@
 <div class="min-h-screen rounded-2xl bg-background">
   <div class="container mx-auto p-6">
     <!-- Header with search and create button -->
-    <div class="mb-8 flex flex-col gap-4">
+    <div class="mb-8 flex flex-col gap-6">
       <div class="flex items-center justify-between">
         <h1 class="text-2xl font-semibold text-foreground">Danh sách phòng</h1>
         <button
@@ -16,104 +16,70 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-4">
+    <!-- Search, Refresh, and Filter Toggle -->
+    <div class="mb-6 flex items-center gap-4">
       <!-- Search Input -->
       <div class="relative w-64">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
+        <svg-icon
+          src="assets/icons/heroicons/outline/search.svg"
+          [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground'"></svg-icon>
         <input
           type="text"
           placeholder="Tìm kiếm phòng..."
           [formControl]="searchTermControl"
-          class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-600 dark:bg-my-dark-gray dark:text-gray-200" />
+          class="w-full rounded-lg border border-border bg-card px-4 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20" />
       </div>
 
       <!-- Refresh Button -->
       <button
         (click)="loadData()"
         [disabled]="isLoading"
-        class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-700 dark:hover:bg-gray-700">
+        class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-muted/50">
         <ng-container *ngIf="!isLoading">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-5 w-5 text-gray-500 dark:text-gray-400"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-muted-foreground'"></svg-icon>
           <span>Làm mới</span>
         </ng-container>
         <ng-container *ngIf="isLoading">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-5 w-5 animate-spin text-gray-500 dark:text-gray-400"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-muted-foreground animate-spin'"></svg-icon>
           <span>Đang tải...</span>
         </ng-container>
       </button>
-    </div>
 
-    <!-- Nút Toggle Filter -->
-    <div class="mb-4 mt-4 flex justify-end">
-      <button
-        (click)="toggleFilters()"
-        class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-foreground hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-        </svg>
-        {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
-      </button>
+      <!-- Nút Toggle Filter -->
+      <div class="ml-auto">
+        <button
+          (click)="toggleFilters()"
+          class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
+          <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
+        </button>
+      </div>
     </div>
 
     <!-- Filter Panel -->
-    <div
-      *ngIf="showFilters"
-      class="mb-4 rounded-lg border bg-white p-4 shadow-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+    <div *ngIf="showFilters" class="mb-6 rounded-lg border border-border bg-card p-4 shadow-sm transition-all">
       <div class="grid grid-cols-2 gap-4">
         <!-- Filter Room Number -->
         <div class="space-y-2">
-          <label for="filterRoomNumber" class="text-sm font-medium dark:text-gray-400">Số phòng</label>
+          <label for="filterRoomNumber" class="text-sm font-medium text-muted-foreground">Số phòng</label>
           <input
             id="filterRoomNumber"
             type="text"
             [(ngModel)]="filterConfig.roomNumber"
             placeholder="Nhập số phòng"
-            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300" />
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
         </div>
         <!-- Filter Room Type -->
         <div class="space-y-2">
-          <label for="filterRoomType" class="text-sm font-medium dark:text-gray-400">Loại phòng</label>
+          <label for="filterRoomType" class="text-sm font-medium text-muted-foreground">Loại phòng</label>
           <select
             id="filterRoomType"
             [(ngModel)]="filterConfig.roomType"
-            class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-black dark:text-gray-300">
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
             <option value="">Tất cả</option>
             <option *ngFor="let type of roomTypes" [value]="type">{{ roomTypeLabels[type] }}</option>
           </select>
@@ -124,124 +90,95 @@
       <div class="mt-4 flex justify-end gap-2">
         <button
           (click)="resetFilters()"
-          class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+          class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
           Đặt lại
         </button>
         <button
           (click)="applyFilters()"
-          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/80">
+          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
           Áp dụng
         </button>
       </div>
     </div>
 
     <!-- Loading State -->
-    <div *ngIf="isLoading" class="animate-pulse py-12 text-center text-foreground">Đang tải dữ liệu...</div>
+    <div *ngIf="isLoading" class="absolute inset-0 z-10 flex items-center justify-center bg-background/80">
+      <div class="flex flex-col items-center space-y-3">
+        <svg-icon
+          src="assets/icons/heroicons/outline/arrow-path.svg"
+          [svgClass]="'h-8 w-8 animate-spin text-primary'"></svg-icon>
+        <span class="text-muted-foreground">Đang tải dữ liệu...</span>
+      </div>
+    </div>
 
     <!-- Room Table -->
-    <div class="overflow-x-auto rounded-lg border border-border">
+    <div class="mb-6 overflow-x-auto rounded-lg border border-border bg-card shadow">
       <table class="w-full text-left text-sm">
-        <thead class="bg-muted/50">
+        <thead class="bg-muted/50 text-foreground">
           <tr>
-            <th class="px-4 py-3 font-bold text-foreground">No.</th>
-            <th class="px-4 py-3 font-bold">
-              <button class="flex items-center gap-2 text-foreground" (click)="onSort('roomNumber')">
+            <th class="px-4 py-3 font-bold">No.</th>
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('roomNumber')">
+              <div class="flex items-center">
                 Số phòng
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4"
-                  [class.text-primary]="sortColumn === 'roomNumber'"
+                  class="ml-1 h-4 w-4"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor">
                   <path
-                    *ngIf="getSortIcon('roomNumber') === 'sort'"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                  <path
-                    *ngIf="getSortIcon('roomNumber') === 'sort-up'"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 11l5-5 5 5" />
-                  <path
-                    *ngIf="getSortIcon('roomNumber') === 'sort-down'"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 13l5 5 5-5" />
+                    [attr.d]="
+                      sortDirection === 'asc' && sortColumn === 'roomNumber' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'
+                    "></path>
                 </svg>
-              </button>
+              </div>
             </th>
-            <th class="px-4 py-3 font-bold">
-              <button class="flex items-center gap-2 text-foreground" (click)="onSort('roomType')">
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('roomType')">
+              <div class="flex items-center">
                 Loại phòng
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4"
-                  [class.text-primary]="sortColumn === 'roomType'"
+                  class="ml-1 h-4 w-4"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor">
                   <path
-                    *ngIf="getSortIcon('roomType') === 'sort'"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                  <path
-                    *ngIf="getSortIcon('roomType') === 'sort-up'"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 11l5-5 5 5" />
-                  <path
-                    *ngIf="getSortIcon('roomType') === 'sort-down'"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 13l5 5 5-5" />
+                    [attr.d]="
+                      sortDirection === 'asc' && sortColumn === 'roomType' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'
+                    "></path>
                 </svg>
-              </button>
+              </div>
             </th>
-            <th class="px-4 py-3 font-bold">
-              <button class="flex items-center gap-2 text-foreground" (click)="onSort('capacity')">
+            <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('capacity')">
+              <div class="flex items-center">
                 Sức chứa
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4"
-                  [class.text-primary]="sortColumn === 'capacity'"
+                  class="ml-1 h-4 w-4"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor">
                   <path
-                    *ngIf="getSortIcon('capacity') === 'sort'"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                  <path
-                    *ngIf="getSortIcon('capacity') === 'sort-up'"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 11l5-5 5 5" />
-                  <path
-                    *ngIf="getSortIcon('capacity') === 'sort-down'"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M7 13l5 5 5-5" />
+                    [attr.d]="
+                      sortDirection === 'asc' && sortColumn === 'capacity' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'
+                    "></path>
                 </svg>
-              </button>
+              </div>
             </th>
             <th class="px-4 py-3 font-bold text-foreground">Tầng</th>
             <th class="px-4 py-3 font-bold text-foreground">Hành động</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-border">
+        <tbody class="divide-y divide-border bg-background">
           <tr *ngFor="let room of rooms; let i = index" class="bg-card text-foreground hover:bg-muted/50">
             <td class="px-4 py-3">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
             <td class="px-4 py-3">{{ room.roomNumber }}</td>
@@ -250,90 +187,23 @@
             <td class="px-4 py-3">{{ room.floor }}</td>
             <td class="px-4 py-3">
               <div class="flex gap-2">
-                <button class="group relative text-muted-foreground hover:text-primary" (click)="navigateToGate(room)">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    class="h-5 w-5">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M9 8.25H7.5a2.25 2.25 0 00-2.25 2.25v9a2.25 2.25 0 002.25 2.25h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25H15M9 12l3 3m0 0l3-3m-3 3V2.25" />
-                  </svg>
-                  <span
-                    class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
-                    Danh sách cửa
-                  </span>
+                <button
+                  class="rounded-full p-2 text-primary hover:bg-primary/10"
+                  (click)="openDetailsDialog(room)"
+                  title="Xem chi tiết">
+                  <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                 </button>
                 <button
-                  class="group relative text-muted-foreground hover:text-primary"
-                  (click)="openDetailsDialog(room)">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                  <span
-                    class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
-                    Xem chi tiết
-                  </span>
+                  class="rounded-full p-2 text-primary hover:bg-primary/10"
+                  (click)="openUpdateDialog(room)"
+                  title="Chỉnh sửa phòng">
+                  <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                 </button>
-
                 <button
-                  class="group relative text-muted-foreground hover:text-primary"
-                  (click)="openUpdateDialog(room)">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                  <span
-                    class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
-                    Chỉnh sửa phòng
-                  </span>
-                </button>
-
-                <button
-                  class="group relative text-muted-foreground hover:text-destructive"
-                  (click)="openDeleteDialog(room)">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  <span
-                    class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
-                    Xóa phòng
-                  </span>
+                  class="rounded-full p-2 text-destructive hover:bg-destructive/10"
+                  (click)="openDeleteDialog(room)"
+                  title="Xóa phòng">
+                  <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                 </button>
               </div>
             </td>
@@ -343,56 +213,56 @@
     </div>
 
     <!-- Empty State -->
-    <div *ngIf="!isLoading && rooms.length === 0" class="py-12 text-center text-muted-foreground">
+    <div *ngIf="!isLoading && rooms.length === 0" class="mb-6 py-12 text-center text-muted-foreground">
+      <svg-icon
+        src="assets/icons/heroicons/outline/building-office.svg"
+        [svgClass]="'mx-auto mb-4 h-10 w-10 text-muted-foreground'"></svg-icon>
       <p>Không tìm thấy phòng nào</p>
-      <p>Hãy tạo một phòng mới</p>
+      <p class="mt-2">Hãy tạo một phòng mới</p>
     </div>
 
     <!-- Pagination Controls -->
-    <div class="mt-4 flex items-center justify-between">
-      <div class="flex items-center space-x-2">
-        <span class="text-sm text-muted-foreground">Hiển thị</span>
-        <select
-          class="w-12 rounded-md border border-border bg-background px-2 py-1"
-          [(ngModel)]="pageSize"
-          (ngModelChange)="onPageSizeChange($event)">
-          <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
-        </select>
-        <span class="text-sm text-muted-foreground">dòng mỗi trang</span>
+    <div class="mt-4 flex justify-between rounded-lg bg-background px-6 py-3">
+      <div class="text-sm font-medium text-foreground">Tổng số: {{ totalItems }} phòng</div>
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center">
+          <span class="mr-2 text-sm text-muted-foreground">Hiển thị:</span>
+          <select
+            [(ngModel)]="pageSize"
+            (ngModelChange)="onPageSizeChange($event)"
+            title="pageSize"
+            class="h-9 w-20 appearance-none rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground">
+            <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+          </select>
+        </div>
+        <div class="mx-4 h-4 w-px bg-border"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-muted-foreground">Trang</span>
+          <select
+            [(ngModel)]="currentPage"
+            (ngModelChange)="onPageChange($event)"
+            title="currentPage"
+            class="h-9 w-20 appearance-none rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground">
+            <option *ngFor="let page of getPages(getTotalPages())" [value]="page">
+              {{ page }}
+            </option>
+          </select>
+          <span class="text-sm text-muted-foreground">trên {{ getTotalPages() || 1 }}</span>
+        </div>
       </div>
-
-      <div class="flex items-center gap-2">
-        <button
-          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
-          [disabled]="currentPage === 1"
-          (click)="onPageChange(currentPage - 1)">
-          Trước
-        </button>
-        <span class="text-sm text-muted-foreground">Trang {{ currentPage }} / {{ getTotalPages() || 1 }}</span>
-        <button
-          class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
-          [disabled]="currentPage >= getTotalPages()"
-          (click)="onPageChange(currentPage + 1)">
-          Sau
-        </button>
-      </div>
-
-      <div class="text-sm text-muted-foreground">Tổng số: {{ totalItems }} phòng</div>
     </div>
   </div>
 </div>
 
 <!-- Create Room Dialog -->
-<div *ngIf="showCreateDialog" class="animate-fadeIn fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-  <div class="animate-slideIn w-full max-w-2xl rounded-lg bg-background p-6 shadow-lg">
+<div *ngIf="showCreateDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="w-full max-w-2xl rounded-lg bg-card p-6 shadow-lg">
     <div class="mb-6 flex items-center justify-between">
       <h2 class="text-xl font-semibold text-foreground">Tạo phòng mới</h2>
       <button
-        class="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50"
         (click)="closeDialogs()">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
       </button>
     </div>
 
@@ -404,10 +274,10 @@
             id="room-number"
             type="text"
             formControlName="roomNumber"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground" />
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
           <div
             *ngIf="roomForm.get('roomNumber')?.touched && roomForm.get('roomNumber')?.invalid"
-            class="mt-1 text-xs text-red-500">
+            class="mt-1 text-xs text-destructive">
             Số phòng là bắt buộc
           </div>
         </div>
@@ -416,7 +286,7 @@
           <select
             id="room-type"
             formControlName="roomType"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground">
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
             <option *ngFor="let type of roomTypes" [value]="type">
               {{ roomTypeLabels[type] }}
             </option>
@@ -431,10 +301,10 @@
             id="room-capacity"
             type="number"
             formControlName="capacity"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground" />
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
           <div
             *ngIf="roomForm.get('capacity')?.touched && roomForm.get('capacity')?.invalid"
-            class="mt-1 text-xs text-red-500">
+            class="mt-1 text-xs text-destructive">
             Sức chứa phải là số dương và lớn hơn 0
           </div>
         </div>
@@ -444,10 +314,10 @@
             id="room-floor"
             type="text"
             formControlName="floor"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground" />
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
           <div
             *ngIf="roomForm.get('floor')?.touched && roomForm.get('floor')?.invalid"
-            class="mt-1 text-xs text-red-500">
+            class="mt-1 text-xs text-destructive">
             Tầng là bắt buộc
           </div>
         </div>
@@ -459,13 +329,13 @@
           id="room-description"
           formControlName="description"
           rows="3"
-          class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground"></textarea>
+          class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"></textarea>
       </div>
 
       <div class="mt-6 flex justify-end gap-2">
         <button
           type="button"
-          class="rounded-lg border border-border px-4 py-2 text-muted-foreground hover:bg-muted"
+          class="rounded-lg border border-border bg-background px-4 py-2 text-foreground hover:bg-muted/50"
           (click)="closeDialogs()">
           Hủy
         </button>
@@ -476,17 +346,9 @@
           (click)="onSubmitCreate()">
           <ng-container *ngIf="!loading">Tạo mới</ng-container>
           <ng-container *ngIf="loading">
-            <svg
-              class="-ml-1 mr-2 inline-block h-4 w-4 animate-spin text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+            <svg-icon
+              src="assets/icons/heroicons/outline/arrow-path.svg"
+              [svgClass]="'h-5 w-5 text-primary-foreground animate-spin inline-block mr-2'"></svg-icon>
             Đang xử lý...
           </ng-container>
         </button>
@@ -496,16 +358,14 @@
 </div>
 
 <!-- Update Room Dialog -->
-<div *ngIf="showUpdateDialog" class="animate-fadeIn fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-  <div class="animate-slideIn w-full max-w-2xl rounded-lg bg-background p-6 shadow-lg">
+<div *ngIf="showUpdateDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="w-full max-w-2xl rounded-lg bg-card p-6 shadow-lg">
     <div class="mb-6 flex items-center justify-between">
       <h2 class="text-xl font-semibold text-foreground">Cập nhật thông tin phòng</h2>
       <button
-        class="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50"
         (click)="closeDialogs()">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
       </button>
     </div>
 
@@ -517,10 +377,10 @@
             id="update-room-number"
             type="text"
             formControlName="roomNumber"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground" />
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
           <div
             *ngIf="roomForm.get('roomNumber')?.touched && roomForm.get('roomNumber')?.invalid"
-            class="mt-1 text-xs text-red-500">
+            class="mt-1 text-xs text-destructive">
             Số phòng là bắt buộc
           </div>
         </div>
@@ -529,7 +389,7 @@
           <select
             id="update-room-type"
             formControlName="roomType"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground">
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
             <option *ngFor="let type of roomTypes" [value]="type">
               {{ roomTypeLabels[type] }}
             </option>
@@ -544,10 +404,10 @@
             id="update-room-capacity"
             type="number"
             formControlName="capacity"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground" />
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
           <div
             *ngIf="roomForm.get('capacity')?.touched && roomForm.get('capacity')?.invalid"
-            class="mt-1 text-xs text-red-500">
+            class="mt-1 text-xs text-destructive">
             Sức chứa phải là số dương và lớn hơn 0
           </div>
         </div>
@@ -557,10 +417,10 @@
             id="update-room-floor"
             type="text"
             formControlName="floor"
-            class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground" />
+            class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
           <div
             *ngIf="roomForm.get('floor')?.touched && roomForm.get('floor')?.invalid"
-            class="mt-1 text-xs text-red-500">
+            class="mt-1 text-xs text-destructive">
             Tầng là bắt buộc
           </div>
         </div>
@@ -572,13 +432,13 @@
           id="update-room-description"
           formControlName="description"
           rows="3"
-          class="w-full rounded-lg border border-border bg-card px-4 py-2 text-foreground"></textarea>
+          class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"></textarea>
       </div>
 
       <div class="mt-6 flex justify-end gap-2">
         <button
           type="button"
-          class="rounded-lg border border-border px-4 py-2 text-muted-foreground hover:bg-muted"
+          class="rounded-lg border border-border bg-background px-4 py-2 text-foreground hover:bg-muted/50"
           (click)="closeDialogs()">
           Hủy
         </button>
@@ -589,17 +449,9 @@
           (click)="onSubmitUpdate()">
           <ng-container *ngIf="!loading">Cập nhật</ng-container>
           <ng-container *ngIf="loading">
-            <svg
-              class="-ml-1 mr-2 inline-block h-4 w-4 animate-spin text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+            <svg-icon
+              src="assets/icons/heroicons/outline/arrow-path.svg"
+              [svgClass]="'h-5 w-5 text-primary-foreground animate-spin inline-block mr-2'"></svg-icon>
             Đang xử lý...
           </ng-container>
         </button>
@@ -609,16 +461,14 @@
 </div>
 
 <!-- Details Room Dialog -->
-<div *ngIf="showDetailsDialog" class="animate-fadeIn fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-  <div class="animate-slideIn w-full max-w-2xl rounded-lg bg-background p-6 shadow-lg">
+<div *ngIf="showDetailsDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="w-full max-w-2xl rounded-lg bg-card p-6 shadow-lg">
     <div class="mb-6 flex items-center justify-between">
       <h2 class="text-xl font-semibold text-foreground">Thông tin chi tiết phòng</h2>
       <button
-        class="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50"
         (click)="closeDialogs()">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
       </button>
     </div>
 
@@ -662,8 +512,8 @@
 </div>
 
 <!-- Delete Confirmation Dialog -->
-<div *ngIf="showDeleteDialog" class="animate-fadeIn fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-  <div class="animate-slideInSlow w-full max-w-md rounded-lg border border-gray-700 bg-background p-6 shadow-lg">
+<div *ngIf="showDeleteDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-lg">
     <div class="mb-6">
       <h3 class="text-xl font-medium text-foreground">Xác nhận xóa phòng</h3>
       <p class="mt-2 text-sm text-muted-foreground">
@@ -672,7 +522,9 @@
     </div>
 
     <div class="mt-6 flex justify-end gap-2">
-      <button class="rounded-lg bg-gray-800 px-6 py-2 text-gray-200 hover:bg-gray-700" (click)="closeDialogs()">
+      <button
+        class="rounded-lg border border-border bg-background px-6 py-2 text-foreground hover:bg-muted/50"
+        (click)="closeDialogs()">
         Hủy
       </button>
       <button
@@ -681,17 +533,9 @@
         (click)="handleDelete()">
         <ng-container *ngIf="!loading">Xóa</ng-container>
         <ng-container *ngIf="loading">
-          <svg
-            class="-ml-1 mr-2 inline-block h-4 w-4 animate-spin text-white"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-destructive-foreground animate-spin inline-block mr-2'"></svg-icon>
           Đang xử lý...
         </ng-container>
       </button>

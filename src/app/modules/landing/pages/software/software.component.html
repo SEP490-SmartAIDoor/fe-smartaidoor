@@ -41,7 +41,7 @@
       <!-- CTA Buttons with Enhanced Styling -->
       <div class="flex flex-wrap justify-center gap-4" @fadeInUp>
         <button
-          onclick="window.location.href='/auth/sign-up'"
+          (click)="downloadApk()"
           class="group relative overflow-hidden rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-lg transition-all hover:shadow-xl">
           <span class="relative z-10">Tải phần mềm ngay!</span>
           <div
@@ -129,6 +129,40 @@
           <div class="mb-1 text-2xl font-bold text-primary" [app-counter]="75" [duration]="1500"></div>
           <h3 class="text-sm font-semibold text-foreground">Đánh giá</h3>
           <p class="mt-1 text-xs text-muted-foreground">Số đánh giá tích cực</p>
+        </div>
+      </div>
+
+      <!-- Download Section with QR Code -->
+      <div class="mt-8 w-full max-w-xl rounded-xl border border-border bg-card/50 p-6 backdrop-blur-sm" @fadeInUp>
+        <div class="flex flex-col items-center gap-6 md:flex-row">
+          <!-- QR Code -->
+          <div class="flex-shrink-0">
+            <div class="rounded-lg bg-white p-3">
+              <img
+                src="assets/images/QR.png"
+                alt="QR Code ADSFO APK"
+                class="h-32 w-32"
+                onerror="this.src='assets/images/qr-fallback.png'; this.onerror=null;" />
+            </div>
+          </div>
+
+          <!-- Download Text & Button -->
+          <div class="flex-1 text-center md:text-left">
+            <h3 class="mb-2 text-lg font-bold text-foreground">Tải ứng dụng Android</h3>
+            <p class="mb-4 text-sm text-muted-foreground">Quét mã QR hoặc nhấn nút để tải APK trực tiếp</p>
+
+            <button
+              (click)="downloadApk()"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path
+                  d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
+                <path
+                  d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z" />
+              </svg>
+              Tải APK
+            </button>
+          </div>
         </div>
       </div>
     </div>

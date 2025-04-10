@@ -57,7 +57,7 @@ export class ProfileMenuComponent implements OnInit {
     },
     {
       title: 'Hồ sơ',
-      icon: './assets/icons/heroicons/outline/cog-6-tooth.svg',
+      icon: './assets/icons/heroicons/outline/user.svg',
       link: '/landing/profile',
     },
     {
