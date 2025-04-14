@@ -33,6 +33,7 @@ export interface Subscription {
   updatedBy?: string;
   code?: string;
   minEmployees?: number;
+  monthlyPrice?: number;
 
   // Optional properties for UI components
   totalUsers?: number;

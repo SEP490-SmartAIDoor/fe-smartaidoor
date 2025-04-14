@@ -1,8 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toast } from 'ngx-sonner';
-import { Subscription as RxSubscription } from 'rxjs';
+import { Subscription as RxSubscription, debounceTime } from 'rxjs';
 import { PackageType, Subscription, SubscriptionType } from 'src/app/core/models/subscription.model';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { Guid } from 'guid-typescript';
@@ -19,9 +19,10 @@ interface MainPackage {
   deviceLimit: number;
   employeeLimit: number;
   monthlyPrice: number;
-  yearlyPrice: number;
+  price: number;
   isCurrent?: boolean;
   durationMonths: number;
+  companyTypeID?: string | Guid;
   originalSubscription?: Subscription;
 }
 
@@ -42,7 +43,6 @@ interface FeaturePrice {
   name: string;
   icon: string;
   price: number;
-  subscriptionType: SubscriptionType;
   originalFeaturePricing?: FeaturePricing;
 }
 
@@ -69,9 +69,11 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
   showEditMainPackageModal: boolean = false;
   showCreateChildPackageModal: boolean = false;
   showEditFeaturePriceModal: boolean = false;
+  showDeleteChildPackageModal: boolean = false;
   editingMainPackage: MainPackage | null = null;
   editingChildPackage: ChildPackage | null = null;
   editingFeaturePrice: FeaturePricing | null = null;
+  packageToDelete: ChildPackage | null = null;
 
   // Data
   mainPackages: MainPackage[] = [];
@@ -99,12 +101,14 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
   estimatedPrice: number = 0; // Giá ước tính cho gói con
   formattedPrice: string = '';
+  private rawPrice: number = 0;
 
   constructor(
     private fb: FormBuilder,
     private subscriptionService: SubscriptionService,
     private companyTypeService: CompanyTypeService,
     private featurePricingService: FeaturePricingService,
+    private cdr: ChangeDetectorRef,
   ) {
     this.companyTypeForm = this.fb.group({
       companyType: [null], // Trường chọn công ty
@@ -117,6 +121,9 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       deviceCount: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
       employeeCount: [0, [Validators.required, Validators.min(0), Validators.max(1000)]],
       durationMonths: [1, [Validators.required, Validators.min(1)]],
+      estimatedPrice: [0, [Validators.min(0)]],
+      description: [''],
+      companyTypeID: [null, Validators.required],
     });
 
     this.childPackageForm = this.fb.group({
@@ -126,6 +133,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       estimatedPrice: [0, [Validators.min(0)]],
       subscriptionType: [SubscriptionType.Both],
       companyTypeID: [null, Validators.required],
+      packageType: [PackageType.Basic, Validators.required],
     });
 
     this.featurePriceForm = this.fb.group({
@@ -135,6 +143,10 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       subscriptionType: [SubscriptionType.Device],
     });
     this.loadFeaturePricing();
+  }
+
+  logModalRendered(): void {
+    console.log('Child Package Modal is rendered in the DOM');
   }
 
   // Lấy tất cả các giá trị FeaturePricing từ API
@@ -160,6 +172,41 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Phương thức để tính toán và cập nhật giá
+  updateEstimatedPrice(): void {
+    if (this.mainPackageForm.invalid || !this.editingMainPackage || !this.featurePricingList) {
+      return;
+    }
+
+    const formValues = this.mainPackageForm.value;
+    const durationMonths = this.durationType === 'monthly' ? 1 : 12;
+
+    // Tính toán giá dựa trên deviceCount, employeeCount và durationMonths
+    const { price, monthlyPrice } = this.calculateEstimatedMainPrice(
+      formValues.employeeCount || 0,
+      formValues.deviceCount || 0,
+      durationMonths,
+    );
+
+    // Cập nhật editingMainPackage
+    this.editingMainPackage.price = price;
+    this.editingMainPackage.monthlyPrice = monthlyPrice;
+
+    // Cập nhật estimatedPrice
+    this.estimatedPrice = this.durationType === 'monthly' ? monthlyPrice : price;
+
+    // Cập nhật form mà không kích hoạt valueChanges
+    this.mainPackageForm.patchValue(
+      {
+        estimatedPrice: this.estimatedPrice,
+      },
+      { emitEvent: false },
+    );
+
+    // Cập nhật formattedPrice
+    this.updateFormattedPrice();
+  }
+
   calculateEstimatedPrice(): void {
     const formValues = this.childPackageForm.value;
 
@@ -170,11 +217,11 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     if (formValues.subscriptionType === SubscriptionType.Both) {
       // For BOTH type, find the Device and Employee feature types by string comparison
       const deviceFeature = this.featurePricingList.find(
-        (feature) => feature.featureType === 'DEVICE' || feature.featureType.toLowerCase() === 'device',
+        (feature) => feature.featureType === 'Device' || feature.featureType.toLowerCase() === 'device',
       );
 
       const employeeFeature = this.featurePricingList.find(
-        (feature) => feature.featureType === 'EMPLOYEE' || feature.featureType.toLowerCase() === 'employee',
+        (feature) => feature.featureType === 'Employee' || feature.featureType.toLowerCase() === 'employee',
       );
 
       // Calculate using actual feature prices for each type
@@ -212,6 +259,76 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     this.estimatedPrice = value;
     this.updateFormattedPrice();
   }
+
+  calculateEstimatedMainPrice(
+    employeeCount: number,
+    deviceCount: number,
+    durationMonths: number,
+  ): { price: number; monthlyPrice: number } {
+    // Tìm đơn giá từ featurePricingList
+    const deviceFeature = this.featurePricingList.find((f) => f.featureType === FeatureType.Device);
+    const employeeFeature = this.featurePricingList.find((f) => f.featureType === FeatureType.Employee);
+    const cloudFeature = this.featurePricingList.find((f) => f.featureType === FeatureType.Cloud);
+    const mobileFeature = this.featurePricingList.find((f) => f.featureType === FeatureType.MobileMaintenance);
+
+    const devicePricePerUnit = deviceFeature ? deviceFeature.price : 0;
+    const employeePricePerUnit = employeeFeature ? employeeFeature.price : 0;
+    const cloudPrice = cloudFeature ? cloudFeature.price : 0;
+    const mobilePrice = mobileFeature ? mobileFeature.price : 0;
+
+    // Tính giá thiết bị (không nhân với durationMonths)
+    const deviceTotal = deviceCount * devicePricePerUnit;
+
+    // Tính giá nhân viên
+    const employeeTotal = employeeCount * employeePricePerUnit;
+
+    // Tính giá tính năng (Cloud + MobileMaintenance + nhân viên)
+    const featureTotal = cloudPrice + mobilePrice + employeeTotal;
+
+    // Giá theo tháng (theo công thức của bạn)
+    const monthlyPrice = featureTotal * durationMonths;
+
+    // Tổng giá (theo công thức của bạn)
+    const price = deviceTotal + durationMonths * featureTotal;
+
+    return { price, monthlyPrice };
+  }
+
+  onEstimatedPriceMainChange(estimatedPrice: number): void {
+    if (estimatedPrice >= 0 && this.editingMainPackage) {
+      const durationMonths = this.durationType === 'monthly' ? 1 : 12;
+      const monthlyPrice = this.durationType === 'monthly' ? estimatedPrice : estimatedPrice / durationMonths;
+
+      // Cập nhật editingMainPackage
+      this.editingMainPackage.price = estimatedPrice;
+      this.editingMainPackage.monthlyPrice = monthlyPrice;
+
+      // Cập nhật estimatedPrice
+      this.estimatedPrice = estimatedPrice;
+
+      // Cập nhật form mà không kích hoạt valueChanges
+      this.mainPackageForm.patchValue(
+        {
+          estimatedPrice: estimatedPrice,
+        },
+        { emitEvent: false },
+      );
+
+      // Cập nhật formattedPrice
+      this.updateFormattedPrice();
+    }
+  }
+  onSubscriptionTypeMainChange(): void {
+    const subscriptionType = this.mainPackageForm.value.subscriptionType;
+    console.log('Selected subscription type:', subscriptionType);
+
+    // Gói con luôn là BOTH, nên không cần tìm selectedFeature
+    this.selectedFeature = null;
+
+    // Tính giá ngay lập tức
+    this.calculateEstimatedPrice();
+  }
+
   // Cập nhật feature type và chọn feature tương ứng khi thay đổi subscriptionType
   onSubscriptionTypeChange(): void {
     const subscriptionType = this.childPackageForm.value.subscriptionType;
@@ -264,6 +381,17 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
         console.error('Error fetching company types:', err);
       },
     });
+    this.mainPackageForm
+      .get('deviceCount')
+      ?.valueChanges.pipe(
+        debounceTime(300), // Đợi 300ms để tránh chạy liên tục
+      )
+      .subscribe(() => this.updateEstimatedPrice());
+
+    this.mainPackageForm
+      .get('employeeCount')
+      ?.valueChanges.pipe(debounceTime(300))
+      .subscribe(() => this.updateEstimatedPrice());
   }
 
   ngOnDestroy(): void {
@@ -344,16 +472,29 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
   }
 
   mapToMainPackage(subscription: Subscription): MainPackage {
+    // Xác định monthlyPrice
+    let monthlyPrice: number;
+
+    // Ưu tiên monthlyPrice từ API nếu có
+    if (subscription.monthlyPrice !== undefined && subscription.monthlyPrice !== null) {
+      monthlyPrice = subscription.monthlyPrice;
+    } else {
+      // Nếu không có monthlyPrice từ API, tính từ basePrice và durationMonths
+      monthlyPrice =
+        subscription.durationMonths > 0 ? subscription.basePrice / subscription.durationMonths : subscription.basePrice;
+    }
+
     return {
       id: (subscription.id as Guid) || Guid.create(),
       name: subscription.subscriptionName,
       packageType: subscription.packageType,
       deviceLimit: subscription.deviceCount,
       employeeLimit: subscription.maxEmployees,
-      monthlyPrice: subscription.basePrice,
-      yearlyPrice: subscription.basePrice,
+      monthlyPrice: monthlyPrice,
+      price: subscription.basePrice,
       durationMonths: subscription.durationMonths,
-      isCurrent: false, // Will set one to true after processing
+      companyTypeID: subscription.companyTypeID,
+      isCurrent: false,
       originalSubscription: subscription,
     };
   }
@@ -405,7 +546,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       name: subscription.subscriptionName,
       icon: icon,
       price: subscription.basePrice,
-      subscriptionType: subscription.subscriptionType as SubscriptionType,
     };
   }
 
@@ -424,8 +564,10 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       deviceCount: formValues.deviceCount,
       maxEmployees: formValues.employeeCount,
       durationMonths: this.durationType === 'monthly' ? 1 : 12,
-      basePrice: this.editingMainPackage.monthlyPrice,
-      description: originalData.description || '',
+      basePrice: this.editingMainPackage.price, // Sử dụng price thay vì monthlyPrice
+      monthlyPrice: this.editingMainPackage.monthlyPrice,
+      description: formValues.description || '',
+      companyTypeID: formValues.companyTypeID,
     };
 
     this.isLoading = true;
@@ -434,7 +576,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         toast.success(`Đã cập nhật ${formValues.packageName}`);
         this.closeModal();
-        this.loadSubscriptions(); // Reload data
+        this.loadSubscriptions();
       },
       error: (error) => {
         this.isLoading = false;
@@ -471,7 +613,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     const subscriptionData = {
       ...originalData,
       subscriptionName: formValues.childPackageName,
-      packageType: originalData.packageType || PackageType.Basic, // Giữ nguyên loại gói gốc hoặc mặc định
+      packageType: formValues.packageType || PackageType.Basic, // Giữ nguyên loại gói gốc hoặc mặc định
       subscriptionType: subType,
       deviceCount: formValues.addedDevices,
       maxEmployees: formValues.addedEmployees,
@@ -520,68 +662,126 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     this.subscriptions.push(sub);
   }
 
-  deleteChildPackage(childPkg: ChildPackage, event: MouseEvent): void {
-    event.stopPropagation();
-    if (confirm(`Bạn có chắc chắn muốn xóa ${childPkg.name}?`)) {
-      this.isLoading = true;
-      const sub = this.subscriptionService.deleteSubscription(childPkg.id).subscribe({
-        next: () => {
-          this.isLoading = false;
-          toast.success(`Đã xóa ${childPkg.name}`);
-          // Filter out the deleted package immediately for UI responsiveness
-          this.childPackages = this.childPackages.filter((c) => c.id !== childPkg.id);
-        },
-        error: (error) => {
-          this.isLoading = false;
-          console.error('Error deleting child package:', error);
-          toast.error('Không thể xóa gói dịch vụ con');
-        },
-      });
-      this.subscriptions.push(sub);
-    }
-  }
-
   // Modal Functions
   openEditMainPackage(pkg: MainPackage): void {
-    this.editingMainPackage = pkg;
-    this.mainPackageForm.patchValue({
-      packageName: pkg.name,
-      packageType: pkg.packageType,
-      deviceCount: pkg.deviceLimit,
-      employeeCount: pkg.employeeLimit,
-      durationMonths: pkg.durationMonths,
-    });
+    // Đóng các modal khác trước khi mở modal mới
+    this.showCreateChildPackageModal = false;
+    this.showEditFeaturePriceModal = false;
+
+    this.editingMainPackage = { ...pkg };
     this.showEditMainPackageModal = true;
+
+    // Kiểm tra xem featurePricingList đã được tải chưa
+    if (!this.featurePricingList || this.featurePricingList.length === 0) {
+      console.warn('featurePricingList is not loaded yet. Waiting for data...');
+      this.loadFeaturePricing(); // Tải lại nếu cần
+    }
+
+    // Tính giá ban đầu
+    const durationMonths = this.durationType === 'monthly' ? 1 : 12;
+    const { price, monthlyPrice } = this.calculateEstimatedMainPrice(
+      this.editingMainPackage.employeeLimit,
+      this.editingMainPackage.deviceLimit,
+      durationMonths,
+    );
+
+    // Cập nhật editingMainPackage
+    this.editingMainPackage.price = price;
+    this.editingMainPackage.monthlyPrice = monthlyPrice;
+
+    // Cập nhật estimatedPrice
+    this.estimatedPrice = this.durationType === 'monthly' ? monthlyPrice : price;
+
+    // Cập nhật form mà không kích hoạt valueChanges
+    this.mainPackageForm.patchValue(
+      {
+        packageName: this.editingMainPackage.name,
+        packageType: this.editingMainPackage.packageType,
+        deviceCount: this.editingMainPackage.deviceLimit,
+        employeeCount: this.editingMainPackage.employeeLimit,
+        durationMonths: durationMonths,
+        estimatedPrice: this.estimatedPrice,
+        description: this.editingMainPackage.originalSubscription?.description || '',
+        companyTypeID: this.editingMainPackage.companyTypeID || null,
+      },
+      { emitEvent: false }, // Ngăn kích hoạt valueChanges
+    );
+
+    // Cập nhật formattedPrice
+    this.updateFormattedPrice();
   }
 
   openAddChildPackage(): void {
+    // Đóng các modal khác trước khi mở modal mới
+    this.showEditMainPackageModal = false;
+    this.showEditFeaturePriceModal = false;
+
     // Reset form for new entry
     this.editingChildPackage = null;
+    this.estimatedPrice = 0;
     this.childPackageForm.reset({
       childPackageName: '',
       addedDevices: 0,
       addedEmployees: 0,
       estimatedPrice: 0,
       subscriptionType: SubscriptionType.Both,
+      companyTypeID: null,
+      packageType: PackageType.Basic,
     });
+
+    // Cập nhật formattedPrice
+    this.updateFormattedPrice();
+
+    // Mở modal
     this.showCreateChildPackageModal = true;
   }
 
   openEditChildPackage(childPkg: ChildPackage): void {
-    this.editingChildPackage = childPkg;
-    this.estimatedPrice = childPkg.price;
+    console.log('openEditChildPackage called with:', childPkg);
+    // Đóng các modal khác trước khi mở modal mới
+    this.showEditMainPackageModal = false;
+    this.showEditFeaturePriceModal = false;
 
-    this.childPackageForm.patchValue({
-      childPackageName: childPkg.name,
-      addedDevices: childPkg.deviceCount,
-      addedEmployees: childPkg.employeeCount,
-      estimatedPrice: childPkg.price,
-      subscriptionType: childPkg.subscriptionType,
-      companyTypeID: childPkg.companyTypeID,
-    });
+    // Đặt editingChildPackage và estimatedPrice
+    this.editingChildPackage = { ...childPkg };
+    this.estimatedPrice = childPkg.price || 0;
 
+    // Đặt giá trị cho childPackageForm
+    try {
+      this.childPackageForm.patchValue(
+        {
+          childPackageName: childPkg.name || '',
+          addedDevices: childPkg.deviceCount || 0,
+          addedEmployees: childPkg.employeeCount || 0,
+          estimatedPrice: childPkg.price || 0,
+          subscriptionType: childPkg.subscriptionType || SubscriptionType.Both,
+          companyTypeID: childPkg.companyTypeID || null,
+          packageType: childPkg.originalSubscription?.packageType || PackageType.Basic,
+        },
+        { emitEvent: false },
+      );
+    } catch (error) {
+      console.error('Error patching childPackageForm:', error);
+      this.childPackageForm.reset({
+        childPackageName: '',
+        addedDevices: 0,
+        addedEmployees: 0,
+        estimatedPrice: 0,
+        subscriptionType: SubscriptionType.Both,
+        companyTypeID: null,
+      });
+    }
+
+    // Đảm bảo selectedFeature được đặt theo subscriptionType
+    this.onSubscriptionTypeChange();
+
+    // Tính lại giá ban đầu và cập nhật formattedPrice
+    this.calculateEstimatedPrice();
     this.updateFormattedPrice();
+
+    // Mở modal ngay lập tức (không dùng setTimeout)
     this.showCreateChildPackageModal = true;
+    this.cdr.detectChanges();
   }
 
   openEditFeaturePrice(feature: FeaturePricing): void {
@@ -596,13 +796,26 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
   }
 
   closeModal(): void {
-    this.showEditMainPackageModal = false;
-    this.showCreateChildPackageModal = false;
-    this.showEditFeaturePriceModal = false;
-    this.editingMainPackage = null;
-    this.editingChildPackage = null;
+    if (this.showEditMainPackageModal) {
+      this.showEditMainPackageModal = false;
+      this.editingMainPackage = null;
+    }
+    if (this.showCreateChildPackageModal) {
+      this.showCreateChildPackageModal = false;
+      this.editingChildPackage = null;
+    }
+    if (this.showEditFeaturePriceModal) {
+      this.showEditFeaturePriceModal = false;
+      this.editingFeaturePrice = null;
+    }
+    if (this.showDeleteChildPackageModal) {
+      this.showDeleteChildPackageModal = false;
+      this.packageToDelete = null;
+    }
+
     this.estimatedPrice = 0;
-    this.editingFeaturePrice = null;
+    this.updateFormattedPrice();
+    this.cdr.detectChanges(); // Force change detection when closing modal
   }
 
   selectMainPackage(selectedPkg: MainPackage): void {
@@ -622,6 +835,37 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     })
       .format(price)
       .replace('₫', ' đ'); // Thay thế ₫ thành "đ"
+  }
+
+  // Add these methods to your class
+  onPriceInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    let input = target.value;
+
+    // Remove all non-numeric characters
+    input = input.replace(/[^\d]/g, '');
+
+    // Convert to number
+    this.rawPrice = input ? parseInt(input, 10) : 0;
+
+    // Update the form with the numeric value (for calculations)
+    this.featurePriceForm.get('price')?.setValue(this.rawPrice, { emitEvent: false });
+
+    // Format and display
+    target.value = this.formatPrice(this.rawPrice);
+  }
+
+  // When focusing the input, show the raw value for easier editing
+  onPriceFocus(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    target.value = this.rawPrice.toString();
+    target.select(); // Select all text for easy replacement
+  }
+
+  // When losing focus, reformat the number
+  onPriceBlur(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    target.value = this.formatPrice(this.rawPrice);
   }
 
   onSubmit(): void {
@@ -730,5 +974,39 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
         toast.error('Không thể cập nhật đơn giá');
       },
     });
+  }
+  // Tính giá theo tháng
+  getMonthlyPrice(pkg: MainPackage): number {
+    return pkg.monthlyPrice; // Luôn trả về monthlyPrice đã được ánh xạ
+  }
+
+  // Method to open delete confirmation dialog
+  openDeleteChildPackage(childPkg: ChildPackage, event: MouseEvent): void {
+    event.stopPropagation();
+    this.packageToDelete = childPkg;
+    this.showDeleteChildPackageModal = true;
+  }
+
+  // Update the deleteChildPackage method to work with the dialog
+  deleteChildPackage(): void {
+    if (!this.packageToDelete) return;
+
+    this.isLoading = true;
+    const sub = this.subscriptionService.deleteSubscription(this.packageToDelete.id).subscribe({
+      next: () => {
+        this.isLoading = false;
+        toast.success(`Đã xóa ${this.packageToDelete?.name}`);
+        // Filter out the deleted package immediately for UI responsiveness
+        this.childPackages = this.childPackages.filter((c) => c.id !== this.packageToDelete?.id);
+        this.closeModal();
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error deleting child package:', error);
+        toast.error('Không thể xóa gói dịch vụ con');
+        this.closeModal();
+      },
+    });
+    this.subscriptions.push(sub);
   }
 }

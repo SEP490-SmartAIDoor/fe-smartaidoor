@@ -1,3 +1,4 @@
+<!-- subscription.component.html -->
 <div class="min-h-screen rounded-lg bg-background p-6 text-foreground">
   <!-- Header Title -->
   <h1 class="mb-6 text-3xl font-bold">Cấu hình gói dịch vụ</h1>
@@ -131,12 +132,22 @@
 
           <div class="mt-auto flex items-end justify-between border-t border-border pt-4">
             <div>
+              <!-- Tổng giá -->
               <p class="text-2xl font-bold text-primary">
-                {{ formatPrice(durationType === 'monthly' ? pkg.monthlyPrice : pkg.yearlyPrice) }}
+                <ng-container *ngIf="durationType === 'monthly'; else yearlyPrice">
+                  {{ formatPrice(pkg.price) }}
+                </ng-container>
+                <ng-template #yearlyPrice>
+                  {{ formatPrice(pkg.durationMonths === 12 ? pkg.price : pkg.monthlyPrice * 12) }}
+                </ng-template>
               </p>
-              <p class="text-sm text-muted-foreground">/ {{ durationType === 'monthly' ? 'tháng' : 'năm' }}</p>
+              <!-- Giá theo tháng -->
+              <p class="mt-1 text-sm text-muted-foreground">
+                Đơn giá theo tháng: {{ formatPrice(getMonthlyPrice(pkg)) }} /{{
+                  durationType === 'monthly' ? 'tháng' : 'năm'
+                }}
+              </p>
             </div>
-
             <!-- Edit Button -->
             <button
               (click)="openEditMainPackage(pkg)"
@@ -199,7 +210,7 @@
                 </button>
                 <!-- Delete Child Button -->
                 <button
-                  (click)="deleteChildPackage(child, $event)"
+                  (click)="openDeleteChildPackage(child, $event)"
                   title="Xóa gói con"
                   class="text-muted-foreground transition duration-150 hover:text-destructive">
                   <svg
@@ -324,6 +335,11 @@
               </th>
               <th
                 scope="col"
+                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Ngày thay đổi
+              </th>
+              <th
+                scope="col"
                 class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Hành động
               </th>
@@ -349,6 +365,9 @@
               </td>
               <td class="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
                 {{ feature.createdDate | date : 'dd/MM/yyyy' }}
+              </td>
+              <td class="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
+                {{ feature.lastUpdatedDate | date : 'dd/MM/yyyy' }}
               </td>
               <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                 <button (click)="openEditFeaturePrice(feature)" class="text-primary hover:text-primary/80">
@@ -395,7 +414,7 @@
     aria-modal="true">
     <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true" (click)="closeModal()"></div>
     <div class="flex min-h-screen items-end justify-center px-4 pb-20 pt-4 text-center sm:block sm:p-0">
-      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">​</span>
+      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true"></span>
       <div
         class="inline-block transform overflow-hidden rounded-lg border border-border bg-card px-4 pb-4 pt-5 text-left align-bottom shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6 sm:align-middle">
         <button class="absolute right-3 top-3 text-muted-foreground hover:text-foreground" (click)="closeModal()">
@@ -412,20 +431,36 @@
 
             <form [formGroup]="mainPackageForm" (ngSubmit)="saveMainPackage()" class="mt-6 space-y-4">
               <div>
-                <label for="packageName" class="block text-sm font-medium"
-                  >Tên gói <span class="text-destructive">*</span></label
-                >
+                <label for="packageName" class="block text-sm font-medium">
+                  Tên gói <span class="text-destructive">*</span>
+                </label>
                 <input
                   type="text"
                   id="packageName"
                   formControlName="packageName"
                   class="mt-1 block w-full rounded-md border border-border bg-background shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
+                <div
+                  *ngIf="mainPackageForm.get('packageName')?.invalid && mainPackageForm.get('packageName')?.touched"
+                  class="text-xs text-destructive">
+                  Vui lòng nhập tên gói.
+                </div>
+              </div>
+
+              <!-- Description Input -->
+              <div>
+                <label for="packageDescription" class="block text-sm font-medium"> Mô tả </label>
+                <textarea
+                  id="packageDescription"
+                  formControlName="description"
+                  rows="3"
+                  class="mt-1 block w-full rounded-md border border-border bg-background shadow-sm focus:border-primary focus:ring-primary sm:text-sm">
+                </textarea>
               </div>
 
               <div>
-                <label for="packageType" class="block text-sm font-medium"
-                  >Loại gói <span class="text-destructive">*</span></label
-                >
+                <label for="packageType" class="block text-sm font-medium">
+                  Loại gói <span class="text-destructive">*</span>
+                </label>
                 <select
                   id="packageType"
                   formControlName="packageType"
@@ -437,11 +472,32 @@
                 </select>
               </div>
 
+              <!-- Company Type Dropdown -->
+              <div class="form-group">
+                <label for="mainPackageCompanyType" class="block text-sm font-medium">
+                  Loại công ty <span class="text-destructive">*</span>
+                </label>
+                <select
+                  id="mainPackageCompanyType"
+                  formControlName="companyTypeID"
+                  class="mt-1 block w-full rounded-md border border-border bg-background py-2 pl-3 pr-10 text-base focus:border-primary focus:outline-none focus:ring-primary sm:text-sm">
+                  <option *ngFor="let companyType of companyTypes" [value]="companyType.id">
+                    {{ companyType.typeName }}
+                  </option>
+                </select>
+                <div
+                  *ngIf="mainPackageForm.get('companyTypeID')?.invalid && mainPackageForm.get('companyTypeID')?.touched"
+                  class="text-xs text-destructive">
+                  Vui lòng chọn loại công ty.
+                </div>
+              </div>
+
+              <!-- Device and Employee Count Inputs -->
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label for="deviceCount" class="block text-sm font-medium"
-                    >Số lượng thiết bị <span class="text-destructive">*</span></label
-                  >
+                  <label for="deviceCount" class="block text-sm font-medium">
+                    Số lượng thiết bị <span class="text-destructive">*</span>
+                  </label>
                   <input
                     type="number"
                     id="deviceCount"
@@ -450,11 +506,16 @@
                     max="100"
                     class="mt-1 block w-full rounded-md border border-border bg-background shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
                   <span class="text-xs text-muted-foreground">(Max: 100)</span>
+                  <div
+                    *ngIf="mainPackageForm.get('deviceCount')?.invalid && mainPackageForm.get('deviceCount')?.touched"
+                    class="text-xs text-destructive">
+                    Vui lòng nhập số lượng thiết bị hợp lệ (0-100).
+                  </div>
                 </div>
                 <div>
-                  <label for="employeeCount" class="block text-sm font-medium"
-                    >Số lượng nhân viên <span class="text-destructive">*</span></label
-                  >
+                  <label for="employeeCount" class="block text-sm font-medium">
+                    Số lượng nhân viên <span class="text-destructive">*</span>
+                  </label>
                   <input
                     type="number"
                     id="employeeCount"
@@ -463,25 +524,33 @@
                     max="1000"
                     class="mt-1 block w-full rounded-md border border-border bg-background shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
                   <span class="text-xs text-muted-foreground">(Max: 1000)</span>
+                  <div
+                    *ngIf="
+                      mainPackageForm.get('employeeCount')?.invalid && mainPackageForm.get('employeeCount')?.touched
+                    "
+                    class="text-xs text-destructive">
+                    Vui lòng nhập số lượng nhân viên hợp lệ (0-1000).
+                  </div>
                 </div>
               </div>
 
-              <!-- Price Info (Readonly based on image) -->
+              <!-- Price Info -->
               <div class="space-y-2 border-t border-border pt-4">
                 <div class="flex justify-between text-sm">
-                  <span class="text-muted-foreground">Số tiền ước tính:</span>
-                  <span class="font-medium"
-                    >{{
-                      formatPrice(
-                        durationType === 'monthly' ? editingMainPackage.monthlyPrice : editingMainPackage.yearlyPrice
-                      )
-                    }}
-                    / {{ durationType === 'monthly' ? 'tháng' : 'năm' }}</span
-                  >
+                  <span class="text-muted-foreground">Số tiền tổng ước tính:</span>
+                  <span class="font-medium">
+                    {{ formatPrice(editingMainPackage?.price || 0) }}
+                  </span>
                 </div>
                 <div class="flex justify-between text-sm">
-                  <span class="text-muted-foreground">Đơn giá theo tháng:</span>
-                  <span class="font-medium">{{ formatPrice(editingMainPackage.monthlyPrice) }} / tháng</span>
+                  <span class="text-muted-foreground">
+                    Đơn giá theo hàng
+                    {{ durationType === 'monthly' ? 'tháng' : 'năm' }}:
+                  </span>
+                  <span class="font-medium">
+                    {{ formatPrice(editingMainPackage?.monthlyPrice || 0) }} /
+                    {{ durationType === 'monthly' ? 'tháng' : 'năm' }}
+                  </span>
                 </div>
               </div>
 
@@ -519,19 +588,19 @@
       </div>
     </div>
   </div>
-
   <!-- Create/Edit Child Package Modal -->
   <div
     *ngIf="showCreateChildPackageModal"
-    class="fixed inset-0 z-50 overflow-y-auto"
+    class="fixed inset-0 z-[9999] overflow-y-auto"
     aria-labelledby="modal-title-child"
     role="dialog"
     aria-modal="true">
     <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true" (click)="closeModal()"></div>
     <div class="flex min-h-screen items-end justify-center px-4 pb-20 pt-4 text-center sm:block sm:p-0">
-      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">​</span>
+      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true"></span>
       <div
         class="inline-block transform overflow-hidden rounded-lg border border-border bg-card px-4 pb-4 pt-5 text-left align-bottom shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6 sm:align-middle">
+        <!-- Thêm log để kiểm tra render -->
         <button class="absolute right-3 top-3 text-muted-foreground hover:text-foreground" (click)="closeModal()">
           <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -546,9 +615,9 @@
 
             <form [formGroup]="childPackageForm" (ngSubmit)="saveChildPackage()" class="mt-6 space-y-4">
               <div>
-                <label for="childPackageName" class="block text-sm font-medium"
-                  >Tên gói <span class="text-destructive">*</span></label
-                >
+                <label for="childPackageName" class="block text-sm font-medium">
+                  Tên gói <span class="text-destructive">*</span>
+                </label>
                 <input
                   type="text"
                   id="childPackageName"
@@ -557,9 +626,24 @@
               </div>
 
               <div>
-                <label for="subscriptionType" class="block text-sm font-medium"
-                  >Loại gói bổ sung <span class="text-destructive">*</span></label
-                >
+                <label for="childPackageType" class="block text-sm font-medium">
+                  Loại gói <span class="text-destructive">*</span>
+                </label>
+                <select
+                  id="childPackageType"
+                  formControlName="packageType"
+                  class="mt-1 block w-full rounded-md border border-border bg-background py-2 pl-3 pr-10 text-base focus:border-primary focus:outline-none focus:ring-primary sm:text-sm">
+                  <option value="BASIC">Cơ bản</option>
+                  <option value="STANDARD">Tiêu chuẩn</option>
+                  <option value="PREMIUM">Cao cấp</option>
+                  <option value="ENTERPRISE">Doanh nghiệp</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="subscriptionType" class="block text-sm font-medium">
+                  Loại gói bổ sung <span class="text-destructive">*</span>
+                </label>
                 <select
                   id="subscriptionType"
                   formControlName="subscriptionType"
@@ -573,9 +657,9 @@
 
               <!-- Dropdown for Company Types -->
               <div class="form-group">
-                <label for="companyType" class="block text-sm font-medium"
-                  >Loại công ty <span class="text-destructive">*</span></label
-                >
+                <label for="companyType" class="block text-sm font-medium">
+                  Loại công ty <span class="text-destructive">*</span>
+                </label>
                 <select
                   id="companyType"
                   formControlName="companyTypeID"
@@ -614,9 +698,8 @@
               </div>
 
               <div class="border-t border-border pt-4">
-                <label for="estimatedPrice" class="block text-sm font-medium"> Số tiền ước tính </label>
+                <label for="estimatedPrice" class="block text-sm font-medium">Số tiền ước tính</label>
                 <div class="relative mt-1 rounded-md shadow-sm">
-                  <!-- Input để người dùng nhập số tiền -->
                   <input
                     type="number"
                     id="estimatedPrice"
@@ -625,13 +708,7 @@
                     (ngModelChange)="onEstimatedPriceChange($event)"
                     min="0"
                     class="block hidden w-full rounded-md border border-border bg-background pr-12 focus:border-primary focus:ring-primary sm:text-sm" />
-                  <!-- Text hiển thị "đ / tháng" -->
-                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                    <span class="text-muted-foreground sm:text-sm">đ / tháng</span>
-                  </div>
                 </div>
-
-                <!-- Hiển thị số tiền đã định dạng -->
                 <p class="mt-2 text-sm">Giá trị ước tính: {{ formattedPrice }}</p>
               </div>
 
@@ -677,7 +754,7 @@
     aria-labelledby="modal-title-feature"
     role="dialog"
     aria-modal="true">
-    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true" (click)="closeModal()"></div>
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true"></div>
     <div class="flex min-h-screen items-end justify-center px-4 pb-20 pt-4 text-center sm:block sm:p-0">
       <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">​</span>
       <div
@@ -703,22 +780,23 @@
               </div>
 
               <div>
-                <label for="featurePrice" class="block text-sm font-medium"
-                  >Nhập đơn giá <span class="text-destructive">*</span></label
-                >
+                <label for="featurePrice" class="block text-sm font-medium">
+                  Nhập đơn giá <span class="text-destructive">*</span>
+                </label>
                 <div class="relative mt-1 rounded-md shadow-sm">
                   <input
-                    type="number"
+                    type="text"
                     id="featurePrice"
-                    formControlName="price"
-                    min="0"
+                    [value]="formatPrice(featurePriceForm.get('price')?.value || 0)"
+                    (input)="onPriceInput($event)"
+                    (focus)="onPriceFocus($event)"
+                    (blur)="onPriceBlur($event)"
                     class="block w-full rounded-md border border-border bg-background pr-12 focus:border-primary focus:ring-primary sm:text-sm" />
                   <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
                     <span class="text-muted-foreground sm:text-sm"> đ </span>
                   </div>
                 </div>
               </div>
-
               <div class="mt-5 gap-3 sm:mt-6 sm:flex sm:flex-row-reverse">
                 <button
                   type="submit"
@@ -750,6 +828,87 @@
             </form>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Delete Child Package Confirmation Modal -->
+<div
+  *ngIf="showDeleteChildPackageModal && packageToDelete"
+  class="fixed inset-0 z-50 overflow-y-auto"
+  aria-labelledby="modal-title-delete"
+  role="dialog"
+  aria-modal="true">
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true" (click)="closeModal()"></div>
+  <div class="flex min-h-screen items-end justify-center px-4 pb-20 pt-4 text-center sm:block sm:p-0">
+    <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true"></span>
+    <div
+      class="inline-block transform overflow-hidden rounded-lg border border-border bg-card px-4 pb-4 pt-5 text-left align-bottom shadow-xl transition-all sm:my-8 sm:max-w-lg sm:p-6 sm:align-middle">
+      <div class="absolute right-3 top-3">
+        <button class="text-muted-foreground hover:text-foreground" (click)="closeModal()">
+          <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sm:flex sm:items-start">
+        <div
+          class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-destructive/10 sm:mx-0 sm:h-10 sm:w-10">
+          <svg
+            class="h-6 w-6 text-destructive"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+          <h3 class="text-xl font-semibold leading-6" id="modal-title-delete">Xác nhận xóa</h3>
+          <div class="mt-2">
+            <p class="text-sm text-muted-foreground">
+              Bạn có chắc chắn muốn xóa gói bổ sung
+              <span class="font-medium text-foreground">{{ packageToDelete.name }}</span
+              >? Đây là hành động không thể hoàn tác.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 gap-3 sm:mt-4 sm:flex sm:flex-row-reverse">
+        <button
+          type="button"
+          (click)="deleteChildPackage()"
+          [disabled]="isLoading"
+          class="inline-flex w-full justify-center rounded-md border border-transparent bg-destructive px-4 py-2 text-base font-medium text-destructive-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-destructive/90 sm:ml-3 sm:w-auto sm:text-sm">
+          <span *ngIf="isLoading" class="mr-2">
+            <svg
+              class="h-4 w-4 animate-spin text-white"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </span>
+          Xóa gói
+        </button>
+        <button
+          type="button"
+          (click)="closeModal()"
+          [disabled]="isLoading"
+          class="mt-3 inline-flex w-full justify-center rounded-md border border-border bg-card px-4 py-2 text-base font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-muted sm:mt-0 sm:w-auto sm:text-sm">
+          Hủy bỏ
+        </button>
       </div>
     </div>
   </div>
