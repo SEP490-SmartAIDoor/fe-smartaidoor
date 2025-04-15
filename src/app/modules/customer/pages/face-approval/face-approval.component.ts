@@ -9,6 +9,7 @@ import { toast } from 'ngx-sonner';
 import { EmployeeFaceService } from 'src/app/core/services/employee-face.service';
 import { EmployeeResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-response';
 import { EmployeeFaceResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-face-response';
+import { Guid } from 'guid-typescript';
 
 type ConfirmDialogCallback = () => void;
 
@@ -24,16 +25,8 @@ export class FaceApprovalComponent implements OnInit {
 
   // Employee data
   employees: EmployeeResponse[] = [];
-  employeeWithFaces: Array<{
-    employee: EmployeeResponse;
-    face: EmployeeFaceResponse;
-  }> = [];
-  filteredEmployeeWithFaces: Array<{
-    employee: EmployeeResponse;
-    face: EmployeeFaceResponse;
-  }> = [];
+  filteredEmployees: EmployeeResponse[] = [];
   selectedEmployee: EmployeeResponse | null = null;
-  selectedFace: EmployeeFaceResponse | null = null;
 
   // UI state
   isLoading: boolean = false;
@@ -49,6 +42,7 @@ export class FaceApprovalComponent implements OnInit {
 
   statusFilters = [
     { label: 'Tất cả', value: 'all', count: 0 },
+    { label: 'Chưa đăng ký', value: 'unregistered', count: 0 },
     { label: 'Chờ duyệt', value: 'WaitingApproval', count: 0 },
     { label: 'Đã duyệt', value: 'Active', count: 0 },
     { label: 'Hết hạn', value: 'Inactive', count: 0 },
@@ -64,7 +58,7 @@ export class FaceApprovalComponent implements OnInit {
   pageSizeOptions = [5, 10, 25, 50];
 
   // Sorting settings
-  sortColumn: string = 'createdDate';
+  sortColumn: string = 'employeeName';
   sortDirection: 'asc' | 'desc' = 'desc';
 
   constructor(
@@ -82,27 +76,6 @@ export class FaceApprovalComponent implements OnInit {
   ngOnInit(): void {
     this.setupSearch();
     this.loadCompanies();
-  }
-
-  // Process employee and face data
-  processEmployees(employees: EmployeeResponse[]): void {
-    this.employees = employees;
-    this.employeeWithFaces = [];
-
-    // Extract employee faces and combine with employee data
-    employees.forEach((employee) => {
-      if (employee.employeeFaces && employee.employeeFaces.length > 0) {
-        employee.employeeFaces.forEach((face) => {
-          this.employeeWithFaces.push({
-            employee: employee,
-            face: face,
-          });
-        });
-      }
-    });
-
-    this.filterEmployees();
-    this.updateStatusCounts();
   }
 
   setupSearch(): void {
@@ -162,8 +135,10 @@ export class FaceApprovalComponent implements OnInit {
       .subscribe({
         next: (response) => {
           if (response.success) {
-            this.processEmployees(response.data);
+            this.employees = response.data;
             this.totalItems = response.totalCount;
+            this.filterEmployees();
+            this.updateStatusCounts();
           } else {
             toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách nhân viên');
           }
@@ -179,33 +154,59 @@ export class FaceApprovalComponent implements OnInit {
   filterEmployees(): void {
     const searchTerm = this.searchForm.get('searchTerm')?.value.toLowerCase() || '';
 
-    this.filteredEmployeeWithFaces = this.employeeWithFaces.filter((item) => {
+    this.filteredEmployees = this.employees.filter((employee) => {
       const matchesSearch =
-        item.employee.employeeName.toLowerCase().includes(searchTerm) ||
-        item.employee.employeeEmail.toLowerCase().includes(searchTerm);
+        employee.employeeName.toLowerCase().includes(searchTerm) ||
+        employee.employeeEmail.toLowerCase().includes(searchTerm);
 
-      let matchesStatus = true;
-      if (this.currentStatusFilter !== 'all') {
-        matchesStatus = item.face.status.toUpperCase() === this.currentStatusFilter.toUpperCase();
+      // Nếu không có trạng thái filter, hoặc filter là 'all', thì luôn đúng
+      if (this.currentStatusFilter === 'all') {
+        return matchesSearch;
       }
+
+      // Xử lý trạng thái chưa đăng ký
+      if (this.currentStatusFilter === 'unregistered') {
+        return matchesSearch && (!employee.employeeFaces || employee.employeeFaces.length === 0);
+      }
+
+      // Nếu nhân viên không có khuôn mặt và filter không phải 'all' hay 'unregistered'
+      if (!employee.employeeFaces || employee.employeeFaces.length === 0) {
+        return false;
+      }
+
+      // Kiểm tra xem có ít nhất một khuôn mặt phù hợp với trạng thái không
+      const matchesStatus = employee.employeeFaces.some(
+        (face) => face.status.toUpperCase() === this.currentStatusFilter.toUpperCase(),
+      );
 
       return matchesSearch && matchesStatus;
     });
   }
 
-  // Update the count of employees in each status
   updateStatusCounts(): void {
     // Reset counts
     this.statusFilters.forEach((filter) => (filter.count = 0));
 
-    // Count all
-    this.statusFilters[0].count = this.employeeWithFaces.length;
+    // Count all employees
+    this.statusFilters[0].count = this.employees.length;
 
-    // Count by status
-    this.employeeWithFaces.forEach((item) => {
-      const statusFilter = this.statusFilters.find((filter) => filter.value === item.face.status);
-      if (statusFilter) {
-        statusFilter.count++;
+    // Đếm số nhân viên chưa đăng ký
+    const unregisteredCount = this.employees.filter(
+      (employee) => !employee.employeeFaces || employee.employeeFaces.length === 0,
+    ).length;
+    this.statusFilters[1].count = unregisteredCount;
+
+    // Count employees with faces in each status
+    this.employees.forEach((employee) => {
+      if (employee.employeeFaces && employee.employeeFaces.length > 0) {
+        const statuses = new Set(employee.employeeFaces.map((face) => face.status));
+
+        statuses.forEach((status) => {
+          const statusFilter = this.statusFilters.find((filter) => filter.value === status);
+          if (statusFilter) {
+            statusFilter.count++;
+          }
+        });
       }
     });
   }
@@ -213,37 +214,39 @@ export class FaceApprovalComponent implements OnInit {
   filterByStatus(status: string): void {
     this.currentStatusFilter = status;
     this.currentPage = 1;
-
     this.filterEmployees();
   }
 
-  // View face details
-  viewFaceDetails(item: { employee: EmployeeResponse; face: EmployeeFaceResponse }): void {
-    this.selectedEmployee = item.employee;
-    this.selectedFace = item.face;
+  viewEmployeeDetails(employee: EmployeeResponse): void {
+    this.selectedEmployee = employee;
     this.showDetailsDialog = true;
   }
 
-  // Close details dialog
   closeDetailsDialog(): void {
     this.showDetailsDialog = false;
     this.selectedEmployee = null;
-    this.selectedFace = null;
   }
 
-  // Approve a face
-  approveFace(item: { employee: EmployeeResponse; face: EmployeeFaceResponse }): void {
+  getPendingFaces(employee: EmployeeResponse): EmployeeFaceResponse[] {
+    if (!employee.employeeFaces) return [];
+    return employee.employeeFaces.filter((face) => face.status.toUpperCase() === 'WAITINGAPPROVAL');
+  }
+
+  hasPendingFaces(employee: EmployeeResponse): boolean {
+    return this.getPendingFaces(employee).length > 0;
+  }
+
+  approveEmployeeFaces(employee: EmployeeResponse): void {
     this.confirmDialogTitle = 'Phê duyệt khuôn mặt';
-    this.confirmDialogMessage = `Bạn có chắc muốn phê duyệt khuôn mặt của nhân viên ${item.employee.employeeName}?`;
+    this.confirmDialogMessage = `Bạn có chắc muốn phê duyệt tất cả khuôn mặt của nhân viên ${employee.employeeName}?`;
     this.confirmDialogType = 'approve';
-    this.selectedEmployee = item.employee;
-    this.selectedFace = item.face;
+    this.selectedEmployee = employee;
     this.confirmDialogCallback = (): void => {
       this.isLoading = true;
-      this.employeeFaceService.approveOrDeclineEmployeeFaces(item.face.employeeID, { status: 'ACTIVE' }).subscribe({
+      this.employeeFaceService.approveOrDeclineEmployeeFaces(Guid.parse(employee.id), { status: 'ACTIVE' }).subscribe({
         next: (response) => {
           if (response.success) {
-            toast.success('Đã phê duyệt khuôn mặt thành công');
+            toast.success('Đã phê duyệt khuôn mặt thành công. Vui lòng chờ trong 2 phút để huấn luyện khuôn mặt');
             this.loadEmployees();
           } else {
             toast.error(response.message || 'Đã có lỗi xảy ra khi phê duyệt khuôn mặt');
@@ -259,16 +262,14 @@ export class FaceApprovalComponent implements OnInit {
     this.showConfirmDialog = true;
   }
 
-  // Reject a face
-  rejectFace(item: { employee: EmployeeResponse; face: EmployeeFaceResponse }): void {
+  rejectEmployeeFaces(employee: EmployeeResponse): void {
     this.confirmDialogTitle = 'Từ chối khuôn mặt';
-    this.confirmDialogMessage = `Bạn có chắc muốn từ chối khuôn mặt của nhân viên ${item.employee.employeeName}?`;
+    this.confirmDialogMessage = `Bạn có chắc muốn từ chối tất cả khuôn mặt của nhân viên ${employee.employeeName}?`;
     this.confirmDialogType = 'reject';
-    this.selectedEmployee = item.employee;
-    this.selectedFace = item.face;
+    this.selectedEmployee = employee;
     this.confirmDialogCallback = (): void => {
       this.isLoading = true;
-      this.employeeFaceService.approveOrDeclineEmployeeFaces(item.face.employeeID, { status: 'FAILED' }).subscribe({
+      this.employeeFaceService.approveOrDeclineEmployeeFaces(Guid.parse(employee.id), { status: 'FAILED' }).subscribe({
         next: (response) => {
           if (response.success) {
             toast.success('Đã từ chối khuôn mặt thành công');
@@ -287,7 +288,6 @@ export class FaceApprovalComponent implements OnInit {
     this.showConfirmDialog = true;
   }
 
-  // Confirm dialog action
   confirmDialogAction(): void {
     if (this.confirmDialogCallback) {
       this.confirmDialogCallback();
@@ -295,12 +295,10 @@ export class FaceApprovalComponent implements OnInit {
     this.showConfirmDialog = false;
   }
 
-  // Cancel confirm dialog
   cancelConfirmDialog(): void {
     this.showConfirmDialog = false;
   }
 
-  // Pagination methods
   onPageChange(page: number): void {
     this.currentPage = page;
     this.loadEmployees();
@@ -316,7 +314,6 @@ export class FaceApprovalComponent implements OnInit {
     return Math.ceil(this.totalItems / this.pageSize);
   }
 
-  // Sorting methods
   onSort(column: string): void {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
@@ -332,7 +329,6 @@ export class FaceApprovalComponent implements OnInit {
     return this.sortDirection === 'asc' ? 'sort-up' : 'sort-down';
   }
 
-  // Get status label
   getStatusLabel(status: string): string {
     switch (status) {
       case 'WaitingApproval':
@@ -348,5 +344,58 @@ export class FaceApprovalComponent implements OnInit {
       default:
         return status;
     }
+  }
+
+  getLatestFace(employee: EmployeeResponse): EmployeeFaceResponse | null {
+    if (!employee.employeeFaces || employee.employeeFaces.length === 0) return null;
+
+    return employee.employeeFaces.reduce((latest, face) => {
+      if (!latest) return face;
+
+      const latestDate = latest.createdDate ? new Date(latest.createdDate) : new Date(0);
+      const faceDate = new Date(face.createdDate || 0);
+
+      return faceDate > latestDate ? face : latest;
+    }, null as unknown as EmployeeFaceResponse);
+  }
+
+  getEmployeeStatus(employee: EmployeeResponse): string {
+    if (!employee.employeeFaces || employee.employeeFaces.length === 0) {
+      return 'Chưa đăng ký';
+    }
+
+    // Check if there are any waiting approval faces
+    if (employee.employeeFaces.some((face) => face.status.toUpperCase() === 'WAITINGAPPROVAL')) {
+      return 'WaitingApproval';
+    }
+
+    // Check if there are any active faces
+    if (employee.employeeFaces.some((face) => face.status.toUpperCase() === 'ACTIVE')) {
+      return 'Active';
+    }
+
+    // Check if there are any pending training faces
+    if (employee.employeeFaces.some((face) => face.status.toUpperCase() === 'PENDINGTRAINING')) {
+      return 'PendingTraining';
+    }
+
+    // Check if there are any failed faces
+    if (employee.employeeFaces.some((face) => face.status.toUpperCase() === 'FAILED')) {
+      return 'Failed';
+    }
+
+    // If no specific status, return the status of the latest face
+    const latestFace = this.getLatestFace(employee);
+    return latestFace ? latestFace.status : 'Unknown';
+  }
+
+  getFaceCount(employee: EmployeeResponse, status?: string): number {
+    if (!employee.employeeFaces) return 0;
+
+    if (status) {
+      return employee.employeeFaces.filter((face) => face.status.toUpperCase() === status.toUpperCase()).length;
+    }
+
+    return employee.employeeFaces.length;
   }
 }
