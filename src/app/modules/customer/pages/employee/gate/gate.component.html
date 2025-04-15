@@ -462,33 +462,39 @@
         class="fixed right-0 top-0 z-20 h-full w-80 transform border-l border-border bg-card shadow-lg transition-transform duration-300 ease-in-out"
         [ngClass]="{ 'translate-x-0': drawerOpen, 'translate-x-full': !drawerOpen }">
         <div *ngIf="selectedGate" class="flex h-full flex-col">
-          <!-- Phần header cố định -->
-          <div class="border-b border-border">
-            <!-- Gate Icon and Header -->
-            <div class="flex flex-col items-center p-4">
-              <div class="mb-3 rounded-full bg-primary/10 p-4">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-12 w-12 text-primary"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
+          <!-- Header Section with Gate Info -->
+          <div class="bg-card p-6 shadow-sm">
+            <div class="mb-4 text-center">
+              <div class="flex items-center justify-center">
+                <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-8 w-8 text-primary"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
               </div>
-              <h2 class="text-lg font-bold text-foreground">{{ selectedGate.gateName }}</h2>
-              <p class="text-sm text-muted-foreground">{{ getGateStatusLabel(selectedGate.gateStatus) }}</p>
+              <h2 class="text-xl font-bold text-foreground">{{ selectedGate.gateName }}</h2>
+              <span
+                class="inline-flex items-center rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700">
+                {{ getGateStatusLabel(selectedGate.gateStatus) }}
+              </span>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="grid grid-cols-3 gap-2 p-4">
+            <!-- Quick Action Buttons -->
+            <div class="grid grid-cols-3 gap-4">
               <button
-                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
-                (click)="editGate(selectedGate)">
+                (click)="editGate(selectedGate)"
+                (keyup.enter)="editGate(selectedGate)"
+                class="flex flex-col items-center rounded-lg p-3 text-center text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 hover:bg-muted/30 hover:text-primary"
+                aria-label="Chỉnh sửa cửa">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   class="h-6 w-6"
@@ -499,11 +505,29 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
                 <span class="mt-1 text-xs">Chỉnh sửa</span>
               </button>
-
+              <button
+                (click)="openAssignDeviceDialog(selectedGate)"
+                (keyup.enter)="openAssignDeviceDialog(selectedGate)"
+                class="flex flex-col items-center rounded-lg p-3 text-center text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 hover:bg-muted/30 hover:text-primary"
+                aria-label="Gắn thiết bị">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                </svg>
+                <span class="mt-1 text-xs">Gắn thiết bị</span>
+              </button>
               <button
                 class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
                 (click)="navigateToAccessLog(selectedGate)">
@@ -521,46 +545,11 @@
                 </svg>
                 <span class="mt-1 text-xs">Danh sách truy cập</span>
               </button>
-
               <button
-                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
-                (click)="openAssignDialog()">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="1.5"
-                  stroke="currentColor"
-                  class="h-6 w-6">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-                </svg>
-                <span class="mt-1 text-xs">Phân bổ phòng</span>
-              </button>
-
-              <button
-                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-primary"
-                (click)="openAssignDeviceDialog(selectedGate)">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="1.5"
-                  stroke="currentColor"
-                  class="h-6 w-6">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                </svg>
-                <span class="mt-1 text-xs">Gắn thiết bị</span>
-              </button>
-
-              <button
-                class="flex flex-col items-center rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-destructive"
-                (click)="confirmDelete(selectedGate.gateID)">
+                (click)="openAssignDialog()"
+                (keyup.enter)="openAssignDialog()"
+                class="flex flex-col items-center rounded-lg p-3 text-center text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 hover:bg-muted/30 hover:text-primary"
+                aria-label="Phân bổ phòng">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   class="h-6 w-6"
@@ -571,122 +560,216 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                <span class="mt-1 text-xs">Xóa</span>
+                <span class="mt-1 text-xs">Phân bổ phòng</span>
               </button>
             </div>
           </div>
 
-          <!-- Phần nội dung cuộn -->
-          <div class="flex-1 overflow-y-auto p-4">
-            <!-- Gate Details -->
-            <div>
-              <h3 class="mb-3 font-semibold text-foreground">Thông tin cửa</h3>
+          <!-- Tabbed Content -->
+          <div class="flex-1 overflow-y-auto custom-scrollbar-y">
+            <!-- Information Card -->
+            <div class="border-b border-border p-4">
+              <h3 class="mb-3 text-sm font-medium text-muted-foreground">THÔNG TIN</h3>
               <div class="space-y-3">
-                <div>
-                  <p class="text-xs font-medium text-muted-foreground">Tên cửa</p>
-                  <p class="text-foreground">{{ selectedGate.gateName }}</p>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-xs text-muted-foreground">Model</p>
+                    <p class="font-medium text-foreground">{{ selectedGate.model }}</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-muted-foreground">Công ty</p>
+                    <p class="font-medium text-foreground">{{ selectedGate.companyName || 'Chưa có dữ liệu' }}</p>
+                  </div>
                 </div>
-                <div>
-                  <p class="text-xs font-medium text-muted-foreground">Trạng thái</p>
-                  <p class="text-foreground">{{ getGateStatusLabel(selectedGate.gateStatus) }}</p>
-                </div>
-                <div>
-                  <p class="text-xs font-medium text-muted-foreground">Model</p>
-                  <p class="text-foreground">{{ selectedGate.model }}</p>
-                </div>
-                <div>
-                  <p class="text-xs font-medium text-muted-foreground">Số lượng</p>
-                  <p class="text-foreground">{{ selectedGate.totalQuantity }}</p>
-                </div>
-                <div>
-                  <p class="text-xs font-medium text-muted-foreground">Đã phân bổ</p>
-                  <p class="text-foreground">{{ selectedGate.totalAssigned }}</p>
-                </div>
-                <div>
-                  <p class="text-xs font-medium text-muted-foreground">Công ty</p>
-                  <p class="text-foreground">{{ selectedGate.companyName || 'Chưa có dữ liệu' }}</p>
-                </div>
-                <div>
-                  <p class="text-xs font-medium text-muted-foreground">Tổ chức</p>
-                  <p class="text-foreground">{{ selectedGate.organizationName || 'Chưa có dữ liệu' }}</p>
+                <div class="grid grid-cols-3 gap-4">
+                  <div>
+                    <p class="text-xs text-muted-foreground">Số lượng</p>
+                    <p class="font-medium text-foreground">{{ selectedGate.totalQuantity }}</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-muted-foreground">Đã phân bổ</p>
+                    <p class="font-medium text-foreground">{{ selectedGate.totalAssigned }}</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-muted-foreground">Còn lại</p>
+                    <p class="font-medium text-foreground">
+                      {{ selectedGate.totalQuantity - selectedGate.totalAssigned }}
+                    </p>
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <!-- Assigned Devices -->
-              <div class="mt-6">
-                <h3 class="mb-3 font-semibold text-foreground">Thiết bị đã gắn</h3>
-                <div *ngIf="selectedGate.gateDevices && selectedGate.gateDevices.length > 0" class="space-y-3">
-                  <div *ngFor="let device of selectedGate.gateDevices" class="rounded-lg border border-border p-3">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <p class="font-medium text-foreground">{{ device.deviceName || 'Thiết bị không xác định' }}</p>
-                        <p class="text-xs text-muted-foreground">Model: {{ getDeviceModel(device.deviceId) }}</p>
-                        <p class="text-xs text-foreground">Số lượng: {{ device.assignedQuantity }}</p>
-                        <div class="mt-1 flex items-center gap-2">
-                          <p class="text-xs text-muted-foreground">
-                            {{ device.startDate | date : 'dd/MM/yyyy' }} - {{ device.endDate | date : 'dd/MM/yyyy' }}
-                          </p>
+            <!-- Assigned Devices Section -->
+            <div class="border-b border-border p-4">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-sm font-medium text-muted-foreground">THIẾT BỊ ĐÃ GẮN</h3>
+                <button
+                  *ngIf="selectedGate.gateStatus === 'ACTIVE'"
+                  (click)="openAssignDeviceDialog(selectedGate)"
+                  class="rounded-full bg-primary/10 p-1 text-primary hover:bg-primary/20">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+
+              <div *ngIf="selectedGate.gateDevices && selectedGate.gateDevices.length > 0" class="mt-2 space-y-2">
+                <div
+                  *ngFor="let device of selectedGate.gateDevices"
+                  class="rounded-lg border border-border bg-background p-3">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 text-primary"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p class="font-medium text-foreground">{{ device.deviceName || 'Thiết bị' }}</p>
+                          <p class="text-xs text-muted-foreground">{{ getDeviceModel(device.deviceId) }}</p>
                         </div>
                       </div>
-                      <button
-                        (click)="openUnassignDeviceDialog(device)"
-                        class="rounded-md bg-red-100 p-2 text-red-600 hover:bg-red-200">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="h-4 w-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor">
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
+                      <div class="mt-2">
+                        <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-3 w-3"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          {{ device.startDate | date : 'dd/MM/yyyy' }} - {{ device.endDate | date : 'dd/MM/yyyy' }}
+                        </div>
+                      </div>
                     </div>
+                    <button
+                      (click)="openUnassignDeviceDialog(device)"
+                      class="rounded-full p-1 text-red-500 hover:bg-red-50">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
                   </div>
-                </div>
-                <div
-                  *ngIf="!selectedGate.gateDevices || selectedGate.gateDevices.length === 0"
-                  class="rounded-lg border border-dashed border-border p-6 text-center">
-                  <p class="text-muted-foreground">Chưa có thiết bị nào được gắn vào cửa này</p>
-                  <button
-                    (click)="openAssignDeviceDialog(selectedGate)"
-                    class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
-                    *ngIf="selectedGate.gateStatus === 'ACTIVE'">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="h-4 w-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Gắn thiết bị
-                  </button>
                 </div>
               </div>
 
-              <!-- Room Assignments -->
-              <div class="mt-6">
-                <h3 class="mb-3 font-semibold text-foreground">Gắn cửa vào phòng</h3>
-                <div *ngIf="selectedGate.gateAssignments && selectedGate.gateAssignments.length > 0" class="space-y-3">
-                  <div *ngFor="let room of selectedGate.gateAssignments" class="rounded-lg border border-border p-3">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <p class="font-medium text-foreground">Phòng {{ room.roomNumber }}</p>
-                        <p class="text-xs text-muted-foreground">Tầng {{ room.floor }}</p>
-                        <p class="text-xs text-foreground">Số lượng: {{ room.assignedQuantity }}</p>
+              <div
+                *ngIf="!selectedGate.gateDevices || selectedGate.gateDevices.length === 0"
+                class="mt-2 rounded-lg border border-dashed border-border p-4 text-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="mx-auto mb-2 h-6 w-6 text-muted-foreground"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                </svg>
+                <p class="text-xs text-muted-foreground">Chưa có thiết bị nào được gắn</p>
+                <button
+                  *ngIf="selectedGate.gateStatus === 'ACTIVE'"
+                  (click)="openAssignDeviceDialog(selectedGate)"
+                  class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs text-primary-foreground hover:bg-primary/90">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Gắn thiết bị
+                </button>
+              </div>
+            </div>
+
+            <!-- Room Assignments Section -->
+            <div class="p-4">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-sm font-medium text-muted-foreground">PHÂN BỔ PHÒNG</h3>
+                <button
+                  *ngIf="selectedGate.gateStatus === 'ACTIVE'"
+                  (click)="openAssignDialog()"
+                  class="rounded-full bg-primary/10 p-1 text-primary hover:bg-primary/20">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+
+              <div
+                *ngIf="selectedGate.gateAssignments && selectedGate.gateAssignments.length > 0"
+                class="mt-2 space-y-2">
+                <div
+                  *ngFor="let room of selectedGate.gateAssignments"
+                  class="rounded-lg border border-border bg-background p-3">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 text-blue-600"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p class="font-medium text-foreground">Phòng {{ room.roomNumber }}</p>
+                          <p class="text-xs text-muted-foreground">Tầng {{ room.floor }}</p>
+                        </div>
                       </div>
-                      <button
-                        (click)="openUnassignGateDialog(room)"
-                        class="rounded-md bg-red-100 p-2 text-red-600 hover:bg-red-200">
+                      <div
+                        class="mt-2 inline-flex items-center rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          class="h-4 w-4"
+                          class="mr-1 h-3 w-3"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor">
@@ -694,50 +777,99 @@
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12" />
+                            d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
                         </svg>
-                      </button>
+                        Số lượng: {{ room.assignedQuantity }}
+                      </div>
                     </div>
+                    <button
+                      (click)="openUnassignGateDialog(room)"
+                      class="rounded-full p-1 text-red-500 hover:bg-red-50">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
-                <div
-                  *ngIf="!selectedGate.gateAssignments || selectedGate.gateAssignments.length === 0"
-                  class="rounded-lg border border-dashed border-border p-6 text-center">
-                  <p class="text-muted-foreground">Cửa này chưa được gắn cho phòng nào</p>
-                  <button
-                    (click)="openAssignDialog()"
-                    class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
-                    *ngIf="selectedGate.gateStatus === 'ACTIVE'">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="h-4 w-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Gắn cửa
-                  </button>
-                </div>
+              </div>
+
+              <div
+                *ngIf="!selectedGate.gateAssignments || selectedGate.gateAssignments.length === 0"
+                class="mt-2 rounded-lg border border-dashed border-border p-4 text-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="mx-auto mb-2 h-6 w-6 text-muted-foreground"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <p class="text-xs text-muted-foreground">Chưa phân bổ cho phòng nào</p>
+                <button
+                  *ngIf="selectedGate.gateStatus === 'ACTIVE'"
+                  (click)="openAssignDialog()"
+                  class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs text-primary-foreground hover:bg-primary/90">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Phân bổ phòng
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- Nút Đóng - Cố định ở dưới cùng -->
+          <!-- Footer with Actions -->
           <div class="border-t border-border bg-card p-4">
-            <button
-              (click)="closeDrawer()"
-              class="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background py-2 text-sm font-medium text-foreground hover:bg-muted/50">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              Đóng
-            </button>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                (click)="closeDrawer()"
+                class="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Đóng
+              </button>
+              <button
+                (click)="confirmDelete(selectedGate.gateID)"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Xóa cửa
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1377,6 +1509,25 @@
             </h2>
 
             <form [formGroup]="assignDeviceForm" (ngSubmit)="onSubmitAssignDevice()" class="space-y-4">
+              <!-- Room Selection -->
+              <div>
+                <label for="roomId" class="mb-1 block text-sm font-medium text-foreground">Phòng *</label>
+                <select
+                  id="roomId"
+                  formControlName="roomId"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option value="">Chọn phòng</option>
+                  <option *ngFor="let assignment of selectedGate.gateAssignments" [value]="assignment.roomID">
+                    {{ assignment.roomNumber }} - Tầng {{ assignment.floor }}
+                  </option>
+                </select>
+                <div
+                  *ngIf="assignDeviceForm.get('roomId')?.touched && assignDeviceForm.get('roomId')?.invalid"
+                  class="mt-1 text-sm text-destructive">
+                  Phòng là bắt buộc
+                </div>
+              </div>
+
               <!-- Devices FormArray -->
               <div formArrayName="devices" class="space-y-4">
                 <div
@@ -1416,8 +1567,7 @@
                       class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
                       <option value="">Chọn thiết bị</option>
                       <option *ngFor="let device of getCompatibleDevices()" [value]="device.id">
-                        {{ device.deviceName }} - {{ device.model }} (Công ty: {{ device.companyName }}, Khả dụng:
-                        {{ device.availableQuantity }})
+                        {{ device.deviceName }} - {{ device.model }} (Công ty: {{ device.companyName }})
                       </option>
                     </select>
                     <div
@@ -1429,37 +1579,22 @@
                       Thiết bị là bắt buộc
                     </div>
                   </div>
+                </div>
 
-                  <!-- Quantity -->
-                  <div class="mt-2">
-                    <label [for]="'deviceQuantity-' + i" class="mb-1 block text-sm font-medium text-foreground"
-                      >Số lượng *</label
-                    >
-                    <input
-                      type="number"
-                      [id]="'deviceQuantity-' + i"
-                      formControlName="quantity"
-                      class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                      placeholder="Nhập số lượng" />
-                    <div
-                      *ngIf="
-                        devicesFormArray.at(i).get('quantity')?.touched &&
-                        devicesFormArray.at(i).get('quantity')?.invalid
-                      "
-                      class="mt-1 text-sm text-destructive">
-                      Số lượng là bắt buộc và phải lớn hơn 0
-                    </div>
-                    <div *ngIf="isQuantityExceedingAvailable(i)" class="mt-1 text-sm text-destructive">
-                      Số lượng không được vượt quá số lượng khả dụng
-                    </div>
-                  </div>
+                <!-- Empty State Message -->
+                <div
+                  *ngIf="getCompatibleDevices().length === 0"
+                  class="rounded-lg border border-dashed border-border p-4 text-center text-muted-foreground">
+                  <p>Không có thiết bị nào khả dụng.</p>
+                  <p class="text-sm">Tất cả thiết bị đã được phân công hoặc không phù hợp với cửa này.</p>
                 </div>
 
                 <!-- Add Device Button -->
                 <button
                   type="button"
                   (click)="addDevice()"
-                  class="mt-2 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90">
+                  class="mt-2 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
+                  [disabled]="getCompatibleDevices().length === 0">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="h-4 w-4"
@@ -1500,7 +1635,9 @@
               </button>
               <button
                 type="submit"
-                [disabled]="!assignDeviceForm.valid || devicesFormArray.length === 0 || hasQuantityExceedsError()"
+                [disabled]="
+                  !assignDeviceForm.valid || devicesFormArray.length === 0 || getCompatibleDevices().length === 0
+                "
                 (click)="onSubmitAssignDevice()"
                 class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
                 Gắn thiết bị
@@ -1516,49 +1653,55 @@
         class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
         <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
           <div class="p-6">
-            <h2 class="mb-4 text-xl font-semibold text-foreground">Gỡ bỏ cửa khỏi phòng</h2>
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Gỡ bỏ cổng khỏi phòng</h2>
 
             <div class="mb-4">
               <p class="mb-2 text-foreground">
-                Phòng: {{ selectedRoomForUnassign.roomNumber }} - Tầng {{ selectedRoomForUnassign.floor }}
+                <span class="font-medium">Phòng:</span>
+                {{ selectedRoomForUnassign.roomNumber }} - Tầng {{ selectedRoomForUnassign.floor }}
               </p>
-              <p class="text-muted-foreground">Số lượng đã gắn: {{ selectedRoomForUnassign.assignedQuantity }}</p>
+              <p class="mb-2 text-foreground">
+                <span class="font-medium">Số lượng đã phân bổ:</span>
+                {{ selectedRoomForUnassign.assignedQuantity }}
+              </p>
             </div>
 
             <form [formGroup]="unassignGateForm" class="space-y-4">
               <div>
-                <label for="unassignGateQuantity" class="mb-1 block text-sm font-medium text-foreground"
-                  >Số lượng muốn gỡ bỏ *</label
-                >
+                <label for="unassignQuantity" class="mb-1 block text-sm font-medium text-foreground">
+                  Số lượng gỡ bỏ
+                </label>
                 <input
                   type="number"
-                  id="unassignGateQuantity"
+                  id="unassignQuantity"
                   formControlName="quantity"
-                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Nhập số lượng"
                   min="1"
-                  [max]="selectedRoomForUnassign.assignedQuantity" />
-              </div>
-
-              <div class="flex justify-end space-x-3 border-t border-border pt-4">
-                <button
-                  type="button"
-                  (click)="showUnassignGateDialog = false"
-                  class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-                  Hủy
-                </button>
-                <button
-                  type="button"
-                  [disabled]="
-                    !unassignGateForm.valid ||
-                    unassignGateForm.get('quantity')?.value > selectedRoomForUnassign.assignedQuantity
-                  "
-                  (click)="confirmUnassignGate()"
-                  class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
-                  Tiếp tục
-                </button>
+                  [max]="selectedRoomForUnassign.assignedQuantity"
+                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <div
+                  *ngIf="unassignGateForm.get('quantity')?.errors?.['min'] || 
+                   unassignGateForm.get('quantity')?.errors?.['max']"
+                  class="mt-1 text-sm text-destructive">
+                  Số lượng phải từ 1 đến {{ selectedRoomForUnassign.assignedQuantity }}
+                </div>
               </div>
             </form>
+
+            <div class="mt-6 flex justify-end space-x-3 border-t border-border pt-4">
+              <button
+                type="button"
+                (click)="showUnassignGateDialog = false"
+                class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                Hủy
+              </button>
+              <button
+                type="button"
+                (click)="confirmUnassignGate()"
+                [disabled]="!unassignGateForm.valid"
+                class="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground transition-colors disabled:opacity-50 hover:bg-destructive/90">
+                Tiếp tục
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1569,9 +1712,9 @@
         class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
         <div class="w-full max-w-md animate-fade-in-down rounded-lg border border-border bg-card shadow-lg">
           <div class="p-6">
-            <h2 class="mb-4 text-xl font-semibold text-foreground">Xác nhận gỡ bỏ cửa</h2>
+            <h2 class="mb-4 text-xl font-semibold text-foreground">Xác nhận gỡ bỏ cổng</h2>
             <p class="mb-6 text-muted-foreground">
-              Bạn có chắc chắn muốn gỡ bỏ {{ unassignGateForm.get('quantity')?.value }} cửa khỏi phòng
+              Bạn có chắc chắn muốn gỡ bỏ {{ unassignGateForm.get('quantity')?.value }} cổng khỏi phòng
               {{ selectedRoomForUnassign.roomNumber }}?
             </p>
 
@@ -1613,48 +1756,42 @@
               <p class="mb-2 text-foreground">
                 <span class="font-medium">Model:</span> {{ selectedDeviceForUnassign.model || 'Không có thông tin' }}
               </p>
-              <p class="text-muted-foreground">Số lượng đã gắn: {{ selectedDeviceForUnassign.assignedQuantity }}</p>
             </div>
 
-            <form [formGroup]="unassignDeviceForm" class="space-y-4">
-              <div>
-                <label for="unassignDeviceQuantity" class="mb-1 block text-sm font-medium text-foreground"
-                  >Số lượng muốn gỡ bỏ *</label
-                >
-                <input
-                  type="number"
-                  id="unassignDeviceQuantity"
-                  formControlName="quantity"
-                  class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Nhập số lượng"
-                  min="1"
-                  [max]="selectedDeviceForUnassign.assignedQuantity" />
+            <div class="mb-6 mt-6 rounded-lg bg-yellow-50 p-4 text-yellow-700">
+              <div class="flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                    clip-rule="evenodd" />
+                </svg>
+                <p>
+                  Bạn sắp gỡ bỏ thiết bị này khỏi cửa hiện tại. Hành động này có thể ảnh hưởng đến hoạt động của hệ
+                  thống.
+                </p>
               </div>
+            </div>
 
-              <div class="flex justify-end space-x-3 border-t border-border pt-4">
-                <button
-                  type="button"
-                  (click)="showUnassignDeviceDialog = false"
-                  class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
-                  Hủy
-                </button>
-                <button
-                  type="button"
-                  [disabled]="
-                    !unassignDeviceForm.valid ||
-                    unassignDeviceForm.get('quantity')?.value > selectedDeviceForUnassign.assignedQuantity
-                  "
-                  (click)="confirmUnassignDevice()"
-                  class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
-                  Tiếp tục
-                </button>
-              </div>
-            </form>
+            <div class="flex justify-end space-x-3 border-t border-border pt-4">
+              <button
+                type="button"
+                (click)="showUnassignDeviceDialog = false"
+                class="rounded-lg bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted">
+                Hủy
+              </button>
+              <button
+                type="button"
+                (click)="confirmUnassignDevice()"
+                class="rounded-lg bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary/90">
+                Tiếp tục
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Confirm Unassign Device Dialog -->
+      <!-- Confirm Unassign Device Dialog - Without Quantity -->
       <div
         *ngIf="showConfirmUnassignDeviceDialog && selectedGate && selectedDeviceForUnassign"
         class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
@@ -1662,8 +1799,7 @@
           <div class="p-6">
             <h2 class="mb-4 text-xl font-semibold text-foreground">Xác nhận gỡ bỏ thiết bị</h2>
             <p class="mb-6 text-muted-foreground">
-              Bạn có chắc chắn muốn gỡ bỏ {{ unassignDeviceForm.get('quantity')?.value }} thiết bị
-              {{ selectedDeviceForUnassign.deviceName }} khỏi cửa này?
+              Bạn có chắc chắn muốn gỡ bỏ thiết bị {{ selectedDeviceForUnassign.deviceName }} khỏi cửa này?
             </p>
 
             <div class="flex justify-end space-x-3">
@@ -1673,13 +1809,7 @@
                 Hủy
               </button>
               <button
-                (click)="
-                  unassignDeviceFromGate(
-                    selectedDeviceForUnassign.deviceId,
-                    selectedGate.gateID,
-                    unassignDeviceForm.get('quantity')?.value
-                  )
-                "
+                (click)="unassignDeviceFromGate(selectedDeviceForUnassign.deviceId, selectedGate.gateID)"
                 class="rounded-lg bg-destructive px-4 py-2 text-destructive-foreground transition-colors hover:bg-destructive/90">
                 Xác nhận gỡ bỏ
               </button>

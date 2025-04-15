@@ -9,9 +9,6 @@ export interface CustomerDeviceResponse {
   model: string;
   status: DeviceStatus;
   manufactureDate: Date;
-  totalQuantity: number;
-  assignedQuantity: number;
-  availableQuantity: number;
   companyId?: string;
   companyName?: string;
   organizationId?: string;
@@ -25,7 +22,5 @@ export interface UnassignDeviceFromGateResponse {
   serialNumber: string;
   gateId: string;
   gateName: string;
-  unassignedQuantity: number;
-  remainingAssignedQuantity: number;
 }
 
