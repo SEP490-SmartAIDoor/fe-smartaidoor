@@ -31,40 +31,6 @@
           class="absolute bottom-1/4 right-1/4 -z-10 h-48 w-48 animate-float-delayed rounded-full bg-primary/20 blur-3xl"></div>
       </div>
 
-      <!-- Feature Pricing Table -->
-      <div class="mb-12 flex justify-center">
-        <div class="w-full max-w-sm sm:max-w-xs">
-          <h3 class="mb-4 text-center text-xl font-semibold text-foreground">Bảng giá tính năng</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full table-auto rounded-lg border border-border bg-card text-sm shadow-md">
-              <thead>
-                <tr class="bg-primary/10 text-left text-xs font-semibold text-foreground">
-                  <th class="px-4 py-2">Loại</th>
-                  <th class="px-4 py-2">Giá</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-border">
-                <tr *ngFor="let feature of featurePricings" class="hover:bg-primary/5">
-                  <td class="px-4 py-2 text-foreground">{{ getFeatureTypeLabel(feature.featureType) }}</td>
-                  <td class="px-4 py-2 font-medium text-primary">
-                    <ng-container *ngIf="feature.price === 0; else showPrice">
-                      Miễn phí {{ getPriceSuffix(feature.featureType) }}
-                    </ng-container>
-                    <ng-template #showPrice>
-                      {{ formatPrice(feature.price) }} đ {{ getPriceSuffix(feature.featureType) }}
-                    </ng-template>
-                  </td>
-                </tr>
-                <tr *ngIf="featurePricings.length === 0">
-                  <td colspan="2" class="px-4 py-2 text-center text-muted-foreground">
-                    Không có dữ liệu bảng giá tính năng.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
       <div class="mb-12 flex flex-col items-center">
         <!-- Toggle row -->
         <div class="mb-2 flex items-center gap-4">
@@ -261,6 +227,41 @@
             class="ring-primary-200 dark:hover:bg-primary-500/10 mt-6 block rounded-md bg-background px-3.5 py-2.5 text-center font-semibold text-primary ring-1 ring-inset transition-colors hover:bg-primary/20">
             Liên hệ
           </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Pricing Table -->
+    <div class="mb-12 flex justify-center">
+      <div class="w-full max-w-sm sm:max-w-xs">
+        <h3 class="mb-4 text-center text-xl font-semibold text-foreground">Bảng giá tính năng</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full table-auto rounded-lg border border-border bg-card text-sm shadow-md">
+            <thead>
+              <tr class="bg-primary/10 text-left text-xs font-semibold text-foreground">
+                <th class="px-4 py-2">Loại</th>
+                <th class="px-4 py-2">Giá</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr *ngFor="let feature of featurePricings" class="hover:bg-primary/5">
+                <td class="px-4 py-2 text-foreground">{{ getFeatureTypeLabel(feature.featureType) }}</td>
+                <td class="px-4 py-2 font-medium text-primary">
+                  <ng-container *ngIf="feature.price === 0; else showPrice">
+                    Miễn phí {{ getPriceSuffix(feature.featureType) }}
+                  </ng-container>
+                  <ng-template #showPrice>
+                    {{ formatPrice(feature.price) }} đ {{ getPriceSuffix(feature.featureType) }}
+                  </ng-template>
+                </td>
+              </tr>
+              <tr *ngIf="featurePricings.length === 0">
+                <td colspan="2" class="px-4 py-2 text-center text-muted-foreground">
+                  Không có dữ liệu bảng giá tính năng.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

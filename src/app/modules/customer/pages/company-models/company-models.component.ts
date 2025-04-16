@@ -6,6 +6,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { toast } from 'ngx-sonner';
 import { CompanyModelResponse } from 'src/app/core/models/company-model-response';
 import { CompanyAIService } from 'src/app/core/services/company-model.service';
+import { Router } from '@angular/router';
 
 type ConfirmDialogCallback = () => void;
 
@@ -62,6 +63,7 @@ export class CompanyModelComponent implements OnInit {
     private companyService: CompanyService,
     private companyAIService: CompanyAIService,
     private fb: FormBuilder,
+    private router: Router
   ) {
     this.searchForm = this.fb.group({
       searchTerm: [''],
@@ -396,5 +398,9 @@ export class CompanyModelComponent implements OnInit {
       console.error('Error parsing metrics', e);
       return [];
     }
+  }
+
+  goToContactPage(): void {
+    this.router.navigate(['/landing/contact']);
   }
 }

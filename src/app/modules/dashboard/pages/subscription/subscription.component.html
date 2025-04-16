@@ -186,9 +186,17 @@
           </p>
           <div class="mt-auto flex border-t border-border pt-4">
             <div class="flex w-full justify-between">
-              <span class="text-lg font-bold text-primary">
-                {{ formatPrice(child.price) }}
-              </span>
+              <div>
+                <span class="text-lg font-bold text-primary">
+                  {{ formatPrice(child.price) }}
+                </span>
+                <!-- Thêm hiển thị giá hàng tháng -->
+                <p *ngIf="child.originalSubscription?.monthlyPrice" class="mt-1 text-xs text-muted-foreground">
+                  Sau đó:
+                  <span class="font-medium">{{ formatPrice(child.originalSubscription?.monthlyPrice || 0) }}</span
+                  >/1 tháng
+                </p>
+              </div>
               <div class="flex space-x-2">
                 <!-- Edit Child Button -->
                 <button
