@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Order } from 'src/app/core/models/order.model';
+import { Subscription } from 'src/app/core/models/subscription.model';
 
 @Component({
   selector: 'app-order-details-dialog',
@@ -12,4 +13,16 @@ export class OrderDetailsDialogComponent {
   closeDialog(): void {
     this.dialogClosed.emit();
   }
+
+  // Format price to add thousand separators
+  formatPrice(price: number): string {
+    return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  // Get durationMonths from the first subscription with subscriptionType: null
+  getDurationMonths(): number | undefined {
+    const subscription = this.order.subscriptions?.find((sub: Subscription) => sub.subscriptionType === null);
+    return subscription?.durationMonths;
+  }
+
 }
