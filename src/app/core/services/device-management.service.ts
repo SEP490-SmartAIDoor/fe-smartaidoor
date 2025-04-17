@@ -31,8 +31,8 @@ export class DeviceManagementService {
     return this.http.get<BaseResponse<Device>>(`${this.apiUrl}/${id}`);
   }
 
-  createDevice(device: CreateOrUpdateDeviceRequest): Observable<BaseResponse<Device>> {
-    return this.http.post<BaseResponse<Device>>(this.apiUrl, device);
+  createBatchDevices(devices: CreateOrUpdateDeviceRequest[]): Observable<BaseResponse<Device[]>> {
+    return this.http.post<BaseResponse<Device[]>>(`${this.apiUrl}/batch`, devices);
   }
 
   updateDevice(id: string, device: CreateOrUpdateDeviceRequest): Observable<BaseResponse<Device>> {

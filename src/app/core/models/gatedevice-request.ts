@@ -8,5 +8,4 @@ export interface AssignMultipleDevicesToGateRequest {
 export interface UnassignDeviceFromGateRequest {
     deviceId: string;
     gateId: string;
-    quantity: number;
 }
