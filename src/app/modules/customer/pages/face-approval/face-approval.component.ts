@@ -50,6 +50,7 @@ export class FaceApprovalComponent implements OnInit {
     { label: 'Đang huấn luyện', value: 'PendingTraining', count: 0 },
   ];
   currentStatusFilter: string = 'all';
+  declineReason: string = '';
 
   // Pagination settings
   currentPage = 1;
@@ -240,10 +241,11 @@ export class FaceApprovalComponent implements OnInit {
     this.confirmDialogTitle = 'Phê duyệt khuôn mặt';
     this.confirmDialogMessage = `Bạn có chắc muốn phê duyệt tất cả khuôn mặt của nhân viên ${employee.employeeName}?`;
     this.confirmDialogType = 'approve';
+    this.declineReason = '';
     this.selectedEmployee = employee;
     this.confirmDialogCallback = (): void => {
       this.isLoading = true;
-      this.employeeFaceService.approveOrDeclineEmployeeFaces(Guid.parse(employee.id), { status: 'ACTIVE' }).subscribe({
+      this.employeeFaceService.approveOrDeclineEmployeeFaces(Guid.parse(employee.id), { status: 'ACTIVE', declineReason: this.declineReason.trim() }).subscribe({
         next: (response) => {
           if (response.success) {
             toast.success('Đã phê duyệt khuôn mặt thành công. Vui lòng chờ trong 2 phút để huấn luyện khuôn mặt');
@@ -267,23 +269,33 @@ export class FaceApprovalComponent implements OnInit {
     this.confirmDialogMessage = `Bạn có chắc muốn từ chối tất cả khuôn mặt của nhân viên ${employee.employeeName}?`;
     this.confirmDialogType = 'reject';
     this.selectedEmployee = employee;
+    this.declineReason = '';    // reset mỗi lần mở dialog
     this.confirmDialogCallback = (): void => {
+      if (!this.declineReason.trim()) {
+        toast.error('Vui lòng nhập lý do từ chối');
+        return;
+      }
       this.isLoading = true;
-      this.employeeFaceService.approveOrDeclineEmployeeFaces(Guid.parse(employee.id), { status: 'FAILED' }).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Đã từ chối khuôn mặt thành công');
-            this.loadEmployees();
-          } else {
-            toast.error(response.message || 'Đã có lỗi xảy ra khi từ chối khuôn mặt');
-          }
-          this.isLoading = false;
-        },
-        error: (err) => {
-          toast.error(err.message || 'Đã có lỗi xảy ra khi từ chối khuôn mặt');
-          this.isLoading = false;
-        },
-      });
+      this.employeeFaceService
+        .approveOrDeclineEmployeeFaces(Guid.parse(employee.id), {
+          status: 'FAILED',
+          declineReason: this.declineReason.trim(),
+        })
+        .subscribe({
+          next: (response) => {
+            if (response.success) {
+              toast.success('Đã từ chối khuôn mặt thành công');
+              this.loadEmployees();
+            } else {
+              toast.error(response.message || 'Đã có lỗi xảy ra khi từ chối khuôn mặt');
+            }
+            this.isLoading = false;
+          },
+          error: (err) => {
+            toast.error(err.message || 'Đã có lỗi xảy ra khi từ chối khuôn mặt');
+            this.isLoading = false;
+          },
+        });
     };
     this.showConfirmDialog = true;
   }

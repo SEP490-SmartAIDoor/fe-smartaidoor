@@ -91,7 +91,7 @@ export class EmployeeFaceService {
   /**
    * Approve or decline employee faces
    */
-  approveOrDeclineEmployeeFaces(employeeId: Guid, request: { status: string }): Observable<BaseResponse<EmployeeFaceResponse[]>> {
+  approveOrDeclineEmployeeFaces(employeeId: Guid, request: { status: string, declineReason: string }): Observable<BaseResponse<EmployeeFaceResponse[]>> {
     return this.http.post<BaseResponse<EmployeeFaceResponse[]>>(`${this.baseUrl}/${employeeId}/approval`, request);
   }
 }
