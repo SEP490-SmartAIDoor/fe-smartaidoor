@@ -201,7 +201,7 @@
         <div class="mt-6 hidden overflow-hidden rounded-xl bg-card shadow-lg md:block">
           <!-- Table Header with price prominence -->
           <div class="grid grid-cols-4 border-b border-border">
-            <div class="bg-background p-6">
+            <div class="p-6">
               <div class="text-lg font-semibold text-foreground"></div>
             </div>
             <ng-container *ngFor="let plan of plans">
@@ -209,7 +209,7 @@
                 class="p-6 text-center"
                 [ngClass]="{
                   'bg-primary/10': plan.isPopular,
-                  'bg-background': !plan.isPopular
+                  '': !plan.isPopular
                 }">
                 <div class="relative">
                   <div class="text-lg font-semibold text-foreground">{{ plan.tier }}</div>
@@ -228,7 +228,7 @@
                     [ngClass]="
                       plan.isPopular
                         ? 'hover:bg-primary-90 bg-primary text-white'
-                        : 'hover:bg-primary-10 bg-background text-primary ring-1 ring-inset ring-primary'
+                        : 'hover:bg-primary-10 text-primary ring-1 ring-inset ring-primary'
                     ">
                     {{ plan.buttonText || 'Chọn gói' }}
                   </a>
@@ -241,7 +241,7 @@
           <div class="divide-y divide-border">
             <!-- Thiết bị Row -->
             <div class="grid grid-cols-4">
-              <div class="flex items-center bg-background p-6">
+              <div class="flex items-center p-6">
                 <div class="font-medium text-foreground">Thiết bị</div>
               </div>
               <ng-container *ngFor="let plan of plans">
@@ -249,7 +249,7 @@
                   class="flex items-center justify-center p-6"
                   [ngClass]="{
                     'bg-primary/5': plan.isPopular,
-                    'bg-background': !plan.isPopular
+                    '': !plan.isPopular
                   }">
                   <div class="font-medium">
                     <ng-container *ngFor="let feature of plan.features">
@@ -266,7 +266,7 @@
 
             <!-- Cloud AI Training Row -->
             <div class="grid grid-cols-4">
-              <div class="flex items-center bg-background p-6">
+              <div class="flex items-center p-6">
                 <div class="font-medium text-foreground">Cloud AI Training</div>
               </div>
               <ng-container *ngFor="let plan of plans">
@@ -274,7 +274,7 @@
                   class="flex items-center justify-center p-6"
                   [ngClass]="{
                     'bg-primary/5': plan.isPopular,
-                    'bg-background': !plan.isPopular
+                    '': !plan.isPopular
                   }">
                   <!-- Show checkmark for all plans -->
                   <svg class="h-6 w-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
@@ -289,7 +289,7 @@
 
             <!-- SL Nhân viên Row -->
             <div class="grid grid-cols-4">
-              <div class="flex items-center bg-background p-6">
+              <div class="flex items-center p-6">
                 <div class="font-medium text-foreground">SL Nhân viên</div>
               </div>
               <ng-container *ngFor="let plan of plans">
@@ -297,7 +297,7 @@
                   class="flex items-center justify-center p-6"
                   [ngClass]="{
                     'bg-primary/5': plan.isPopular,
-                    'bg-background': !plan.isPopular
+                    '': !plan.isPopular
                   }">
                   <div>
                     <span class="text-lg font-semibold text-primary">{{ plan.maxEmployees }}</span>

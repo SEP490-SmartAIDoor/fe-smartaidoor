@@ -11,7 +11,6 @@ export interface RoomResponse {
     roomNumber: string;
     description: string;
     roomType: RoomType;
-    capacity: number;
     floor: string;
 }
 
@@ -20,7 +19,6 @@ export interface RoomRequest {
     roomNumber: string;
     description: string;
     roomType: RoomType;
-    capacity: number;
     floor: string;
 }
 
