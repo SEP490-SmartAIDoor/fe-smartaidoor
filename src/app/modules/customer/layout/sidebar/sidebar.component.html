@@ -176,16 +176,16 @@
     </div>
 
     <!-- Collapsed View -->
-    <div *ngIf="!menuService.showSideBar" class="flex flex-col items-center px-1 py-2">
-      <img [src]="currentUser.avatar" alt="User Avatar" class="mb-2 h-8 w-8 rounded-full" />
-      <p class="text-xs font-medium">{{ currentTime | date : 'HH:mm' }}</p>
+    <div *ngIf="!menuService.showSideBar" class="flex flex-col items-center py-2 px-1">
+      <img [src]="currentUser.avatar" alt="User Avatar" class="h-8 w-8 rounded-full mb-2">
+      <p class="text-xs font-medium text-foreground">{{ currentTime | date:'HH:mm' }}</p>
       <div class="mt-1 flex items-center justify-center">
         <svg-icon
           [src]="getWeatherIcon()"
           [svgClass]="'h-4 w-4 mr-1'"
           class="text-muted-foreground [&>svg]:fill-none [&>svg]:stroke-current">
         </svg-icon>
-        <span class="text-xs">{{ weather.temperature }}°</span>
+        <span class="text-xs text-foreground">{{ weather.temperature }}°</span>
       </div>
       <div class="mt-2 grid grid-cols-2 gap-1">
         <button class="flex justify-center rounded-md p-1 hover:bg-muted" [routerLink]="['/home']">

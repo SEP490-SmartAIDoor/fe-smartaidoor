@@ -1,0 +1,443 @@
+<div class="min-h-screen rounded-2xl bg-background">
+    <div class="container mx-auto p-6">
+      <!-- Header -->
+      <div class="mb-6">
+        <h1 class="text-2xl font-semibold text-foreground">Phê duyệt yêu cầu làm thêm giờ</h1>
+        <p class="text-muted-foreground">Quản lý yêu cầu làm thêm giờ của nhân viên trong công ty của bạn</p>
+      </div>
+  
+      <!-- Company Tabs -->
+      <div class="mb-6 overflow-x-auto">
+        <div class="flex border-b border-border">
+          <button
+            *ngFor="let company of companies"
+            (click)="selectCompany(company)"
+            class="whitespace-nowrap border-b-2 px-6 py-3 font-medium transition-colors"
+            [class.border-primary]="selectedCompany?.id === company.id"
+            [class.text-primary]="selectedCompany?.id === company.id"
+            [class.border-transparent]="selectedCompany?.id !== company.id"
+            [class.text-muted-foreground]="selectedCompany?.id !== company.id">
+            {{ company.companyName }}
+          </button>
+        </div>
+      </div>
+  
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="animate-pulse py-12 text-center text-foreground">Đang tải dữ liệu yêu cầu...</div>
+  
+      <!-- No Company Selected State -->
+      <div *ngIf="!isLoading && !selectedCompany" class="py-12 text-center text-muted-foreground">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="mx-auto mb-4 h-12 w-12 text-muted-foreground"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
+        <p>Vui lòng chọn một công ty để bắt đầu</p>
+      </div>
+  
+      <!-- Main Content - Overtime Request Approval Table -->
+      <div *ngIf="!isLoading && selectedCompany">
+        <!-- Search Form -->
+        <form [formGroup]="searchForm" class="mb-6 w-full">
+          <div class="relative">
+            <input
+              type="text"
+              formControlName="searchTerm"
+              placeholder="Tìm kiếm yêu cầu làm thêm giờ..."
+              class="w-full rounded-lg border border-border bg-card px-4 py-3 pl-10 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 transform text-muted-foreground"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </form>
+  
+        <!-- Status Filter Tabs -->
+        <div class="mb-6">
+          <div class="flex space-x-2">
+            <button
+              *ngFor="let status of statusFilters"
+              (click)="filterByStatus(status.value)"
+              class="rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+              [class.bg-primary]="currentStatusFilter === status.value"
+              [class.text-primary-foreground]="currentStatusFilter === status.value"
+              [class.bg-muted]="currentStatusFilter !== status.value"
+              [class.text-muted-foreground]="currentStatusFilter !== status.value">
+              {{ status.label }} ({{ status.count }})
+            </button>
+          </div>
+        </div>
+  
+        <!-- Overtime Requests Table -->
+        <div class="overflow-x-auto rounded-lg border border-border">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="px-4 py-3 font-bold text-foreground">No.</th>
+                <th class="px-4 py-3 font-bold">
+                  <button class="flex items-center gap-2 text-foreground" (click)="onSort('title')">
+                    Tiêu đề
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      [class.text-primary]="sortColumn === 'title'"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path
+                        *ngIf="getSortIcon('title') === 'sort'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      <path
+                        *ngIf="getSortIcon('title') === 'sort-up'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 11l5-5 5 5" />
+                      <path
+                        *ngIf="getSortIcon('title') === 'sort-down'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 13l5 5 5-5" />
+                    </svg>
+                  </button>
+                </th>
+                <th class="px-4 py-3 font-bold">
+                  <button class="flex items-center gap-2 text-foreground" (click)="onSort('timestamp')">
+                    Ngày làm việc
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      [class.text-primary]="sortColumn === 'timestamp'"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path
+                        *ngIf="getSortIcon('timestamp') === 'sort'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      <path
+                        *ngIf="getSortIcon('timestamp') === 'sort-up'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 11l5-5 5 5" />
+                      <path
+                        *ngIf="getSortIcon('timestamp') === 'sort-down'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 13l5 5 5-5" />
+                    </svg>
+                  </button>
+                </th>
+                <th class="px-4 py-3 font-bold text-foreground">Thời gian OT</th>
+                <th class="px-4 py-3 font-bold text-foreground">Địa điểm</th>
+                <th class="px-4 py-3 font-bold">
+                  <button class="flex items-center gap-2 text-foreground" (click)="onSort('approvalStatus')">
+                    Trạng thái
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      [class.text-primary]="sortColumn === 'approvalStatus'"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path
+                        *ngIf="getSortIcon('approvalStatus') === 'sort'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      <path
+                        *ngIf="getSortIcon('approvalStatus') === 'sort-up'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 11l5-5 5 5" />
+                      <path
+                        *ngIf="getSortIcon('approvalStatus') === 'sort-down'"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 13l5 5 5-5" />
+                    </svg>
+                  </button>
+                </th>
+                <th class="px-4 py-3 font-bold text-foreground">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr
+                *ngFor="let request of filteredRequests; let i = index"
+                class="bg-card text-foreground hover:bg-muted/50">
+                <td class="px-4 py-3">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                <td class="px-4 py-3">{{ request.title }}</td>
+                <td class="px-4 py-3">{{ request.timestamp | date: 'dd/MM/yyyy' }}</td>
+                <td class="px-4 py-3">{{ formatTime(request.startTime) }} - {{ formatTime(request.endTime) }}
+                  <div class="text-xs text-muted-foreground">
+                    ({{ getOvertimeDuration(request.startTime, request.endTime) }})
+                  </div>
+                </td>
+                <td class="px-4 py-3">{{ request.locationAddress }}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    [ngClass]="getStatusClass(request.approvalStatus)">
+                    {{ getStatusLabel(request.approvalStatus) }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <button
+                      (click)="viewRequestDetails(request)"
+                      class="rounded-lg p-2 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                      title="Xem chi tiết">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-5 w-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    </button>
+                    
+                    <!-- Chỉ hiển thị các nút phê duyệt/từ chối khi trạng thái là PENDING -->
+                    <ng-container *ngIf="request.approvalStatus === 'PENDING'">
+                      <button
+                        (click)="approveOvertimeRequest(request)"
+                        class="rounded-lg p-2 text-green-600 hover:bg-green-50 hover:text-green-800"
+                        title="Phê duyệt">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-5 w-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M5 13l4 4L19 7" />
+                        </svg>
+                      </button>
+                      
+                      <button
+                        (click)="rejectOvertimeRequest(request)"
+                        class="rounded-lg p-2 text-red-600 hover:bg-red-50 hover:text-red-800"
+                        title="Từ chối">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-5 w-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </ng-container>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+  
+        <!-- Empty State -->
+        <div *ngIf="!isLoading && filteredRequests.length === 0" class="py-12 text-center text-muted-foreground">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="mx-auto mb-4 h-12 w-12 text-muted-foreground"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p>Không tìm thấy yêu cầu làm thêm giờ nào</p>
+        </div>
+  
+        <!-- Pagination Controls -->
+        <div *ngIf="filteredRequests.length > 0" class="mt-4 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="text-sm text-muted-foreground">Hiển thị</span>
+            <select
+              class="w-12 rounded-md border border-border bg-background px-2 py-1"
+              [(ngModel)]="pageSize"
+              (ngModelChange)="onPageSizeChange($event)">
+              <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+            </select>
+            <span class="text-sm text-muted-foreground">dòng mỗi trang</span>
+          </div>
+  
+          <div class="flex items-center gap-2">
+            <button
+              class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
+              [disabled]="currentPage === 1"
+              (click)="onPageChange(currentPage - 1)">
+              Trước
+            </button>
+            <span class="text-sm text-muted-foreground"> Trang {{ currentPage }} / {{ getTotalPages() }} </span>
+            <button
+              class="rounded-lg border border-border px-3 py-1 text-sm text-muted-foreground disabled:opacity-50"
+              [disabled]="currentPage >= getTotalPages()"
+              (click)="onPageChange(currentPage + 1)">
+              Sau
+            </button>
+          </div>
+  
+          <div class="text-sm text-muted-foreground">Tổng số: {{ totalItems }} yêu cầu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Request Details Dialog -->
+  <div *ngIf="showDetailsDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="w-full max-w-lg rounded-lg bg-card p-6 shadow-lg">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-foreground">Chi tiết yêu cầu làm thêm giờ</h3>
+        <button (click)="closeDetailsDialog()" class="rounded-full p-1 text-muted-foreground hover:bg-muted/50">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+  
+      <div *ngIf="selectedRequest" class="space-y-6">
+        <!-- Request Info -->
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div>
+            <p class="text-sm text-muted-foreground">Tiêu đề</p>
+            <p class="font-medium text-foreground">{{ selectedRequest.title }}</p>
+          </div>
+  
+          <div>
+            <p class="text-sm text-muted-foreground">Trạng thái</p>
+            <span
+              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+              [ngClass]="getStatusClass(selectedRequest.approvalStatus)">
+              {{ getStatusLabel(selectedRequest.approvalStatus) }}
+            </span>
+          </div>
+  
+          <div>
+            <p class="text-sm text-muted-foreground">Ngày làm việc</p>
+            <p class="font-medium text-foreground">{{ selectedRequest.timestamp | date: 'dd/MM/yyyy' }}</p>
+          </div>
+  
+          <div>
+            <p class="text-sm text-muted-foreground">Thời gian làm thêm</p>
+            <p class="font-medium text-foreground">
+              {{ formatTime(selectedRequest.startTime) }} - {{ formatTime(selectedRequest.endTime) }}
+              <span class="ml-2 text-sm text-muted-foreground">
+                ({{ getOvertimeDuration(selectedRequest.startTime, selectedRequest.endTime) }})
+              </span>
+            </p>
+          </div>
+  
+          <div>
+            <p class="text-sm text-muted-foreground">Địa điểm</p>
+            <p class="font-medium text-foreground">{{ selectedRequest.locationAddress || 'Chưa cập nhật' }}</p>
+          </div>
+        </div>
+  
+        <!-- Description Section - Optional, nếu yêu cầu OT có mô tả -->
+        <div *ngIf="selectedRequest.title.includes(': ')">
+          <p class="text-sm text-muted-foreground">Lý do làm thêm giờ</p>
+          <p class="font-medium text-foreground">{{ selectedRequest.title.split(': ')[1] }}</p>
+        </div>
+  
+        <!-- Action Buttons for PENDING status -->
+        <div *ngIf="selectedRequest.approvalStatus === 'PENDING'" class="flex gap-3 pt-4">
+          <button
+            (click)="approveOvertimeRequest(selectedRequest); closeDetailsDialog()"
+            class="flex-1 rounded-lg bg-green-600 px-4 py-2 text-white focus:ring-2 focus:ring-green-600 focus:ring-offset-2 hover:bg-green-700">
+            Phê duyệt
+          </button>
+          <button
+            (click)="rejectOvertimeRequest(selectedRequest); closeDetailsDialog()"
+            class="flex-1 rounded-lg bg-red-600 px-4 py-2 text-white focus:ring-2 focus:ring-red-600 focus:ring-offset-2 hover:bg-red-700">
+            Từ chối
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Confirm Dialog -->
+  <div *ngIf="showConfirmDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="w-full max-w-md rounded-lg bg-card p-6 shadow-lg">
+      <h3 class="mb-2 text-lg font-semibold text-foreground">{{ confirmDialogTitle }}</h3>
+      <p class="mb-4 text-muted-foreground">{{ confirmDialogMessage }}</p>
+  
+      <!-- Chỉ hiển thị textarea khi đang từ chối -->
+      <div *ngIf="confirmDialogType === 'reject'" class="mb-4">
+        <label for="declineReason" class="block text-sm font-medium text-foreground mb-1">Lý do từ chối<span class="text-red-500">*</span></label>
+        <textarea
+          [(ngModel)]="declineReason"
+          rows="3"
+          class="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          placeholder="Nhập lý do từ chối..."
+          required>
+        </textarea>
+      </div>
+  
+      <div class="flex justify-end gap-3">
+        <button
+          (click)="cancelConfirmDialog()"
+          class="rounded-lg border border-border px-4 py-2 text-muted-foreground hover:bg-muted/50">
+          Hủy
+        </button>
+        <button
+          (click)="confirmDialogAction()"
+          [disabled]="confirmDialogType === 'reject' && !declineReason.trim()"
+          [ngClass]="{
+            'bg-green-600 hover:bg-green-700': confirmDialogType === 'approve',
+            'bg-red-600 hover:bg-red-700': confirmDialogType === 'reject'
+          }"
+          class="rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-offset-2"
+          [class.focus:ring-green-600]="confirmDialogType === 'approve'"
+          [class.focus:ring-red-600]="confirmDialogType === 'reject'">
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
