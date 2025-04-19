@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-manager-dashboard',
   templateUrl: './manager.component.html',
 })
 export class ManagerComponent implements OnInit {
+  isMobile = false;
   totalUsers: number = 1250;
   activeStaff: number = 15;
   systemHealth: number = 98;
@@ -50,5 +51,17 @@ export class ManagerComponent implements OnInit {
   ];
 
   constructor() {}
-  ngOnInit(): void {}
+
+  ngOnInit(): void {
+    this.checkViewport();
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.checkViewport();
+  }
+
+  private checkViewport(): void {
+    this.isMobile = window.innerWidth < 768;
+  }
 }

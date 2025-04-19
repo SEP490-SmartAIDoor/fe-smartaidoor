@@ -46,6 +46,7 @@ import { OrganizationMembersDialogComponent } from './components/organization/or
 import { OrderComponent } from './pages/order/order.component';
 import { InvoiceComponent } from './pages/invoice/invoice.component';
 import { InvoiceDetailsDialogComponent } from './components/company/invoice-details-dialog.component';
+import { OvertimeApprovalComponent } from './pages/overtime-approval/overtime-approval.component';
 
 @NgModule({
   declarations: [
@@ -74,6 +75,7 @@ import { InvoiceDetailsDialogComponent } from './components/company/invoice-deta
     OrderComponent,
     InvoiceComponent,
     InvoiceDetailsDialogComponent,
+    OvertimeApprovalComponent,
   ],
   imports: [
     CommonModule,

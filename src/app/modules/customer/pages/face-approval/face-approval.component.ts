@@ -248,7 +248,7 @@ export class FaceApprovalComponent implements OnInit {
       this.employeeFaceService.approveOrDeclineEmployeeFaces(Guid.parse(employee.id), { status: 'ACTIVE', declineReason: this.declineReason.trim() }).subscribe({
         next: (response) => {
           if (response.success) {
-            toast.success('Đã phê duyệt khuôn mặt thành công. Vui lòng chờ trong 2 phút để huấn luyện khuôn mặt');
+            toast.success('Đã phê duyệt khuôn mặt thành công. Huấn luyện khuôn mặt sẽ bắt đầu sau 30 phút.');
             this.loadEmployees();
           } else {
             toast.error(response.message || 'Đã có lỗi xảy ra khi phê duyệt khuôn mặt');
