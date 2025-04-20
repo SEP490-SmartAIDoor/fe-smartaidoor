@@ -18,7 +18,7 @@ export class PaymentComponent implements OnInit {
   @Output() paymentCompleted = new EventEmitter<string>();
   selectedMethod: 'MOMO' | 'VNPAY' | null = null;
   isProcessing = false;
-  isLoading = false; // dùng để hiển thị spinner khi load order
+  isLoading = false;
   retryCount = 0;
   maxRetries = 3;
 
@@ -39,16 +39,13 @@ export class PaymentComponent implements OnInit {
 
   ngOnInit(): void {
     this.isLoading = true;
-    // Nhận orderId từ route param
     this.route.paramMap.subscribe((paramMap) => {
       const routeOrderId = paramMap.get('orderId');
       if (routeOrderId) {
-        // Nếu có orderId từ URL, tự động load order từ API
         this.loadOrderById(routeOrderId);
       }
     });
 
-    // Nếu đã nhận order từ input (chuyển từ bước khác), thì hiển thị luôn và tắt trạng thái loading
     if (this.order?.id) {
       console.log('✅ Order nhận từ Input:', this.order);
       this.isLoading = false;
@@ -66,7 +63,6 @@ export class PaymentComponent implements OnInit {
           if (!this.order.companyName) this.order.companyName = 'Chưa cập nhật';
           this.successMessage = 'Đã tải thông tin đơn hàng thành công!';
 
-          // Thêm đoạn lấy thông tin người đại diện dựa trên userID
           if (res.data.userID) {
             this.userService.getUserById(res.data.userID.toString()).subscribe({
               next: (userRes) => {
@@ -102,8 +98,8 @@ export class PaymentComponent implements OnInit {
 
   selectPaymentMethod(method: 'MOMO' | 'VNPAY'): void {
     this.selectedMethod = method;
-    this.errorMessage = ''; // Clear any previous errors when method changes
-    this.retryCount = 0; // Reset retry count when method changes
+    this.errorMessage = '';
+    this.retryCount = 0;
   }
 
   confirmPayment(): void {
@@ -114,7 +110,7 @@ export class PaymentComponent implements OnInit {
     }
 
     const paymentRequest: CustomPaymentRequest = { orderId: this.order.id };
-    this.lastPaymentRequest = paymentRequest; // Store for retry purposes
+    this.lastPaymentRequest = paymentRequest;
     this.processPayment(paymentRequest);
   }
 
@@ -140,7 +136,7 @@ export class PaymentComponent implements OnInit {
             toast.success('✅ Chuyển hướng đến cổng thanh toán!');
             this.paymentCompleted.emit(response.paymentUrl);
             window.open(response.paymentUrl, '_blank');
-            this.retryCount = 0; // Reset retry count on success
+            this.retryCount = 0;
           } else {
             this.handlePaymentError('Không tìm thấy đường dẫn thanh toán trong phản hồi.');
           }
@@ -160,7 +156,7 @@ export class PaymentComponent implements OnInit {
 
   retryOperation(): void {
     if (this.isProcessing) {
-      return; // Prevent multiple concurrent requests
+      return;
     }
 
     if (this.retryCount >= this.maxRetries) {
@@ -178,5 +174,35 @@ export class PaymentComponent implements OnInit {
     this.retryCount++;
     toast.info(`🔄 Đang thử lại lần ${this.retryCount}...`);
     this.processPayment(this.lastPaymentRequest);
+  }
+
+  // Định dạng giá tiền theo định dạng Việt Nam
+  formatPrice(price: number | undefined): string {
+    if (!price) return '0 đ';
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })
+      .format(price)
+      .replace('₫', ' đ');
+  }
+
+  // Xác định đơn vị thời gian (tháng hoặc năm) dựa trên durationMonths
+  getDurationText(): string {
+    if (!this.order?.subscriptions || this.order.subscriptions.length === 0) {
+      return '';
+    }
+
+    // Lấy durationMonths lớn nhất từ các subscription
+    const maxDurationMonths = Math.max(...this.order.subscriptions.map((sub) => sub.durationMonths || 1));
+
+    // Nếu durationMonths ≥ 12, hiển thị theo năm, ngược lại theo tháng
+    if (maxDurationMonths >= 12) {
+      const years = Math.floor(maxDurationMonths / 12);
+      return `${years} năm`;
+    }
+    return `${maxDurationMonths} tháng`;
   }
 }

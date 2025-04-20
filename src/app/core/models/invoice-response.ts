@@ -5,7 +5,7 @@ export interface InvoiceResponse {
   orderId: Guid;
   paymentId: Guid;
   invoiceCode: string;
-  invoiceDate: Date;
+  invoiceDate: Date | string;
   paymentMethod: string;
   paymentStatus: string;
   orderCode: string;
@@ -17,4 +17,7 @@ export interface InvoiceResponse {
   subscriptions: SubscriptionResponse[];
   companyName: string;
   organizationName: string;
+  startDate?: Date | string;
+  endDate?: Date | string;
+  monthlyPrice?: number;
 }

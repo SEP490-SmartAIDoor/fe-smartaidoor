@@ -1,6 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Subscription } from 'src/app/core/models/subscription.model';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
+import { FeaturePricingService } from 'src/app/core/services/feature-pricing.service';
+import { FeaturePricing, FeatureType } from 'src/app/core/models/feature-pricing.model';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-select-subscription',
@@ -10,12 +13,18 @@ export class SelectSubscriptionComponent implements OnInit {
   @Input() parentSubscription: Subscription | null = null;
   @Output() subscriptionSelected = new EventEmitter<Subscription[]>();
 
-  packageTypes: string[] = ['BASIC', 'STANDARD', 'PREMIUM'];
+  packageTypes: { value: string; label: string }[] = [
+    { value: 'BASIC', label: 'Cơ Bản' },
+    { value: 'STANDARD', label: 'Tiêu Chuẩn' },
+    { value: 'PREMIUM', label: 'Cao Cấp' },
+  ];
   selectedPackageType: string = 'BASIC';
 
   childSubscriptions: Subscription[] = [];
   displayedChildSubscriptions: Subscription[] = [];
   selectedChildren: Subscription[] = [];
+
+  featurePricings: FeaturePricing[] = []; // Thêm biến để lưu featurePricings
 
   itemsPerPage: number = 6;
   currentPage: number = 1;
@@ -23,10 +32,58 @@ export class SelectSubscriptionComponent implements OnInit {
 
   searchTerm: string = '';
 
-  constructor(private subscriptionService: SubscriptionService) {}
+  constructor(
+    private subscriptionService: SubscriptionService,
+    private featurePricingService: FeaturePricingService, // Thêm FeaturePricingService
+  ) {}
 
   ngOnInit(): void {
     this.loadSubscriptions();
+    this.loadFeaturePricings(); // Tải featurePricings
+  }
+
+  // Định dạng giá tiền theo định dạng Việt Nam
+  formatPrice(price: number | undefined): string {
+    if (!price) return '0 đ';
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })
+      .format(price)
+      .replace('₫', ' đ'); // Thay thế ₫ thành "đ"
+  }
+
+  // Hàm ánh xạ featureType sang tiếng Việt
+  getFeatureTypeLabel(featureType: FeatureType): string {
+    switch (featureType) {
+      case FeatureType.Employee:
+        return 'Nhân viên';
+      case FeatureType.Device:
+        return 'Thiết bị';
+      case FeatureType.Cloud:
+        return 'Lưu trữ đám mây';
+      case FeatureType.MobileMaintenance:
+        return 'Bảo trì di động';
+      default:
+        return featureType;
+    }
+  }
+
+  // Hàm xác định hậu tố giá
+  getPriceSuffix(featureType: FeatureType): string {
+    switch (featureType) {
+      case FeatureType.Employee:
+        return '/người';
+      case FeatureType.Device:
+        return '/thiết bị';
+      case FeatureType.Cloud:
+      case FeatureType.MobileMaintenance:
+        return '/tháng';
+      default:
+        return '';
+    }
   }
 
   private loadSubscriptions(): void {
@@ -34,6 +91,28 @@ export class SelectSubscriptionComponent implements OnInit {
       this.childSubscriptions = subs.filter((sub) => sub.subscriptionType !== null);
       this.updateDisplayedChildSubscriptions();
     });
+  }
+
+  private loadFeaturePricings(): void {
+    this.featurePricingService
+      .getAll()
+      .pipe(
+        finalize(() => {
+          // Có thể thêm trạng thái loading nếu cần
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.featurePricings = response.data;
+          } else {
+            console.error('Không thể tải bảng giá tính năng:', response.message);
+          }
+        },
+        error: (error) => {
+          console.error('Lỗi tải bảng giá tính năng:', error);
+        },
+      });
   }
 
   updateDisplayedChildSubscriptions(): void {

@@ -14,6 +14,8 @@ export interface PricingPlan {
   companyId?: Guid;
   organizationId?: Guid;
   maxEmployees: number;
+  monthlyPrice: string;
+  durationMonths: number;
 }
 
 export interface PricingTableData {
@@ -22,4 +24,6 @@ export interface PricingTableData {
   period: string;
   features: string[];
   orderPriority?: number;
+  monthlyPrice?: string;
+  durationMonths?: number;
 }

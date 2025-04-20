@@ -53,6 +53,7 @@ export class EmployeeComponent implements OnInit {
   importResults: BaseResponse<EmployeeImportResponse> | null = null;
   importError: string = '';
   importTab: 'all' | 'success' | 'failure' = 'all';
+  maxEmployee: number = 0;
 
   constructor(
     private employeeService: EmployeeService,
@@ -281,6 +282,7 @@ export class EmployeeComponent implements OnInit {
             }
             this.employees = processedData;
             this.totalCount = processedData.length;
+            this.maxEmployee = response.data[0]?.maxEmployee || 0;
             this.totalPages = Math.ceil(this.totalCount / this.pageSize);
           } else {
             console.error('API error:', response.message);

@@ -8,5 +8,6 @@ export interface EmployeeResponse {
     phoneNumber: string;
     status: string;
     position: string;
+    maxEmployee?: number;
     employeeFaces: EmployeeFaceResponse[];
   }

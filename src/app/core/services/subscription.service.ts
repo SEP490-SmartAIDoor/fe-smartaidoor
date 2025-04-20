@@ -77,6 +77,7 @@ export class SubscriptionService {
           companyId: companyId ? Guid.parse(companyId) : undefined,
           organizationId: organizationId ? Guid.parse(organizationId) : undefined,
           maxEmployees: sub.maxEmployees,
+          monthlyPrice: sub.monthlyPrice ? this.formatPrice(sub.monthlyPrice) : this.formatPrice(0),
         };
       })
       .sort((a, b) => a.orderPriority - b.orderPriority);
@@ -91,6 +92,8 @@ export class SubscriptionService {
         period: this.formatPeriod(sub.durationMonths),
         features: this.getFeaturesList(sub),
         orderPriority: this.packageOrder[sub.packageType],
+        // Use the monthlyPrice provided by the API and format it
+        monthlyPrice: sub.monthlyPrice ? this.formatPrice(sub.monthlyPrice) : this.formatPrice(0),
       }))
       .sort((a, b) => a.orderPriority - b.orderPriority);
   }
@@ -113,10 +116,6 @@ export class SubscriptionService {
       { text: `${subscription.deviceCount} thiết bị` },
       { text: `Tối đa ${subscription.maxEmployees} nhân viên` },
     ];
-
-    if (subscription.description) {
-      features.push({ text: subscription.description });
-    }
 
     return features;
   }
