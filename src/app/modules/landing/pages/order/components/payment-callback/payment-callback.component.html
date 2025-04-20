@@ -1,119 +1,275 @@
-<div class="flex min-h-screen items-center justify-center">
-  <div class="relative w-full max-w-5xl rounded-lg bg-card p-10 text-foreground shadow-xl">
-    <!-- Header -->
-    <h2 class="text-center text-3xl font-bold text-primary">Cảm ơn bạn đã đặt hàng!</h2>
-    <div class="mx-auto my-4 w-24 border-t-2 border-primary/50"></div>
+<div class="flex min-h-screen items-center justify-center bg-gradient-to-b from-background to-background/70 p-4">
+  <div class="w-full max-w-4xl overflow-hidden rounded-xl bg-card shadow-2xl transition-all duration-300">
+    <!-- Header with status animation -->
+    <div class="relative overflow-hidden bg-primary/10 px-6 py-10 text-center">
+      <div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/10"></div>
+      <div class="absolute -left-12 -top-16 h-40 w-40 rounded-full bg-primary/5"></div>
 
-    <!-- Trạng thái thanh toán -->
-    <div class="my-6 flex flex-col items-center">
-      <!-- Thành công -->
-      <svg
-        *ngIf="status === 'COMPLETED'"
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-16 w-16 animate-fade-in-up text-green-500"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-      </svg>
+      <!-- Status Icons -->
+      <div class="relative z-10 mb-6">
+        <!-- Success Icon -->
+        <div
+          *ngIf="status === 'COMPLETED'"
+          class="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-green-600 shadow-md">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-12 w-12 animate-fade-in-up"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
 
-      <!-- Thất bại -->
-      <svg
+        <!-- Error Icon -->
+        <div
+          *ngIf="status === 'FAILED'"
+          class="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full bg-red-100 text-red-600 shadow-md">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-12 w-12 animate-fade-in-up"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </div>
+
+        <!-- Pending Icon -->
+        <div
+          *ngIf="status === 'PENDING'"
+          class="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 text-blue-600 shadow-md">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-12 w-12 animate-spin"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </div>
+
+        <h2 class="text-3xl font-bold text-primary">
+          {{
+            status === 'COMPLETED'
+              ? 'Cảm ơn bạn đã đặt hàng!'
+              : status === 'FAILED'
+              ? 'Thanh toán không thành công'
+              : 'Đang xử lý thanh toán'
+          }}
+        </h2>
+      </div>
+
+      <div class="mx-auto mb-4 h-1 w-16 rounded-full bg-primary/50"></div>
+      <p class="text-lg font-medium text-foreground">{{ message }}</p>
+    </div>
+
+    <!-- Order Information Section -->
+    <div class="p-6">
+      <div class="grid gap-6 md:grid-cols-[3fr_2fr]">
+        <!-- Left Column - Order Details -->
+        <div
+          class="rounded-xl border border-border bg-background p-6 shadow-sm transition-all duration-300 hover:shadow-md">
+          <div class="mb-4 flex items-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="mr-2 h-5 w-5 text-primary"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <h3 class="text-xl font-semibold text-foreground">Chi tiết đơn hàng</h3>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex items-center rounded-lg bg-background/80 p-2">
+              <span class="w-36 font-medium text-muted-foreground">Mã đơn hàng:</span>
+              <span class="font-semibold text-primary">{{ order?.code || 'Đang tải...' }}</span>
+            </div>
+
+            <div class="flex items-center rounded-lg bg-background/80 p-2">
+              <span class="w-36 font-medium text-muted-foreground">Trạng thái:</span>
+              <span
+                [ngClass]="{
+                  'text-green-600': paymentCallback?.paymentStatus === 'COMPLETED',
+                  'text-red-600': paymentCallback?.paymentStatus === 'FAILED',
+                }"
+                class="font-semibold">
+                {{ paymentCallback?.paymentStatus || 'Đang xử lý' }}
+              </span>
+            </div>
+
+            <div class="flex items-center rounded-lg bg-background/80 p-2">
+              <span class="w-36 font-medium text-muted-foreground">Công ty:</span>
+              <span class="font-medium text-foreground">{{ paymentCallback?.companyName || 'Không có thông tin' }}</span>
+            </div>
+
+            <div class="flex items-center rounded-lg bg-background/80 p-2">
+              <span class="w-36 font-medium text-muted-foreground">Tổ chức:</span>
+              <span class="font-medium text-foreground">{{ paymentCallback?.organizationName || 'Không có thông tin' }}</span>
+            </div>
+
+            <div class="flex items-center rounded-lg bg-background/80 p-2">
+              <span class="w-36 font-medium text-muted-foreground">Phương thức:</span>
+              <div class="flex items-center ">
+                <img
+                  *ngIf="paymentCallback?.paymentMethod === 'VNPAY'"
+                  src="assets/icons/vnpay.svg"
+                  alt="VnPay"
+                  class="mr-2 h-5 w-5" />
+                <img
+                  *ngIf="paymentCallback?.paymentMethod === 'MOMO'"
+                  src="assets/icons/momo.svg"
+                  alt="Momo"
+                  class="mr-2 h-5 w-5" />
+                <span class="font-medium text-foreground">{{ paymentCallback?.paymentMethod || 'Không có thông tin' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column - Payment Summary -->
+        <div
+          class="flex flex-col rounded-xl border border-primary/30 bg-primary/5 p-6 shadow-md transition-all duration-300 hover:shadow-lg">
+          <div class="mb-4 flex items-center justify-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="mr-2 h-5 w-5 text-primary"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <h3 class="text-xl font-semibold text-primary">Thông tin thanh toán</h3>
+          </div>
+
+          <div class="flex-grow space-y-4">
+            <div class="flex justify-between text-sm">
+              <span class="text-muted-foreground">Tạm tính</span>
+              <span class="font-medium">{{ paymentCallback?.amount | currency : 'VND' }}</span>
+            </div>
+
+            <div class="relative">
+              <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-dashed border-border"></div>
+              </div>
+              <div class="relative flex justify-center">
+                <span class="bg-primary/5 px-2 text-xs text-muted-foreground">Chi tiết</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between text-lg font-bold">
+              <span class="text-primary">Tổng tiền</span>
+              <span class="text-primary">{{ (paymentCallback?.amount || 0) + 0 | currency : 'VND' }}</span>
+            </div>
+          </div>
+
+          <!-- Download Invoice Button -->
+          <button
+            *ngIf="status !== 'FAILED'"
+            (click)="downloadInvoice()"
+            class="mt-6 flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:scale-[1.02] hover:bg-primary/90 hover:shadow-lg">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Tải hóa đơn
+          </button>
+        </div>
+      </div>
+
+      <!-- Retry Payment Section for Failed Payments -->
+      <div
         *ngIf="status === 'FAILED'"
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-16 w-16 animate-fade-in-up text-red-500"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-      </svg>
+        class="mt-8 rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900/50 dark:bg-red-900/20">
+        <h3 class="mb-4 text-lg font-semibold text-red-600 dark:text-red-400">Thanh toán không thành công</h3>
+        <p class="mb-4 text-sm text-gray-600 dark:text-gray-300">
+          Vui lòng chọn phương thức thanh toán để thử lại hoặc mua lại gói dịch vụ
+        </p>
 
-      <span
-        class="mt-3 text-lg font-semibold"
-        [ngClass]="{ 'text-green-600': status === 'COMPLETED', 'text-red-600': status === 'FAILED' }">
-        {{ message }}
-      </span>
-    </div>
+        <div class="mb-6 flex flex-wrap justify-center gap-4">
+          <button
+            (click)="selectedPaymentMethod = 'VNPAY'"
+            [ngClass]="{
+              'ring-2 ring-primary ring-offset-2 ring-offset-background': selectedPaymentMethod === 'VNPAY',
+              'hover:bg-gray-100 dark:hover:bg-gray-800': selectedPaymentMethod !== 'VNPAY'
+            }"
+            class="flex flex-col items-center rounded-lg bg-white p-3 text-sm transition-all dark:bg-gray-900">
+            <img src="assets/icons/vnpay.svg" alt="VnPay" class="mb-2 h-10 w-10" />
+            <span>VNPay</span>
+          </button>
 
-    <!-- Thông tin đơn hàng -->
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-[2fr_1fr]">
-      <!-- Bên Trái - Chi tiết đơn hàng -->
-      <div class="rounded-lg border border-border bg-background p-6 shadow-sm">
-        <h3 class="text-lg font-semibold text-foreground">Chi tiết đơn hàng</h3>
-        <div class="mt-4 space-y-2">
-          <p>
-            <strong class="text-muted-foreground">Mã đơn hàng: </strong>
-            <span class="text-primary">{{ order?.code }}</span>
-          </p>
-          <p>
-            <strong class="text-muted-foreground">Trạng thái:</strong>
-            {{ paymentCallback?.paymentStatus || 'Đang xử lý' }}
-          </p>
-          <p>
-            <strong class="text-muted-foreground">Công ty:</strong>
-            {{ paymentCallback?.companyName || 'Không có thông tin' }}
-          </p>
-          <p>
-            <strong class="text-muted-foreground">Tổ chức:</strong>
-            {{ paymentCallback?.organizationName || 'Không có thông tin' }}
-          </p>
-          <p>
-            <strong class="text-muted-foreground">Phương thức thanh toán:</strong>
-            {{ paymentCallback?.paymentMethod || 'Không có thông tin' }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Bên Phải - Tổng Tiền -->
-      <div class="flex flex-col rounded-lg border border-border bg-primary/10 p-6 shadow-sm">
-        <h3 class="text-center text-lg font-semibold text-primary">Tổng cộng</h3>
-        <div class="mt-4 space-y-3">
-          <div class="flex justify-between text-sm">
-            <span class="text-muted-foreground">Tạm tính</span>
-            <span class="font-medium">{{ paymentCallback?.amount | currency : 'VND' }}</span>
-          </div>
-          <hr class="my-2 border-dashed border-border" />
-          <div class="flex justify-between text-lg font-semibold text-primary">
-            <span>Tổng tiền</span>
-            <span>{{ (paymentCallback?.amount || 0) + 0 | currency : 'VND' }}</span>
-          </div>
+          <button
+            (click)="selectedPaymentMethod = 'MOMO'"
+            [ngClass]="{
+              'ring-2 ring-primary ring-offset-2 ring-offset-background': selectedPaymentMethod === 'MOMO',
+              'hover:bg-gray-100 dark:hover:bg-gray-800': selectedPaymentMethod !== 'MOMO'
+            }"
+            class="flex flex-col items-center rounded-lg bg-white p-3 text-sm transition-all dark:bg-gray-900">
+            <img src="assets/icons/momo.svg" alt="Momo" class="mb-2 h-10 w-10" />
+            <span>Momo</span>
+          </button>
         </div>
 
-        <!-- Nút Tải Hóa Đơn -->
-        <button
-          *ngIf="status !== 'FAILED'"
-          (click)="downloadInvoice()"
-          class="mt-4 w-full rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground shadow-md transition-all hover:bg-primary/90">
-          Tải hóa đơn
-        </button>
-      </div>
-    </div>
+        <div class="flex flex-col gap-4 sm:flex-row sm:justify-center">
+          <button
+            *ngIf="selectedPaymentMethod"
+            (click)="retryPayment()"
+            class="flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground shadow-md transition-all active:scale-[0.98] hover:scale-[1.02] hover:bg-primary/90 hover:shadow-lg">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Thanh toán lại
+          </button>
 
-    <div *ngIf="status === 'FAILED'" class="mt-8 text-center">
-      <h3 class="mb-2 text-lg font-semibold text-red-600">Thanh toán thất bại! Vui lòng thử lại</h3>
-
-      <div class="mt-2 flex justify-center space-x-4">
-        <button
-          (click)="selectedPaymentMethod = 'VNPAY'"
-          [class.bg-primary]="selectedPaymentMethod === 'VNPAY'"
-          class="rounded-lg p-2 transition hover:bg-primary/20">
-          <img src="assets/icons/vnpay.svg" alt="VnPay" class="h-12 w-12" />
-        </button>
-      </div>
-
-      <div class="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
-        <button
-          *ngIf="selectedPaymentMethod"
-          (click)="retryPayment()"
-          class="w-full rounded-lg bg-primary px-8 py-3 font-medium text-primary-foreground shadow-md transition-all hover:bg-primary/90 sm:w-auto">
-          Thanh toán lại
-        </button>
-
-        <button
-          (click)="navigateToPricing()"
-          class="w-full rounded-lg border border-primary bg-transparent px-8 py-3 font-medium text-primary shadow-md transition-all hover:bg-primary/10 sm:w-auto">
-          Mua lại gói dịch vụ
-        </button>
+          <button
+            (click)="navigateToPricing()"
+            class="flex items-center justify-center gap-2 rounded-lg border border-primary bg-transparent px-6 py-3 font-medium text-primary shadow-md transition-all active:scale-[0.98] hover:scale-[1.02] hover:bg-primary/10 hover:shadow-lg">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            Mua lại gói dịch vụ
+          </button>
+        </div>
       </div>
     </div>
   </div>

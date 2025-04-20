@@ -1,9 +1,10 @@
 import { Guid } from 'guid-typescript';
 
 export enum FeatureType {
-  Device = 'DEVICE',
-  Employee = 'EMPLOYEE',
-  Both = 'BOTH',
+  Device = 'Device',
+  Employee = 'Employee',
+  Cloud = 'Cloud',
+  MobileMaintenance = 'MobileMaintenance',
 }
 
 export interface FeaturePricing {
@@ -13,4 +14,5 @@ export interface FeaturePricing {
   featureType: FeatureType;
   createdDate?: Date;
   createdBy?: string;
+  lastUpdatedDate?: Date;
 }

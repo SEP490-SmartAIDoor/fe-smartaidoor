@@ -187,7 +187,54 @@
             <td class="px-4 py-3">{{ invoice.invoiceCode }}</td>
             <td class="px-4 py-3">{{ invoice.orderCode }}</td>
             <td class="px-4 py-3">{{ invoice.invoiceDate | date : 'dd/MM/yyyy' }}</td>
-            <td class="px-4 py-3">{{ invoice.paymentStatus }}</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <!-- Icon based on status -->
+                <svg
+                  *ngIf="getPaymentStatusText(invoice.paymentStatus) === 'Đã hoàn thành'"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 text-green-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <svg
+                  *ngIf="getPaymentStatusText(invoice.paymentStatus) === 'Thất bại'"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 text-red-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <svg
+                  *ngIf="getPaymentStatusText(invoice.paymentStatus) === 'Đang chờ'"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 text-yellow-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l2 2m-8-2a6 6 0 1112 0 6 6 0 01-12 0z" />
+                </svg>
+                <!-- Status text with color -->
+                <span
+                  [ngClass]="{
+                    'text-green-500': getPaymentStatusText(invoice.paymentStatus) === 'Đã hoàn thành',
+                    'text-red-500': getPaymentStatusText(invoice.paymentStatus) === 'Thất bại',
+                    'text-yellow-500': getPaymentStatusText(invoice.paymentStatus) === 'Đang chờ',
+                    'text-gray-500': !['Đã hoàn thành', 'Thất bại', 'Đang chờ'].includes(
+                      getPaymentStatusText(invoice.paymentStatus)
+                    )
+                  }">
+                  {{ getPaymentStatusText(invoice.paymentStatus) }}
+                </span>
+              </div>
+            </td>
             <td class="px-4 py-3">
               <div class="flex gap-2">
                 <button

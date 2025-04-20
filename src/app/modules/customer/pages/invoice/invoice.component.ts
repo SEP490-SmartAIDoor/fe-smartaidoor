@@ -161,4 +161,13 @@ export class InvoiceComponent implements OnInit {
   onDialogClosed(): void {
     this.selectedInvoice = null;
   }
+
+  getPaymentStatusText(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      FAILED: 'Thất bại',
+      COMPLETED: 'Đã hoàn thành',
+      PENDING: 'Đang chờ',
+    };
+    return statusMap[status] || status;
+  }
 }

@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { FeaturePricing, FeatureType } from 'src/app/core/models/feature-pricing.model';
 import { PricingPlan, PricingTableData } from 'src/app/core/models/pricing-plan.model';
 import { Subscription } from 'src/app/core/models/subscription.model';
+import { FeaturePricingService } from 'src/app/core/services/feature-pricing.service';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 
 @Component({
@@ -60,6 +62,7 @@ export class PricingComponent implements OnInit {
   plans: PricingPlan[] = [];
   tableData: PricingTableData[] = [];
   allSubscriptions: Subscription[] = [];
+  featurePricings: FeaturePricing[] = [];
   protected readonly columns = ['tên gói', 'giá', 'hạn', 'dịch vụ'];
 
   isLoading = false;
@@ -70,6 +73,7 @@ export class PricingComponent implements OnInit {
 
   constructor(
     private subscriptionService: SubscriptionService,
+    private featurePricingService: FeaturePricingService,
     private cdr: ChangeDetectorRef,
     private router: Router,
     private route: ActivatedRoute,
@@ -81,10 +85,75 @@ export class PricingComponent implements OnInit {
       this.organizationId = params['organizationId'] || null;
     });
     this.loadSubscriptions();
+    this.loadFeaturePricings();
+  }
+  // Hàm ánh xạ featureType sang tiếng Việt
+  getFeatureTypeLabel(featureType: FeatureType): string {
+    switch (featureType) {
+      case FeatureType.Employee:
+        return 'Nhân viên';
+      case FeatureType.Device:
+        return 'Thiết bị';
+      case FeatureType.Cloud:
+        return 'Lưu trữ đám mây';
+      case FeatureType.MobileMaintenance:
+        return 'Bảo trì di động';
+      default:
+        return featureType;
+    }
+  }
+
+  // Hàm xác định hậu tố giá
+  getPriceSuffix(featureType: FeatureType): string {
+    switch (featureType) {
+      case FeatureType.Employee:
+        return '/người';
+      case FeatureType.Device:
+        return '/thiết bị';
+      case FeatureType.Cloud:
+      case FeatureType.MobileMaintenance:
+        return '/tháng';
+      default:
+        return '';
+    }
+  }
+
+  formatPrice(price: number): string {
+    return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
   toggleFaq(faq: any): void {
     faq.isOpen = !faq.isOpen;
+  }
+  private loadFeaturePricings(): void {
+    this.isLoading = true;
+    this.error = null;
+    this.cdr.markForCheck();
+
+    this.featurePricingService
+      .getAll()
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.featurePricings = response.data;
+          } else {
+            this.error = response.message || 'Không thể tải bảng giá tính năng.';
+          }
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          console.error('Lỗi tải bảng giá tính năng:', error);
+          this.error = 'Không thể tải bảng giá tính năng. Vui lòng thử lại sau.';
+          this.featurePricings = [];
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   private loadSubscriptions(): void {
