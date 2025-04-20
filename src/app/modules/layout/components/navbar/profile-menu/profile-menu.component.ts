@@ -4,7 +4,14 @@ import { NgClass } from '@angular/common';
 import { ClickOutsideDirective } from '../../../../../shared/directives/click-outside.directive';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ThemeService } from '../../../../../core/services/theme.service';
-import { trigger, state, style, animate, transition } from '@angular/animations';
+import { AuthenticationService } from 'src/app/core/services/authentication.service';
+import { animate, state, style, transition, trigger } from '@angular/animations';
+
+interface UserData {
+  name: string;
+  avatar: string;
+  role: string;
+}
 
 @Component({
   selector: 'app-profile-menu',
@@ -37,21 +44,25 @@ import { trigger, state, style, animate, transition } from '@angular/animations'
 })
 export class ProfileMenuComponent implements OnInit {
   public isOpen = false;
+  currentUser: UserData = {
+    name: '',
+    avatar: '',
+    role: '',
+  };
   public profileMenu = [
     {
-      title: 'Your Profile',
-      icon: './assets/icons/heroicons/outline/user-circle.svg',
-      link: '/profile',
+      title: 'Trang chủ',
+      icon: './assets/icons/heroicons/outline/home.svg',
+      link: '/landing/home',
     },
     {
-      title: 'Settings',
-      icon: './assets/icons/heroicons/outline/cog-6-tooth.svg',
-      link: '/settings',
+      title: 'Hồ sơ',
+      icon: './assets/icons/heroicons/outline/user.svg',
+      link: '/landing/profile',
     },
     {
-      title: 'Log out',
+      title: 'Đăng xuất',
       icon: './assets/icons/heroicons/outline/logout.svg',
-      link: '/auth',
     },
   ];
 
@@ -88,24 +99,53 @@ export class ProfileMenuComponent implements OnInit {
 
   public themeMode = ['light', 'dark'];
 
-  constructor(public themeService: ThemeService) {}
+  constructor(public themeService: ThemeService, public authService: AuthenticationService) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.getCurrentUser();
+    console.log('ProfileMenuComponent initialized');
+  }
 
   public toggleMenu(): void {
     this.isOpen = !this.isOpen;
   }
 
-  toggleThemeMode() {
+  toggleThemeMode(): any {
     this.themeService.theme.update((theme) => {
       const mode = !this.themeService.isDark ? 'dark' : 'light';
       return { ...theme, mode: mode };
     });
   }
 
-  toggleThemeColor(color: string) {
+  toggleThemeColor(color: string): any {
     this.themeService.theme.update((theme) => {
       return { ...theme, color: color };
     });
+  }
+
+  handleMenuItemClick(title: string): void {
+    if (title === 'Đăng xuất') {
+      this.authService.logOut();
+    }
+  }
+
+  private getCurrentUser(): void {
+    const user = this.authService.currentUserValue;
+    if (user) {
+      const email = this.authService.getEmailFromToken() || user.email || '';
+      const role = this.authService.getRoleFromToken() || user.role || '';
+
+      this.currentUser = {
+        name: email.split('@')[0],
+        avatar: 'assets/avatars/avt-01.jpg',
+        role: role,
+      };
+    } else {
+      this.currentUser = {
+        name: 'Guest',
+        avatar: 'assets/avatars/avt-01.jpg',
+        role: 'Guest',
+      };
+    }
   }
 }

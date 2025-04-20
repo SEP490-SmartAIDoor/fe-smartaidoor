@@ -1,23 +1,39 @@
-<form class="my-10 space-y-6">
+<form class="my-10 space-y-6" (ngSubmit)="onSubmit()">
   <div class="text-center">
-    <h2 class="mb-1 text-3xl font-semibold text-foreground">Two Step Verification</h2>
-    <p class="text-sm text-muted-foreground">Enter the verification code we sent to</p>
-    <div class="mt-2 text-lg text-muted-foreground">******2289</div>
+    <h2 class="mb-1 text-3xl font-semibold text-foreground">Xác Minh OTP</h2>
+    <p class="text-sm text-muted-foreground">Nhập mã xác minh chúng tôi đã gửi đến email của bạn</p>
+    <div class="mt-2 text-lg text-muted-foreground">****89</div>
   </div>
 
-  <div class="grid grid-cols-6">
-    @for (item of inputs; track $index) {
+  <!-- Dãy 6 ô nhập ký tự OTP -->
+  <div class="grid grid-cols-6 gap-2">
     <input
-      placeholder=""
+      *ngFor="let value of inputs; index as i"
+      [(ngModel)]="inputs[i]"
+      name="digit-{{ i }}"
       maxlength="1"
-      class="h-10 w-10 rounded-md border border-border bg-background text-center text-muted-foreground outline-none focus:border-primary sm:h-14 sm:w-14" />
-    }
+      class="h-10 w-10 rounded-md border border-border bg-background text-center text-muted-foreground outline-none focus:border-primary sm:h-14 sm:w-14"
+      placeholder="" />
   </div>
 
-  <!-- Submit Button -->
+  <!-- Nút Gửi -->
   <div>
-    <app-button routerLink="/dashboard" full impact="bold" tone="primary" shape="rounded" size="medium">
-      Submit
+    <app-button [disabled]="loading" type="submit" full impact="bold" tone="primary" shape="rounded" size="medium">
+      <div class="flex items-center justify-center">
+        <svg
+          *ngIf="loading"
+          class="-ml-1 mr-3 h-5 w-5 animate-spin text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        {{ loading ? 'Đang xác minh...' : 'Xác nhận' }}
+      </div>
     </app-button>
   </div>
 </form>

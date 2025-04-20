@@ -1,0 +1,333 @@
+// Custom animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Animation utility classes
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out forwards;
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown 0.4s ease-out forwards;
+}
+
+// Staggered animations for table rows
+.table-row {
+  animation: fadeIn 0.3s ease-out forwards;
+  animation-fill-mode: both;
+
+  @for $i from 1 through 20 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.05}s;
+    }
+  }
+}
+
+// Transitions
+.transition-all {
+  transition: all 0.3s ease;
+}
+
+.transition-transform {
+  transition: transform 0.3s ease;
+}
+
+.transition-colors {
+  transition: background-color 0.3s ease, color 0.2s ease, border-color 0.3s ease;
+}
+
+// Button hover effects
+.btn-hover-effect {
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Table styles with proper alignment
+.room-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th,
+  td {
+    padding: 12px 16px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    font-weight: 600;
+    background-color: var(--muted-50);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    // Sort header hover effect
+    &.sortable {
+      cursor: pointer;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--primary);
+      }
+
+      .sort-icon {
+        transition: transform 0.3s ease;
+      }
+    }
+  }
+
+  tr {
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: var(--muted-50);
+    }
+
+    td {
+      border-bottom: 1px solid var(--border);
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+}
+
+// Action buttons styles
+.action-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &.view {
+    color: var(--primary);
+
+    &:hover {
+      background-color: rgba(var(--primary-rgb), 0.1);
+    }
+  }
+
+  &.edit {
+    color: var(--primary);
+
+    &:hover {
+      background-color: rgba(var(--primary-rgb), 0.1);
+    }
+  }
+
+  &.delete {
+    color: var(--destructive);
+
+    &:hover {
+      background-color: rgba(var(--destructive-rgb), 0.1);
+    }
+  }
+}
+
+// Form inputs with animations
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--background);
+  transition: all 0.3s ease;
+
+  &:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.2);
+    outline: none;
+  }
+
+  &.error {
+    border-color: var(--destructive);
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(var(--destructive-rgb), 0.2);
+    }
+  }
+}
+
+// Modal animations
+.modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  background-color: rgba(0, 0, 0, 0.5);
+  animation: fadeIn 0.3s ease-out forwards;
+
+  .modal-content {
+    width: 100%;
+    max-width: 600px;
+    background-color: var(--card);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    animation: fadeInUp 0.4s ease-out forwards;
+  }
+}
+
+// Loading spinner animation
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+// Table loading overlay - only covers the table area
+.table-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(var(--background-rgb), 0.8);
+  border-radius: 8px;
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+// Filter panel animation
+.filter-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+
+  &.show {
+    max-height: 500px; // Adjust based on your content height
+  }
+}
+
+// Pagination styles
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background-color: var(--background);
+  border-radius: 8px;
+
+  .page-selector,
+  .page-size-selector {
+    position: relative;
+
+    select {
+      appearance: none;
+      padding: 6px 32px 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--card);
+      transition: all 0.2s ease;
+
+      &:focus {
+        border-color: var(--primary);
+        outline: none;
+      }
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid var(--muted-foreground);
+      pointer-events: none;
+    }
+  }
+}
+
+// Empty state animation
+.empty-state {
+  padding: 48px 0;
+  text-align: center;
+  animation: fadeInUp 0.4s ease-out forwards;
+
+  svg {
+    margin: 0 auto 16px;
+    opacity: 0.6;
+  }
+}
+
+// Scrollbar styling
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border-radius: 4px;
+
+  &:hover {
+    background: var(--muted-foreground);
+  }
+}

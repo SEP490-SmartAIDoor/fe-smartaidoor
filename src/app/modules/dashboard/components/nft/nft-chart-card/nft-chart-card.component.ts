@@ -64,6 +64,10 @@ export class NftChartCardComponent implements OnInit, OnDestroy {
     this.initializeChartData();
   }
 
+  get isDarkTheme(): boolean {
+    return this.themeService.isDark;
+  }
+
   private HSLToHex(color: string): string {
     const colorArray = color.split('%').join('').split(' ');
     const colorHSL = colorArray.map(Number);
@@ -77,10 +81,10 @@ export class NftChartCardComponent implements OnInit, OnDestroy {
 
     const hDecimal = l / 100;
     const a = (s * Math.min(hDecimal, 1 - hDecimal)) / 100;
-    const f = (n: number) => {
+    const f = (n: number): string => {
       const k = (n + h / 30) % 12;
-      const color = hDecimal - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-      return Math.round(255 * color)
+      const colorValue = hDecimal - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * colorValue)
         .toString(16)
         .padStart(2, '0');
     };

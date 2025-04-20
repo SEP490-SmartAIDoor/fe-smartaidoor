@@ -1,0 +1,446 @@
+<!-- Pricing -->
+<div class="animate-fade-in-up pt-16">
+  <!-- Loading and Error states remain the same -->
+  <div *ngIf="isLoading" class="py-8 text-center">
+    <div
+      class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-rose-500 border-r-transparent"></div>
+  </div>
+
+  <div *ngIf="error" class="py-4 text-center text-rose-500">
+    {{ error }}
+  </div>
+
+  <!-- Content when data is loaded -->
+  <ng-container *ngIf="!isLoading && !error && plans.length > 0">
+    <div class="mx-auto max-w-4xl text-center">
+      <h2 class="text-base/7 font-semibold text-primary">{{ pricing.subtitle }}</h2>
+      <p class="mt-2 text-balance text-5xl font-semibold tracking-tight text-foreground sm:text-6xl">
+        {{ pricing.title }}
+      </p>
+    </div>
+    <p class="mx-auto mt-6 max-w-2xl text-pretty text-center text-lg font-medium text-muted-foreground sm:text-xl/8">
+      {{ pricing.description }}
+    </p>
+    <div class="relative isolate px-6 py-6 sm:py-16 lg:px-4">
+      <!-- Floating Elements -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <!-- Dynamic Gradient Orbs -->
+        <div class="absolute right-1/4 top-1/4 -z-10 h-72 w-72 animate-float rounded-full bg-primary/20 blur-3xl"></div>
+        <div
+          class="absolute bottom-1/4 right-1/4 -z-10 h-48 w-48 animate-float-delayed rounded-full bg-primary/20 blur-3xl"></div>
+      </div>
+      <div class="mb-12 flex flex-col items-center">
+        <!-- Toggle row -->
+        <div class="mb-2 flex items-center gap-4">
+          <span
+            [class]="
+              'transition-colors duration-300 text-lg ' +
+              (!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')
+            ">
+            Thanh toán hàng tháng
+          </span>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input type="checkbox" class="peer sr-only" [checked]="isYearly" (click)="toggleDuration()" />
+            <div
+              class="peer h-7 w-14 rounded-full bg-muted after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-background after:transition-all after:duration-300 after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus:ring-4 peer-focus:ring-primary/20 hover:bg-primary/20"></div>
+          </label>
+
+          <span
+            [class]="
+              'transition-colors duration-300 text-lg ' +
+              (isYearly ? 'text-foreground font-medium' : 'text-muted-foreground')
+            ">
+            Thanh toán hàng năm
+          </span>
+        </div>
+
+        <!-- Savings text -->
+        <div *ngIf="isYearly" class="animate-fade-in-up">
+          <span class="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"> Tiết kiệm 10% </span>
+        </div>
+      </div>
+
+      <!-- Plans grid with all packages in one row -->
+      <div class="mt-16 grid items-stretch gap-8 lg:grid-cols-4 lg:gap-x-6">
+        <ng-container *ngFor="let plan of plans; let i = index">
+          <div
+            [class]="
+              'rounded-3xl p-8 sm:p-10 relative flex flex-col h-full ' +
+              (plan.isPopular
+                ? 'bg-primary/10 ring-2 ring-primary dark:bg-primary-900/25'
+                : 'bg-card ring-1 ring-border')
+            ">
+            <div class="flex items-center justify-between">
+              <h3 [id]="'tier-' + plan.tier.toLowerCase()" class="text-base/7 font-semibold text-primary">
+                {{ plan.tier }}
+              </h3>
+              <!-- Popular tag displayed horizontally aligned with title -->
+              <span *ngIf="plan.isPopular" class="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"
+                >Phổ biến</span
+              >
+            </div>
+            <div class="mt-4">
+              <div class="text-4xl font-semibold tracking-tight text-foreground">
+                {{ plan.price }}
+              </div>
+              <div class="text-base text-muted-foreground">/{{ plan.period }}</div>
+            </div>
+
+            <p class="mt-6 text-base/7 text-muted-foreground">
+              {{ plan.description }}
+            </p>
+
+            <ul role="list" class="mt-8 space-y-3 text-sm/6">
+              <li *ngFor="let feature of plan.features" class="flex gap-x-3">
+                <svg
+                  class="h-6 w-5 flex-none text-primary"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  data-slot="icon">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                    clip-rule="evenodd" />
+                </svg>
+                <span class="text-sm text-muted-foreground">
+                  {{ feature.text }}
+                </span>
+              </li>
+            </ul>
+
+            <div class="flex-grow"></div>
+
+            <!-- Bottom info text -->
+            <div class="mt-auto">
+              <p class="text-sm text-muted-foreground">Khi làm mới gói sẽ không tính giá thiết bị nữa.</p>
+              <p class="text-sm text-muted-foreground">Bảo hành thiết bị 7 ngày sau khi mua gói</p>
+            </div>
+
+            <a
+              role="button"
+              tabindex="0"
+              (click)="navigateToOrderStepper(plan)"
+              (keydown)="handleKeydown($event, plan)"
+              [attr.aria-describedby]="'tier-' + plan.tier.toLowerCase()"
+              class="ring-primary-200 dark:hover:bg-primary-500/10 mt-6 block rounded-md bg-background px-3.5 py-2.5 text-center font-semibold text-primary ring-1 ring-inset transition-colors hover:bg-primary/20">
+              {{ plan.buttonText }}
+            </a>
+          </div>
+        </ng-container>
+
+        <!-- Fixed Enterprise card -->
+        <div class="relative flex h-full flex-col rounded-3xl bg-card p-8 ring-1 ring-border sm:p-10">
+          <h3 id="tier-enterprise" class="text-base/7 font-semibold text-primary">Enterprise</h3>
+          <div class="mt-4">
+            <div class="text-4xl font-semibold tracking-tight text-foreground">Tùy chỉnh</div>
+          </div>
+
+          <p class="mt-6 text-base/7 text-muted-foreground">Tùy chỉnh gói phù hợp như cầu công ty của bạn</p>
+
+          <ul role="list" class="mt-8 space-y-3 text-sm/6">
+            <li class="flex gap-x-3">
+              <svg
+                class="h-6 w-5 flex-none text-primary"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+                data-slot="icon">
+                <path
+                  fill-rule="evenodd"
+                  d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                  clip-rule="evenodd" />
+              </svg>
+              <span class="text-sm text-muted-foreground"> Tối đa tới 100 thiết bị </span>
+            </li>
+            <li class="flex gap-x-3">
+              <svg
+                class="h-6 w-5 flex-none text-primary"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+                data-slot="icon">
+                <path
+                  fill-rule="evenodd"
+                  d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                  clip-rule="evenodd" />
+              </svg>
+              <span class="text-sm text-muted-foreground"> Tối đa 10000 nhân viên </span>
+            </li>
+          </ul>
+
+          <div class="flex-grow"></div>
+
+          <!-- Bottom info text -->
+          <div class="mt-auto">
+            <p class="text-sm text-muted-foreground">Khi làm mới gói sẽ không tính giá thiết bị nữa.</p>
+            <p class="text-sm text-muted-foreground">Bảo hành thiết bị 7 ngày sau khi mua gói</p>
+          </div>
+
+          <!-- Enterprise button with routerLink to /landing/contact -->
+          <a
+            role="button"
+            tabindex="0"
+            [routerLink]="['/landing/contact']"
+            aria-describedby="tier-enterprise"
+            class="ring-primary-200 dark:hover:bg-primary-500/10 mt-6 block rounded-md bg-background px-3.5 py-2.5 text-center font-semibold text-primary ring-1 ring-inset transition-colors hover:bg-primary/20">
+            Liên hệ
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- So sánh gói dịch vụ - Redesigned Version -->
+    <div class="animate-fade-in-up py-16">
+      <div class="mx-auto max-w-6xl px-4">
+        <!-- Section Header with improved spacing and styling -->
+        <div class="mb-8 text-center">
+          <h2 class="text-4xl font-bold text-foreground">So sánh gói dịch vụ</h2>
+        </div>
+
+        <!-- Desktop Comparison Table - Hidden on mobile, shown on md and above -->
+        <div class="mt-6 hidden overflow-hidden rounded-xl bg-card shadow-lg md:block">
+          <!-- Table Header with price prominence -->
+          <div class="grid grid-cols-4 border-b border-border">
+            <div class="p-6">
+              <div class="text-lg font-semibold text-foreground"></div>
+            </div>
+            <ng-container *ngFor="let plan of plans">
+              <div
+                class="p-6 text-center"
+                [ngClass]="{
+                  'bg-primary/10': plan.isPopular,
+                  '': !plan.isPopular
+                }">
+                <div class="relative">
+                  <div class="text-lg font-semibold text-foreground">{{ plan.tier }}</div>
+                  <div class="mt-3 flex flex-col">
+                    <span class="text-3xl font-bold text-primary">{{ plan.price }}</span>
+                    <span class="text-sm font-medium text-muted-foreground">/ {{ plan.period }}</span>
+                  </div>
+                  <!-- CTA Button moved up -->
+                  <a
+                    role="button"
+                    tabindex="0"
+                    (click)="navigateToOrderStepper(plan)"
+                    (keydown)="handleKeydown($event, plan)"
+                    [attr.aria-describedby]="'tier-' + plan.tier.toLowerCase()"
+                    class="mt-4 block w-full rounded-lg px-4 py-3 text-center font-semibold shadow-md transition-colors"
+                    [ngClass]="
+                      plan.isPopular
+                        ? 'hover:bg-primary-90 bg-primary text-white'
+                        : 'hover:bg-primary-10 text-primary ring-1 ring-inset ring-primary'
+                    ">
+                    {{ plan.buttonText || 'Chọn gói' }}
+                  </a>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- Table Body with cleaner layout -->
+          <div class="divide-y divide-border">
+            <!-- Thiết bị Row -->
+            <div class="grid grid-cols-4">
+              <div class="flex items-center p-6">
+                <div class="font-medium text-foreground">Thiết bị</div>
+              </div>
+              <ng-container *ngFor="let plan of plans">
+                <div
+                  class="flex items-center justify-center p-6"
+                  [ngClass]="{
+                    'bg-primary/5': plan.isPopular,
+                    '': !plan.isPopular
+                  }">
+                  <div class="font-medium">
+                    <ng-container *ngFor="let feature of plan.features">
+                      <ng-container *ngIf="feature.text && feature.text.includes('thiết bị')">
+                        <span class="text-lg font-semibold text-primary">{{
+                          feature.text | slice : 0 : feature.text.indexOf('thiết bị')
+                        }}</span>
+                      </ng-container>
+                    </ng-container>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+            <!-- Cloud AI Training Row -->
+            <div class="grid grid-cols-4">
+              <div class="flex items-center p-6">
+                <div class="font-medium text-foreground">Cloud AI Training</div>
+              </div>
+              <ng-container *ngFor="let plan of plans">
+                <div
+                  class="flex items-center justify-center p-6"
+                  [ngClass]="{
+                    'bg-primary/5': plan.isPopular,
+                    '': !plan.isPopular
+                  }">
+                  <!-- Show checkmark for all plans -->
+                  <svg class="h-6 w-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                      clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </ng-container>
+            </div>
+
+            <!-- SL Nhân viên Row -->
+            <div class="grid grid-cols-4">
+              <div class="flex items-center p-6">
+                <div class="font-medium text-foreground">SL Nhân viên</div>
+              </div>
+              <ng-container *ngFor="let plan of plans">
+                <div
+                  class="flex items-center justify-center p-6"
+                  [ngClass]="{
+                    'bg-primary/5': plan.isPopular,
+                    '': !plan.isPopular
+                  }">
+                  <div>
+                    <span class="text-lg font-semibold text-primary">{{ plan.maxEmployees }}</span>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile view comparison (cards) - Only visible on small screens -->
+        <div class="mt-10 block space-y-6 md:hidden">
+          <ng-container *ngFor="let plan of plans">
+            <div
+              class="overflow-hidden rounded-xl border border-border shadow-md"
+              [ngClass]="{
+                'ring-2 ring-primary': plan.isPopular
+              }">
+              <div
+                class="p-6"
+                [ngClass]="{
+                  'bg-primary/10': plan.isPopular
+                }">
+                <div class="flex flex-col items-center">
+                  <div class="flex items-center">
+                    <span class="text-xl font-semibold text-foreground">{{ plan.tier }}</span>
+                    <span
+                      *ngIf="plan.isPopular"
+                      class="ml-2 rounded-full bg-primary px-2 py-1 text-xs font-bold text-white">
+                      Phổ biến
+                    </span>
+                  </div>
+                  <div class="mt-2 flex flex-col items-center">
+                    <span class="text-3xl font-bold text-primary">{{ plan.price }}</span>
+                    <span class="text-sm font-medium text-muted-foreground">/ {{ plan.period }}</span>
+                  </div>
+                  <a
+                    role="button"
+                    tabindex="0"
+                    (click)="navigateToOrderStepper(plan)"
+                    (keydown)="handleKeydown($event, plan)"
+                    [attr.aria-describedby]="'tier-' + plan.tier.toLowerCase()"
+                    [ngClass]="{
+                      'mt-4 w-full rounded-lg bg-primary px-4 py-3 text-center font-semibold text-white shadow-sm hover:bg-primary/90':
+                        plan.isPopular,
+                      'mt-4 w-full rounded-lg bg-background px-4 py-3 text-center font-semibold text-primary ring-1 ring-inset ring-primary transition-colors hover:bg-primary/10':
+                        !plan.isPopular
+                    }">
+                    {{ plan.buttonText || 'Chọn' }}
+                  </a>
+                </div>
+              </div>
+              <div class="divide-y divide-border">
+                <!-- Thiết bị Row -->
+                <div class="flex justify-between p-4">
+                  <div class="font-medium text-foreground">Thiết bị</div>
+                  <div>
+                    <ng-container *ngFor="let feature of plan.features">
+                      <ng-container *ngIf="feature.text && feature.text.includes('thiết bị')">
+                        <span class="font-semibold text-primary">{{
+                          feature.text | slice : 0 : feature.text.indexOf('thiết bị')
+                        }}</span>
+                        <span class="text-foreground"> thiết bị</span>
+                      </ng-container>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <!-- Cloud AI Training Row -->
+                <div class="flex justify-between p-4">
+                  <div class="font-medium text-foreground">Cloud AI Training</div>
+                  <div>
+                    <!-- Show checkmark for all plans -->
+                    <svg class="h-6 w-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                        clip-rule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- SL Nhân viên Row -->
+                <div class="flex justify-between p-4">
+                  <div class="font-medium text-foreground">SL Nhân viên</div>
+                  <div>
+                    <span class="font-semibold text-primary">{{ plan.maxEmployees }}</span>
+                    <span class="text-foreground"> nhân viên</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- No data state -->
+  <div *ngIf="!isLoading && !error && plans.length === 0" class="py-8 text-center text-muted-foreground">
+    Hiện tại chưa có gói phù hợp nào.
+  </div>
+
+  <!-- FAQ Section -->
+  <div class="animate-fade-in-up py-16">
+    <div class="mx-auto max-w-4xl">
+      <h2 class="mb-4 text-center text-3xl font-semibold text-foreground">Câu hỏi thường gặp</h2>
+      <p class="mb-10 text-center text-muted-foreground">Những câu hỏi chúng tôi thường gặp sẽ ở dưới đây</p>
+
+      <div class="space-y-4">
+        <ng-container *ngFor="let faq of faqItems">
+          <div class="border-b border-gray-800 pb-4">
+            <button class="flex w-full items-center justify-between text-left" (click)="toggleFaq(faq)">
+              <h3 class="text-lg font-bold font-medium text-foreground">{{ faq.question }}</h3>
+              <svg
+                class="h-6 w-6 text-gray-500 transition-transform"
+                [class.rotate-180]="!faq.isOpen"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+              </svg>
+            </button>
+            <div *ngIf="faq.isOpen" class="mt-2">
+              <p class="text-muted-foreground">{{ faq.answer }}</p>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <div class="animate-fade-in-up py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl bg-primary/10 p-8 text-center sm:p-10">
+        <h2 class="mb-4 text-2xl font-semibold text-foreground sm:text-3xl">Còn câu hỏi khác?</h2>
+        <p class="mb-6 text-muted-foreground">Chúng tôi luôn sẵn sàng hỗ trợ bạn</p>
+        <a
+          [routerLink]="['/landing/contact']"
+          class="inline-block rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-background shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:bg-primary/90">
+          Liên hệ chúng tôi
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

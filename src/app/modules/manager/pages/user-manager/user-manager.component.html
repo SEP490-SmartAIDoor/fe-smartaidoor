@@ -1,0 +1,728 @@
+<div class="min-h-screen rounded-2xl bg-background">
+  <div class="container mx-auto p-6">
+    <!-- Header Section -->
+    <div class="mb-8">
+      <h1 class="text-2xl font-semibold text-foreground">Quản lí danh sách khách hàng</h1>
+    </div>
+
+    <!-- Search and Refresh Controls -->
+    <div class="mb-6 flex items-center gap-4">
+      <div class="relative w-64">
+        <svg-icon
+          src="assets/icons/heroicons/outline/search.svg"
+          [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground'"></svg-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearch($event)"
+          placeholder="Tìm kiếm người dùng..."
+          class="w-full rounded-lg border border-border bg-card px-4 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20" />
+      </div>
+      <button
+        (click)="loadPagedUsers()"
+        [disabled]="isRefreshing"
+        class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:bg-muted/50">
+        <ng-container *ngIf="!isRefreshing">
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-muted-foreground'"></svg-icon>
+          <span>Làm mới dữ liệu</span>
+        </ng-container>
+        <ng-container *ngIf="isRefreshing">
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-muted-foreground animate-spin'"></svg-icon>
+          <span>Đang tải...</span>
+        </ng-container>
+      </button>
+      <!-- Filter Toggle Button -->
+      <div class="ml-auto">
+        <button
+          (click)="toggleFilters()"
+          class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
+          <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div *ngIf="showFilters" class="mb-6 rounded-lg border border-border bg-card p-4 shadow-sm transition-all">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <!-- Bộ lọc Họ và Tên -->
+        <div class="space-y-2">
+          <label for="personNameFilter" class="text-sm font-medium text-muted-foreground">Họ và Tên</label>
+          <input
+            id="personNameFilter"
+            type="text"
+            [(ngModel)]="filterConfig.personName"
+            placeholder="Nhập họ và tên"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+        <!-- Bộ lọc Email -->
+        <div class="space-y-2">
+          <label for="emailFilter" class="text-sm font-medium text-muted-foreground">Email</label>
+          <input
+            id="emailFilter"
+            type="text"
+            [(ngModel)]="filterConfig.email"
+            placeholder="Nhập email"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+        <!-- Bộ lọc Giới tính -->
+        <div class="space-y-2">
+          <label for="genderFilter" class="text-sm font-medium text-muted-foreground">Giới tính</label>
+          <select
+            id="genderFilter"
+            [(ngModel)]="filterConfig.gender"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+            <option value="">Tất cả</option>
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+      </div>
+      <!-- Hành động filter -->
+      <div class="mt-4 flex justify-end gap-2">
+        <button
+          (click)="resetFilters()"
+          class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
+          Đặt lại
+        </button>
+        <button
+          (click)="applyFilters()"
+          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+          Áp dụng
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Section with single Loading Overlay -->
+    <div class="relative overflow-hidden rounded-lg border border-border bg-card shadow">
+      <!-- Loading Overlay -->
+      <div
+        *ngIf="loading || isRefreshing"
+        class="absolute inset-0 z-10 flex items-center justify-center bg-background/80">
+        <div class="flex flex-col items-center space-y-3">
+          <svg
+            class="h-8 w-8 animate-spin text-primary"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="ml-3 text-muted-foreground">
+            {{ isRefreshing ? 'Đang làm mới dữ liệu...' : 'Đang tải dữ liệu...' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Table Content -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <!-- Table Header -->
+          <thead class="bg-muted/50 text-foreground">
+            <tr>
+              <th class="w-16 px-4 py-3 font-bold">No.</th>
+              <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('PersonName')">
+                <div class="flex items-center">
+                  Họ và Tên
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="ml-1 h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      [attr.d]="
+                        sortConfig.direction === 'asc' && sortConfig.column === 'PersonName'
+                          ? 'M5 15l7-7 7 7'
+                          : 'M19 9l-7 7-7-7'
+                      "></path>
+                  </svg>
+                </div>
+              </th>
+              <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('Email')">
+                <div class="flex items-center">
+                  Email
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="ml-1 h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      [attr.d]="
+                        sortConfig.direction === 'asc' && sortConfig.column === 'Email'
+                          ? 'M5 15l7-7 7 7'
+                          : 'M19 9l-7 7-7-7'
+                      "></path>
+                  </svg>
+                </div>
+              </th>
+              <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('DateOfBirth')">
+                <div class="flex items-center">
+                  Ngày sinh
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="ml-1 h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      [attr.d]="
+                        sortConfig.direction === 'asc' && sortConfig.column === 'DateOfBirth'
+                          ? 'M5 15l7-7 7 7'
+                          : 'M19 9l-7 7-7-7'
+                      "></path>
+                  </svg>
+                </div>
+              </th>
+              <th class="px-4 py-3 font-bold">Giới tính</th>
+              <th class="px-4 py-3 font-bold">SĐT</th>
+              <th class="px-4 py-3 font-bold">Địa chỉ</th>
+              <th class="px-4 py-3 text-right font-bold">Thao tác</th>
+            </tr>
+          </thead>
+          <!-- Table Body -->
+          <tbody class="divide-y divide-border bg-background">
+            <tr
+              *ngFor="let user of users; let i = index"
+              class="cursor-pointer bg-card text-foreground transition-colors hover:bg-muted/50">
+              <td class="px-4 py-3">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+              <td class="max-w-[160px] truncate px-4 py-3">{{ user.personName }}</td>
+              <td class="max-w-[160px] truncate px-4 py-3">{{ user.email }}</td>
+              <td class="px-4 py-3">
+                {{ user.dateOfBirth ? (user.dateOfBirth | date : 'dd/MM/yyyy') : 'N/A' }}
+              </td>
+              <td class="px-4 py-3">{{ user.gender || 'N/A' }}</td>
+              <td class="px-4 py-3">{{ user.phoneNumber || 'N/A' }}</td>
+              <td class="max-w-[160px] truncate px-4 py-3">{{ user.address || 'N/A' }}</td>
+              <td class="px-4 py-3 text-right">
+                <div class="flex items-center justify-end space-x-2">
+                  <!-- Nút xem chi tiết -->
+                  <button
+                    (click)="viewDetails(user.id)"
+                    class="rounded-full p-2 text-primary hover:bg-primary/10"
+                    title="Xem chi tiết">
+                    <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  </button>
+                  <!-- Nút edit -->
+                  <button
+                    (click)="fetchUserDetails(user.id)"
+                    class="rounded-full p-2 text-blue-500 hover:bg-blue-500/10"
+                    title="Chỉnh sửa">
+                    <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <!-- Empty State -->
+            <tr *ngIf="users.length === 0 && !loading">
+              <td colspan="8" class="py-12 text-center">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/shopping-cart.svg"
+                  [svgClass]="'h-10 w-10 text-muted-foreground'"></svg-icon>
+                <p class="text-muted-foreground">
+                  {{ searchTerm ? 'Không tìm thấy kết quả phù hợp' : 'Không có dữ liệu người dùng' }}
+                </p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Main Pagination for Users -->
+    <div class="mt-4 flex flex-col items-center justify-between space-y-3 px-4 py-2 sm:flex-row sm:space-y-0">
+      <div class="text-sm font-medium text-foreground">Tổng số: {{ totalCount }} khách hàng</div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center">
+          <span class="mr-2 text-sm text-muted-foreground">Hiển thị:</span>
+          <select
+            [(ngModel)]="pageSize"
+            (ngModelChange)="onPageSizeChange($event)"
+            title="pageSize"
+            class="h-8 w-16 rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground">
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+            <option [value]="50">50</option>
+          </select>
+        </div>
+        <div class="mx-2 h-4 w-px bg-border"></div>
+        <div class="flex items-center gap-2">
+          <button
+            class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground disabled:opacity-50"
+            [disabled]="pageIndex === 1"
+            (click)="onMainPageChange(pageIndex - 1)">
+            Trước
+          </button>
+          <span class="text-sm text-muted-foreground"> Trang {{ pageIndex }} / {{ totalPages || 1 }} </span>
+          <button
+            class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground disabled:opacity-50"
+            [disabled]="pageIndex >= totalPages"
+            (click)="onMainPageChange(pageIndex + 1)">
+            Sau
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div *ngIf="showEditModal" class="fixed inset-0 z-50 overflow-y-auto">
+    <!-- Nền mờ -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+
+    <div class="relative flex min-h-screen items-center justify-center p-4">
+      <!-- Modal Container -->
+      <div class="w-full max-w-2xl rounded-lg border border-border bg-card p-6 text-foreground shadow-lg">
+        <!-- Header -->
+        <div class="mb-6 flex items-center justify-between">
+          <h2 class="text-xl font-semibold text-foreground">Chỉnh sửa người dùng</h2>
+          <button
+            (click)="closeModals()"
+            class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50"
+            title="Đóng">
+            <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          </button>
+        </div>
+
+        <!-- Form -->
+        <form [formGroup]="userForm" (ngSubmit)="onSubmitEdit()" class="space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <!-- Person Name -->
+            <div class="space-y-2">
+              <label for="personName" class="text-sm font-medium text-foreground">Họ và Tên</label>
+              <input
+                type="text"
+                id="personName"
+                formControlName="personName"
+                class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                placeholder="Nhập họ và tên" />
+            </div>
+
+            <!-- Email -->
+            <div class="space-y-2">
+              <label for="email" class="text-sm font-medium text-foreground">Email</label>
+              <input
+                type="email"
+                id="email"
+                formControlName="email"
+                class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                placeholder="Nhập email" />
+            </div>
+
+            <!-- Date of Birth -->
+            <div class="space-y-2">
+              <label for="dateOfBirth" class="text-sm font-medium text-foreground">Ngày sinh</label>
+              <input
+                type="date"
+                id="dateOfBirth"
+                formControlName="dateOfBirth"
+                min="1900-01-01"
+                max="2099-12-31"
+                class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+            </div>
+
+            <!-- Gender -->
+            <div class="space-y-2">
+              <label for="gender" class="text-sm font-medium text-foreground">Giới tính</label>
+              <select
+                id="gender"
+                formControlName="gender"
+                class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="space-y-2">
+              <label for="phoneNumber" class="text-sm font-medium text-foreground">SĐT</label>
+              <input
+                type="text"
+                id="phoneNumber"
+                formControlName="phoneNumber"
+                class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                placeholder="Nhập số điện thoại" />
+            </div>
+
+            <!-- Address -->
+            <div class="space-y-2">
+              <label for="address" class="text-sm font-medium text-foreground">Địa chỉ</label>
+              <input
+                type="text"
+                id="address"
+                formControlName="address"
+                class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                placeholder="Nhập địa chỉ" />
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="mt-6 flex justify-end space-x-4">
+            <button
+              type="button"
+              (click)="closeModals()"
+              class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
+              Hủy
+            </button>
+            <button
+              type="submit"
+              [disabled]="userForm.invalid || loading"
+              class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors disabled:opacity-50 hover:bg-primary/90">
+              <span *ngIf="loading" class="flex items-center gap-2">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-path.svg"
+                  [svgClass]="'h-4 w-4 animate-spin'"></svg-icon>
+                Đang xử lý...
+              </span>
+              <span *ngIf="!loading">Cập nhật</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div *ngIf="showDetailsModal && selectedUser" class="fixed inset-0 z-50 overflow-y-auto">
+    <!-- Nền mờ -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+
+    <div class="relative flex min-h-screen items-center justify-center p-4">
+      <!-- Modal Container -->
+      <div
+        class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-border bg-card p-6 text-foreground shadow-lg">
+        <!-- Header Modal -->
+        <div class="mb-6 flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold">Chi tiết khách hàng</h2>
+            <p class="text-sm text-muted-foreground">Thông tin chi tiết về {{ selectedUser.personName }}</p>
+          </div>
+          <button
+            (click)="closeModals()"
+            class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50"
+            title="Đóng">
+            <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          </button>
+        </div>
+
+        <!-- Thông tin cơ bản -->
+        <div class="mb-8 grid grid-cols-1 gap-6 rounded-lg bg-background p-4 sm:grid-cols-2">
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-muted-foreground">Họ và Tên</p>
+            <p class="font-semibold">{{ selectedUser.personName }}</p>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-muted-foreground">Email</p>
+            <p class="font-semibold">{{ selectedUser.email }}</p>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-muted-foreground">Ngày sinh</p>
+            <p class="font-semibold">
+              {{ selectedUser.dateOfBirth ? (selectedUser.dateOfBirth | date : 'dd/MM/yyyy') : 'N/A' }}
+            </p>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-muted-foreground">Giới tính</p>
+            <p class="font-semibold">{{ selectedUser.gender || 'N/A' }}</p>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-muted-foreground">SĐT</p>
+            <p class="font-semibold">{{ selectedUser.phoneNumber || 'N/A' }}</p>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-medium text-muted-foreground">Địa chỉ</p>
+            <p class="font-semibold">{{ selectedUser.address || 'N/A' }}</p>
+          </div>
+        </div>
+
+        <!-- Các tab cho Đơn hàng và Subscription -->
+        <div>
+          <!-- Thanh điều hướng tab -->
+          <div class="mb-4 border-b border-border">
+            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+              <button
+                (click)="setSelectedTab('orders')"
+                [ngClass]="[
+                  'whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium',
+                  selectedTab === 'orders'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:border-muted hover:text-foreground'
+                ]">
+                Đơn hàng
+              </button>
+              <button
+                (click)="setSelectedTab('subscriptions')"
+                [ngClass]="[
+                  'whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium',
+                  selectedTab === 'subscriptions'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:border-muted hover:text-foreground'
+                ]">
+                Gói dịch vụ
+              </button>
+            </nav>
+          </div>
+
+          <!-- Nội dung tab -->
+          <div>
+            <!-- Tab Đơn hàng -->
+            <div *ngIf="selectedTab === 'orders'">
+              <h3 class="mb-4 text-lg font-semibold">Danh sách đơn hàng</h3>
+              <div class="overflow-x-auto rounded-lg border border-border">
+                <table class="min-w-full divide-y divide-border">
+                  <thead class="bg-muted/50">
+                    <tr>
+                      <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-muted-foreground">
+                        Mã đơn
+                      </th>
+                      <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-muted-foreground">Loại</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-muted-foreground">
+                        Trạng thái
+                      </th>
+                      <th class="px-4 py-3 text-right text-xs font-medium tracking-wider text-muted-foreground">
+                        Tổng tiền
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border bg-background">
+                    <tr *ngFor="let order of paginatedOrders" class="bg-background transition-colors hover:bg-muted/50">
+                      <td class="px-4 py-3 text-foreground">{{ order.code }}</td>
+                      <td class="px-4 py-3">
+                        <span [class]="getOrderTypeClass(order.orderType)">
+                          <!-- Order Type: NEW -->
+                          <svg
+                            *ngIf="order.orderType.toLowerCase() === 'new'"
+                            class="h-4 w-4 text-blue-600"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            viewBox="0 0 16 16">
+                            <path
+                              fill-rule="evenodd"
+                              d="M10.5 3.5a2.5 2.5 0 0 0-5 0V4h5zm1 0V4H15v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4h3.5v-.5a3.5 3.5 0 1 1 7 0M8.5 8a.5.5 0 0 0-1 0v1.5H6a.5.5 0 0 0 0 1h1.5V12a.5.5 0 0 0 1 0v-1.5H10a.5.5 0 0 0 0-1H8.5z" />
+                          </svg>
+
+                          <!-- Order Type: RENEW -->
+                          <svg
+                            *ngIf="order.orderType.toLowerCase() === 'renew'"
+                            class="h-4 w-4 text-green-600"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            viewBox="0 0 16 16">
+                            <path
+                              d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9" />
+                            <path
+                              fill-rule="evenodd"
+                              d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5 5 0 0 0 8 3M3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9z" />
+                          </svg>
+
+                          {{ getOrderTypeText(order.orderType) }}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3">
+                        <span [class]="getOrderStatusClass(order.orderStatus)">
+                          <!-- Icon cho trạng thái Chờ xử lý -->
+                          <svg
+                            *ngIf="order.orderStatus.toLowerCase() === 'pending'"
+                            class="h-4 w-4 text-yellow-600"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                            <path
+                              d="M12 6V12L16 14"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round" />
+                          </svg>
+
+                          <!-- Icon cho trạng thái Hoàn thành -->
+                          <svg
+                            *ngIf="order.orderStatus.toLowerCase() === 'completed'"
+                            class="h-4 w-4 text-emerald-600"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                              d="M5 13L9 17L19 7"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round" />
+                          </svg>
+
+                          <!-- Icon cho trạng thái Đã hủy -->
+                          <svg
+                            *ngIf="order.orderStatus.toLowerCase() === 'cancelled'"
+                            class="h-4 w-4 text-red-600"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <line
+                              x1="18"
+                              y1="6"
+                              x2="6"
+                              y2="18"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round" />
+                            <line
+                              x1="6"
+                              y1="6"
+                              x2="18"
+                              y2="18"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round" />
+                          </svg>
+                          <!-- Hiển thị text trạng thái -->
+                          {{ getOrderStatusText(order.orderStatus) }}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3 text-right">{{ order.totalPrice | number }}đ</td>
+                    </tr>
+
+                    <!-- Empty state for orders -->
+                    <tr *ngIf="!selectedUser.orders || selectedUser.orders.length === 0">
+                      <td colspan="4" class="px-4 py-6 text-center text-muted-foreground">
+                        <div class="flex flex-col items-center justify-center space-y-2">
+                          <svg-icon
+                            src="assets/icons/heroicons/outline/shopping-cart.svg"
+                            [svgClass]="'h-10 w-10 text-muted'"></svg-icon>
+                          <p>Khách hàng chưa có đơn hàng nào</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pagination for Orders -->
+              <div
+                *ngIf="selectedUser && selectedUser.orders && selectedUser.orders.length > 0 && orderTotalPages > 1"
+                class="mt-4 flex items-center justify-between px-4 py-2">
+                <!-- Phần bên trái: Hiển thị tổng số -->
+                <div class="text-sm font-medium text-foreground">Tổng {{ selectedUser.orders.length }} đơn hàng</div>
+
+                <!-- Phần bên phải: Paging controls - Kiểu dropdown -->
+                <div class="flex items-center gap-2">
+                  <span class="text-sm text-foreground">Trang</span>
+                  <div class="relative inline-block">
+                    <select
+                      [(ngModel)]="orderCurrentPage"
+                      (ngModelChange)="onOrderPageChange($event)"
+                      class="h-8 appearance-none rounded border border-border bg-background px-3 py-1 pr-8 text-sm text-foreground">
+                      <option *ngFor="let page of getPages(orderTotalPages)" [value]="page">
+                        {{ page }}
+                      </option>
+                    </select>
+                  </div>
+                  <span class="text-sm text-foreground">trên {{ orderTotalPages }} trang</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Subscription -->
+            <div *ngIf="selectedTab === 'subscriptions'">
+              <h3 class="mb-4 text-lg font-semibold">Danh sách gói dịch vụ</h3>
+              <div class="overflow-x-auto rounded-lg border border-border">
+                <table class="min-w-full divide-y divide-border">
+                  <thead class="bg-muted/50">
+                    <tr>
+                      <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-muted-foreground">
+                        Tên gói
+                      </th>
+                      <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-muted-foreground">Loại</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-muted-foreground">Gói</th>
+                      <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-muted-foreground">
+                        Mô tả
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border bg-background">
+                    <!-- Lặp qua đơn hàng và chỉ hiển thị những đơn có subscription -->
+                    <tr
+                      *ngFor="let subscription of paginatedSubscriptions"
+                      class="bg-background transition-colors hover:bg-muted/50">
+                      <td class="px-4 py-3 text-foreground">
+                        {{ subscription.subscriptionName }}
+                      </td>
+                      <td class="px-4 py-3 text-foreground">
+                        {{ subscription.subscriptionType }}
+                      </td>
+                      <td class="px-4 py-3 text-foreground">
+                        {{ subscription.packageType }}
+                      </td>
+                      <td class="px-4 py-3 text-foreground">
+                        {{ subscription.description }}
+                      </td>
+                    </tr>
+
+                    <!-- Empty state for subscriptions -->
+                    <tr *ngIf="!hasSubscriptions()">
+                      <td colspan="4" class="px-4 py-6 text-center text-muted-foreground">
+                        <div class="flex flex-col items-center justify-center space-y-2">
+                          <svg-icon
+                            src="assets/icons/heroicons/outline/credit-card.svg"
+                            [svgClass]="'h-10 w-10 text-muted'"></svg-icon>
+                          <p>Khách hàng chưa có gói dịch vụ nào</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pagination for Subscriptions -->
+              <div
+                *ngIf="subscriptions && subscriptions.length > 0 && subscriptionTotalPages > 1"
+                class="mt-4 flex items-center justify-between px-4 py-2">
+                <!-- Phần bên trái: Hiển thị tổng số -->
+                <div class="text-sm font-medium text-foreground">Tổng {{ subscriptions.length }} gói dịch vụ</div>
+
+                <!-- Phần bên phải: Paging controls - Kiểu dropdown -->
+                <div class="flex items-center gap-2">
+                  <span class="text-sm text-foreground">Trang</span>
+                  <div class="relative inline-block">
+                    <select
+                      [(ngModel)]="subscriptionCurrentPage"
+                      (ngModelChange)="onSubscriptionPageChange($event)"
+                      class="h-8 appearance-none rounded border border-border bg-background px-3 py-1 pr-8 text-sm text-foreground">
+                      <option *ngFor="let page of getPages(subscriptionTotalPages)" [value]="page">
+                        {{ page }}
+                      </option>
+                    </select>
+                  </div>
+                  <span class="text-sm text-foreground">trên {{ subscriptionTotalPages }} trang</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

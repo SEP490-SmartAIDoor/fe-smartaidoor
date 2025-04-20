@@ -1,0 +1,1328 @@
+<div class="min-h-screen rounded-2xl bg-background">
+  <div class="container mx-auto p-6">
+    <!-- Header Section with subtle fade in animation -->
+    <div class="animate-fadeIn mb-8">
+      <h1 class="text-2xl font-semibold text-foreground">Quản lý thiết bị</h1>
+      <p class="mt-2 text-sm text-muted-foreground">Quản lý danh sách thiết bị và trạng thái trong hệ thống</p>
+    </div>
+
+    <!-- Search and Action Controls with fade-in animation -->
+    <div class="animate-fadeIn mb-6 flex flex-wrap items-center gap-4">
+      <div class="relative w-64">
+        <svg-icon
+          src="assets/icons/heroicons/outline/search.svg"
+          [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground'"></svg-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="onSearch($event)"
+          placeholder="Tìm kiếm thiết bị..."
+          class="w-full rounded-lg border border-border bg-card px-4 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20" />
+      </div>
+
+      <!-- Filter Toggle Button -->
+      <div>
+        <button
+          (click)="toggleFilters()"
+          class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/70">
+          <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
+        </button>
+      </div>
+
+      <div class="ml-auto">
+        <button
+          (click)="openCreateModal()"
+          class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">
+          <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          Thêm thiết bị mới
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Panel with slide-down animation -->
+    <div *ngIf="showFilters" class="animate-slideDown mb-6 rounded-lg border border-border bg-card p-4 shadow-sm">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <!-- Status Filter -->
+        <div class="space-y-2">
+          <label for="statusFilter" class="text-sm font-medium text-muted-foreground">Trạng thái</label>
+          <select
+            id="statusFilter"
+            [(ngModel)]="filterConfig.status"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+            <option value="">Tất cả</option>
+            <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
+            <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
+            <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+          </select>
+        </div>
+
+        <!-- Model Filter -->
+        <div class="space-y-2">
+          <label for="modelFilter" class="text-sm font-medium text-muted-foreground">Mô hình</label>
+          <input
+            id="modelFilter"
+            type="text"
+            [(ngModel)]="filterConfig.model"
+            placeholder="Tìm theo model thiết bị"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+
+        <!-- Code Filter -->
+        <div class="space-y-2">
+          <label for="codeFilter" class="text-sm font-medium text-muted-foreground">Mã thiết bị</label>
+          <input
+            id="codeFilter"
+            type="text"
+            [(ngModel)]="filterConfig.code"
+            placeholder="Tìm theo mã thiết bị"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+
+        <!-- SerialNumber Filter -->
+        <div class="space-y-2">
+          <label for="serialNumberFilter" class="text-sm font-medium text-muted-foreground">Số sê-ri</label>
+          <input
+            id="serialNumberFilter"
+            type="text"
+            [(ngModel)]="filterConfig.serialNumber"
+            placeholder="Tìm theo số sê-ri"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+      </div>
+
+      <!-- Filter Actions -->
+      <div class="mt-4 flex justify-end gap-2">
+        <button
+          (click)="resetFilters()"
+          class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
+          Đặt lại
+        </button>
+        <button
+          (click)="applyFilters()"
+          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">
+          Áp dụng
+        </button>
+      </div>
+    </div>
+
+    <!-- Device List Table with fadeIn animation -->
+    <div class="animate-fadeIn relative overflow-hidden rounded-lg border border-border bg-card shadow">
+      <!-- Loading Overlay -->
+      <div
+        *ngIf="loading || isRefreshing"
+        class="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="flex flex-col items-center space-y-3">
+          <svg
+            class="h-8 w-8 animate-spin text-primary"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="ml-3 text-muted-foreground">
+            {{ isRefreshing ? 'Đang làm mới dữ liệu...' : 'Đang tải dữ liệu...' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Table Content - improved layout -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-muted/50 text-foreground">
+            <tr>
+              <th class="w-12 px-4 py-3 font-bold">STT</th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="toggleSort('deviceName')">
+                <div class="flex items-center">
+                  Tên thiết bị
+                  <svg-icon [src]="getSortIcon('deviceName')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="toggleSort('serialNumber')">
+                <div class="flex items-center">
+                  Số sê-ri
+                  <svg-icon [src]="getSortIcon('serialNumber')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="toggleSort('code')">
+                <div class="flex items-center">
+                  Mã thiết bị
+                  <svg-icon [src]="getSortIcon('code')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="toggleSort('createdDate')">
+                <div class="flex items-center">
+                  Ngày nhập kho
+                  <svg-icon [src]="getSortIcon('createdDate')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="toggleSort('model')">
+                <div class="flex items-center">
+                  Mô hình
+                  <svg-icon [src]="getSortIcon('model')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="toggleSort('status')">
+                <div class="flex items-center">
+                  Trạng thái
+                  <svg-icon [src]="getSortIcon('status')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th class="whitespace-nowrap px-4 py-3 text-right font-bold">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border bg-background">
+            <tr
+              *ngFor="let device of devices; let i = index"
+              class="group cursor-pointer bg-card text-foreground transition-all hover:bg-muted/50"
+              (click)="viewDetails(device.deviceID)">
+              <td class="px-4 py-3">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                    <svg-icon
+                      src="assets/icons/heroicons/outline/cube.svg"
+                      [svgClass]="'h-5 w-5 text-primary'"></svg-icon>
+                  </div>
+                  <div>
+                    <div class="font-medium">{{ device.deviceName }}</div>
+                    <div class="text-sm text-muted-foreground">{{ device.manufacturer }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3">{{ device.serialNumber }}</td>
+              <td class="px-4 py-3">{{ device.code }}</td>
+              <td class="px-4 py-3">
+                {{ device.createdDate | date : 'dd/MM/yyyy' }}
+              </td>
+              <td class="px-4 py-3">{{ device.model }}</td>
+              <td class="px-4 py-3">
+                <span [class]="getStatusClass(device.status)">
+                  <!-- Status icons integrated into badge -->
+                  <span class="mr-1 inline-flex">
+                    <svg
+                      *ngIf="device.status === DeviceStatus.AVAILABLE"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    </svg>
+                    <svg
+                      *ngIf="device.status === DeviceStatus.INSTALLED"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M17 8L12 13L7 8M19 11V16M19 16C19 17.1046 18.1046 18 17 18H7C5.89543 18 5 17.1046 5 16M19 16L19.0001 16.0001M5 16L5.00006 16.0001M5 16V11M7 6H17C18.1046 6 19 6.89543 19 8V8M5 8V8C5 6.89543 5.89543 6 7 6"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round" />
+                    </svg>
+                    <svg
+                      *ngIf="device.status === DeviceStatus.MAINTENANCE"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M10.3427 3.42694C10.6745 2.75976 11.3255 2.75976 11.6573 3.42694L13.4618 7.10724C13.5961 7.38013 13.8555 7.56823 14.1561 7.60186L18.2122 8.09362C18.9481 8.17939 19.2097 8.79326 18.6781 9.30946L15.7634 12.1506C15.5412 12.3663 15.4401 12.6791 15.4935 12.9846L16.2422 17.0155C16.3813 17.7472 15.8555 18.1514 15.2106 17.8064L11.5493 15.8591C11.2743 15.7133 10.9257 15.7133 10.6507 15.8591L6.98936 17.8064C6.34453 18.1514 5.81869 17.7472 5.95782 17.0155L6.70651 12.9846C6.75986 12.6791 6.65878 12.3663 6.43659 12.1506L3.52188 9.30946C2.99027 8.79326 3.25189 8.17939 3.98781 8.09362L8.04386 7.60186C8.34447 7.56823 8.60392 7.38013 8.73817 7.10724L10.3427 3.42694Z"
+                        stroke="currentColor"
+                        stroke-width="2" />
+                      <path d="M12 12L12 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1" fill="currentColor" />
+                    </svg>
+                  </span>
+                  {{ getStatusText(device.status) }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <div class="flex justify-end gap-2">
+                  <button
+                    (click)="openEditModal(device); $event.stopPropagation()"
+                    class="rounded-full p-1 text-primary transition-all hover:scale-110 hover:bg-primary/10">
+                    <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-4 w-4'"></svg-icon>
+                  </button>
+                  <button
+                    (click)="deleteDevice(device.deviceID); $event.stopPropagation()"
+                    [disabled]="device.status === DeviceStatus.INSTALLED"
+                    class="rounded-full p-1 text-red-500 transition-all hover:scale-110 hover:bg-red-50"
+                    [class.opacity-50]="device.status === DeviceStatus.INSTALLED">
+                    <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-4 w-4'"></svg-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="devices.length === 0 && !loading">
+              <td colspan="8" class="py-12 text-center">
+                <div class="flex flex-col items-center justify-center space-y-2">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/inbox.svg"
+                    [svgClass]="'h-12 w-12 text-muted-foreground'"></svg-icon>
+                  <p class="text-muted-foreground">
+                    {{ searchTerm ? 'Không tìm thấy kết quả phù hợp' : 'Không có thiết bị nào' }}
+                  </p>
+                  <button
+                    (click)="openCreateModal()"
+                    class="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-all hover:bg-primary/20">
+                    <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    Thêm thiết bị mới
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination with improved style -->
+      <div
+        class="animate-fadeIn mt-4 flex flex-col items-center justify-between space-y-3 rounded-lg border border-border bg-card px-4 py-3 sm:flex-row sm:space-y-0">
+        <div class="text-sm font-medium text-foreground">Tổng số: {{ totalCount }} thiết bị</div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center">
+            <span class="mr-2 text-sm text-muted-foreground">Hiển thị:</span>
+            <select
+              [(ngModel)]="pageSize"
+              (ngModelChange)="onPageSizeChange($event)"
+              class="h-8 w-16 rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1">
+              <option [value]="10">10</option>
+              <option [value]="20">20</option>
+              <option [value]="50">50</option>
+            </select>
+          </div>
+          <div class="mx-2 h-4 w-px bg-border"></div>
+          <div class="flex items-center gap-2">
+            <button
+              class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-muted/50"
+              [disabled]="pageIndex === 1"
+              (click)="onPageChange(pageIndex - 1)">
+              Trước
+            </button>
+            <span class="text-sm text-muted-foreground"> Trang {{ pageIndex }} / {{ totalPages || 1 }} </span>
+            <button
+              class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-muted/50"
+              [disabled]="pageIndex >= totalPages"
+              (click)="onPageChange(pageIndex + 1)">
+              Sau
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODALS -->
+      <!-- Create Modal - Batch Creation -->
+      <div *ngIf="showCreateModal" class="animate-fadeIn fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+          <div
+            class="animate-slideDown relative w-full max-w-2xl rounded-lg border border-border bg-card p-6 shadow-xl">
+            <div class="mb-6 flex items-center justify-between">
+              <h2 class="text-xl font-semibold text-foreground">Thêm thiết bị mới</h2>
+              <button
+                (click)="closeModals()"
+                class="rounded-full p-2 text-muted-foreground transition-all hover:scale-110 hover:bg-muted/50"
+                title="Đóng">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+              </button>
+            </div>
+
+            <form [formGroup]="createDeviceForm" (ngSubmit)="onSubmitCreate()" class="space-y-4">
+              <div class="custom-scrollbar pr-2" formArrayName="devices">
+                <div
+                  *ngFor="let deviceGroup of deviceControls.controls; let i = index"
+                  [formGroupName]="i"
+                  class="mb-6">
+                  <!-- Device header with remove button -->
+                  <div class="mb-3 flex items-center justify-between">
+                    <h3 class="flex items-center text-lg font-medium text-foreground">
+                      <div
+                        class="mr-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        {{ i + 1 }}
+                      </div>
+                      Thiết bị #{{ i + 1 }}
+                    </h3>
+                    <button
+                      *ngIf="deviceControls.controls.length > 1"
+                      type="button"
+                      (click)="removeDevice(i)"
+                      class="rounded-full p-1 text-red-500 transition-all hover:scale-110 hover:bg-red-50">
+                      <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                    </button>
+                  </div>
+
+                  <!-- Device Information -->
+                  <div class="rounded-lg border border-border bg-background p-4">
+                    <div class="grid grid-cols-2 gap-4">
+                      <!-- Device Name -->
+                      <div class="space-y-2">
+                        <label [for]="'deviceName' + i" class="text-sm font-medium text-muted-foreground">
+                          Tên thiết bị
+                        </label>
+                        <input
+                          type="text"
+                          [id]="'deviceName' + i"
+                          formControlName="deviceName"
+                          class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                          placeholder="Nhập tên thiết bị" />
+                        <div
+                          *ngIf="deviceGroup.get('deviceName')?.invalid && deviceGroup.get('deviceName')?.touched"
+                          class="text-xs text-red-500">
+                          Vui lòng nhập tên thiết bị
+                        </div>
+                      </div>
+
+                      <!-- Serial Number -->
+                      <div class="space-y-2">
+                        <label [for]="'serialNumber' + i" class="text-sm font-medium text-muted-foreground">
+                          Số sê-ri
+                        </label>
+                        <input
+                          type="text"
+                          [id]="'serialNumber' + i"
+                          formControlName="serialNumber"
+                          class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                          placeholder="Nhập số sê-ri" />
+                        <div
+                          *ngIf="deviceGroup.get('serialNumber')?.invalid && deviceGroup.get('serialNumber')?.touched"
+                          class="text-xs text-red-500">
+                          Vui lòng nhập số sê-ri
+                        </div>
+                      </div>
+
+                      <!-- Manufacturer -->
+                      <div class="space-y-2">
+                        <label [for]="'manufacturer' + i" class="text-sm font-medium text-muted-foreground">
+                          Nhà sản xuất
+                        </label>
+                        <input
+                          type="text"
+                          [id]="'manufacturer' + i"
+                          formControlName="manufacturer"
+                          class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                          placeholder="Nhập tên nhà sản xuất" />
+                        <div
+                          *ngIf="deviceGroup.get('manufacturer')?.invalid && deviceGroup.get('manufacturer')?.touched"
+                          class="text-xs text-red-500">
+                          Vui lòng nhập tên nhà sản xuất
+                        </div>
+                      </div>
+
+                      <!-- Model -->
+                      <div class="space-y-2">
+                        <label [for]="'model' + i" class="text-sm font-medium text-muted-foreground"> Mô hình </label>
+                        <input
+                          type="text"
+                          [id]="'model' + i"
+                          formControlName="model"
+                          class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                          placeholder="Nhập model thiết bị" />
+                        <div
+                          *ngIf="deviceGroup.get('model')?.invalid && deviceGroup.get('model')?.touched"
+                          class="text-xs text-red-500">
+                          Vui lòng nhập model thiết bị
+                        </div>
+                      </div>
+
+                      <!-- Manufacture Date -->
+                      <div class="space-y-2">
+                        <label [for]="'manufactureDate' + i" class="text-sm font-medium text-muted-foreground">
+                          Ngày sản xuất
+                        </label>
+                        <input
+                          type="date"
+                          [id]="'manufactureDate' + i"
+                          formControlName="manufactureDate"
+                          class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+                        <div
+                          *ngIf="
+                            deviceGroup.get('manufactureDate')?.invalid && deviceGroup.get('manufactureDate')?.touched
+                          "
+                          class="text-xs text-red-500">
+                          Vui lòng chọn ngày sản xuất
+                        </div>
+                      </div>
+
+                      <!-- Status -->
+                      <div class="space-y-2">
+                        <label [for]="'status' + i" class="text-sm font-medium text-muted-foreground">
+                          Trạng thái
+                        </label>
+                        <select
+                          [id]="'status' + i"
+                          formControlName="status"
+                          class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+                          <option [ngValue]="null">Chọn trạng thái</option>
+                          <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
+                          <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
+                          <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+                        </select>
+                        <div
+                          *ngIf="deviceGroup.get('status')?.invalid && deviceGroup.get('status')?.touched"
+                          class="text-xs text-red-500">
+                          Vui lòng chọn trạng thái
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Add Device Button -->
+              <div class="flex justify-center">
+                <button
+                  type="button"
+                  (click)="addDevice()"
+                  class="inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/70">
+                  <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  Thêm thiết bị khác
+                </button>
+              </div>
+
+              <!-- Thông tin hướng dẫn -->
+              <div class="mt-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
+                <div class="flex items-center gap-2">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/information-circle.svg"
+                    [svgClass]="'h-5 w-5'"></svg-icon>
+                  <p>Mỗi thiết bị sẽ có một số sê-ri riêng biệt để nhận diện.</p>
+                </div>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="mt-6 flex justify-end space-x-4">
+                <button
+                  type="button"
+                  (click)="closeModals()"
+                  class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="createDeviceForm.invalid || loading"
+                  class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-primary/90">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/check.svg"
+                    [svgClass]="'h-5 w-5'"
+                    *ngIf="!loading"></svg-icon>
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/arrow-path.svg"
+                    [svgClass]="'h-5 w-5 animate-spin'"
+                    *ngIf="loading"></svg-icon>
+                  {{ loading ? 'Đang xử lý...' : 'Thêm thiết bị' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Modal - Single Device -->
+      <div *ngIf="showEditModal" class="animate-fadeIn fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+          <div
+            class="animate-slideDown relative w-full max-w-2xl rounded-lg border border-border bg-card p-6 shadow-xl">
+            <div class="mb-6 flex items-center justify-between">
+              <h2 class="text-xl font-semibold text-foreground">Chỉnh sửa thiết bị</h2>
+              <button
+                (click)="closeModals()"
+                class="rounded-full p-2 text-muted-foreground transition-all hover:scale-110 hover:bg-muted/50"
+                title="Đóng">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+              </button>
+            </div>
+
+            <form [formGroup]="deviceForm" (ngSubmit)="onSubmitEdit()" class="space-y-4">
+              <div class="rounded-lg border border-border bg-background p-4">
+                <div class="grid grid-cols-2 gap-4">
+                  <!-- Device Name -->
+                  <div class="space-y-2">
+                    <label for="edit-deviceName" class="text-sm font-medium text-muted-foreground">
+                      Tên thiết bị
+                    </label>
+                    <input
+                      type="text"
+                      id="edit-deviceName"
+                      formControlName="deviceName"
+                      class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                      placeholder="Nhập tên thiết bị" />
+                    <div
+                      *ngIf="deviceForm.get('deviceName')?.invalid && deviceForm.get('deviceName')?.touched"
+                      class="text-xs text-red-500">
+                      Vui lòng nhập tên thiết bị
+                    </div>
+                  </div>
+
+                  <!-- Serial Number -->
+                  <div class="space-y-2">
+                    <label for="edit-serialNumber" class="text-sm font-medium text-muted-foreground"> Số sê-ri </label>
+                    <input
+                      type="text"
+                      id="edit-serialNumber"
+                      formControlName="serialNumber"
+                      class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                      placeholder="Nhập số sê-ri" />
+                    <div
+                      *ngIf="deviceForm.get('serialNumber')?.invalid && deviceForm.get('serialNumber')?.touched"
+                      class="text-xs text-red-500">
+                      Vui lòng nhập số sê-ri
+                    </div>
+                  </div>
+
+                  <!-- Manufacturer -->
+                  <div class="space-y-2">
+                    <label for="edit-manufacturer" class="text-sm font-medium text-muted-foreground">
+                      Nhà sản xuất
+                    </label>
+                    <input
+                      type="text"
+                      id="edit-manufacturer"
+                      formControlName="manufacturer"
+                      class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                      placeholder="Nhập tên nhà sản xuất" />
+                    <div
+                      *ngIf="deviceForm.get('manufacturer')?.invalid && deviceForm.get('manufacturer')?.touched"
+                      class="text-xs text-red-500">
+                      Vui lòng nhập tên nhà sản xuất
+                    </div>
+                  </div>
+
+                  <!-- Model -->
+                  <div class="space-y-2">
+                    <label for="edit-model" class="text-sm font-medium text-muted-foreground"> Mô hình </label>
+                    <input
+                      type="text"
+                      id="edit-model"
+                      formControlName="model"
+                      class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                      placeholder="Nhập model thiết bị" />
+                    <div
+                      *ngIf="deviceForm.get('model')?.invalid && deviceForm.get('model')?.touched"
+                      class="text-xs text-red-500">
+                      Vui lòng nhập model thiết bị
+                    </div>
+                  </div>
+
+                  <!-- Manufacture Date -->
+                  <div class="space-y-2">
+                    <label for="edit-manufactureDate" class="text-sm font-medium text-muted-foreground">
+                      Ngày sản xuất
+                    </label>
+                    <input
+                      type="date"
+                      id="edit-manufactureDate"
+                      formControlName="manufactureDate"
+                      class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+                    <div
+                      *ngIf="deviceForm.get('manufactureDate')?.invalid && deviceForm.get('manufactureDate')?.touched"
+                      class="text-xs text-red-500">
+                      Vui lòng chọn ngày sản xuất
+                    </div>
+                  </div>
+
+                  <!-- Status -->
+                  <div class="space-y-2">
+                    <label for="edit-status" class="text-sm font-medium text-muted-foreground"> Trạng thái </label>
+                    <select
+                      id="edit-status"
+                      formControlName="status"
+                      class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+                      <option [ngValue]="null">Chọn trạng thái</option>
+                      <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
+                      <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
+                      <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+                    </select>
+                    <div
+                      *ngIf="deviceForm.get('status')?.invalid && deviceForm.get('status')?.touched"
+                      class="text-xs text-red-500">
+                      Vui lòng chọn trạng thái
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Warning for Installed status -->
+              <div *ngIf="isEdittingInstalledDevice" class="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+                <div class="flex items-center gap-2">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                    [svgClass]="'h-5 w-5'"></svg-icon>
+                  <p>Thiết bị đang ở trạng thái "Đã lắp đặt". Không thể thay đổi trạng thái sang "Có sẵn".</p>
+                </div>
+              </div>
+
+              <!-- Form actions -->
+              <div class="mt-6 flex justify-end space-x-4">
+                <button
+                  type="button"
+                  (click)="closeModals()"
+                  class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="deviceForm.invalid || loading"
+                  class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-primary/90">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/check.svg"
+                    [svgClass]="'h-5 w-5'"
+                    *ngIf="!loading"></svg-icon>
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/arrow-path.svg"
+                    [svgClass]="'h-5 w-5 animate-spin'"
+                    *ngIf="loading"></svg-icon>
+                  {{ loading ? 'Đang xử lý...' : 'Cập nhật' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Modal with Scrolling -->
+      <div *ngIf="showDetailsModal && selectedDevice" class="animate-fadeIn fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+          <div
+            class="animate-slideDown relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg border border-border bg-card p-6 shadow-xl">
+            <div class="mb-8 flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-semibold text-foreground">Chi tiết thiết bị</h2>
+                <p class="text-sm text-muted-foreground">Thông tin chi tiết về {{ selectedDevice.deviceName }}</p>
+              </div>
+              <button
+                (click)="closeModals()"
+                class="rounded-full p-2 text-muted-foreground transition-all hover:scale-110 hover:bg-muted/50"
+                title="Đóng">
+                <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+              </button>
+            </div>
+
+            <!-- Content with scrolling -->
+            <div class="custom-scrollbar pr-2">
+              <!-- Device icon and code -->
+              <div class="flex items-center gap-4">
+                <div class="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/cube.svg"
+                    [svgClass]="'h-8 w-8 text-primary'"></svg-icon>
+                </div>
+                <div>
+                  <h3 class="text-lg font-semibold text-foreground">{{ selectedDevice.deviceName }}</h3>
+                  <p class="text-sm text-muted-foreground">{{ selectedDevice.code }}</p>
+                </div>
+                <div class="ml-auto">
+                  <span [class]="getStatusClass(selectedDevice.status)" class="text-sm">
+                    {{ getStatusText(selectedDevice.status) }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Info Grid -->
+              <div class="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border border-border bg-background p-4">
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground">Số sê-ri</p>
+                  <p class="font-medium text-foreground">{{ selectedDevice.serialNumber }}</p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground">Nhà sản xuất</p>
+                  <p class="font-medium text-foreground">{{ selectedDevice.manufacturer }}</p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground">Mô hình</p>
+                  <p class="font-medium text-foreground">{{ selectedDevice.model }}</p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground">Ngày sản xuất</p>
+                  <p class="font-medium text-foreground">
+                    {{ selectedDevice.manufactureDate | date : 'dd/MM/yyyy' }}
+                  </p>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-muted-foreground">Ngày nhập kho</p>
+                  <p class="font-medium text-foreground">{{ selectedDevice.createdDate | date : 'dd/MM/yyyy' }}</p>
+                </div>
+              </div>
+
+              <!-- Location Tab in Device Details -->
+              <div *ngIf="selectedDevice && selectedDevice.status === DeviceStatus.INSTALLED" class="mt-6">
+                <!-- Tab Navigation -->
+                <div class="mb-4 flex border-b border-border text-foreground">
+                  <button
+                    (click)="onTabChange('details')"
+                    [class.border-primary]="activeDetailsTab === 'details'"
+                    [class.text-primary]="activeDetailsTab === 'details'"
+                    [class.border-transparent]="activeDetailsTab !== 'details'"
+                    class="border-b-2 px-4 py-2 text-sm font-medium transition-all">
+                    Thông tin chung
+                  </button>
+                  <button
+                    (click)="onTabChange('location')"
+                    [class.border-primary]="activeDetailsTab === 'location'"
+                    [class.text-primary]="activeDetailsTab === 'location'"
+                    [class.border-transparent]="activeDetailsTab !== 'location'"
+                    class="border-b-2 px-4 py-2 text-sm font-medium transition-all">
+                    Vị trí lắp đặt
+                  </button>
+                  <button
+                    (click)="onTabChange('history')"
+                    [class.border-primary]="activeDetailsTab === 'history'"
+                    [class.text-primary]="activeDetailsTab === 'history'"
+                    [class.border-transparent]="activeDetailsTab !== 'history'"
+                    class="border-b-2 px-4 py-2 text-sm font-medium transition-all">
+                    Lịch sử lắp đặt
+                  </button>
+                  <button
+                    (click)="onTabChange('config')"
+                    [class.border-primary]="activeDetailsTab === 'config'"
+                    [class.text-primary]="activeDetailsTab === 'config'"
+                    [class.border-transparent]="activeDetailsTab !== 'config'"
+                    class="border-b-2 px-4 py-2 text-sm font-medium transition-all">
+                    Thông tin cấu hình
+                  </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div [ngSwitch]="activeDetailsTab">
+                  <!-- Details Tab (Default) -->
+                  <div *ngSwitchCase="'details'">
+                    <!-- Installation info section -->
+                    <div
+                      *ngIf="
+                        selectedDevice &&
+                        selectedDevice.installationDates &&
+                        selectedDevice.installationDates.length > 0
+                      "
+                      class="rounded-lg border border-border p-4">
+                      <h3 class="mb-3 text-base font-semibold text-foreground">Thông tin lắp đặt</h3>
+                      <div class="space-y-3">
+                        <div
+                          *ngFor="let install of selectedDevice.installationDates"
+                          class="rounded-lg bg-muted/20 p-3">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <p class="font-medium text-foreground">
+                                {{ install.gateName || 'Cổng không xác định' }}
+                              </p>
+                              <div class="mt-1 flex flex-col gap-2">
+                                <div class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Phòng:</span>
+                                  {{ install.roomNumber ? 'Phòng ' + install.roomNumber : 'N/A' }}
+                                  {{ install.floor ? ', Tầng: ' + install.floor : '' }}
+                                </div>
+                                <!-- Added location information -->
+                                <div class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Địa chỉ:</span>
+                                  {{ install.address || 'N/A' }}
+                                  {{ install.district ? ', ' + install.district : '' }}
+                                  {{ install.city ? ', ' + install.city : '' }}
+                                </div>
+                                <div class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Ngày lắp đặt:</span>
+                                  {{ install.startDate | date : 'dd/MM/yyyy' }}
+                                </div>
+                                <div class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Lắp đặt thực tế:</span>
+                                  {{
+                                    install.startDate
+                                      ? (calculateActualDate(install.startDate) | date : 'dd/MM/yyyy')
+                                      : ''
+                                  }}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Customer info section -->
+                    <div
+                      *ngIf="selectedDevice && selectedDevice.customerInfo"
+                      class="mt-4 rounded-lg border border-border bg-background p-4">
+                      <h3 class="mb-3 text-base font-semibold text-foreground">Thông tin khách hàng</h3>
+                      <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+                        <div class="space-y-1">
+                          <p class="text-sm font-medium text-muted-foreground">Tên khách hàng</p>
+                          <p class="font-medium text-foreground">
+                            {{ selectedDevice.customerInfo.personName || 'N/A' }}
+                          </p>
+                        </div>
+                        <div class="space-y-1">
+                          <p class="text-sm font-medium text-muted-foreground">Email</p>
+                          <p class="font-medium text-foreground">{{ selectedDevice.customerInfo.email || 'N/A' }}</p>
+                        </div>
+                        <div class="space-y-1">
+                          <p class="text-sm font-medium text-muted-foreground">Tổ chức</p>
+                          <p class="font-medium text-foreground">
+                            {{ selectedDevice.customerInfo.organizationName || 'N/A' }}
+                          </p>
+                        </div>
+                        <div class="space-y-1">
+                          <p class="text-sm font-medium text-muted-foreground">Công ty</p>
+                          <p class="font-medium text-foreground">
+                            {{ selectedDevice.customerInfo.companyName || 'N/A' }}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Device assignments overview -->
+                    <div
+                      *ngIf="
+                        selectedDevice &&
+                        selectedDevice.deviceAssignments &&
+                        selectedDevice.deviceAssignments.length > 0
+                      "
+                      class="mt-4 rounded-lg border border-border p-4">
+                      <h3 class="mb-3 text-base font-semibold text-foreground">Thông tin phân công thiết bị</h3>
+                      <div class="space-y-3">
+                        <div
+                          *ngFor="let assignment of selectedDevice.deviceAssignments"
+                          class="rounded-lg bg-muted/20 p-3">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <p class="font-medium text-foreground">
+                                {{ assignment.gateName || 'Cổng không xác định' }}
+                              </p>
+                              <div class="mt-1 flex items-center gap-4">
+                                <div class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Ngày bắt đầu:</span>
+                                  {{ assignment.startDate | date : 'dd/MM/yyyy' }}
+                                </div>
+                                <div class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Lắp đặt thực tế:</span>
+                                  {{
+                                    assignment.startDate
+                                      ? (calculateActualDate(assignment.startDate) | date : 'dd/MM/yyyy')
+                                      : ''
+                                  }}
+                                </div>
+                              </div>
+                            </div>
+                            <div class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800">
+                              {{ getInstallationStatusText(assignment) }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Location Tab -->
+                  <div *ngSwitchCase="'location'" class="space-y-4">
+                    <!-- Current Location Card -->
+                    <div class="rounded-lg border border-border bg-background p-4">
+                      <h3 class="mb-3 text-base font-semibold text-foreground">Vị trí hiện tại</h3>
+
+                      <div *ngIf="getCurrentLocation(); else noCurrentLocation">
+                        <div class="mb-4 flex items-center gap-2">
+                          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                            <svg-icon
+                              src="assets/icons/heroicons/outline/map-pin.svg"
+                              [svgClass]="'h-5 w-5 text-primary'"></svg-icon>
+                          </div>
+                          <div>
+                            <p class="font-medium text-foreground">
+                              {{ getCurrentLocation()?.roomName || 'Phòng ' + getCurrentLocation()?.roomNumber }}
+                            </p>
+                            <p class="text-sm text-muted-foreground">
+                              {{ 'Tầng ' + getCurrentLocation()?.floor }}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                          <!-- Address Information -->
+                          <div class="rounded-md bg-muted/10 p-3">
+                            <h4 class="mb-2 text-sm font-medium text-foreground">Thông tin địa chỉ</h4>
+                            <div class="space-y-2">
+                              <div class="flex items-start gap-2">
+                                <svg-icon
+                                  src="assets/icons/heroicons/outline/building-office.svg"
+                                  [svgClass]="'h-4 w-4 text-muted-foreground mt-0.5'"></svg-icon>
+                                <p class="text-sm text-muted-foreground">
+                                  {{ getCurrentLocation()?.address || 'Không có thông tin địa chỉ' }}
+                                </p>
+                              </div>
+                              <div class="flex items-start gap-2">
+                                <svg-icon
+                                  src="assets/icons/heroicons/outline/map.svg"
+                                  [svgClass]="'h-4 w-4 text-muted-foreground mt-0.5'"></svg-icon>
+                                <p class="text-sm text-muted-foreground">
+                                  {{ getCurrentLocation()?.district ? getCurrentLocation()?.district + ', ' : '' }}
+                                  {{ getCurrentLocation()?.city || 'Không có thông tin thành phố' }}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Installation Information -->
+                          <div class="rounded-md bg-muted/10 p-3">
+                            <h4 class="mb-2 text-sm font-medium text-foreground">Thông tin lắp đặt</h4>
+                            <div class="space-y-2">
+                              <div class="flex items-center gap-2">
+                                <svg-icon
+                                  src="assets/icons/heroicons/outline/calendar.svg"
+                                  [svgClass]="'h-4 w-4 text-muted-foreground'"></svg-icon>
+                                <p class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Ngày lắp đặt:</span>
+                                  {{ getCurrentLocation()?.startDate | date : 'dd/MM/yyyy' }}
+                                </p>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                <svg-icon
+                                  src="assets/icons/heroicons/outline/clock.svg"
+                                  [svgClass]="'h-4 w-4 text-muted-foreground'"></svg-icon>
+                                <p class="text-sm text-muted-foreground">
+                                  <span class="font-medium">
+                                    {{
+                                      calculateDaysInstalled(getCurrentLocation()?.startDate) > 0
+                                        ? 'Đã lắp đặt:'
+                                        : 'Lắp đặt dự kiến:'
+                                    }}
+                                  </span>
+                                  <ng-container *ngIf="calculateDaysInstalled(getCurrentLocation()?.startDate) > 0">
+                                    {{ calculateDaysInstalled(getCurrentLocation()?.startDate) }} ngày
+                                  </ng-container>
+                                  <ng-container *ngIf="calculateDaysInstalled(getCurrentLocation()?.startDate) === 0">
+                                    {{ getCurrentLocation()?.startDate | date : 'dd/MM/yyyy' }}
+                                  </ng-container>
+                                </p>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                <svg-icon
+                                  src="assets/icons/heroicons/outline/wrench-screwdriver.svg"
+                                  [svgClass]="'h-4 w-4 text-muted-foreground'"></svg-icon>
+                                <p class="text-sm text-muted-foreground">
+                                  <span class="font-medium">Cổng lắp đặt:</span>
+                                  {{ getCurrentLocation()?.gateName || 'Không xác định' }}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Location Map Placeholder -->
+                        <div class="mt-4 overflow-hidden rounded-lg border border-border" style="height: 250px">
+                          <div id="map" style="height: 100%"></div>
+
+                          <!-- Map caption -->
+                          <div class="mt-2 text-center text-sm text-muted-foreground">
+                            <div class="flex items-center justify-center gap-1">
+                              <svg-icon
+                                src="assets/icons/heroicons/outline/map-pin.svg"
+                                [svgClass]="'h-4 w-4 text-primary'"></svg-icon>
+                              <span>
+                                {{ formatFullAddress() }}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <ng-template #noCurrentLocation>
+                        <div class="flex h-40 flex-col items-center justify-center">
+                          <svg-icon
+                            src="assets/icons/heroicons/outline/map-pin.svg"
+                            [svgClass]="'h-10 w-10 text-muted-foreground mb-2'"></svg-icon>
+                          <p class="text-muted-foreground">Không có thông tin vị trí lắp đặt</p>
+                        </div>
+                      </ng-template>
+                    </div>
+                  </div>
+
+                  <!-- History Tab -->
+                  <div *ngSwitchCase="'history'" class="space-y-4">
+                    <div class="rounded-lg border border-border bg-background p-4">
+                      <h3 class="mb-3 text-base font-semibold text-foreground">Lịch sử lắp đặt</h3>
+
+                      <div *ngIf="getInstallationHistory().length > 0; else noInstallHistory">
+                        <div class="relative space-y-6 pl-6">
+                          <!-- Vertical timeline line -->
+                          <div class="absolute inset-y-0 left-2 w-px bg-border"></div>
+
+                          <div *ngFor="let historyItem of getInstallationHistory(); let i = index" class="relative">
+                            <!-- Timeline dot -->
+                            <div
+                              class="absolute -left-6 -top-1 flex h-5 w-5 items-center justify-center rounded-full"
+                              [ngClass]="{ 'bg-primary': i === 0, 'bg-muted-foreground': i > 0 }">
+                              <div class="h-2 w-2 rounded-full bg-card"></div>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="rounded-lg border border-border bg-card p-3">
+                              <div class="mb-2 flex items-center justify-between">
+                                <span class="text-sm font-medium text-foreground">
+                                  {{ historyItem.startDate | date : 'dd/MM/yyyy' }}
+                                </span>
+                                <span
+                                  [class]="
+                                    i === 0
+                                      ? 'inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700'
+                                      : 'text-xs text-muted-foreground'
+                                  ">
+                                  {{ i === 0 ? 'Hiện tại' : 'Trước đây' }}
+                                </span>
+                              </div>
+
+                              <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                  <svg-icon
+                                    src="assets/icons/heroicons/outline/map-pin.svg"
+                                    [svgClass]="'h-4 w-4 text-muted-foreground'"></svg-icon>
+                                  <span class="text-sm text-foreground">
+                                    {{ historyItem.roomNumber ? 'Phòng ' + historyItem.roomNumber : '' }}
+                                    {{ historyItem.floor ? ', Tầng ' + historyItem.floor : '' }}
+                                  </span>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                  <svg-icon
+                                    src="assets/icons/heroicons/outline/building-office.svg"
+                                    [svgClass]="'h-4 w-4 text-muted-foreground'"></svg-icon>
+                                  <span class="text-sm text-muted-foreground">
+                                    {{ historyItem.address || 'Không có thông tin địa chỉ' }}
+                                    {{ historyItem.district ? ', ' + historyItem.district : '' }}
+                                    {{ historyItem.city ? ', ' + historyItem.city : '' }}
+                                  </span>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                  <svg-icon
+                                    src="assets/icons/heroicons/outline/puzzle-piece.svg"
+                                    [svgClass]="'h-4 w-4 text-muted-foreground'"></svg-icon>
+                                  <span class="text-sm text-muted-foreground">
+                                    Cổng: {{ historyItem.gateName || 'Không xác định' }}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <ng-template #noInstallHistory>
+                        <div class="flex h-40 flex-col items-center justify-center">
+                          <svg-icon
+                            src="assets/icons/heroicons/outline/clock.svg"
+                            [svgClass]="'h-10 w-10 text-muted-foreground mb-2'"></svg-icon>
+                          <p class="text-muted-foreground">Chưa có lịch sử lắp đặt</p>
+                        </div>
+                      </ng-template>
+                    </div>
+                  </div>
+
+                  <!-- Config Tab -->
+                  <div *ngSwitchCase="'config'" class="space-y-4">
+                    <div class="rounded-lg border border-border bg-background p-4">
+                      <h3 class="mb-3 text-base font-semibold text-foreground">Thông tin cấu hình thiết bị</h3>
+
+                      <div *ngIf="selectedDevice && selectedDevice.customerInfo; else noConfigInfo">
+                        <!-- System IDs Section -->
+                        <div class="mb-4 rounded-lg bg-muted/10 p-4">
+                          <h4 class="mb-3 flex items-center gap-2 text-sm font-medium text-foreground">
+                            <svg-icon
+                              src="assets/icons/heroicons/outline/identification.svg"
+                              [svgClass]="'h-5 w-5 text-primary'"></svg-icon>
+                            Định danh hệ thống
+                          </h4>
+
+                          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <!-- Organization Info -->
+                            <div class="space-y-2">
+                              <p class="text-sm font-medium text-muted-foreground">Organization ID</p>
+                              <div class="flex items-center">
+                                <code
+                                  class="font-mono flex-1 break-all rounded bg-muted/30 px-2 py-1 text-sm text-foreground">
+                                  {{ selectedDevice.customerInfo.organizationId || 'N/A' }}
+                                </code>
+                                <button
+                                  *ngIf="selectedDevice.customerInfo.organizationId"
+                                  (click)="copyToClipboard(selectedDevice.customerInfo.organizationId)"
+                                  class="ml-2 rounded-full p-1 text-muted-foreground hover:bg-muted/50"
+                                  title="Copy to clipboard">
+                                  <svg-icon
+                                    src="assets/icons/heroicons/outline/clipboard.svg"
+                                    [svgClass]="'h-4 w-4'"></svg-icon>
+                                </button>
+                              </div>
+                            </div>
+
+                            <!-- Company Info -->
+                            <div class="space-y-2">
+                              <p class="text-sm font-medium text-muted-foreground">Company ID</p>
+                              <div class="flex items-center">
+                                <code
+                                  class="font-mono flex-1 break-all rounded bg-muted/30 px-2 py-1 text-sm text-foreground">
+                                  {{ selectedDevice.customerInfo.companyId || 'N/A' }}
+                                </code>
+                                <button
+                                  *ngIf="selectedDevice.customerInfo.companyId"
+                                  (click)="copyToClipboard(selectedDevice.customerInfo.companyId)"
+                                  class="ml-2 rounded-full p-1 text-muted-foreground hover:bg-muted/50"
+                                  title="Copy to clipboard">
+                                  <svg-icon
+                                    src="assets/icons/heroicons/outline/clipboard.svg"
+                                    [svgClass]="'h-4 w-4'"></svg-icon>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Installation Configuration Section -->
+                        <div
+                          *ngIf="selectedDevice.installationDates && selectedDevice.installationDates.length > 0"
+                          class="mb-4 rounded-lg bg-muted/10 p-4">
+                          <h4 class="mb-3 flex items-center gap-2 text-sm font-medium text-foreground">
+                            <svg-icon
+                              src="assets/icons/heroicons/outline/cog.svg"
+                              [svgClass]="'h-5 w-5 text-primary'"></svg-icon>
+                            Cấu hình lắp đặt
+                          </h4>
+
+                          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <!-- Gate Info -->
+                            <div class="space-y-2">
+                              <p class="text-sm font-medium text-muted-foreground">Gate ID</p>
+                              <div class="flex items-center">
+                                <code
+                                  class="font-mono flex-1 break-all rounded bg-muted/30 px-2 py-1 text-sm text-foreground">
+                                  {{ selectedDevice.installationDates[0].gateId || 'N/A' }}
+                                </code>
+                                <button
+                                  *ngIf="selectedDevice.installationDates[0].gateId"
+                                  (click)="copyToClipboard(selectedDevice.installationDates[0].gateId)"
+                                  class="ml-2 rounded-full p-1 text-muted-foreground hover:bg-muted/50"
+                                  title="Copy to clipboard">
+                                  <svg-icon
+                                    src="assets/icons/heroicons/outline/clipboard.svg"
+                                    [svgClass]="'h-4 w-4'"></svg-icon>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <ng-template #noConfigInfo>
+                        <div class="flex h-40 flex-col items-center justify-center">
+                          <svg-icon
+                            src="assets/icons/heroicons/outline/cog.svg"
+                            [svgClass]="'h-10 w-10 text-muted-foreground mb-2'"></svg-icon>
+                          <p class="text-muted-foreground">Không có thông tin cấu hình</p>
+                        </div>
+                      </ng-template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message for no assignments (not in tab system) -->
+              <div
+                *ngIf="
+                  selectedDevice &&
+                  selectedDevice.status !== DeviceStatus.INSTALLED &&
+                  (!selectedDevice.installationDates || selectedDevice.installationDates.length === 0) &&
+                  (!selectedDevice.deviceAssignments || selectedDevice.deviceAssignments.length === 0)
+                "
+                class="mt-4 rounded-lg bg-muted/20 p-4 text-center">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/information-circle.svg"
+                  [svgClass]="'h-8 w-8 mx-auto mb-2 text-muted-foreground'"></svg-icon>
+                <p class="text-muted-foreground">Thiết bị này chưa được phân công cho bất kỳ cổng nào.</p>
+              </div>
+            </div>
+
+            <!-- Footer - Fixed at bottom -->
+            <div class="mt-6 flex justify-end space-x-3 border-t border-border pt-4">
+              <button
+                *ngIf="selectedDevice.status !== DeviceStatus.INSTALLED"
+                (click)="editFromDetails()"
+                class="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
+                <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                Chỉnh sửa
+              </button>
+              <button
+                (click)="closeModals()"
+                class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete Confirmation Modal -->
+      <div *ngIf="showDeleteModal" class="animate-fadeIn fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+          <div class="animate-slideDown relative w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-xl">
+            <div class="mb-6 flex items-center">
+              <svg-icon
+                src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                [svgClass]="'h-6 w-6 text-red-500 mr-2'"></svg-icon>
+              <h3 class="text-lg font-semibold text-foreground">Xác nhận xóa thiết bị</h3>
+            </div>
+            <p class="mb-6 text-sm text-muted-foreground">
+              Bạn có chắc chắn muốn xóa thiết bị này không? Hành động này không thể hoàn tác.
+            </p>
+            <div class="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              <div class="flex items-center gap-2">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                  [svgClass]="'h-5 w-5'"></svg-icon>
+                <p>Thiết bị sẽ bị xóa vĩnh viễn khỏi hệ thống.</p>
+              </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-4">
+              <button
+                (click)="closeModals()"
+                class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
+                Hủy
+              </button>
+              <button
+                (click)="confirmDelete()"
+                [disabled]="loading"
+                class="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105 hover:bg-red-600">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/trash.svg"
+                  [svgClass]="'h-4 w-4'"
+                  *ngIf="!loading"></svg-icon>
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-path.svg"
+                  [svgClass]="'h-4 w-4 animate-spin'"
+                  *ngIf="loading"></svg-icon>
+                {{ loading ? 'Đang xử lý...' : 'Xác nhận' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+<ng-container *ngIf="isMobile; else showApp">
+  <div class="flex min-h-screen flex-col items-center justify-center bg-background p-4 text-foreground">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="mb-6 h-24 w-24 animate-float text-primary"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      stroke-width="2">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M9.75 17h4.5m-2.25 0v-10M4 7h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z" />
+    </svg>
+
+    <!-- Thông báo -->
+    <h1 class="mb-2 text-center text-2xl font-semibold">Chỉ hỗ trợ truy cập trên Desktop</h1>
+    <p class="text-center text-muted-foreground">Vui lòng mở trang web trên máy tính để có trải nghiệm tốt nhất.</p>
+  </div>
+</ng-container>
+
+<ng-template #showApp>
+  <router-outlet></router-outlet>
+</ng-template>

@@ -1,0 +1,245 @@
+<full-calendar [options]="calendarOptions"></full-calendar>
+
+<!-- Modal for Create/Update Schedule -->
+<ng-template #scheduleModal>
+  <div class="fixed inset-0 z-50 flex items-center justify-center">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-gray-500/75 dark:bg-gray-900/90"></div>
+    <!-- Modal content -->
+    <div class="relative z-50 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-[#1a1b1e]">
+      <!-- Header with Delete button -->
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-lg font-medium text-gray-900 dark:text-white">
+          {{ isEditMode ? 'Cập nhật lịch làm việc' : 'Tạo lịch làm việc' }}
+        </h2>
+        <div class="flex items-center gap-2">
+          <button
+            *ngIf="isEditMode"
+            type="button"
+            (click)="handleDelete()"
+            class="inline-flex items-center gap-1.5 rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20 dark:bg-red-500/10 dark:text-red-500 dark:hover:bg-red-500/20">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-trash-2">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              <line x1="10" y1="11" x2="10" y2="17"></line>
+              <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+            Xóa
+          </button>
+          <button
+            type="button"
+            (click)="handleCloseModal()"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/50">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-x">
+              <path d="M18 6L6 18"></path>
+              <path d="M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Content -->
+      <form [formGroup]="scheduleForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <!-- Date Range Picker - Only show when using createBatch -->
+        <div *ngIf="!isEditMode && showDateRangePicker">
+          <label for="dateRange" class="block text-sm font-medium text-gray-700 dark:text-gray-200">
+            Chọn khoảng thời gian
+          </label>
+          <div class="mt-1 grid grid-cols-2 gap-4">
+            <div>
+              <label for="dateRangeStart" class="block text-xs text-gray-500 dark:text-gray-400">Từ ngày</label>
+              <input
+                id="dateRangeStart"
+                type="date"
+                [min]="getMinDate()"
+                formControlName="dateRangeStart"
+                class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
+            </div>
+            <div>
+              <label for="dateRangeEnd" class="block text-xs text-gray-500 dark:text-gray-400">Đến ngày</label>
+              <input
+                id="dateRangeEnd"
+                type="date"
+                [min]="scheduleForm.get('dateRangeStart')?.value || getMinDate()"
+                formControlName="dateRangeEnd"
+                class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
+            </div>
+          </div>
+          <div *ngIf="showDateRangeWarning" class="mt-1 text-sm text-red-500">
+            Vui lòng chọn khoảng thời gian hợp lệ
+          </div>
+        </div>
+
+        <!-- Selected Date for Update Mode -->
+        <div *ngIf="!isEditMode && selectedDates.length > 0">
+          <label for="selectedDatesDisplay" class="block text-sm font-medium text-gray-700 dark:text-gray-200">
+            Ngày được chọn
+          </label>
+          <div id="selectedDatesDisplay" class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {{ getFormattedSelectedDates() }}
+          </div>
+        </div>
+
+        <!-- Selected Dates - Only show when using drag select -->
+        <div
+          *ngIf="
+            !isEditMode &&
+            (selectedDates.length > 0 || (scheduleForm.get('startDate')?.value && scheduleForm.get('endDate')?.value))
+          "
+          class="mt-1 text-sm text-blue-600 dark:text-blue-400">
+          Lịch làm việc sẽ được tạo trong khoảng thời gian từ
+          {{ getFormattedDate(scheduleForm.get('startDate')?.value || selectedDates[0]) }}
+          đến
+          {{ getFormattedDate(scheduleForm.get('endDate')?.value || selectedDates[selectedDates.length - 1]) }}
+          (không bao gồm Thứ Bảy và Chủ Nhật)
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-200">Tiêu đề</label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500" />
+          <div
+            *ngIf="scheduleForm.get('title')?.errors?.['required'] && scheduleForm.get('title')?.touched"
+            class="mt-1 text-sm text-red-600 dark:text-red-400">
+            Vui lòng nhập tiêu đề
+          </div>
+        </div>
+
+        <!-- Schedule Type -->
+        <div>
+          <label for="scheduleType" class="block text-sm font-medium text-gray-700 dark:text-gray-200">Loại lịch</label>
+          <select
+            id="scheduleType"
+            formControlName="scheduleType"
+            class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white">
+            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.REGULAR">Regular</option>
+            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.OVERTIME">Overtime</option>
+            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.TEMPORARY">Temporary</option>
+          </select>
+        </div>
+
+        <!-- Time Range -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="startTime" class="block text-sm font-medium text-gray-700 dark:text-gray-200"
+              >Giờ bắt đầu</label
+            >
+            <input
+              id="startTime"
+              type="time"
+              formControlName="startTime"
+              class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
+          </div>
+          <div>
+            <label for="endTime" class="block text-sm font-medium text-gray-700 dark:text-gray-200">Giờ kết thúc</label>
+            <input
+              id="endTime"
+              type="time"
+              formControlName="endTime"
+              class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
+          </div>
+        </div>
+
+        <!-- Working Hours Warning -->
+        <div *ngIf="showOvertimeWarning" class="text-sm text-yellow-600 dark:text-yellow-400">
+          Số giờ làm việc vượt quá 8 giờ, loại lịch phải là OVERTIME
+        </div>
+
+        <!-- Form Actions -->
+        <div class="mt-6 flex justify-end space-x-3">
+          <button
+            type="button"
+            (click)="handleCloseModal()"
+            class="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="
+              scheduleForm.invalid ||
+              loading ||
+              (showOvertimeWarning && scheduleForm.get('scheduleType')?.value !== ScheduleType.OVERTIME) ||
+              (!selectedDates.length &&
+                showDateRangePicker &&
+                (!scheduleForm.get('dateRangeStart')?.value || !scheduleForm.get('dateRangeEnd')?.value))
+            "
+            class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors disabled:opacity-50 hover:opacity-90">
+            {{ loading ? 'Đang lưu...' : 'Lưu' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Confirm Delete Modal -->
+<ng-template #confirmDeleteModal>
+  <div class="fixed inset-0 z-50 flex items-center justify-center">
+    <div class="fixed inset-0 bg-gray-500/75 dark:bg-gray-900/90"></div>
+    <div class="relative z-50 w-full max-w-sm rounded-lg bg-white p-6 shadow-xl dark:bg-[#1a1b1e]">
+      <div class="mb-4 text-center">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-500/10">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="text-red-600 dark:text-red-500">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+        <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">Xác nhận xóa</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          Bạn có chắc chắn muốn xóa lịch làm việc này không? Hành động này không thể hoàn tác.
+        </p>
+      </div>
+      <div class="flex justify-end space-x-3">
+        <button
+          type="button"
+          (click)="closeConfirmDelete()"
+          class="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/50">
+          Hủy
+        </button>
+        <button
+          type="button"
+          [disabled]="loading"
+          (click)="confirmDelete()"
+          class="rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors disabled:opacity-50 hover:opacity-90">
+          {{ loading ? 'Đang xóa...' : 'Xóa' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

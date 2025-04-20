@@ -1,0 +1,67 @@
+.drawer-content {
+  padding-bottom: 70px; /* Add padding to the bottom to ensure content isn't hidden behind the close button */
+  overflow-y: auto;
+  max-height: calc(100vh - 180px);
+}
+
+/* Make text in drawer details more visible */
+.text-xs.text-muted-foreground {
+  font-weight: 500;
+}
+
+/* Fix dialog animations */
+.animate-fade-in-down {
+  animation: fadeInDown 0.3s ease-out;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-text {
+  @apply text-foreground; /* thay vì text-white hoặc text-gray-300 */
+}
+
+.custom-scrollbar-y {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
+}
+
+.custom-scrollbar-y::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar-y::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar-y::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.5);
+  border-radius: 20px;
+}
+
+.custom-scrollbar-x {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar {
+  height: 6px;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar-x::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.5);
+  border-radius: 20px;
+}

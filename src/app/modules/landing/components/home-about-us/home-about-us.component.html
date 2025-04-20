@@ -1,0 +1,106 @@
+<section class="relative py-16 md:py-24">
+  <!-- Background effects -->
+  <div class="absolute inset-0 rounded-3xl bg-gradient-to-b from-background/50 to-background"></div>
+
+  <!-- Main content -->
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Hero section -->
+    <div class="mb-20 text-center">
+      <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        Dẫn Đầu Xu Hướng Quản Lý Truy Cập Thông Minh
+      </h1>
+      <p class="mx-auto max-w-2xl text-lg text-muted-foreground/80">
+        Chúng tôi phát triển giải pháp kiểm soát truy cập tích hợp AI và IoT, cung cấp khả năng nhận diện khuôn mặt
+        nhanh chóng, bảo mật và quản lý dữ liệu thời gian thực, giúp doanh nghiệp vận hành hiệu quả, an toàn và thông
+        minh hơn.
+      </p>
+    </div>
+
+    <!-- Company story -->
+    <div class="mb-24 grid grid-cols-1 items-center gap-12 md:grid-cols-2">
+      <div class="relative overflow-hidden rounded-2xl">
+        <img
+          src="/assets/images/door-automation.jpeg"
+          alt="Không gian văn phòng hiện đại"
+          class="h-[400px] w-full rounded-2xl object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+      </div>
+
+      <div class="space-y-6">
+        <h2 class="text-3xl font-bold text-foreground">Câu Chuyện Của Chúng Tôi</h2>
+        <p class="text-muted-foreground/90">
+          Trong bối cảnh chuyển đổi số diễn ra mạnh mẽ tại các doanh nghiệp hiện đại, chúng tôi nhận thấy nhu cầu cấp
+          thiết về một hệ thống quản lý truy cập thông minh và an toàn hơn. Với mục tiêu thay thế các phương pháp quản
+          lý truy cập truyền thống như chìa khóa cơ khí và thẻ từ, chúng tôi đã phát triển một hệ thống kiểm soát truy
+          cập tích hợp trí tuệ nhân tạo và IoT, mang lại sự tiện lợi, bảo mật và hiệu quả cao hơn.
+        </p>
+        <p class="text-muted-foreground/90">
+          Hiện nay, sản phẩm "AI-Integrated Door System for Offices" của chúng tôi cung cấp dịch vụ kiểm soát truy cập
+          thông qua nhận diện khuôn mặt, quản lý dữ liệu thời gian thực và điều khiển thiết bị thông minh, tích hợp liền
+          mạch với các công cụ quản lý nội bộ của doanh nghiệp. Chúng tôi cam kết mang lại giải pháp tối ưu, giúp doanh
+          nghiệp nâng cao hiệu quả vận hành, cải thiện bảo mật và mang lại trải nghiệm thân thiện, thông minh trong môi
+          trường làm việc hiện đại.
+        </p>
+        <div class="pt-4">
+          <a href="#contact" class="inline-flex items-center text-primary hover:text-primary/90">
+            Tìm hiểu thêm về hành trình của chúng tôi
+            <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats section -->
+    <div class="mb-24">
+      <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
+        <div
+          *ngFor="let stat of stats"
+          class="group rounded-xl border border-border/5 bg-card/50 p-6 text-center backdrop-blur-sm transition-all hover:bg-card">
+          <div
+            class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-background">
+            <lucide-icon [name]="stat.icon" class="h-6 w-6"></lucide-icon>
+          </div>
+          <div class="mb-2 text-3xl font-bold text-foreground">{{ stat.value }}</div>
+          <div class="text-sm text-muted-foreground">{{ stat.label }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team section -->
+    <div class="mb-16 text-center">
+      <h2 class="mb-4 text-3xl font-bold text-foreground">Đội Ngũ Phát Triển</h2>
+      <p class="mx-auto mb-12 max-w-2xl text-lg text-muted-foreground/80">
+        Gặp gỡ đội ngũ chuyên gia năng động đứng sau giải pháp bảo mật sáng tạo của chúng tôi.
+      </p>
+
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
+        <div
+          *ngFor="let member of team"
+          class="group rounded-xl border border-border/5 bg-card/50 p-6 backdrop-blur-sm transition-all hover:bg-card">
+          <img [src]="member.image" [alt]="member.name" class="mx-auto mb-6 h-32 w-32 rounded-full object-cover" />
+          <h3 class="mb-2 text-xl font-semibold text-foreground">{{ member.name }}</h3>
+          <p class="mb-3 text-primary">{{ member.role }}</p>
+          <p class="text-sm text-muted-foreground/80">{{ member.description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA section -->
+    <div class="rounded-2xl border border-border/5 bg-card/50 p-12 text-center backdrop-blur-sm">
+      <h2 class="mb-4 text-3xl font-bold text-foreground">Sẵn Sàng Bảo Vệ Cơ Sở Của Bạn?</h2>
+      <p class="mx-auto mb-8 max-w-2xl text-lg text-muted-foreground/80">
+        Hãy cùng thảo luận về cách giải pháp tích hợp AI của chúng tôi có thể chuyển đổi cơ sở hạ tầng bảo mật của bạn.
+      </p>
+      <a
+        routerLink="/landing/contact"
+        class="inline-flex items-center justify-center rounded-full bg-primary px-8 py-3 text-sm font-medium text-primary-foreground shadow-lg transition-all hover:bg-primary/90 hover:shadow-xl">
+        Liên Hệ Với Chúng Tôi
+        <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>

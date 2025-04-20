@@ -1,0 +1,333 @@
+<div class="p-8">
+  <h2 class="text-center text-2xl font-semibold text-primary">Xác nhận & Thanh toán</h2>
+
+  <!-- Nếu đang tải, hiển thị spinner, nếu không thì hiển thị nội dung -->
+  <div *ngIf="isLoading; else loadedContent">
+    <ng-container *ngTemplateOutlet="loadingSpinner"></ng-container>
+  </div>
+
+  <ng-template #loadedContent>
+    <div *ngIf="order; else noOrderTemplate">
+      <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <!-- Left Column - Company Information -->
+        <div class="space-y-6">
+          <!-- Company Information -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-primary"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <h3 class="text-lg font-medium text-primary">Thông tin doanh nghiệp</h3>
+            </div>
+
+            <div class="space-y-3">
+              <div class="group rounded-lg border border-border p-3 transition-colors hover:bg-gray-50/50">
+                <p class="text-xs text-muted-foreground">Tên công ty</p>
+                <p class="mt-1 text-sm font-medium text-foreground">{{ order.companyName || 'Chưa cập nhật' }}</p>
+              </div>
+              <div class="group rounded-lg border border-border p-3 transition-colors hover:bg-gray-50/50">
+                <p class="text-xs text-muted-foreground">Tổ chức</p>
+                <p class="mt-1 text-sm font-medium text-foreground">{{ order.organizationName || 'Chưa cập nhật' }}</p>
+              </div>
+              <div class="group rounded-lg border border-border p-3 transition-colors hover:bg-gray-50/50">
+                <p class="text-xs text-muted-foreground">Người đại diện</p>
+                <p class="mt-1 text-sm font-medium text-foreground">{{ order.user?.personName || 'Chưa cập nhật' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time Period -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-primary"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <h3 class="text-lg font-medium text-primary">Thời gian sử dụng</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="group rounded-lg border border-border p-3 transition-colors hover:bg-gray-50/50">
+                <p class="text-xs text-muted-foreground">Ngày bắt đầu</p>
+                <p class="mt-1 text-sm font-medium text-foreground">
+                  {{ order.startDate ? (order.startDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}
+                </p>
+              </div>
+              <div class="group rounded-lg border border-border p-3 transition-colors hover:bg-gray-50/50">
+                <p class="text-xs text-muted-foreground">Ngày kết thúc</p>
+                <p class="mt-1 text-sm font-medium text-foreground">
+                  {{ order.endDate ? (order.endDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column - Order Details and Payment -->
+        <div class="space-y-6">
+          <!-- Order Summary & Subscription Details -->
+          <div class="rounded-lg border border-border">
+            <!-- Header with Order Code -->
+            <div class="border-b border-border p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs text-muted-foreground">Mã đơn hàng</p>
+                  <p class="text-sm font-medium text-foreground">{{ order.code }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subscription Details -->
+            <div class="p-4">
+              <div class="space-y-4">
+                <div
+                  *ngFor="let sub of order.subscriptions"
+                  class="border-b border-border pb-4 last:border-0 last:pb-0">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-medium text-foreground">{{ sub.subscriptionName }}</h4>
+                    <span
+                      *ngIf="sub.durationMonths"
+                      class="rounded-full border border-primary/20 px-2 py-0.5 text-xs text-primary">
+                      {{ sub.durationMonths }} tháng
+                    </span>
+                  </div>
+                  <div class="mt-2 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                    <p>{{ sub.deviceCount }} thiết bị</p>
+                    <p>{{ sub.maxEmployees }} nhân viên</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Amount -->
+            <div class="border-t border-border bg-primary/5 p-4">
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-medium text-foreground">Tổng tiền thanh toán</p>
+                <p class="text-lg font-semibold text-primary">{{ order.totalPrice | currency : 'VND' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Methods -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-primary"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+              </svg>
+              <h3 class="text-lg font-medium text-primary">Chọn phương thức thanh toán</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                (click)="selectPaymentMethod('MOMO')"
+                class="group relative flex flex-col items-center rounded-lg border p-4 transition-all hover:border-primary"
+                [class.border-primary]="selectedMethod === 'MOMO'"
+                [class.border-border]="selectedMethod !== 'MOMO'">
+                <img src="assets/icons/momo.svg" alt="MoMo" class="h-12 w-12" />
+                <span class="mt-2 text-sm font-medium text-foreground">MoMo</span>
+                <div *ngIf="selectedMethod === 'MOMO'" class="absolute right-2 top-2 text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </button>
+
+              <button
+                (click)="selectPaymentMethod('VNPAY')"
+                class="group relative flex flex-col items-center rounded-lg border p-4 transition-all hover:border-primary"
+                [class.border-primary]="selectedMethod === 'VNPAY'"
+                [class.border-border]="selectedMethod !== 'VNPAY'">
+                <img src="assets/icons/vnpay.svg" alt="VnPay" class="h-12 w-12" />
+                <span class="mt-2 text-sm font-medium text-foreground">VnPay</span>
+                <div *ngIf="selectedMethod === 'VNPAY'" class="absolute right-2 top-2 text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm Payment Button -->
+          <button
+            *ngIf="selectedMethod"
+            (click)="confirmPayment()"
+            [disabled]="isProcessing"
+            class="w-full rounded-lg bg-primary py-3 text-center text-sm font-medium text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50 hover:bg-primary/90">
+            <span *ngIf="!isProcessing" class="flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                  clip-rule="evenodd" />
+              </svg>
+              Thanh toán {{ order.totalPrice | currency : 'VND' }}
+            </span>
+            <span *ngIf="isProcessing" class="flex items-center justify-center gap-2">
+              <svg class="h-5 w-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Đang xử lý...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Template: Không tìm thấy đơn hàng -->
+  <ng-template #noOrderTemplate>
+    <div class="mt-8 rounded-lg bg-red-50 p-6 text-center">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="mx-auto h-12 w-12 text-red-400"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <h3 class="mt-4 text-lg font-medium text-red-800">Không tìm thấy đơn hàng!</h3>
+      <p class="mt-2 text-red-600">Vui lòng kiểm tra lại thông tin hoặc liên hệ hỗ trợ.</p>
+      <div class="mt-6 flex justify-center gap-4">
+        <button
+          routerLink="/landing/pricing"
+          class="rounded-lg bg-primary px-6 py-2 text-white transition hover:bg-primary/90">
+          Quay lại trang chọn gói
+        </button>
+        <button
+          routerLink="/home"
+          class="rounded-lg border border-primary px-6 py-2 text-primary transition hover:bg-primary/10">
+          Về trang chủ
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Template: Không có gói dịch vụ nào được chọn -->
+  <ng-template #noSubscription>
+    <div class="mt-4 rounded-lg bg-red-50 p-4 text-center">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="mx-auto h-8 w-8 text-red-400"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <p class="mt-2 text-sm font-medium text-red-800">Không có gói dịch vụ nào được chọn</p>
+      <p class="mt-1 text-xs text-red-600">Vui lòng chọn ít nhất một gói dịch vụ để tiếp tục</p>
+      <button routerLink="/landing/pricing" class="mt-4 text-sm text-primary underline hover:text-primary/80">
+        Chọn gói dịch vụ
+      </button>
+    </div>
+  </ng-template>
+
+  <!-- Template: Loading Spinner -->
+  <ng-template #loadingSpinner>
+    <div class="flex items-center justify-center space-x-2">
+      <svg class="h-5 w-5 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path
+          class="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span class="text-sm text-muted-foreground">Đang tải...</span>
+    </div>
+  </ng-template>
+
+  <!-- Template: Error Alert -->
+  <ng-template #errorAlert>
+    <div class="rounded-lg bg-red-50 p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414z"
+              clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">Đã xảy ra lỗi</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <p>{{ errorMessage }}</p>
+          </div>
+          <div class="mt-4">
+            <button
+              type="button"
+              (click)="retryOperation()"
+              class="rounded-md bg-red-50 px-2 py-1.5 text-sm font-medium text-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 hover:bg-red-100">
+              Thử lại
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Template: Success Notification -->
+  <ng-template #successNotification>
+    <div class="rounded-lg bg-green-50 p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-green-800">
+            {{ successMessage }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

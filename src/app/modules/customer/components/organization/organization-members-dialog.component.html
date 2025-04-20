@@ -1,0 +1,499 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="w-full max-w-5xl animate-fade-in-down rounded-lg bg-background p-6 shadow-lg">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+      <div>
+        <h2 class="text-2xl font-semibold text-foreground">Quản lý người dùng</h2>
+        <p class="text-muted-foreground">Tổ chức: {{ organization?.organizationName }}</p>
+      </div>
+
+      <button
+        (click)="closeDialog()"
+        class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="mb-4 border-b border-border">
+      <div class="flex space-x-4">
+        <button
+          (click)="activeTab = 'members'"
+          [class.border-primary]="activeTab === 'members'"
+          [class.text-primary]="activeTab === 'members'"
+          [class.text-muted-foreground]="activeTab !== 'members'"
+          class="border-b-2 border-transparent px-4 pb-2 font-medium transition-colors">
+          Danh sách người dùng
+        </button>
+        <button
+          (click)="activeTab = 'add'"
+          [class.border-primary]="activeTab === 'add'"
+          [class.text-primary]="activeTab === 'add'"
+          [class.text-muted-foreground]="activeTab !== 'add'"
+          class="border-b-2 border-transparent px-4 pb-2 font-medium transition-colors">
+          Thêm người dùng
+        </button>
+      </div>
+    </div>
+
+    <!-- Error Display -->
+    <div
+      *ngIf="error"
+      class="mb-4 animate-fade-in-down rounded-lg border border-destructive bg-destructive/10 p-4 text-destructive">
+      {{ error }}
+    </div>
+
+    <!-- Success Message -->
+    <div
+      *ngIf="successMessage"
+      class="mb-4 animate-fade-in-down rounded-lg border border-green-500 bg-green-50 p-4 text-green-700">
+      {{ successMessage }}
+    </div>
+
+    <!-- Members List Tab -->
+    <div *ngIf="activeTab === 'members'" class="animate-fade-in">
+      <!-- Search and Sort Controls -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="relative w-full md:w-64">
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+            placeholder="Tìm kiếm thành viên..."
+            class="w-full rounded-lg border border-border bg-card px-4 py-2 pl-10 text-foreground placeholder-muted-foreground" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-muted-foreground"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-muted-foreground">Sắp xếp theo:</span>
+          <select
+            [(ngModel)]="orderBy"
+            (change)="onOrderChange()"
+            class="rounded-lg border border-border bg-card px-3 py-2 text-foreground">
+            <option value="name">Tên (A-Z)</option>
+            <option value="name_desc">Tên (Z-A)</option>
+            <option value="department">Phòng ban (A-Z)</option>
+            <option value="department_desc">Phòng ban (Z-A)</option>
+            <option value="position">Chức vụ (A-Z)</option>
+            <option value="position_desc">Chức vụ (Z-A)</option>
+            <option value="date">Ngày tham gia (Cũ nhất)</option>
+            <option value="date_desc">Ngày tham gia (Mới nhất)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Members Table -->
+      <div class="w-full overflow-x-auto rounded-lg border border-border">
+        <table class="w-full">
+          <thead class="bg-muted/50">
+            <tr>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Tên người dùng</th>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Email</th>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Phòng ban</th>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Chức vụ</th>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Vai trò</th>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Ngày tham gia</th>
+              <th class="whitespace-nowrap p-3 text-center text-sm font-medium text-muted-foreground">Trạng thái</th>
+              <th class="whitespace-nowrap p-3 text-center text-sm font-medium text-muted-foreground">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr *ngIf="isLoading">
+              <td colspan="8" class="p-4 text-center text-muted-foreground">
+                <div class="animate-pulse">Đang tải dữ liệu...</div>
+              </td>
+            </tr>
+            <tr *ngIf="!isLoading && (!members || members.length === 0)">
+              <td colspan="8" class="p-4 text-center text-muted-foreground">
+                Không có thành viên nào trong tổ chức này.
+              </td>
+            </tr>
+            <tr *ngFor="let member of members" class="hover:bg-muted/30">
+              <td class="p-3 text-sm text-foreground">{{ member.userName }}</td>
+              <td class="p-3 text-sm text-foreground">{{ member.userEmail }}</td>
+              <td class="p-3 text-sm text-foreground">{{ member.department || 'Chưa xác định' }}</td>
+              <td class="p-3 text-sm text-foreground">{{ member.position || 'Chưa xác định' }}</td>
+              <td class="p-3 text-sm text-foreground">{{ getMemberRoleName(member.memberRole) }}</td>
+              <td class="p-3 text-sm text-foreground">{{ member.joinedDate | date : 'dd/MM/yyyy' }}</td>
+              <td class="p-3 text-center text-foreground">
+                <span
+                  [class.bg-green-100]="member.isActive"
+                  [class.text-green-700]="member.isActive"
+                  [class.bg-red-100]="!member.isActive"
+                  [class.text-red-700]="!member.isActive"
+                  class="inline-block rounded-full px-3 py-1 text-xs font-medium">
+                  {{ member.isActive ? 'Hoạt động' : 'Bị khóa' }}
+                </span>
+              </td>
+              <td class="p-3 text-center">
+                <div class="flex justify-center space-x-2">
+                  <button
+                    (click)="editMember(member)"
+                    class="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button
+                    (click)="confirmDeleteMember(member)"
+                    class="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="totalPages > 1" class="mt-4 flex items-center justify-between">
+        <div class="text-sm text-muted-foreground">
+          Hiển thị {{ (currentPage - 1) * pageSize + 1 }} - {{ calculateEndItem() }} / {{ totalItems }} thành viên
+        </div>
+        <div class="flex space-x-1">
+          <button
+            [disabled]="currentPage === 1"
+            (click)="goToPage(currentPage - 1)"
+            [class.cursor-not-allowed]="currentPage === 1"
+            [class.opacity-50]="currentPage === 1"
+            class="rounded border border-border px-3 py-1 text-sm hover:bg-muted">
+            Trước
+          </button>
+          <button
+            *ngFor="let page of getPaginationArray()"
+            (click)="goToPage(page)"
+            [class.bg-primary]="page === currentPage"
+            [class.text-primary-foreground]="page === currentPage"
+            class="rounded border border-border px-3 py-1 text-sm hover:bg-muted">
+            {{ page }}
+          </button>
+          <button
+            [disabled]="currentPage === totalPages"
+            (click)="goToPage(currentPage + 1)"
+            [class.cursor-not-allowed]="currentPage === totalPages"
+            [class.opacity-50]="currentPage === totalPages"
+            class="rounded border border-border px-3 py-1 text-sm hover:bg-muted">
+            Sau
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Member Tab -->
+    <div *ngIf="activeTab === 'add'" class="animate-fade-in">
+      <form [formGroup]="addMemberForm" (ngSubmit)="addMember()">
+        <div class="mb-4">
+          <label for="email" class="mb-2 block text-sm font-medium text-foreground"
+            >Email người dùng
+            <label for="" class="text-red-500"> *</label>
+          </label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="Nhập email người dùng"
+            class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+          <p
+            *ngIf="addMemberForm.get('email')?.invalid && addMemberForm.get('email')?.touched"
+            class="mt-1 text-sm text-destructive">
+            Email không hợp lệ
+          </p>
+        </div>
+
+        <div class="mb-4">
+          <label for="department" class="mb-2 block text-sm font-medium text-foreground">Phòng ban</label>
+          <input
+            type="text"
+            id="department"
+            formControlName="department"
+            placeholder="Nhập phòng ban"
+            class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+        </div>
+
+        <div class="mb-4">
+          <label for="position" class="mb-2 block text-sm font-medium text-foreground">Chức vụ</label>
+          <input
+            type="text"
+            id="position"
+            formControlName="position"
+            placeholder="Nhập chức vụ"
+            class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+        </div>
+
+        <div class="mb-4">
+          <label for="memberRole" class="mb-2 block text-sm font-medium text-foreground flex items-center">
+            Vai trò
+            <label for="" class="text-red-500 ml-1"> *</label>
+            <div 
+              class="ml-2 cursor-help group relative"
+              title="Chọn vai trò phù hợp với chức năng quản lý của thành viên">
+              <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                class="h-4 w-4 text-muted-foreground hover:text-foreground" 
+                fill="none" 
+                viewBox="0 0 24 24" 
+                stroke="currentColor">
+                <path 
+                  stroke-linecap="round" 
+                  stroke-linejoin="round" 
+                  stroke-width="2" 
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div 
+                class="absolute z-10 w-64 p-2 bg-background border border-border rounded-lg shadow-lg text-sm text-foreground 
+                       opacity-0 group-hover:opacity-100 transition-opacity duration-300 
+                       -left-full top-full mt-2 pointer-events-none">
+                <div class="mb-2">
+                  <strong>Location Manager:</strong>
+                  <p class="text-xs text-muted-foreground">
+                    Quản lý tại 1 cơ sở công ty. Có thể:
+                    - Tạo và quản lý phòng
+                    - Gán thiết bị
+                    - Tạo và quản lý cửa
+                    - Xem lịch sử ra vào
+                    - Quản lý quyền truy cập
+                  </p>
+                </div>
+                <div>
+                  <strong>Company Manager:</strong>
+                  <p class="text-xs text-muted-foreground">
+                    Quản lý toàn bộ công ty. Có thể:
+                    - Quản lý nhân viên
+                    - Xem thông tin công ty
+                    - Không có quyền quản lý cửa hoặc phòng
+                  </p>
+                </div>
+              </div>
+            </div>
+          </label>
+          <select
+            id="memberRole"
+            formControlName="memberRole"
+            class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            <option [ngValue]="null" disabled>Chọn vai trò</option>
+            <option [ngValue]="memberRoles.LocationManager">Quản lý Location</option>
+            <option [ngValue]="memberRoles.CompanyManager">Quản lý Company</option>
+          </select>
+          <p
+            *ngIf="addMemberForm.get('memberRole')?.invalid && addMemberForm.get('memberRole')?.touched"
+            class="mt-1 text-sm text-destructive">
+            Vui lòng chọn vai trò
+          </p>
+        </div>
+
+        <div class="mb-6">
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input type="checkbox" class="peer sr-only" formControlName="isActive" />
+            <div
+              class="peer h-6 w-11 rounded-full bg-muted after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/30"></div>
+            <span class="ml-3 text-sm font-medium text-foreground">Hoạt động</span>
+          </label>
+        </div>
+
+        <div class="flex justify-end space-x-3">
+          <button
+            type="button"
+            (click)="closeDialog()"
+            class="rounded-lg border border-border px-4 py-2 font-medium text-foreground transition-colors hover:bg-muted">
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="addMemberForm.invalid || isSubmitting"
+            [class.opacity-50]="addMemberForm.invalid || isSubmitting"
+            [class.cursor-not-allowed]="addMemberForm.invalid || isSubmitting"
+            class="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+            <span *ngIf="!isSubmitting">Thêm người dùng</span>
+            <span *ngIf="isSubmitting">Đang xử lý...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Member Dialog -->
+    <div *ngIf="showEditDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div class="w-full max-w-md rounded-lg bg-background p-6 shadow-lg">
+        <h3 class="mb-4 text-lg font-medium text-foreground">Chỉnh sửa thông tin thành viên</h3>
+        <form [formGroup]="editMemberForm" (ngSubmit)="updateMember()">
+          <div class="mb-4">
+            <label for="organization-members" class="mb-2 block text-sm font-medium text-foreground">Người dùng</label>
+            <div class="rounded-lg border border-border bg-muted/30 p-2 text-foreground">
+              <div>{{ selectedMember?.userName }}</div>
+              <div class="text-sm text-muted-foreground">{{ selectedMember?.userEmail }}</div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="edit-department" class="mb-2 block text-sm font-medium text-foreground">Phòng ban</label>
+            <input
+              type="text"
+              id="edit-department"
+              formControlName="department"
+              placeholder="Nhập phòng ban"
+              class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+
+          <div class="mb-4">
+            <label for="edit-position" class="mb-2 block text-sm font-medium text-foreground">Chức vụ</label>
+            <input
+              type="text"
+              id="edit-position"
+              formControlName="position"
+              placeholder="Nhập chức vụ"
+              class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+
+          <div class="mb-4">
+            <label for="edit-memberRole" class="mb-2 block text-sm font-medium text-foreground flex items-center">
+              Vai trò
+              <label for="" class="text-red-500 ml-1"> *</label>
+              <div 
+                class="ml-2 cursor-help group relative"
+                title="Chọn vai trò phù hợp với chức năng quản lý của thành viên">
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  class="h-4 w-4 text-muted-foreground hover:text-foreground" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  stroke="currentColor">
+                  <path 
+                    stroke-linecap="round" 
+                    stroke-linejoin="round" 
+                    stroke-width="2" 
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div 
+                  class="absolute z-10 w-64 p-2 bg-background border border-border rounded-lg shadow-lg text-sm text-foreground 
+                         opacity-0 group-hover:opacity-100 transition-opacity duration-300 
+                         -left-full top-full mt-2 pointer-events-none">
+                  <div class="mb-2">
+                    <strong>Location Manager:</strong>
+                    <p class="text-xs text-muted-foreground">
+                      Quản lý tại 1 cơ sở công ty. Có thể:
+                      - Tạo và quản lý phòng
+                      - Gán thiết bị
+                      - Tạo và quản lý cửa
+                      - Xem lịch sử ra vào
+                      - Quản lý quyền truy cập
+                    </p>
+                  </div>
+                  <div>
+                    <strong>Company Manager:</strong>
+                    <p class="text-xs text-muted-foreground">
+                      Quản lý toàn bộ công ty. Có thể:
+                      - Quản lý nhân viên
+                      - Xem thông tin công ty
+                      - Không có quyền quản lý cửa hoặc phòng
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </label>
+            <select
+              id="edit-memberRole"
+              formControlName="memberRole"
+              class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <option [ngValue]="null" disabled>Chọn vai trò</option>
+              <option [ngValue]="memberRoles.LocationManager">Quản lý Location</option>
+              <option [ngValue]="memberRoles.CompanyManager">Quản lý Company</option>
+            </select>
+            <p
+              *ngIf="editMemberForm.get('memberRole')?.invalid && editMemberForm.get('memberRole')?.touched"
+              class="mt-1 text-sm text-destructive">
+              Vui lòng chọn vai trò
+            </p>
+          </div>
+
+          <div class="mb-6">
+            <label class="relative inline-flex cursor-pointer items-center">
+              <input type="checkbox" class="peer sr-only" formControlName="isActive" />
+              <div
+                class="peer h-6 w-11 rounded-full bg-muted after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/30"></div>
+              <span class="ml-3 text-sm font-medium text-foreground">Hoạt động</span>
+            </label>
+          </div>
+
+          <div class="flex justify-end space-x-3">
+            <button
+              type="button"
+              (click)="closeEditDialog()"
+              class="rounded-lg border border-border px-4 py-2 font-medium text-foreground transition-colors hover:bg-muted">
+              Hủy
+            </button>
+            <button
+              type="submit"
+              [disabled]="editMemberForm.invalid || isSubmitting"
+              [class.opacity-50]="editMemberForm.invalid || isSubmitting"
+              [class.cursor-not-allowed]="editMemberForm.invalid || isSubmitting"
+              class="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+              <span *ngIf="!isSubmitting">Cập nhật</span>
+              <span *ngIf="isSubmitting">Đang xử lý...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div *ngIf="showDeleteDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div class="w-full max-w-md rounded-lg bg-background p-6 shadow-lg">
+        <h3 class="mb-4 text-lg font-medium text-foreground">Xác nhận xóa thành viên</h3>
+        <p class="mb-6 text-muted-foreground">
+          Bạn có chắc chắn muốn xóa thành viên
+          <span class="font-medium text-foreground">{{ selectedMember?.userName }}</span> khỏi tổ chức này? Hành động
+          này không thể hoàn tác.
+        </p>
+        <div class="flex justify-end space-x-3">
+          <button
+            (click)="closeDeleteDialog(false)"
+            class="rounded-lg border border-border px-4 py-2 font-medium text-foreground transition-colors hover:bg-muted">
+            Hủy
+          </button>
+          <button
+            (click)="closeDeleteDialog(true)"
+            [disabled]="isSubmitting"
+            [class.opacity-50]="isSubmitting"
+            [class.cursor-not-allowed]="isSubmitting"
+            class="rounded-lg bg-destructive px-4 py-2 font-medium text-destructive-foreground transition-colors hover:bg-destructive/90">
+            <span *ngIf="!isSubmitting">Xóa thành viên</span>
+            <span *ngIf="isSubmitting">Đang xử lý...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

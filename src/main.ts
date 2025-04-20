@@ -1,10 +1,8 @@
-import { enableProdMode, importProvidersFrom } from '@angular/core';
+import { enableProdMode } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 import { environment } from './environments/environment';
-import { AppComponent } from './app/app.component';
-import { AppRoutingModule } from './app/app-routing.module';
-import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
+import { AppModule } from './app/app.module';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import {NG_EVENT_PLUGINS} from '@taiga-ui/event-plugins';
 
@@ -16,11 +14,16 @@ if (environment.production) {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [importProvidersFrom(BrowserModule, AppRoutingModule), provideAnimations(), NG_EVENT_PLUGINS],
-}).catch((err) => console.error(err));
+platformBrowserDynamic()
+  .bootstrapModule(AppModule, {
+    providers: [
+      provideAnimations(),
+      NG_EVENT_PLUGINS,
+    ]
+  })
+  .catch((err) => console.error(err));
 
-function selfXSSWarning() {
+function selfXSSWarning(): void {
   setTimeout(() => {
     console.log(
       '%c** STOP **',

@@ -1,5 +1,4 @@
-// const colors = require('tailwindcss/colors');
-
+// Add these animations to your tailwind.config.js file
 module.exports = {
   prefix: '',
   mode: 'jit',
@@ -9,6 +8,17 @@ module.exports = {
   theme: {
     extend: {
       keyframes: {
+        scale: {
+          '110': '5.1',
+        },
+        'nav-shine': {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(200%)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-20px)' },
+        },
         wiggle: {
           '0%, 100%': { transform: 'rotate(-3deg)' },
           '50%': { transform: 'rotate(3deg)' },
@@ -53,19 +63,33 @@ module.exports = {
             transform: 'translateY(10px)',
           },
         },
+        'slide-in-right': {
+          '0%': { transform: 'translateX(100%)' },
+          '100%': { transform: 'translateX(0)' },
+        },
+        'slide-out-right': {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(100%)' },
+        },
       },
       animation: {
+        'nav-shine': 'nav-shine 3s ease-in-out infinite',
+        'float': 'float 6s ease-in-out infinite',
+        'float-delayed': 'float 6s ease-in-out infinite 3s',
         wiggle: 'wiggle 1s ease-in-out infinite',
         'fade-in-down': 'fade-in-down 0.3s ease-out',
         'fade-out-down': 'fade-out-down 0.3s ease-out',
         'fade-in-up': 'fade-in-up 0.3s ease-out',
         'fade-out-up': 'fade-out-up 0.3s ease-out',
+        'slide-in-right': 'slide-in-right 0.3s ease-out',
+        'slide-out-right': 'slide-out-right 0.3s ease-out',
       },
       boxShadow: {
         custom: '0px 0px 50px 0px rgb(82 63 105 / 15%)',
       },
       colors: {
         border: 'hsl(var(--border))',
+        'my-dark-gray': '#2A2A2A',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
@@ -103,6 +127,7 @@ module.exports = {
   variants: {
     extend: {},
     scrollbar: ['dark', 'rounded'],
+    scale: ['hover'],
   },
   plugins: [
     require('@tailwindcss/forms'),

@@ -1,19 +1,41 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from './core/guards/auth.guard';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'landing',
     pathMatch: 'full',
   },
   {
-    path: 'home',
+    path: 'landing',
     loadChildren: () => import('./modules/landing/landing.module').then((m) => m.LandingModule),
   },
   {
     path: 'dashboard',
     loadChildren: () => import('./modules/layout/layout.module').then((m) => m.LayoutModule),
+    canActivate: [AuthGuard],
+    data: { role: 'ADMIN' },
+  },
+  {
+    path: 'technical',
+    loadChildren: () => import('./modules/technical-staff/technical-staff.module').then((m) => m.TechnicalModule),
+    canActivate: [AuthGuard],
+    data: { role: 'TECHNICALSTAFF' },
+  },
+  {
+    path: 'manager',
+    loadChildren: () => import('./modules/manager/layout/manager-layout.module').then((m) => m.ManagerLayoutModule),
+    canActivate: [AuthGuard],
+    data: { role: 'MANAGER' },
+  },
+  {
+    path: 'my-organization',
+    loadChildren: () => import('./modules/customer/layout/customer-layout.module').then((m) => m.CustomerLayoutModule),
+    canActivate: [AuthGuard],
+    data: { role: 'CUSTOMER' },
   },
   {
     path: 'auth',
@@ -28,6 +50,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

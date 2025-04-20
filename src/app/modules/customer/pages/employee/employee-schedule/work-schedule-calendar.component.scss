@@ -1,0 +1,452 @@
+:host ::ng-deep {
+  /* Calendar container */
+  .fc {
+    border-radius: 0.5rem;
+    background-color: white;
+    color: #374151;
+
+    .dark & {
+      background-color: rgb(17, 17, 17);
+      color: rgb(229, 229, 229);
+    }
+  }
+
+  /* Modern Button Styles */
+  .fc .fc-button {
+    @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    margin: 0 2px;
+
+    &:hover {
+      background-color: hsl(var(--muted));
+      color: hsl(var(--foreground));
+    }
+  }
+
+  /* Primary Button Styles */
+  .fc .fc-button-primary {
+    border: 1px solid hsl(var(--border));
+
+    &:hover {
+      background-color: hsl(var(--muted));
+    }
+  }
+
+  /* Button Group Styles */
+  .fc .fc-button-group {
+    @apply inline-flex gap-px shadow-sm;
+    margin-right: 0.5rem;
+
+    .fc-button {
+      @apply rounded-none border-r-0 last:border-r;
+      margin: 0;
+
+      &:first-child {
+        @apply rounded-l-md;
+      }
+
+      &:last-child {
+        @apply rounded-r-md;
+      }
+    }
+  }
+
+  /* Active Button State */
+  .fc .fc-button-active {
+    background-color: hsl(var(--primary));
+    border-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+
+    &:hover {
+      background-color: hsl(var(--primary));
+      opacity: 0.9;
+    }
+  }
+
+  /* Today Button */
+  .fc .fc-today-button {
+    @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border-color: hsl(var(--primary));
+    margin: 0 2px;
+
+    &:hover {
+      background-color: hsl(var(--primary));
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      @apply cursor-not-allowed opacity-50;
+    }
+  }
+
+  /* Toolbar Layout */
+  .fc .fc-toolbar {
+    @apply mb-4;
+    justify-content: space-between !important;
+
+    .fc-toolbar-chunk:first-child {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Ensure consistent spacing between all toolbar items */
+    .fc-toolbar-chunk > * {
+      margin-right: 0.5rem;
+    }
+
+    .fc-toolbar-chunk > *:last-child {
+      margin-right: 0;
+    }
+  }
+
+  /* Chỉnh sửa kích thước chữ cho ngày tháng */
+  .fc .fc-toolbar-title {
+    font-size: 1rem !important; // Giảm kích thước chữ
+    line-height: 1.75rem !important;
+    text-align: center !important;
+    padding: 0 1rem !important;
+  }
+
+  .fc .fc-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 1rem !important;
+
+    .fc-toolbar-chunk {
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.5rem !important;
+    }
+
+    /* Căn giữa phần title */
+    .fc-toolbar-chunk:nth-child(2) {
+      flex-grow: 1 !important;
+      text-align: center !important;
+      justify-content: center !important;
+    }
+  }
+
+  .fc-list-view {
+    .fc-list-table {
+      th,
+      td {
+        font-size: 0.875rem !important; // Giảm kích thước chữ trong list view
+      }
+    }
+  }
+
+  .fc .fc-button {
+    font-size: 0.875rem !important; // Giảm kích thước chữ của nút
+    padding: 0.5rem 1rem !important; // Giảm padding của nút
+    height: auto !important;
+    min-height: 2.5rem !important;
+  }
+
+  @media (max-width: 768px) {
+    .fc .fc-toolbar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+
+      .fc-toolbar-chunk {
+        justify-content: center !important;
+        margin-bottom: 0.5rem !important;
+      }
+    }
+  }
+
+  /* Custom Create Batch Button */
+  .fc .fc-createBatch-button {
+    @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border-color: hsl(var(--primary));
+    margin: 0 2px;
+
+    &:hover {
+      background-color: hsl(var(--primary));
+      opacity: 0.9;
+    }
+  }
+
+  /* List View Styles */
+  .fc-list {
+    border: none !important;
+
+    .fc-list-day-cushion {
+      background-color: #f9fafb !important;
+      padding: 1rem !important;
+
+      .dark & {
+        background-color: rgb(31, 41, 55) !important;
+      }
+    }
+
+    .fc-list-event {
+      cursor: pointer;
+
+      &:hover td {
+        background-color: #f9fafb;
+
+        .dark & {
+          background-color: rgb(31, 41, 55);
+        }
+      }
+
+      td {
+        padding: 1rem !important;
+        border-color: #e5e7eb !important;
+
+        .dark & {
+          border-color: rgb(75, 85, 99) !important;
+        }
+      }
+    }
+
+    .fc-list-day-text,
+    .fc-list-day-side-text {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #374151;
+
+      .dark & {
+        color: rgb(229, 229, 229);
+      }
+    }
+
+    .fc-list-event-title {
+      font-weight: 500;
+    }
+
+    .fc-list-event-time {
+      width: 150px;
+      font-size: 0.875rem;
+      color: #6b7280;
+
+      .dark & {
+        color: rgb(156, 163, 175);
+      }
+    }
+  }
+
+  /* Table Styles */
+  .fc-theme-standard td,
+  .fc-theme-standard th {
+    border-color: #e5e7eb;
+
+    .dark & {
+      border-color: rgb(75, 85, 99);
+    }
+  }
+
+  /* Header Styles */
+  .fc .fc-col-header {
+    background-color: #f9fafb;
+
+    .dark & {
+      background-color: rgb(31, 41, 55);
+    }
+  }
+
+  .fc .fc-col-header-cell {
+    padding: 1rem;
+    font-weight: 500;
+    color: #374151;
+
+    .dark & {
+      color: rgb(229, 229, 229);
+    }
+  }
+
+  /* Day Cell Styles */
+  .fc-daygrid-day {
+    transition: background-color 0.2s;
+
+    &:hover:not(.fc-day-other):not(.weekend-day):not(.past-day) {
+      background-color: #f9fafb;
+
+      .dark & {
+        background-color: rgb(31, 41, 55);
+      }
+    }
+  }
+
+  /* Disabled Days */
+  .weekend-day,
+  .past-day {
+    background-color: #f3f4f6 !important;
+    opacity: 0.7;
+    cursor: not-allowed !important;
+
+    .dark & {
+      background-color: rgb(31, 41, 55) !important;
+    }
+  }
+
+  /* Events Styles */
+  .fc-event {
+    border: none;
+    padding: 2px 4px;
+    margin: 1px 0;
+    border-radius: 4px;
+  }
+
+  .bg-blue-500 {
+    background-color: rgb(59, 130, 246) !important;
+  }
+
+  .bg-orange-500 {
+    background-color: rgb(249, 115, 22) !important;
+  }
+
+  .bg-purple-500 {
+    background-color: rgb(168, 85, 247) !important;
+  }
+
+  /* List View Events */
+  .fc-list-event {
+    background-color: white !important;
+
+    .fc-list-event-title {
+      color: #374151 !important;
+    }
+
+    .dark & {
+      background-color: rgb(31, 41, 55) !important;
+
+      .fc-list-event-title {
+        color: rgb(229, 229, 229) !important;
+      }
+    }
+  }
+
+  /* Today Highlight */
+  .fc .fc-day-today {
+    background-color: rgba(59, 130, 246, 0.05) !important;
+
+    .dark & {
+      background-color: rgba(59, 130, 246, 0.1) !important;
+    }
+  }
+
+  /* Selected Day Highlight */
+  .fc-highlight {
+    background-color: rgba(59, 130, 246, 0.1) !important;
+
+    .dark & {
+      background-color: rgba(59, 130, 246, 0.15) !important;
+    }
+  }
+
+  /* Day Grid Month Button */
+  .fc .fc-dayGridMonth-button {
+    @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    margin: 0 2px;
+
+    &:hover {
+      background-color: hsl(var(--muted));
+      color: hsl(var(--foreground));
+    }
+
+    &.fc-button-active {
+      background-color: hsl(var(--primary));
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+
+      &:hover {
+        background-color: hsl(var(--primary));
+        opacity: 0.9;
+      }
+    }
+  }
+
+  /* Time Grid Week Button */
+  .fc .fc-timeGridWeek-button {
+    @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    margin: 0 2px;
+
+    &:hover {
+      background-color: hsl(var(--muted));
+      color: hsl(var(--foreground));
+    }
+
+    &.fc-button-active {
+      background-color: hsl(var(--primary));
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+
+      &:hover {
+        background-color: hsl(var(--primary));
+        opacity: 0.9;
+      }
+    }
+  }
+
+  /* Time Grid Day Button */
+  .fc .fc-timeGridDay-button {
+    @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    margin: 0 2px;
+
+    &:hover {
+      background-color: hsl(var(--muted));
+      color: hsl(var(--foreground));
+    }
+
+    &.fc-button-active {
+      background-color: hsl(var(--primary));
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+
+      &:hover {
+        background-color: hsl(var(--primary));
+        opacity: 0.9;
+      }
+    }
+  }
+
+  /* Empty List Message */
+  .fc-list-empty {
+    background: none !important;
+    padding: 2rem !important;
+    color: #6b7280;
+    font-size: 0.875rem;
+
+    .dark & {
+      color: rgb(156, 163, 175);
+    }
+  }
+
+  /* List Day Button */
+  .fc .fc-listDay-button {
+    @apply rounded-md border border-border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-200;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    margin: 0 2px;
+
+    &:hover {
+      background-color: hsl(var(--muted));
+      color: hsl(var(--foreground));
+    }
+
+    &.fc-button-active {
+      background-color: hsl(var(--primary));
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+
+      &:hover {
+        background-color: hsl(var(--primary));
+        opacity: 0.9;
+      }
+    }
+  }
+}

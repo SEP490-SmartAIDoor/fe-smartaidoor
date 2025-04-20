@@ -1,0 +1,498 @@
+<div class="min-h-screen rounded-lg bg-background p-6">
+  <!-- Header -->
+  <div class="bg-background px-4 py-3">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold text-foreground">Bảng điều khiển quản trị</h1>
+    </div>
+  </div>
+
+  <div class="container mx-auto p-4">
+    <!-- Loading Overlay -->
+    <div *ngIf="isLoading" class="fixed inset-0 z-50 flex items-center justify-center bg-background/80">
+      <div class="flex flex-col items-center">
+        <div class="h-12 w-12 animate-spin rounded-full border-b-2 border-t-2 border-primary"></div>
+        <p class="mt-4 text-foreground">Đang tải dữ liệu...</p>
+      </div>
+    </div>
+
+    <!-- Stats Overview Cards -->
+    <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <!-- Daily Revenue Card -->
+      <div
+        class="overflow-hidden rounded-lg bg-card p-5 shadow-sm transition-all hover:shadow-md"
+        *ngIf="dashboardData?.dailyRevenue?.length">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-foreground">Doanh thu hôm nay</p>
+            <div class="mt-2 flex items-baseline">
+              <h3 class="text-2xl font-bold text-primary">
+                <ng-container *ngIf="!isDataReady; else dailyRevenueBlock">
+                  <span class="inline-block w-32 animate-pulse rounded bg-muted py-2"></span>
+                </ng-container>
+                <ng-template #dailyRevenueBlock>
+                  <span [duration]="2000" [formatCurrency]="true" [app-counter]="latestDailyRevenue.totalRevenue">
+                  </span>
+                </ng-template>
+              </h3>
+              <span
+                *ngIf="isDataReady"
+                [ngClass]="getDailyRevenueChangeClass(latestDailyRevenue.changePercent)"
+                class="ml-2 text-sm font-medium">
+                {{ getDailyRevenueChangeIcon(latestDailyRevenue.changePercent) }}
+                {{ Math.abs(latestDailyRevenue.changePercent).toFixed(1) }}%
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-muted-foreground">So với ngày trước</p>
+          </div>
+          <div class="rounded-full bg-primary/10 p-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6 text-primary"
+              viewBox="0 0 20 20"
+              fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"
+                clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Organizations Card -->
+      <div class="overflow-hidden rounded-lg bg-card p-5 shadow-sm transition-all hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-foreground">Tổ chức đang hoạt động</p>
+            <div class="mt-2 flex items-baseline">
+              <h3 class="text-2xl font-bold text-primary">
+                <ng-container *ngIf="!isDataReady">
+                  <span class="inline-block w-16 animate-pulse rounded bg-muted py-2"></span>
+                </ng-container>
+                <ng-container *ngIf="isDataReady">
+                  <span [duration]="1500" [app-counter]="dashboardData.activeOrganizations"></span>
+                </ng-container>
+              </h3>
+            </div>
+            <p class="mt-1 text-xs text-muted-foreground">
+              Tổng số công ty:
+              <ng-container *ngIf="!isDataReady">
+                <span class="inline-block w-4 animate-pulse rounded bg-muted"></span>
+              </ng-container>
+              <ng-container *ngIf="isDataReady">
+                <span [duration]="1500" [app-counter]="dashboardData.totalCompanies"></span>
+              </ng-container>
+            </p>
+          </div>
+          <div class="rounded-full bg-primary/10 p-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6 text-primary"
+              viewBox="0 0 20 20"
+              fill="currentColor">
+              <path
+                d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Devices Card -->
+      <div class="overflow-hidden rounded-lg bg-card p-5 shadow-sm transition-all hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-foreground">Tổng số thiết bị</p>
+            <div class="mt-2 flex items-baseline">
+              <h3 class="text-2xl font-bold text-primary">
+                <ng-container *ngIf="!isDataReady">
+                  <span class="inline-block w-16 animate-pulse rounded bg-muted py-2"></span>
+                </ng-container>
+                <ng-container *ngIf="isDataReady">
+                  <span [duration]="1500" [app-counter]="dashboardData.totalDevices"></span>
+                </ng-container>
+              </h3>
+            </div>
+            <p class="mt-1 text-xs text-muted-foreground">
+              Đã gán:
+              <ng-container *ngIf="!isDataReady">
+                <span class="inline-block w-8 animate-pulse rounded bg-muted"></span>
+              </ng-container>
+              <ng-container *ngIf="isDataReady">
+                <span [duration]="1500" [app-counter]="dashboardData.assignedDevices"></span>
+              </ng-container>
+            </p>
+          </div>
+          <div class="rounded-full bg-primary/10 p-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6 text-primary"
+              viewBox="0 0 20 20"
+              fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z"
+                clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Revenue Card -->
+      <div class="overflow-hidden rounded-lg bg-card p-5 shadow-sm transition-all hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-foreground">Doanh thu tháng này</p>
+            <div class="mt-2 flex items-baseline">
+              <h3 class="text-2xl font-bold text-primary">
+                <ng-container *ngIf="!isDataReady">
+                  <span class="inline-block w-32 animate-pulse rounded bg-muted py-2"></span>
+                </ng-container>
+                <ng-container *ngIf="isDataReady && dashboardData?.monthlyRevenue?.length">
+                  <span
+                    [duration]="2000"
+                    [formatCurrency]="true"
+                    [app-counter]="
+                      dashboardData.monthlyRevenue[dashboardData.monthlyRevenue.length - 1].totalRevenue
+                    "></span>
+                </ng-container>
+              </h3>
+            </div>
+            <!-- Sửa lỗi tại đây -->
+            <p class="mt-1 text-xs text-muted-foreground">
+              <ng-container *ngIf="dashboardData?.monthlyRevenue?.length; else noMonthlyRevenue">
+                <p class="mt-1 text-xs text-muted-foreground">
+                  Tháng {{ latestMonthlyRevenue.month }}/{{ latestMonthlyRevenue.year }}
+                </p>
+              </ng-container>
+              <ng-template #noMonthlyRevenue>-</ng-template>
+            </p>
+          </div>
+          <div class="rounded-full bg-primary/10 p-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6 text-primary"
+              viewBox="0 0 20 20"
+              fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z"
+                clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <!-- Monthly Revenue Chart -->
+      <div class="overflow-hidden rounded-lg bg-card shadow-sm">
+        <div class="flex items-center justify-between border-b border-border px-5 py-4">
+          <div class="flex items-center space-x-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="bi bi-graph-up-arrow text-primary"
+              viewBox="0 0 16 16">
+              <path
+                fill-rule="evenodd"
+                d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5" />
+            </svg>
+            <h2 class="text-base font-semibold text-foreground">Doanh thu hàng tháng</h2>
+          </div>
+          <div class="flex space-x-2">
+            <div class="flex items-center gap-6">
+              <label for="yearSelect" class="w-20 text-sm font-medium text-foreground"></label>
+              <select
+                id="yearSelect"
+                class="rounded border border-border px-2 py-1 text-sm"
+                [(ngModel)]="selectedYear"
+                (change)="initRevenueMonthChart()">
+                <option *ngFor="let year of distinctYears" [value]="year">
+                  {{ year }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="px-5 pb-5 pt-4">
+          <div *ngIf="!isDataReady" class="flex h-64 items-center justify-center">
+            <div class="h-10 w-10 animate-spin rounded-full border-b-2 border-primary"></div>
+          </div>
+          <div class="h-64" [class.invisible]="!isDataReady">
+            <canvas id="monthlyRevenueChart" class="w-full"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Revenue Chart -->
+      <div class="overflow-hidden rounded-lg bg-card shadow-sm">
+        <div class="flex items-center justify-between border-b border-border px-5 py-4">
+          <div class="flex items-center space-x-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="bi bi-graph-up text-primary"
+              viewBox="0 0 16 16">
+              <path
+                fill-rule="evenodd"
+                d="M0 0h1v15h15v1H0zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07" />
+            </svg>
+            <h2 class="text-base font-semibold text-foreground">Doanh thu theo tuần</h2>
+          </div>
+          <div class="flex space-x-2">
+            <button class="rounded-lg border border-border bg-background p-1.5 text-muted-foreground hover:bg-muted">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+              </svg>
+            </button>
+            <button class="rounded-lg border border-border bg-background p-1.5 text-muted-foreground hover:bg-muted">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="px-5 pb-5 pt-4">
+          <div *ngIf="!isDataReady" class="flex h-64 items-center justify-center">
+            <div class="h-10 w-10 animate-spin rounded-full border-b-2 border-primary"></div>
+          </div>
+          <div class="h-64" [class.invisible]="!isDataReady">
+            <canvas id="weeklyRevenueChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Revenue Table -->
+      <div class="overflow-hidden rounded-lg bg-card shadow-sm">
+        <div class="flex items-center justify-between border-b border-border px-5 py-4">
+          <div class="flex items-center space-x-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="bi bi-table text-primary"
+              viewBox="0 0 16 16">
+              <path
+                d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z" />
+            </svg>
+            <h2 class="text-base font-semibold text-foreground">Doanh thu theo ngày</h2>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-border">
+            <thead class="bg-muted">
+              <tr>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Ngày
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Doanh thu
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Thay đổi
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border bg-card">
+              <ng-container *ngIf="!isDataReady">
+                <tr *ngFor="let i of [1, 2, 3]">
+                  <td class="whitespace-nowrap px-6 py-4">
+                    <div class="h-4 w-24 animate-pulse rounded bg-muted"></div>
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4">
+                    <div class="h-4 w-32 animate-pulse rounded bg-muted"></div>
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4">
+                    <div class="h-4 w-16 animate-pulse rounded bg-muted"></div>
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4 text-right">
+                    <div class="ml-auto h-6 w-6 animate-pulse rounded bg-muted"></div>
+                  </td>
+                </tr>
+              </ng-container>
+              <ng-container *ngIf="isDataReady">
+                <tr *ngFor="let item of dashboardData.dailyRevenue.slice().reverse()" class="hover:bg-primary/10">
+                  <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-foreground">
+                    {{ item.date | date : 'dd/MM/yyyy' }}
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4 text-sm text-foreground" [attr.data-value]="item.totalRevenue">
+                    <ng-container *ngIf="isDataReady">
+                      <span [duration]="1500" [formatCurrency]="true" [app-counter]="item.totalRevenue"></span>
+                    </ng-container>
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-6 py-4 text-sm"
+                    [ngClass]="getDailyRevenueChangeClass(item.changePercent)">
+                    <div class="flex items-center">
+                      <span
+                        class="mr-1 font-medium opacity-0 transition-opacity duration-500"
+                        [class.opacity-100]="isDataReady">
+                        {{ getDailyRevenueChangeIcon(item.changePercent) }}
+                      </span>
+                      <span>{{ Math.abs(item.changePercent).toFixed(1) }}%</span>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Subscription Distribution Chart -->
+      <div class="overflow-hidden rounded-lg bg-card shadow-sm">
+        <div class="flex items-center justify-between border-b border-border px-5 py-4">
+          <div class="flex items-center space-x-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="bi bi-pie-chart-fill text-primary"
+              viewBox="0 0 16 16">
+              <path
+                d="M15.985 8.5H8.207l-5.5 5.5a8 8 0 0 0 13.277-5.5zM2 13.292A8 8 0 0 1 7.5.015v7.778zM8.5.015V7.5h7.485A8 8 0 0 0 8.5.015" />
+            </svg>
+            <h2 class="text-base font-semibold text-foreground">Phân bố gói dịch vụ</h2>
+          </div>
+        </div>
+        <div class="grid grid-cols-1">
+          <div class="col-span-2 px-5 pb-5 pt-4">
+            <div *ngIf="!isDataReady" class="flex h-64 items-center justify-center">
+              <div class="h-10 w-10 animate-spin rounded-full border-b-2 border-primary"></div>
+            </div>
+            <div class="h-64" [class.invisible]="!isDataReady">
+              <canvas id="subscriptionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders Table -->
+  <div class="mb-6 overflow-hidden rounded-lg bg-card shadow-sm">
+    <div class="flex items-center justify-between border-b border-border px-5 py-4">
+      <div class="flex items-center space-x-2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-cart-check-fill text-primary"
+          viewBox="0 0 16 16">
+          <path
+            d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0m7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-1.646-7.646-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L8 8.293l2.646-2.647a.5.5 0 0 1 .708.708" />
+        </svg>
+        <h2 class="text-base font-semibold text-foreground">Các đơn đặt hàng gần nhất</h2>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-border">
+        <thead class="bg-muted">
+          <tr>
+            <th
+              scope="col"
+              class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Mã đặt hàng
+            </th>
+            <th
+              scope="col"
+              class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Ngày tạo
+            </th>
+            <th
+              scope="col"
+              class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Tổng tiền
+            </th>
+            <th
+              scope="col"
+              class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Trạng thái
+            </th>
+            <th
+              scope="col"
+              class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Tên công ty
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border bg-background">
+          <ng-container *ngIf="!isDataReady">
+            <tr *ngFor="let i of [1, 2, 3, 4]">
+              <td class="whitespace-nowrap px-6 py-4">
+                <div class="h-4 w-20 animate-pulse rounded bg-muted"></div>
+              </td>
+              <td class="whitespace-nowrap px-6 py-4">
+                <div class="h-4 w-28 animate-pulse rounded bg-muted"></div>
+              </td>
+              <td class="whitespace-nowrap px-6 py-4">
+                <div class="h-4 w-24 animate-pulse rounded bg-muted"></div>
+              </td>
+              <td class="whitespace-nowrap px-6 py-4">
+                <div class="h-4 w-16 animate-pulse rounded bg-muted"></div>
+              </td>
+              <td class="whitespace-nowrap px-6 py-4">
+                <div class="h-4 w-32 animate-pulse rounded bg-muted"></div>
+              </td>
+            </tr>
+          </ng-container>
+          <ng-container *ngIf="isDataReady">
+            <tr *ngFor="let order of dashboardData.recentOrders" class="group">
+              <td
+                class="whitespace-nowrap bg-card px-6 py-4 text-sm font-medium text-foreground group-hover:bg-primary/10">
+                {{ order.orderId }}
+              </td>
+              <td class="whitespace-nowrap bg-card px-6 py-4 text-sm text-foreground group-hover:bg-primary/10">
+                {{ order.createdDate | date : 'dd/MM/yyyy, HH:mm' }}
+              </td>
+              <td class="whitespace-nowrap bg-card px-6 py-4 text-sm text-foreground group-hover:bg-primary/10">
+                <span [duration]="2000" [formatCurrency]="true" [app-counter]="order.totalPrice"></span>
+              </td>
+              <td class="whitespace-nowrap bg-card px-6 py-4 text-sm text-foreground group-hover:bg-primary/10">
+                <span
+                  [ngClass]="{
+                    'bg-green-100 text-green-800': order.orderStatus === 'COMPLETED',
+                    'bg-yellow-100 text-yellow-800': order.orderStatus === 'PENDING',
+                    'bg-red-100 text-red-800': order.orderStatus === 'CANCELLED'
+                  }"
+                  class="inline-block rounded-full px-3 py-1 text-xs font-medium">
+                  {{ order.orderStatus }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap bg-card px-6 py-4 text-sm text-foreground group-hover:bg-primary/10">
+                {{ order.companyName }}
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
