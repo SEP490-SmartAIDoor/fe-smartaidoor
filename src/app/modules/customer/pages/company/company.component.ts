@@ -255,10 +255,21 @@ export class CompanyComponent implements OnInit {
         next: (response) => {
           if (response.success) {
             toast.success('Công ty đã được cập nhật thành công');
-            this.sortColumn = 'lastUpdatedDate';
-            this.sortDirection = 'desc';
-            this.loadData();
 
+            // Cập nhật ngay lập tức dữ liệu của item được chọn
+            const updatedCompanyIndex = this.companies.findIndex((c) => c.id === this.selectedCompany?.id);
+            if (updatedCompanyIndex !== -1) {
+              // Tạo một bản sao của mảng để trigger change detection
+              const updatedCompanies = [...this.companies];
+              updatedCompanies[updatedCompanyIndex] = {
+                ...updatedCompanies[updatedCompanyIndex],
+                ...result,
+              };
+              this.companies = updatedCompanies;
+              this.filteredCompanies = updatedCompanies;
+            }
+
+            // Reload chi tiết của company được chọn
             this.updateSelectedCompanyAfterEdit(this.selectedCompany!.id!);
           } else {
             toast.error(response.message || 'Dã có lỗi xảy ra khi cập nhật công ty');
@@ -275,13 +286,14 @@ export class CompanyComponent implements OnInit {
   updateSelectedCompanyAfterEdit(companyId: Guid): void {
     if (!companyId) return;
 
+    // Gọi API để lấy thông tin công ty mới nhất
     this.companyService.getCompanyById(companyId).subscribe({
       next: (response) => {
-        if (response.success && this.selectedCompany) {
-          // Update the selected company with fresh data
+        if (response.success) {
+          // Cập nhật selectedCompany với toàn bộ dữ liệu mới
           this.selectedCompany = response.data;
 
-          // Reload organization name if needed
+          // Cập nhật lại tên tổ chức
           if (this.selectedCompany?.organizationID) {
             this.organizationService.getOrganization(this.selectedCompany.organizationID).subscribe({
               next: (orgResponse: BaseResponse<Organization>) => {
@@ -289,9 +301,24 @@ export class CompanyComponent implements OnInit {
                   this.organizationName = orgResponse.data.organizationName;
                 }
               },
+              error: () => {
+                this.organizationName = 'Không xác định';
+              },
             });
           }
+
+          // Cập nhật lại danh sách companies để đảm bảo tính nhất quán
+          const updatedCompanyIndex = this.companies.findIndex((c) => c.id === companyId);
+          if (updatedCompanyIndex !== -1) {
+            const updatedCompanies = [...this.companies];
+            updatedCompanies[updatedCompanyIndex] = response.data;
+            this.companies = updatedCompanies;
+            this.filteredCompanies = updatedCompanies;
+          }
         }
+      },
+      error: () => {
+        toast.error('Không thể cập nhật thông tin công ty');
       },
     });
   }

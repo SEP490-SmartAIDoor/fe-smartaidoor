@@ -217,7 +217,8 @@
       <!-- Burger Menu Button (Moved to right) -->
       <div class="relative">
         <button
-          (click)="toggleMobileMenu()"
+          #menuButton
+          (click)="toggleMobileMenu($event)"
           aria-label="Toggle menu"
           class="hover:bg-accent group flex h-10 w-10 flex-col items-center justify-center rounded-md transition-all duration-300"
           [class.active]="isMobileMenuOpen">

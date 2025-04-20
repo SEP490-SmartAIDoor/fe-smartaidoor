@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { DeviceAssignment } from 'src/app/modules/dashboard/models/device-assigment.model';
+import { CustomerInfoResponse, InstallationInfo } from './userdevice-response';
 
 export interface Device {
     deviceID: string;
@@ -7,15 +8,17 @@ export interface Device {
     serialNumber: string;
     manufacturer: string;
     model: string;
+    code: string;
     status: DeviceStatus;
     manufactureDate: Date;
-    totalQuantity: number;
-    totalAssigned: number;
     companyID?: string;
     companyName?: string;
     organizationID?: string;
     organizationName?: string;
+    createdDate?: Date;
     deviceAssignments?: DeviceAssignment[];
+    customerInfo?: CustomerInfoResponse;
+    installationDates?: InstallationInfo[];
 }
 
 export enum DeviceStatus {

@@ -18,6 +18,12 @@ export interface CustomerSubscriptionInfo {
   companyID: string;
   totalDevicesLimit: number;
   currentAssignedDevices: number;
+  orderId: string;
+  startDate: Date | null;
+  endDate: Date | null;
+  orderStatus: string;
+  orderCode: string;
+  totalPrice: number;
 }
 
 export interface CustomerSubscriptionDisplay {
