@@ -90,6 +90,16 @@
             <option *ngFor="let type of roomTypes" [value]="type">{{ roomTypeLabels[type] }}</option>
           </select>
         </div>
+        <div class="space-y-2">
+          <label for="filterPermissionLevel" class="text-sm font-medium text-muted-foreground">Quyền truy cập</label>
+          <select
+            id="filterPermissionLevel"
+            [(ngModel)]="filterConfig.permissionLevel"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all duration-200 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+            <option value="">Tất cả</option>
+            <option *ngFor="let level of permissionLevels" [value]="level">{{ permissionLevelLabels[level] }}</option>
+          </select>
+        </div>
       </div>
 
       <!-- Filter Actions -->
@@ -127,9 +137,9 @@
       <table class="w-full text-left text-sm">
         <thead class="bg-muted/50 text-foreground">
           <tr>
-            <th class="w-16 px-4 py-3 font-bold">No.</th>
+            <th class="w-12 px-4 py-3 font-bold">No.</th>
             <th
-              class="w-1/5 cursor-pointer px-4 py-3 font-bold transition-colors duration-200 hover:text-primary"
+              class="w-1/6 cursor-pointer px-4 py-3 font-bold transition-colors duration-200 hover:text-primary"
               (click)="onSort('roomNumber')">
               <div class="flex items-center">
                 Số phòng
@@ -145,7 +155,7 @@
               </div>
             </th>
             <th
-              class="w-1/5 cursor-pointer px-4 py-3 font-bold transition-colors duration-200 hover:text-primary"
+              class="w-1/6 cursor-pointer px-4 py-3 font-bold transition-colors duration-200 hover:text-primary"
               (click)="onSort('roomType')">
               <div class="flex items-center">
                 Loại phòng
@@ -161,7 +171,23 @@
               </div>
             </th>
             <th
-              class="w-1/4 cursor-pointer px-4 py-3 font-bold transition-colors duration-200 hover:text-primary"
+              class="w-1/6 cursor-pointer px-4 py-3 font-bold transition-colors duration-200 hover:text-primary"
+              (click)="onSort('permissionLevel')">
+              <div class="flex items-center">
+                Quyền truy cập
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ml-1 h-4 w-4 transition-transform duration-300"
+                  [ngClass]="{ 'rotate-180': sortDirection === 'desc' && sortColumn === 'permissionLevel' }"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                </svg>
+              </div>
+            </th>
+            <th
+              class="w-1/5 cursor-pointer px-4 py-3 font-bold transition-colors duration-200 hover:text-primary"
               (click)="onSort('description')">
               <div class="flex items-center">
                 Mô tả
@@ -176,8 +202,8 @@
                 </svg>
               </div>
             </th>
-            <th class="w-1/6 px-4 py-3 font-bold text-foreground">Tầng</th>
-            <th class="w-1/6 px-4 py-3 text-center font-bold text-foreground">Hành động</th>
+            <th class="w-1/8 px-4 py-3 font-bold text-foreground">Tầng</th>
+            <th class="w-1/8 px-4 py-3 text-center font-bold text-foreground">Hành động</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border bg-background">
@@ -188,6 +214,9 @@
             <td class="px-4 py-3 text-center">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
             <td class="px-4 py-3 font-medium">{{ room.roomNumber }}</td>
             <td class="px-4 py-3">{{ getRoomTypeLabel(room.roomType) }}</td>
+            <td class="px-4 py-3">
+              {{ permissionLevelLabels[room.permissionLevel || 'LOW'] }}
+            </td>
             <td class="max-w-xs truncate px-4 py-3">{{ room.description || 'Không có mô tả' }}</td>
             <td class="px-4 py-3">{{ room.floor }}</td>
             <td class="px-4 py-3">
@@ -324,6 +353,18 @@
       </div>
 
       <div class="space-y-2">
+        <label for="room-permission-level" class="text-sm text-muted-foreground">Mức độ quyền truy cập</label>
+        <select
+          id="room-permission-level"
+          formControlName="permissionLevel"
+          class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground transition-all duration-200 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+          <option *ngFor="let level of permissionLevels" [value]="level">
+            {{ permissionLevelLabels[level] }}
+          </option>
+        </select>
+      </div>
+
+      <div class="space-y-2">
         <label for="room-description" class="text-sm text-muted-foreground">Mô tả</label>
         <textarea
           id="room-description"
@@ -417,6 +458,18 @@
       </div>
 
       <div class="space-y-2">
+        <label for="room-permission-level" class="text-sm text-muted-foreground">Mức độ quyền truy cập</label>
+        <select
+          id="room-permission-level"
+          formControlName="permissionLevel"
+          class="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground transition-all duration-200 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
+          <option *ngFor="let level of permissionLevels" [value]="level">
+            {{ permissionLevelLabels[level] }}
+          </option>
+        </select>
+      </div>
+
+      <div class="space-y-2">
         <label for="update-room-description" class="text-sm text-muted-foreground">Mô tả</label>
         <textarea
           id="update-room-description"
@@ -477,6 +530,17 @@
         </div>
       </div>
 
+      <div>
+        <p class="text-sm text-muted-foreground">Mức độ quyền truy cập</p>
+        <p class="font-medium text-foreground">
+          {{
+            selectedRoom && selectedRoom.permissionLevel
+              ? permissionLevelLabels[selectedRoom.permissionLevel]
+              : 'Mức thấp (Tất cả nhân viên)'
+          }}
+        </p>
+      </div>
+
       <div class="grid grid-cols-2 gap-4">
         <div>
           <p class="text-sm text-muted-foreground">Tầng</p>
@@ -500,7 +564,6 @@
   </div>
 </div>
 
-<!-- Delete Confirmation Dialog -->
 <!-- Delete Confirmation Dialog -->
 <div
   *ngIf="showDeleteDialog"
