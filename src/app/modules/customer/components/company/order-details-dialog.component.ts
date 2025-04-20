@@ -24,5 +24,4 @@ export class OrderDetailsDialogComponent {
     const subscription = this.order.subscriptions?.find((sub: Subscription) => sub.subscriptionType === null);
     return subscription?.durationMonths;
   }
-
 }
