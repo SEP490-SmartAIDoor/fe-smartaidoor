@@ -255,9 +255,50 @@
         </div>
 
         <div class="mb-4">
-          <label for="memberRole" class="mb-2 block text-sm font-medium text-foreground"
-            >Vai trò
-            <label for="" class="text-red-500"> *</label>
+          <label for="memberRole" class="mb-2 block text-sm font-medium text-foreground flex items-center">
+            Vai trò
+            <label for="" class="text-red-500 ml-1"> *</label>
+            <div 
+              class="ml-2 cursor-help group relative"
+              title="Chọn vai trò phù hợp với chức năng quản lý của thành viên">
+              <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                class="h-4 w-4 text-muted-foreground hover:text-foreground" 
+                fill="none" 
+                viewBox="0 0 24 24" 
+                stroke="currentColor">
+                <path 
+                  stroke-linecap="round" 
+                  stroke-linejoin="round" 
+                  stroke-width="2" 
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div 
+                class="absolute z-10 w-64 p-2 bg-background border border-border rounded-lg shadow-lg text-sm text-foreground 
+                       opacity-0 group-hover:opacity-100 transition-opacity duration-300 
+                       -left-full top-full mt-2 pointer-events-none">
+                <div class="mb-2">
+                  <strong>Location Manager:</strong>
+                  <p class="text-xs text-muted-foreground">
+                    Quản lý tại 1 cơ sở công ty. Có thể:
+                    - Tạo và quản lý phòng
+                    - Gán thiết bị
+                    - Tạo và quản lý cửa
+                    - Xem lịch sử ra vào
+                    - Quản lý quyền truy cập
+                  </p>
+                </div>
+                <div>
+                  <strong>Company Manager:</strong>
+                  <p class="text-xs text-muted-foreground">
+                    Quản lý toàn bộ công ty. Có thể:
+                    - Quản lý nhân viên
+                    - Xem thông tin công ty
+                    - Không có quyền quản lý cửa hoặc phòng
+                  </p>
+                </div>
+              </div>
+            </div>
           </label>
           <select
             id="memberRole"
@@ -337,9 +378,50 @@
           </div>
 
           <div class="mb-4">
-            <label for="edit-memberRole" class="mb-2 block text-sm font-medium text-foreground"
-              >Vai trò
-              <label for="" class="text-red-500"> *</label>
+            <label for="edit-memberRole" class="mb-2 block text-sm font-medium text-foreground flex items-center">
+              Vai trò
+              <label for="" class="text-red-500 ml-1"> *</label>
+              <div 
+                class="ml-2 cursor-help group relative"
+                title="Chọn vai trò phù hợp với chức năng quản lý của thành viên">
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  class="h-4 w-4 text-muted-foreground hover:text-foreground" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  stroke="currentColor">
+                  <path 
+                    stroke-linecap="round" 
+                    stroke-linejoin="round" 
+                    stroke-width="2" 
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div 
+                  class="absolute z-10 w-64 p-2 bg-background border border-border rounded-lg shadow-lg text-sm text-foreground 
+                         opacity-0 group-hover:opacity-100 transition-opacity duration-300 
+                         -left-full top-full mt-2 pointer-events-none">
+                  <div class="mb-2">
+                    <strong>Location Manager:</strong>
+                    <p class="text-xs text-muted-foreground">
+                      Quản lý tại 1 cơ sở công ty. Có thể:
+                      - Tạo và quản lý phòng
+                      - Gán thiết bị
+                      - Tạo và quản lý cửa
+                      - Xem lịch sử ra vào
+                      - Quản lý quyền truy cập
+                    </p>
+                  </div>
+                  <div>
+                    <strong>Company Manager:</strong>
+                    <p class="text-xs text-muted-foreground">
+                      Quản lý toàn bộ công ty. Có thể:
+                      - Quản lý nhân viên
+                      - Xem thông tin công ty
+                      - Không có quyền quản lý cửa hoặc phòng
+                    </p>
+                  </div>
+                </div>
+              </div>
             </label>
             <select
               id="edit-memberRole"

@@ -6,7 +6,6 @@ export interface GateDevice {
     companyName?: string;
     organizationId?: string;
     organizationName?: string;
-    assignedQuantity: number;
     startDate: Date;
     endDate: Date;
 }

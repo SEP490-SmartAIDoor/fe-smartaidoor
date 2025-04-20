@@ -5,9 +5,17 @@ export interface DeviceAssignment {
   floor: string;
   companyName: string;
   organizationName: string;
-  assignedQuantity: number;
   startDate: Date;
+  locationId?: string;
+  city?: string;
+  district?: string;
   endDate: Date;
+  deviceId?: string;
+  deviceName?: string;
+  model?: string;
+  location?: string;
+  address?: string;
+  roomName?: string;
 }
 
 export interface CustomerDeviceAssignmentResponse {
@@ -16,7 +24,6 @@ export interface CustomerDeviceAssignmentResponse {
   roomNumber: string;
   floor: string;
   location: string;
-  assignedQuantity: number;
   startDate: Date | null;
   endDate: Date | null;
 }

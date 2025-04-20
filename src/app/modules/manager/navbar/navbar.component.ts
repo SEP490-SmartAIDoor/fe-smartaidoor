@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
 import { MenuService } from '../layout/services/menu.service';
@@ -21,12 +21,16 @@ export class ManagerNavbarComponent implements OnInit {
   totalCount: number = 0;
   unreadCount: number = 0;
   activeNotificationTab: 'all' | 'unread' = 'all';
+  private isProcessingToggle = false;
+  // Thêm ViewChild để tham chiếu tới menu button
+  @ViewChild('menuButton') menuButton?: ElementRef;
 
   constructor(
     public menuService: MenuService,
     private notificationService: NotificationService,
     private authService: AuthenticationService,
     private router: Router,
+    private elementRef: ElementRef, // Thêm ElementRef để kiểm tra khi click
   ) {}
 
   ngOnInit(): void {
@@ -38,22 +42,39 @@ export class ManagerNavbarComponent implements OnInit {
     return this.authService.isAuthenticated;
   }
 
-  // Toggle mobile menu
-  toggleMobileMenu(): void {
+  toggleMobileMenu(event?: MouseEvent): void {
+    if (this.isProcessingToggle) return;
+
+    this.isProcessingToggle = true;
+
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
+
+    setTimeout(() => {
+      this.isProcessingToggle = false;
+    }, 50);
   }
 
-  // Close mobile menu when clicking outside
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    if (this.isProcessingToggle) return;
+
     const target = event.target as HTMLElement;
-    // Check if click is outside the burger menu and its button
+    const menuButtonEl = this.menuButton?.nativeElement;
+
     if (
       this.isMobileMenuOpen &&
-      !target.closest('.mobile-menu') &&
-      !target.closest('button[aria-label="Toggle menu"]')
+      !this.elementRef.nativeElement.querySelector('.mobile-menu')?.contains(target) &&
+      menuButtonEl !== target &&
+      !menuButtonEl?.contains(target)
     ) {
-      this.isMobileMenuOpen = false;
+      setTimeout(() => {
+        this.isMobileMenuOpen = false;
+      }, 10);
     }
   }
 

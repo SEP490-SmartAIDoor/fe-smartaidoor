@@ -14,6 +14,7 @@ import { FaceApprovalComponent } from './pages/face-approval/face-approval.compo
 import { CompanyModelComponent } from './pages/company-models/company-models.component';
 import { OrderComponent } from './pages/order/order.component';
 import { InvoiceComponent } from './pages/invoice/invoice.component';
+import { OvertimeApprovalComponent } from './pages/overtime-approval/overtime-approval.component';
 
 const routes: Routes = [
   {
@@ -40,6 +41,7 @@ const routes: Routes = [
       { path: 'access-log/:gateId', component: AccessLogByGate },
       { path: 'orders', component: OrderComponent },
       { path: 'invoice/:companyId', component: InvoiceComponent },
+      { path: 'overtime-approval', component: OvertimeApprovalComponent },
       { path: '**', redirectTo: 'errors/404' },
     ],
   },

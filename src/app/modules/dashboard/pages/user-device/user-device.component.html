@@ -1,0 +1,649 @@
+<div class="min-h-screen rounded-2xl bg-background">
+  <div class="container mx-auto p-6">
+    <!-- Header Section with subtle fade in animation -->
+    <div class="animate-fadeIn mb-8">
+      <h1 class="text-2xl font-semibold text-foreground">Phân công thiết bị cho khách hàng</h1>
+      <p class="mt-2 text-sm text-muted-foreground">Quản lý phân công thiết bị theo các gói subscription đã đăng ký</p>
+    </div>
+
+    <!-- Search and Refresh Controls with fade-in animation -->
+    <div class="animate-fadeIn mb-6 flex flex-wrap items-center gap-4">
+      <div class="relative w-64">
+        <svg-icon
+          src="assets/icons/heroicons/outline/search.svg"
+          [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground'"></svg-icon>
+        <input
+          type="text"
+          [(ngModel)]="globalSearchTerm"
+          (input)="onGlobalSearch()"
+          placeholder="Tìm kiếm khách hàng..."
+          class="w-full rounded-lg border border-border bg-card px-4 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20" />
+      </div>
+      <button
+        (click)="loadCustomersWithActiveSubscription()"
+        [disabled]="isRefreshing"
+        class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 hover:scale-105 hover:bg-muted/70">
+        <ng-container *ngIf="!isRefreshing">
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-muted-foreground'"></svg-icon>
+          <span>Làm mới dữ liệu</span>
+        </ng-container>
+        <ng-container *ngIf="isRefreshing">
+          <svg-icon
+            src="assets/icons/heroicons/outline/arrow-path.svg"
+            [svgClass]="'h-5 w-5 text-muted-foreground animate-spin'"></svg-icon>
+          <span>Đang tải...</span>
+        </ng-container>
+      </button>
+      <!-- Filter Toggle Button -->
+      <div class="ml-auto">
+        <button
+          (click)="toggleFilters()"
+          class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/70">
+          <svg-icon src="assets/icons/heroicons/outline/funnel.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          {{ showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Panel with slide-down animation -->
+    <div *ngIf="showFilters" class="animate-slideDown mb-6 rounded-lg border border-border bg-card p-4 shadow-sm">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="space-y-2">
+          <label for="personNameFilter" class="text-sm font-medium text-muted-foreground">Họ và Tên</label>
+          <input
+            id="personNameFilter"
+            type="text"
+            [(ngModel)]="filterConfig.personName"
+            placeholder="Nhập họ và tên"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+        <div class="space-y-2">
+          <label for="emailFilter" class="text-sm font-medium text-muted-foreground">Email</label>
+          <input
+            id="emailFilter"
+            type="text"
+            [(ngModel)]="filterConfig.email"
+            placeholder="Nhập email"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+        <div class="space-y-2">
+          <label for="companyNameFilter" class="text-sm font-medium text-muted-foreground">Công ty</label>
+          <input
+            id="companyNameFilter"
+            type="text"
+            [(ngModel)]="filterConfig.companyName"
+            placeholder="Nhập tên công ty"
+            class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button
+          (click)="resetFilters()"
+          class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
+          Đặt lại
+        </button>
+        <button
+          (click)="applyFilters()"
+          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">
+          Áp dụng
+        </button>
+      </div>
+    </div>
+
+    <!-- Customer List Table with fadeIn animation -->
+    <div class="animate-fadeIn relative overflow-hidden rounded-lg border border-border bg-card shadow">
+      <!-- Loading Overlay -->
+      <div
+        *ngIf="loading || isRefreshing"
+        class="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="flex flex-col items-center space-y-3">
+          <svg
+            class="h-8 w-8 animate-spin text-primary"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="ml-3 text-muted-foreground">
+            {{ isRefreshing ? 'Đang làm mới dữ liệu...' : 'Đang tải dữ liệu...' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Table Content - improved layout -->
+      <div class="custom-scrollbar-x">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-muted/50 text-foreground">
+            <tr>
+              <th class="w-12 px-4 py-3 font-bold">STT</th>
+              <th class="w-24 cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('orderCode')">
+                <div class="flex items-center">
+                  Mã đơn hàng
+                  <svg-icon [src]="getSortIcon('orderCode')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('personName')">
+                <div class="flex items-center">
+                  Khách hàng
+                  <svg-icon [src]="getSortIcon('personName')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('email')">
+                <div class="flex items-center">
+                  Email
+                  <svg-icon [src]="getSortIcon('email')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('organizationName')">
+                <div class="flex items-center">
+                  Tổ chức
+                  <svg-icon [src]="getSortIcon('organizationName')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('companyName')">
+                <div class="flex items-center">
+                  Công ty
+                  <svg-icon [src]="getSortIcon('companyName')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('totalDevicesLimit')">
+                <div class="flex items-center">
+                  Gói dịch vụ
+                  <svg-icon [src]="getSortIcon('totalDevicesLimit')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('totalPrice')">
+                <div class="flex items-center">
+                  Tổng số tiền
+                  <svg-icon [src]="getSortIcon('totalPrice')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('startDate')">
+                <div class="flex items-center">
+                  Ngày bắt đầu
+                  <svg-icon [src]="getSortIcon('startDate')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('endDate')">
+                <div class="flex items-center">
+                  Ngày kết thúc
+                  <svg-icon [src]="getSortIcon('endDate')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+              <th
+                class="cursor-pointer whitespace-nowrap px-4 py-3 font-bold hover:text-primary"
+                (click)="onSort('orderStatus')">
+                <div class="flex items-center">
+                  Trạng thái
+                  <svg-icon [src]="getSortIcon('orderStatus')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border bg-background">
+            <tr
+              *ngFor="let customer of customers; let i = index"
+              class="group cursor-pointer bg-card text-foreground transition-all hover:bg-muted/50"
+              [class.bg-blue-50]="selectedCustomer?.userID === customer.userID"
+              (click)="onSelectCustomer(customer)">
+              <td class="px-4 py-3">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+              <td class="px-4 py-3 font-medium text-muted-foreground">{{ customer.orderCode }}</td>
+              <td class="whitespace-nowrap px-4 py-3 font-medium">{{ customer.personName }}</td>
+              <td class="px-4 py-3">
+                <div class="max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap" title="{{ customer.email }}">
+                  {{ customer.email }}
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <div
+                  class="max-w-[160px] overflow-hidden text-ellipsis whitespace-nowrap"
+                  title="{{ customer.organizationName }}">
+                  {{ customer.organizationName || 'N/A' }}
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <div
+                  class="max-w-[160px] overflow-hidden text-ellipsis whitespace-nowrap"
+                  title="{{ customer.companyName }}">
+                  {{ customer.companyName || 'N/A' }}
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3">
+                <span>{{ customer.totalDevicesLimit >= 100 ? 'Premium' : 'Basic' }}</span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 font-medium">
+                {{ customer.totalPrice | currency : 'VND' : 'symbol' : '1.0-0' }}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3">{{ customer.startDate | date : 'dd/MM/yyyy' }}</td>
+              <td class="whitespace-nowrap px-4 py-3">{{ customer.endDate | date : 'dd/MM/yyyy' }}</td>
+              <td class="whitespace-nowrap px-4 py-3">
+                <span [class]="getOrderStatusClass(customer.orderStatus)" class="transition-all">
+                  {{ getOrderStatusText(customer.orderStatus) }}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="customers.length === 0 && !loading">
+              <td colspan="10" class="py-12 text-center">
+                <div class="flex flex-col items-center justify-center space-y-2">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/user-group.svg"
+                    [svgClass]="'h-12 w-12 text-muted-foreground'"></svg-icon>
+                  <p class="text-muted-foreground">
+                    {{ searchTerm ? 'Không tìm thấy kết quả phù hợp' : 'Không có khách hàng nào có subscription' }}
+                  </p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination with improved style -->
+    <div
+      class="animate-fadeIn mt-4 flex flex-col items-center justify-between space-y-3 rounded-lg border border-border bg-card px-4 py-3 sm:flex-row sm:space-y-0">
+      <div class="text-sm font-medium text-foreground">Tổng số: {{ customers.length }} khách hàng</div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center">
+          <span class="mr-2 text-sm text-muted-foreground">Hiển thị:</span>
+          <select
+            [(ngModel)]="pageSize"
+            (ngModelChange)="onPageSizeChange($event)"
+            class="h-8 w-16 rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1">
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+            <option [value]="50">50</option>
+          </select>
+        </div>
+        <div class="mx-2 h-4 w-px bg-border"></div>
+        <div class="flex items-center gap-2">
+          <button
+            class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-muted/50"
+            [disabled]="pageIndex === 1"
+            (click)="onPageChange(pageIndex - 1)">
+            Trước
+          </button>
+          <span class="text-sm text-muted-foreground"> Trang {{ pageIndex }} / {{ totalPages || 1 }} </span>
+          <button
+            class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-muted/50"
+            [disabled]="pageIndex >= totalPages"
+            (click)="onPageChange(pageIndex + 1)">
+            Sau
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assigned Devices Section with slide-down animation -->
+    <div *ngIf="selectedCustomer" class="animate-slideDown mt-8" #assignedDevicesSection>
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-foreground">
+            Thiết bị đã phân công cho {{ selectedCustomer.personName }}
+          </h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Đã phân công {{ selectedCustomer.currentAssignedDevices }}/{{ selectedCustomer.totalDevicesLimit }} thiết bị
+          </p>
+        </div>
+        <button
+          (click)="toggleAvailableDevices()"
+          class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">
+          <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+          Thêm thiết bị
+        </button>
+      </div>
+
+      <!-- Assigned Devices Table -->
+      <div class="animate-fadeIn relative overflow-hidden rounded-lg border border-border bg-card shadow">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-muted/50 text-foreground">
+              <tr>
+                <th class="w-12 px-4 py-3 font-bold">STT</th>
+                <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('deviceName')">
+                  <div class="flex items-center">
+                    Tên thiết bị
+                    <svg-icon [src]="getSortIcon('deviceName')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                  </div>
+                </th>
+                <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('serialNumber')">
+                  <div class="flex items-center">
+                    Số sê-ri
+                    <svg-icon [src]="getSortIcon('serialNumber')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                  </div>
+                </th>
+                <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('model')">
+                  <div class="flex items-center">
+                    Model
+                    <svg-icon [src]="getSortIcon('model')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                  </div>
+                </th>
+                <th class="cursor-pointer px-4 py-3 font-bold hover:text-primary" (click)="onSort('code')">
+                  <div class="flex items-center">
+                    Mã Code
+                    <svg-icon [src]="getSortIcon('code')" [svgClass]="'ml-1 h-4 w-4'"></svg-icon>
+                  </div>
+                </th>
+                <th class="px-4 py-3 font-bold">Trạng thái</th>
+                <th class="px-4 py-3 text-right font-bold">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border bg-background">
+              <tr
+                *ngFor="let device of filteredAssignedDevices; let i = index"
+                class="group bg-card text-foreground transition-all hover:bg-muted/50">
+                <td class="px-4 py-3">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+                <td class="px-4 py-3 font-medium">{{ device.deviceName }}</td>
+                <td class="px-4 py-3">{{ device.serialNumber }}</td>
+                <td class="px-4 py-3">{{ device.model || 'N/A' }}</td>
+                <td class="px-4 py-3">{{ device.code || 'N/A' }}</td>
+                <td class="px-4 py-3">
+                  <span [class]="getDeviceStatusClass(device)" class="transition-all"> Đã phân công </span>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    (click)="confirmUnassignDevice(device)"
+                    class="rounded-full p-2 text-red-500 opacity-0 transition-all group-hover:opacity-100 hover:scale-110 hover:bg-red-500/10"
+                    title="Hủy phân công">
+                    <svg-icon src="assets/icons/heroicons/outline/x-circle.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="filteredAssignedDevices.length === 0">
+                <td colspan="7" class="py-12 text-center">
+                  <div class="flex flex-col items-center justify-center space-y-2">
+                    <svg-icon
+                      src="assets/icons/heroicons/outline/device-tablet.svg"
+                      [svgClass]="'h-12 w-12 text-muted-foreground'"></svg-icon>
+                    <p class="mt-2 text-muted-foreground">Khách hàng chưa được phân công thiết bị nào</p>
+                    <button
+                      (click)="toggleAvailableDevices()"
+                      class="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-all hover:bg-primary/20">
+                      <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+                      Thêm thiết bị ngay
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Assigning Devices with improved animations -->
+    <div *ngIf="showAvailableDevices && selectedCustomer" class="animate-fadeIn fixed inset-0 z-50 overflow-y-auto">
+      <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+      <div class="relative flex min-h-screen items-center justify-center p-4">
+        <div
+          class="animate-slideDown w-full max-w-4xl rounded-lg border border-border bg-card p-6 text-foreground shadow-lg">
+          <div class="mb-6 flex items-center justify-between">
+            <h2 class="text-xl font-semibold text-foreground">Chọn thiết bị để phân công</h2>
+            <button
+              (click)="toggleAvailableDevices()"
+              class="rounded-full p-2 text-muted-foreground transition-all hover:scale-110 hover:bg-muted/50"
+              title="Đóng">
+              <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
+            </button>
+          </div>
+
+          <!-- Customer info card with improved styling -->
+          <div class="mb-6 rounded-lg border border-border bg-muted/30 p-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+              <div>
+                <p class="text-xs font-medium text-muted-foreground">Khách hàng</p>
+                <p class="mt-1 font-semibold">{{ selectedCustomer.personName }}</p>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-muted-foreground">Email</p>
+                <p class="mt-1 truncate font-semibold" title="{{ selectedCustomer.email }}">
+                  {{ selectedCustomer.email }}
+                </p>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-muted-foreground">Công ty</p>
+                <p class="mt-1 truncate font-semibold" title="{{ selectedCustomer.companyName }}">
+                  {{ selectedCustomer.companyName || 'N/A' }}
+                </p>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-muted-foreground">Ngày hết hạn</p>
+                <p class="mt-1 font-semibold">{{ selectedCustomer.endDate | date : 'dd/MM/yyyy' }}</p>
+              </div>
+            </div>
+
+            <!-- Subscription progress bar -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-medium text-muted-foreground">Phân công thiết bị</p>
+                <p class="text-xs font-medium">
+                  {{ selectedCustomer.currentAssignedDevices }}/{{ selectedCustomer.totalDevicesLimit }}
+                </p>
+              </div>
+              <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  class="h-full rounded-full transition-all"
+                  [ngClass]="{
+                    'bg-emerald-500':
+                      selectedCustomer.currentAssignedDevices / selectedCustomer.totalDevicesLimit < 0.7,
+                    'bg-yellow-500':
+                      selectedCustomer.currentAssignedDevices / selectedCustomer.totalDevicesLimit >= 0.7 &&
+                      selectedCustomer.currentAssignedDevices / selectedCustomer.totalDevicesLimit < 0.9,
+                    'bg-red-500': selectedCustomer.currentAssignedDevices / selectedCustomer.totalDevicesLimit >= 0.9
+                  }"
+                  [style.width.%]="
+                    (selectedCustomer.currentAssignedDevices / selectedCustomer.totalDevicesLimit) * 100
+                  "></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative mb-4">
+            <svg-icon
+              src="assets/icons/heroicons/outline/search.svg"
+              [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground'"></svg-icon>
+            <input
+              type="text"
+              [(ngModel)]="deviceSearchTerm"
+              (input)="onDeviceSearch()"
+              placeholder="Tìm kiếm thiết bị..."
+              class="w-full rounded-lg border border-border bg-background px-3 py-2 pl-10 text-sm text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30" />
+          </div>
+
+          <!-- Drag and Drop containers with improved styling -->
+          <div class="flex flex-col gap-4 md:flex-row">
+            <div class="flex-1">
+              <h3 class="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
+                <svg-icon src="assets/icons/heroicons/outline/device-tablet.svg" [svgClass]="'h-4 w-4'"></svg-icon>
+                Thiết bị có sẵn ({{ filteredAvailableDevices.length }})
+              </h3>
+              <div
+                cdkDropList
+                #availableDevicesList="cdkDropList"
+                [cdkDropListData]="filteredAvailableDevices"
+                [cdkDropListConnectedTo]="[selectedDevicesList]"
+                class="scrollable-container rounded-lg border border-border bg-background p-2"
+                (cdkDropListDropped)="drop($event)">
+                <div
+                  *ngFor="let device of filteredAvailableDevices; trackBy: trackByDeviceId"
+                  class="mb-2 rounded-md border border-border bg-card p-3 transition-all hover:border-primary/30 hover:shadow-sm"
+                  cdkDrag
+                  [cdkDragData]="device">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="font-medium">{{ device.deviceName }}</p>
+                      <p class="text-xs text-muted-foreground">
+                        SN: {{ device.serialNumber }} | Model: {{ device.model || 'N/A' }}
+                      </p>
+                    </div>
+                    <div cdkDragHandle class="cursor-grab text-muted-foreground transition-all hover:text-primary">
+                      <svg-icon
+                        src="assets/icons/heroicons/outline/arrows-up-down.svg"
+                        [svgClass]="'h-5 w-5'"></svg-icon>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  *ngIf="filteredAvailableDevices.length === 0"
+                  class="flex h-full flex-col items-center justify-center p-4 text-center text-muted-foreground">
+                  <svg-icon src="assets/icons/heroicons/outline/no-symbol.svg" [svgClass]="'h-10 w-10 mb-2'"></svg-icon>
+                  <p>Không có thiết bị có sẵn</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Arrow indicator between lists -->
+            <div class="flex items-center justify-center">
+              <div class="hidden h-12 w-12 items-center justify-center rounded-full bg-muted md:flex">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-right.svg"
+                  [svgClass]="'h-6 w-6 text-muted-foreground'"></svg-icon>
+              </div>
+              <div class="my-2 flex w-full items-center justify-center md:hidden">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-down.svg"
+                  [svgClass]="'h-6 w-6 text-muted-foreground'"></svg-icon>
+              </div>
+            </div>
+
+            <div class="flex-1">
+              <h3 class="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/check-circle.svg"
+                  [svgClass]="'h-4 w-4 text-primary'"></svg-icon>
+                Thiết bị đã chọn ({{ selectedDevices.length }})
+              </h3>
+              <div
+                cdkDropList
+                #selectedDevicesList="cdkDropList"
+                [cdkDropListData]="selectedDevices"
+                [cdkDropListConnectedTo]="[availableDevicesList]"
+                class="scrollable-container rounded-lg border border-primary/20 bg-background p-2"
+                (cdkDropListDropped)="drop($event)">
+                <div
+                  *ngFor="let device of selectedDevices; trackBy: trackByDeviceId"
+                  class="mb-2 rounded-md border border-primary/30 bg-primary/5 p-3 transition-all hover:border-primary hover:shadow-sm"
+                  cdkDrag
+                  [cdkDragData]="device">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="font-medium">{{ device.deviceName }}</p>
+                      <p class="text-xs text-muted-foreground">
+                        SN: {{ device.serialNumber }} | Model: {{ device.model || 'N/A' }}
+                      </p>
+                    </div>
+                    <div cdkDragHandle class="cursor-grab text-muted-foreground transition-all hover:text-primary">
+                      <svg-icon
+                        src="assets/icons/heroicons/outline/arrows-up-down.svg"
+                        [svgClass]="'h-5 w-5'"></svg-icon>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  *ngIf="selectedDevices.length === 0"
+                  class="flex h-full flex-col items-center justify-center p-4 text-center text-muted-foreground">
+                  <svg-icon
+                    src="assets/icons/heroicons/outline/hand-raised.svg"
+                    [svgClass]="'h-10 w-10 mb-2'"></svg-icon>
+                  <p>Kéo thiết bị từ danh sách bên trái để chọn</p>
+                  <p class="mt-1 text-xs">hoặc nhấn vào thiết bị để thêm</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Counter and summary -->
+          <div *ngIf="selectedDevices.length > 0" class="animate-fadeIn mt-4 rounded-lg bg-emerald-50 p-3">
+            <div class="flex items-center text-emerald-700">
+              <svg-icon
+                src="assets/icons/heroicons/outline/information-circle.svg"
+                [svgClass]="'h-5 w-5 mr-2'"></svg-icon>
+              <p class="text-sm">
+                Bạn đã chọn <span class="font-semibold">{{ selectedDevices.length }}</span> thiết bị để phân công cho
+                khách hàng
+                <span class="font-semibold">{{ selectedCustomer.personName }}</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end space-x-4">
+            <button
+              (click)="toggleAvailableDevices()"
+              class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/70">
+              Hủy
+            </button>
+            <button
+              (click)="assignMultipleDevices()"
+              [disabled]="selectedDevices.length === 0 || loading"
+              class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-primary/90">
+              <svg-icon
+                src="assets/icons/heroicons/outline/check.svg"
+                [svgClass]="'h-5 w-5'"
+                *ngIf="!loading"></svg-icon>
+              <svg-icon
+                src="assets/icons/heroicons/outline/arrow-path.svg"
+                [svgClass]="'h-5 w-5 animate-spin'"
+                *ngIf="loading"></svg-icon>
+              {{ loading ? 'Đang xử lý...' : 'Phân công ' + selectedDevices.length + ' thiết bị' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Dialog for Unassigning Device with improved animations -->
+    <div
+      *ngIf="showConfirmDialog"
+      class="z-60 animate-fadeIn fixed inset-0 flex items-center justify-center overflow-y-auto">
+      <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+      <div class="animate-slideDown relative w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-lg">
+        <div class="mb-4 flex items-center">
+          <svg-icon
+            src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+            [svgClass]="'h-6 w-6 text-red-500 mr-2'"></svg-icon>
+          <h3 class="text-lg font-semibold text-foreground">Xác nhận hủy phân công thiết bị</h3>
+        </div>
+        <p class="text-sm text-muted-foreground">
+          Bạn có chắc chắn muốn hủy phân công thiết bị
+          <span class="font-medium">{{ deviceToUnassign?.deviceName }}</span> khỏi khách hàng
+          <span class="font-medium">{{ selectedCustomer?.personName }}</span> không?
+        </p>
+        <div class="mt-6 flex justify-end space-x-4">
+          <button
+            (click)="cancelUnassign()"
+            class="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
+            Hủy
+          </button>
+          <button
+            (click)="proceedWithUnassign()"
+            class="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105 hover:bg-red-600">
+            <svg-icon src="assets/icons/heroicons/outline/trash.svg" [svgClass]="'h-4 w-4'"></svg-icon>
+            Xác nhận
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
