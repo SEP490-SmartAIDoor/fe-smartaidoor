@@ -424,11 +424,22 @@
   </div>
 </div>
 
-<!-- Confirmation Dialog -->
 <div *ngIf="showConfirmDialog" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
   <div class="w-full max-w-md rounded-lg bg-card p-6 shadow-lg">
     <h3 class="mb-2 text-lg font-semibold text-foreground">{{ confirmDialogTitle }}</h3>
-    <p class="mb-6 text-muted-foreground">{{ confirmDialogMessage }}</p>
+    <p class="mb-4 text-muted-foreground">{{ confirmDialogMessage }}</p>
+
+    <!-- Chỉ hiển thị textarea khi đang từ chối -->
+    <div *ngIf="confirmDialogType === 'reject'" class="mb-4">
+      <label for="declineReason" class="block text-sm font-medium text-foreground mb-1">Lý do từ chối<span class="text-red-500">*</span></label>
+      <textarea
+        [(ngModel)]="declineReason"
+        rows="3"
+        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        placeholder="Nhập lý do từ chối..."
+        required>
+      </textarea>
+    </div>
 
     <div class="flex justify-end gap-3">
       <button
@@ -438,15 +449,14 @@
       </button>
       <button
         (click)="confirmDialogAction()"
+        [disabled]="confirmDialogType === 'reject' && !declineReason.trim()"
         [ngClass]="{
           'bg-green-600 hover:bg-green-700': confirmDialogType === 'approve',
           'bg-red-600 hover:bg-red-700': confirmDialogType === 'reject'
         }"
         class="rounded-lg px-4 py-2 text-foreground focus:ring-2 focus:ring-offset-2"
-        [ngClass]="{
-          'focus:ring-green-600 hover:bg-green-700/30': confirmDialogType === 'approve',
-          'focus:ring-red-600 hover:bg-red-700/30': confirmDialogType === 'reject'
-        }">
+        [class.focus:ring-green-600]="confirmDialogType === 'approve'"
+        [class.focus:ring-red-600]="confirmDialogType === 'reject'">
         Xác nhận
       </button>
     </div>

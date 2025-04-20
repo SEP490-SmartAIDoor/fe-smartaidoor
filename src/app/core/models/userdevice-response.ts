@@ -2,9 +2,8 @@ export interface DeviceAssignedByAdminResponse {
     deviceId: string;
     deviceName: string;
     serialNumber: string;
+    code: string;
     model: string;
-    totalQuantity: number;
-    totalAssigned: number;
     companyId?: string;
     customerInfo: CustomerInfoResponse;
     installationDates?: InstallationInfo[];
@@ -16,24 +15,28 @@ export interface UnassignDeviceFromCustomerResponse {
     serialNumber: string;
     userID: string;
     customerName: string;
-    unassignedQuantity: number;
-    remainingAssignedQuantity: number;
 }
 
 export interface CustomerInfoResponse {
     userId: string;
     personName: string;
     email: string;
+    organizationId?: string;
     organizationName: string;
-    deviceAssignments?: {
-        startDate: Date;
-        endDate: Date;
-        quantity: number;
-    }[];
+    companyId?: string;
+    companyName?: string;
 }
 
 export interface InstallationInfo {
-    startDate: Date | null;
+    startDate?: string | Date;
     gateId: string;
     gateName: string;
+    roomId: string;
+    roomName: string;
+    floor: string;
+    roomNumber: string;
+    locationId?: string;
+    address?: string;
+    city?: string;
+    district?: string;
 }

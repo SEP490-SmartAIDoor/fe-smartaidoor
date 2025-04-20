@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Company } from 'src/app/core/models/company.model';
@@ -15,7 +15,7 @@ type ConfirmDialogCallback = () => void;
   templateUrl: './company-models.component.html',
   styleUrls: ['./company-models.component.scss'],
   standalone: true,
-  imports: [FormsModule, NgClass, NgIf, ReactiveFormsModule, DatePipe, NgFor]
+  imports: [FormsModule, NgClass, NgIf, ReactiveFormsModule, DatePipe, NgFor],
 })
 export class CompanyModelComponent implements OnInit {
   // Company data
@@ -65,6 +65,7 @@ export class CompanyModelComponent implements OnInit {
     private companyService: CompanyService,
     private companyAIService: CompanyAIService,
     private fb: FormBuilder,
+    private cd: ChangeDetectorRef,
   ) {
     this.searchForm = this.fb.group({
       searchTerm: [''],
@@ -122,6 +123,7 @@ export class CompanyModelComponent implements OnInit {
     if (!this.selectedCompany) return;
 
     this.isLoading = true;
+    this.cd.markForCheck();
 
     this.companyAIService.getCompanyModels(this.selectedCompany.id!).subscribe({
       next: (response) => {
@@ -134,6 +136,7 @@ export class CompanyModelComponent implements OnInit {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách models');
         }
         this.isLoading = false;
+        this.cd.markForCheck();
       },
       error: (error) => {
         toast.error(error.message || 'Đã có lỗi xảy ra khi tải danh sách models');
@@ -225,14 +228,16 @@ export class CompanyModelComponent implements OnInit {
 
   // View model details
   viewModelDetails(model: CompanyModelResponse): void {
-    this.selectedModel = model;
+    this.selectedModel = { ...model };
     this.showDetailsDialog = true;
+    this.cd.markForCheck();
   }
 
   // Close details dialog
   closeDetailsDialog(): void {
     this.showDetailsDialog = false;
     this.selectedModel = null;
+    this.cd.detectChanges();
   }
 
   // Deploy a model
@@ -366,7 +371,7 @@ export class CompanyModelComponent implements OnInit {
   }
 
   isTrainingAvailable(): boolean {
-    return !this.models.some(model => model.status === 'Training');
+    return !this.models.some((model) => model.status === 'Training');
   }
 
   // Parse and get metrics as array
@@ -374,8 +379,11 @@ export class CompanyModelComponent implements OnInit {
     if (!this.selectedModel || !this.selectedModel.trainingMetrics) {
       return [];
     }
-
     try {
+      if (!this.selectedModel.trainingMetrics.trim()) {
+        return [];
+      }
+
       const metrics = JSON.parse(this.selectedModel.trainingMetrics);
       return Object.entries(metrics).map(([key, value]) => {
         // Format metrics to be more readable

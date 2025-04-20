@@ -11,6 +11,7 @@ export interface EmployeeSchedule {
     endDate?: Date | null;
     title: string;
     scheduleType: ScheduleType;
+    approvalStatus: ApprovalStatus;
     isDeleted: boolean;
 }
 
@@ -39,4 +40,11 @@ export enum ScheduleType {
     REGULAR = 'REGULAR',
     OVERTIME = 'OVERTIME',
     TEMPORARY = 'TEMPORARY'
+}
+
+export enum ApprovalStatus {
+    PENDING = 'PENDING',
+    APPROVED = 'APPROVED',
+    REJECTED = 'REJECTED',
+    NONE = 'NONE'
 }

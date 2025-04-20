@@ -43,6 +43,11 @@ export class Menu {
           route: '/my-organization/face-approval',
         },
         {
+          icon: 'assets/icons/heroicons/solid/calendar.svg',
+          label: 'Duyệt yêu cầu làm thêm giờ',
+          route: '/my-organization/overtime-approval',
+        },
+        {
           icon: 'assets/icons/heroicons/solid/rocket-launch.svg',
           label: 'AI Models',
           route: '/my-organization/company-model',

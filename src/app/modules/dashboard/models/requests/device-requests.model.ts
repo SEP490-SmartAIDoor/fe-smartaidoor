@@ -7,13 +7,12 @@ export interface CreateOrUpdateDeviceRequest {
   manufacturer: string;
   model: string;
   status?: DeviceStatus;
-  quantity: number;
   createdBy?: string;
 }
 
 export interface AssignDeviceBatchRequest {
   deviceID: string;
+  roomId: string;
   startDate: Date;
-  quantity: number;
   createdBy?: string;
 }
