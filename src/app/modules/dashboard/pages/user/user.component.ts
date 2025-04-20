@@ -5,16 +5,18 @@ import { toast } from 'ngx-sonner';
 import { UserDetailResponse, UserResponse } from 'src/app/modules/uikit/pages/table/model/responses/user-response';
 import { BaseListResponse } from 'src/app/core/models/base-response.model';
 import { UserService } from 'src/app/core/services/user.service';
-import { CommonModule, DatePipe, NgClass, NgIf } from '@angular/common';
+import { CommonModule, DatePipe, DecimalPipe, NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { SortConfig } from '../../models/requests/device-paged-requests.model';
+import { OrderResponse } from 'src/app/modules/uikit/pages/table/model/responses/order-response';
+import { SubscriptionResponse } from 'src/app/modules/uikit/pages/table/model/responses/subscription-response';
 
 @Component({
   selector: 'app-user',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
-  providers: [DatePipe],
+  providers: [DatePipe, DecimalPipe],
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.scss'],
 })
@@ -46,16 +48,18 @@ export class UserComponent implements OnInit {
   orderCurrentPage: number = 1;
   orderPageSize: number = 3;
   orderTotalPages: number = 1;
-  paginatedOrders: any[] = [];
+  paginatedOrders: OrderResponse[] = [];
 
   // Phân trang Subscriptions
   subscriptionCurrentPage: number = 1;
   subscriptionPageSize: number = 3;
   subscriptionTotalPages: number = 1;
-  paginatedSubscriptions: any[] = [];
-  subscriptions: any[] = [];
+  paginatedSubscriptions: SubscriptionResponse[] = [];
+  subscriptions: SubscriptionResponse[] = [];
+  selectedOrder: OrderResponse | null = null;
+  showOrderDetailsModal = false;
 
-  constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe) {
+  constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe, private decimalPipe: DecimalPipe) {
     this.userForm = this.fb.group({
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -147,6 +151,7 @@ export class UserComponent implements OnInit {
     }
     this.sortBy = this.sortConfig.column;
     this.sortDirection = this.sortConfig.direction;
+    this.pageIndex = 1;
     this.loadPagedUsers();
   }
 
@@ -203,7 +208,9 @@ export class UserComponent implements OnInit {
   closeModals(): void {
     this.showEditModal = false;
     this.showDetailsModal = false;
+    this.showOrderDetailsModal = false;
     this.selectedUser = null;
+    this.selectedOrder = null;
     this.userForm.reset();
   }
 
@@ -251,6 +258,34 @@ export class UserComponent implements OnInit {
     }
   }
 
+  getPaymentStatusClass(status: string): string {
+    status = status?.toLowerCase() || '';
+    switch (status) {
+      case 'pending':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700 whitespace-nowrap';
+      case 'paid':
+      case 'success':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700 whitespace-nowrap';
+      case 'failed':
+      case 'cancelled':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700 whitespace-nowrap';
+      default:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 whitespace-nowrap';
+    }
+  }
+
+  getPaymentStatusText(status: string): string {
+    status = status?.toLowerCase() || '';
+    switch (status) {
+      case 'pending': return 'Chờ thanh toán';
+      case 'paid': return 'Đã thanh toán';
+      case 'success': return 'Thành công';
+      case 'failed': return 'Thất bại';
+      case 'cancelled': return 'Đã hủy';
+      default: return status.charAt(0).toUpperCase() + status.slice(1);
+    }
+  }
+
   getOrderStatusText(status: string): string {
     switch (status.toLowerCase()) {
       case 'pending':
@@ -267,24 +302,26 @@ export class UserComponent implements OnInit {
   }
 
   getOrderTypeClass(type: string): string {
-    switch (type.toLowerCase()) {
+    type = type?.toLowerCase() || '';
+    switch (type) {
       case 'new':
-        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 whitespace-nowrap';
       case 'renew':
-        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-50 text-green-600 whitespace-nowrap';
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700 whitespace-nowrap';
+      case 'upgrade':
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700 whitespace-nowrap';
       default:
-        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 whitespace-nowrap';
     }
   }
 
   getOrderTypeText(type: string): string {
-    switch (type.toLowerCase()) {
-      case 'new':
-        return 'Mới';
-      case 'renew':
-        return 'Gia hạn';
-      default:
-        return type;
+    type = type?.toLowerCase() || '';
+    switch (type) {
+      case 'new': return 'Tạo mới';
+      case 'renew': return 'Gia hạn';
+      case 'upgrade': return 'Nâng cấp';
+      default: return type.charAt(0).toUpperCase() + type.slice(1);
     }
   }
 
@@ -298,27 +335,24 @@ export class UserComponent implements OnInit {
   }
 
   hasSubscriptions(): boolean {
-    if (!this.selectedUser || !this.selectedUser.orders) {
-      return false;
-    }
-    return this.selectedUser.orders.some((order) => order.subscription);
+    return this.subscriptions && this.subscriptions.length > 0;
   }
 
   // Helper: tạo mảng số trang (bắt đầu từ 1)
   getPages(totalPages: number): number[] {
+    totalPages = Math.max(totalPages, 1);
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
   updateOrderPagination(): void {
-    if (!this.selectedUser || !this.selectedUser.orders) {
-      this.paginatedOrders = [];
-      this.orderTotalPages = 1;
-      return;
-    }
-    this.orderTotalPages = Math.ceil(this.selectedUser.orders.length / this.orderPageSize);
+    const orders = this.selectedUser?.orders || [];
+    this.orderTotalPages = Math.ceil(orders.length / this.orderPageSize);
+    this.orderCurrentPage = Math.max(1, this.orderCurrentPage);
+    this.orderCurrentPage = Math.min(this.orderCurrentPage, this.orderTotalPages || 1);
+
     const startIndex = (this.orderCurrentPage - 1) * this.orderPageSize;
-    const endIndex = Math.min(startIndex + this.orderPageSize, this.selectedUser.orders.length);
-    this.paginatedOrders = this.selectedUser.orders.slice(startIndex, endIndex);
+    const endIndex = Math.min(startIndex + this.orderPageSize, orders.length);
+    this.paginatedOrders = orders.slice(startIndex, endIndex);
   }
 
   updateSubscriptionPagination(): void {
@@ -330,7 +364,10 @@ export class UserComponent implements OnInit {
         }
       });
     }
+
     this.subscriptionTotalPages = Math.ceil(this.subscriptions.length / this.subscriptionPageSize);
+    this.subscriptionCurrentPage = Math.max(1, this.subscriptionCurrentPage);
+    this.subscriptionCurrentPage = Math.min(this.subscriptionCurrentPage, this.subscriptionTotalPages || 1);
     const startIndex = (this.subscriptionCurrentPage - 1) * this.subscriptionPageSize;
     const endIndex = Math.min(startIndex + this.subscriptionPageSize, this.subscriptions.length);
     this.paginatedSubscriptions = this.subscriptions.slice(startIndex, endIndex);
@@ -344,5 +381,20 @@ export class UserComponent implements OnInit {
   onSubscriptionPageChange(newPage: number): void {
     this.subscriptionCurrentPage = Number(newPage);
     this.updateSubscriptionPagination();
+  }
+
+  viewOrderDetails(order: OrderResponse): void {
+    this.selectedOrder = order;
+    this.showOrderDetailsModal = true;
+  }
+
+  formatCurrency(value: number | null | undefined): string {
+    if (value === null || value === undefined) return 'N/A';
+    return this.decimalPipe.transform(value, '1.0-0') + 'đ';
+  }
+
+  closeOrderDetailsModal(): void {
+    this.showOrderDetailsModal = false;
+    this.selectedOrder = null;
   }
 }
