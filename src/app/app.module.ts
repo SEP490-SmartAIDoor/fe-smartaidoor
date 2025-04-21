@@ -15,7 +15,6 @@ import { ResponsiveHelperComponent } from './shared/components/responsive-helper
 import { NgxSonnerToaster } from 'ngx-sonner';
 import { ThemeService } from './core/services/theme.service';
 import { RouterOutlet } from '@angular/router';
-import { jwtGoogleInterceptor } from './core/interceptor/jwt-google.interceptor';
 import { SwiperModule } from 'swiper/angular';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 registerLocaleData(localeVi, 'vi-VN');
@@ -39,7 +38,7 @@ registerLocaleData(localeVi, 'vi-VN');
   providers: [
     ThemeService,
     AuthenticationService,
-    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
+    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor])),
     { provide: localeVi, useValue: 'vi-VN' },
   ],
   bootstrap: [AppComponent],
