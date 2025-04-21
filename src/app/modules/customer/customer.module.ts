@@ -10,7 +10,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TuiRepeatTimes } from '@taiga-ui/cdk';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { errorInterceptor } from 'src/app/core/interceptor/error.interceptor';
-import { jwtGoogleInterceptor } from 'src/app/core/interceptor/jwt-google.interceptor';
 import { jwtInterceptor } from 'src/app/core/interceptor/jwt.interceptor';
 import { CreateOrganizationDialogComponent } from './components/organization/create-organization-dialog.component';
 import { ConfirmationDialogComponent } from './components/organization/confirmation-dialog.component';
@@ -106,7 +105,7 @@ import { OvertimeApprovalComponent } from './pages/overtime-approval/overtime-ap
     NzDatePickerModule
   ],
   providers: [
-    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
+    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor])),
     { provide: NZ_I18N, useValue: vi_VN },
     DatePipe,
   ],
