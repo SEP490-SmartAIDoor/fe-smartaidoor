@@ -1,109 +1,115 @@
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity duration-300">
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity duration-300">
   <div
-    class="w-full max-w-3xl scale-95 transform rounded-xl bg-background/95 p-8 shadow-2xl backdrop-blur-md transition-all duration-300 hover:scale-100">
+    class="relative mx-auto w-full max-w-5xl rounded-xl bg-background/95 p-4 shadow-2xl backdrop-blur-md transition-opacity duration-300 md:p-5 lg:p-6">
     <!-- Dialog Header -->
-    <div class="mb-6 flex items-center justify-between border-b border-border pb-4">
-      <h2 class="text-2xl font-semibold tracking-tight text-foreground">Thông tin chi tiết đơn hàng</h2>
+    <div class="mb-3 flex items-center justify-between border-b border-border pb-2">
+      <h2 class="text-lg font-semibold tracking-tight text-foreground md:text-xl">Thông tin chi tiết đơn hàng</h2>
       <button
-        class="rounded-full p-2 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
+        class="rounded-full p-1 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
         (click)="closeDialog()">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
 
     <!-- Order Details -->
-    <div class="space-y-6">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
       <!-- Order Code & Status -->
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Mã đơn hàng</p>
-          <p class="mt-1 font-medium text-foreground">{{ order.code }}</p>
-        </div>
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Trạng thái</p>
-          <p class="mt-1 font-medium text-foreground">{{ order.orderStatus }}</p>
-        </div>
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Mã đơn hàng</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">{{ order.code }}</p>
+      </div>
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Trạng thái</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">{{ order.orderStatus }}</p>
       </div>
 
       <!-- Organization & Company -->
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Tổ chức</p>
-          <p class="mt-1 font-medium text-foreground">{{ order.organizationName || 'Chưa cập nhật' }}</p>
-        </div>
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Công ty</p>
-          <p class="mt-1 font-medium text-foreground">{{ order.companyName || 'Chưa cập nhật' }}</p>
-        </div>
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Tổ chức</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">{{ order.organizationName || 'Chưa cập nhật' }}</p>
+      </div>
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Công ty</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">{{ order.companyName || 'Chưa cập nhật' }}</p>
+      </div>
+    </div>
+
+    <!-- Additional Order Summary -->
+    <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Tổng số nhân viên</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">{{ order.totalMaxEmployees }}</p>
+      </div>
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Tổng số thiết bị</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">{{ order.totalDevices }}</p>
       </div>
 
-      <!-- Additional Order Summary -->
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Tổng số nhân viên</p>
-          <p class="mt-1 font-medium text-foreground">{{ order.totalMaxEmployees }}</p>
-        </div>
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Tổng số thiết bị</p>
-          <p class="mt-1 font-medium text-foreground">{{ order.totalDevices }}</p>
-        </div>
+      <!-- Date Range -->
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Ngày bắt đầu</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">
+          {{ order.startDate ? (order.startDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}
+        </p>
       </div>
+      <div class="rounded-lg bg-card p-2 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <p class="truncate text-xs text-muted-foreground">Ngày kết thúc</p>
+        <p class="mt-1 truncate text-sm font-medium text-foreground">
+          {{ order.endDate ? (order.endDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}
+        </p>
+      </div>
+    </div>
 
-      <!-- Subscription List -->
-      <div class="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <h3 class="mb-4 text-lg font-medium text-foreground">Danh sách các gói đã mua</h3>
-        <div class="space-y-4">
+    <!-- Subscription List and Total Price -->
+    <div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <!-- Subscription List - Takes 2/3 of the width on large screens -->
+      <div
+        class="rounded-lg border border-border bg-card p-3 shadow-sm lg:col-span-2"
+        *ngIf="order.subscriptions && order.subscriptions.length">
+        <h3 class="mb-2 text-base font-medium text-foreground">Danh sách các gói đã mua</h3>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div
-            *ngFor="let sub of order.subscriptions"
-            class="rounded-md border-b border-border p-2 pb-4 transition-all duration-200 last:border-0 last:pb-0 hover:bg-muted/50">
-            <p class="font-medium text-foreground">{{ sub.subscriptionName }}</p>
-            <p class="mt-1 text-sm text-primary">
-              Số nhân viên cho phép: {{ sub.maxEmployees }} - Thiết bị: {{ sub.deviceCount }}
+            *ngFor="let sub of order.subscriptions || [] | slice : 0 : 6"
+            class="rounded-md border border-border p-2 transition-all duration-200 hover:bg-muted/50">
+            <p class="truncate text-sm font-medium text-foreground">{{ sub.subscriptionName }}</p>
+            <p class="mt-1 truncate text-xs text-primary">
+              Nhân viên: {{ sub.maxEmployees }} - Thiết bị: {{ sub.deviceCount }}
             </p>
+          </div>
+          <div
+            *ngIf="order.subscriptions && order.subscriptions.length > 6"
+            class="p-2 text-center text-xs text-muted-foreground">
+            Và {{ order.subscriptions.length - 6 }} gói khác...
           </div>
         </div>
       </div>
 
-      <!-- Date Range -->
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Ngày bắt đầu</p>
-          <p class="mt-1 font-medium text-foreground">
-            {{ order.startDate ? (order.startDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}
-          </p>
+      <!-- Total Price - Takes 1/3 of the width on large screens -->
+      <div class="flex flex-col lg:col-span-1">
+        <div class="flex-grow rounded-lg bg-card p-3 shadow-sm transition-shadow duration-200 hover:shadow-md">
+          <p class="text-sm text-muted-foreground">Tổng tiền</p>
+          <p class="mt-1 text-base font-medium text-primary">{{ formatPrice(order.totalPrice || 0) }} đ</p>
+          <!-- Monthly price after initial purchase -->
+          <div class="mt-2 flex flex-col">
+            <span class="text-xs text-muted-foreground">Sau đó:</span>
+            <span class="text-base font-medium text-primary">
+              {{ formatPrice(order.monthlyPrice || 0) }} đ/{{ getDurationMonths() || 1 }} tháng
+            </span>
+          </div>
         </div>
-        <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-          <p class="text-sm text-muted-foreground">Ngày kết thúc</p>
-          <p class="mt-1 font-medium text-foreground">
-            {{ order.endDate ? (order.endDate | date : 'dd/MM/yyyy') : 'Chưa cập nhật' }}
-          </p>
+
+        <!-- Dialog Footer -->
+        <div class="mt-3">
+          <button
+            class="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary/90"
+            (click)="closeDialog()">
+            Đóng
+          </button>
         </div>
       </div>
-
-      <!-- Total Price -->
-      <div class="rounded-lg bg-card p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
-        <p class="text-sm text-muted-foreground">Tổng tiền</p>
-        <p class="mt-1 text-lg font-medium text-primary">{{ formatPrice(order.totalPrice || 0) }} đ</p>
-        <!-- Monthly price after initial purchase -->
-        <div class="mt-2 flex flex-col">
-          <span class="text-sm text-muted-foreground">Sau đó:</span>
-          <span class="text-lg font-medium text-primary">
-            {{ formatPrice(order.monthlyPrice || 0) }} đ/{{ getDurationMonths() || 1 }} tháng
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dialog Footer -->
-    <div class="mt-8 flex justify-end">
-      <button
-        class="transform rounded-lg bg-primary px-6 py-2.5 font-medium text-primary-foreground transition-all duration-200 hover:scale-105 hover:bg-primary/90"
-        (click)="closeDialog()">
-        Đóng
-      </button>
     </div>
   </div>
 </div>
