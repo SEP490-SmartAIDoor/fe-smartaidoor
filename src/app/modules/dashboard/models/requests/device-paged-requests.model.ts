@@ -9,8 +9,7 @@ export interface DevicePagedRequest {
     orderBy?: string;
     model?: string;
     status?: DeviceStatus | '';
-    quantityMin?: number | null;
-    quantityMax?: number | null;
+    code?: string;
 }
 
 export interface SortConfig {
@@ -19,7 +18,11 @@ export interface SortConfig {
 }
 
 export interface FilterConfig {
-    status: DeviceStatus | '';
+    status: string;
     model: string;
-    quantity: { min: number | null; max: number | null };
+    code: string;
+    serialNumber: string;
+    city?: string;      // Added for city filtering
+    district?: string;  // Added for district filtering
+    address?: string;   // Added for address filtering
 }

@@ -1,34 +1,39 @@
-<div class="container mx-auto px-4 py-6 md:px-6 md:py-16 font-nunito">
+<!-- select-subscription.component.html with updated pricing display -->
+<div class="container mx-auto px-4 py-6 font-nunito md:px-6 md:py-16">
   <div class="mb-12 text-center">
     <h2 class="text-3xl font-bold text-primary md:text-4xl">Chọn Gói Dịch Vụ</h2>
-    <p class="mt-3 text-lg text-muted-foreground max-w-2xl mx-auto">Tùy chỉnh giải pháp phù hợp với nhu cầu doanh nghiệp của bạn.</p>
-    <div class="mt-5 w-24 h-1 bg-gradient-to-r from-primary to-primary/30 mx-auto rounded-full"></div>
+    <p class="mx-auto mt-3 max-w-2xl text-lg text-muted-foreground sm:text-xl/8">
+      Tùy chỉnh giải pháp phù hợp với nhu cầu doanh nghiệp của bạn.
+    </p>
+    <div class="mx-auto mt-5 h-1 w-24 rounded-full bg-gradient-to-r from-primary to-primary/30"></div>
   </div>
 
   <div class="mb-8 flex justify-center">
-    <div class="inline-flex p-1 bg-background rounded-xl border border-border shadow-sm">
+    <div class="inline-flex rounded-xl border border-border bg-background p-1 shadow-sm">
       <button
         *ngFor="let pkg of packageTypes"
-        (click)="selectedPackageType = pkg; updateDisplayedChildSubscriptions()"
+        (click)="selectedPackageType = pkg.value; updateDisplayedChildSubscriptions()"
         [class]="
           'px-6 py-2.5 rounded-lg font-medium transition-all duration-200 ' +
-          (selectedPackageType === pkg
+          (selectedPackageType === pkg.value
             ? 'bg-primary text-white shadow-md'
             : 'bg-transparent text-muted-foreground hover:bg-primary/5')
         ">
-        {{ pkg }}
+        {{ pkg.label }}
       </button>
     </div>
   </div>
 
   <div class="grid gap-10 md:grid-cols-[1fr_auto_1fr]">
     <section class="flex flex-col gap-6">
-      <div class="relative w-full rounded-2xl border border-primary/30 bg-card p-6 md:p-8 shadow-lg transition-all duration-300 hover:border-primary">
-        <div class="absolute -top-3 left-6 bg-primary px-4 py-1 rounded-full text-white text-sm font-medium shadow-md">
+      <div
+        class="relative w-full rounded-2xl border border-primary/30 bg-card p-6 shadow-lg transition-all duration-300 hover:border-primary md:p-8">
+        <div class="absolute -top-3 left-6 rounded-full bg-primary px-4 py-1 text-sm font-medium text-white shadow-md">
           Gói đã chọn
         </div>
 
-        <div class="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white shadow-md">
+        <div
+          class="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white shadow-md">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
           </svg>
@@ -38,26 +43,85 @@
         <h3 class="text-2xl font-bold text-primary">{{ parentSubscription?.subscriptionName }}</h3>
         <p class="mt-2 text-muted-foreground">{{ parentSubscription?.description }}</p>
 
-        <div class="mt-8 grid grid-cols-2 gap-5 bg-background rounded-xl p-5 shadow-sm border border-border">
-          <div>
-            <p class="font-medium text-muted-foreground text-sm">Số tiền</p>
-            <p class="text-xl font-bold text-primary mt-1">
-              {{ parentSubscription?.basePrice | currency : 'VND' : 'symbol' : '1.0-0' }}
-              <span class="text-base font-normal text-muted-foreground">
-                / {{ parentSubscription?.durationMonths }} tháng
-              </span>
+        <div class="mt-8 grid grid-cols-2 gap-5 rounded-xl border border-border bg-background p-5 shadow-sm">
+          <div class="col-span-2">
+            <p class="text-sm font-medium text-muted-foreground">Số tiền</p>
+            <p class="mt-1 text-xl font-bold text-primary">
+              {{ formatPrice(parentSubscription?.basePrice) }}
+            </p>
+            <!-- Add monthly price display below base price -->
+            <p *ngIf="parentSubscription?.monthlyPrice" class="mt-1 text-sm text-muted-foreground">
+              Sau đó:
+              <span class="font-medium text-primary"
+                >{{ formatPrice(parentSubscription?.monthlyPrice) }}/{{
+                  parentSubscription?.durationMonths
+                }}
+                tháng</span
+              >
             </p>
           </div>
           <div>
-            <p class="font-medium text-muted-foreground text-sm">Số lượng thiết bị</p>
-            <p class="text-lg text-primary mt-1 font-bold">{{ parentSubscription?.deviceCount }}</p>
+            <p class="text-sm font-medium text-muted-foreground">Số lượng thiết bị</p>
+            <p class="mt-1 text-lg font-bold text-primary">{{ parentSubscription?.deviceCount }}</p>
           </div>
-          <div class="col-span-2">
-            <p class="font-medium text-muted-foreground text-sm">Số lượng nhân viên tối đa</p>
-            <p class="text-lg text-primary mt-1 font-bold">
+          <div>
+            <p class="text-sm font-medium text-muted-foreground">Số lượng nhân viên tối đa</p>
+            <p class="mt-1 text-lg font-bold text-primary">
               {{ parentSubscription?.maxEmployees }}
             </p>
           </div>
+          <!-- Warranty and Refresh Policy -->
+          <div class="col-span-2 mt-4 border-t border-border pt-4">
+            <div class="flex items-center gap-2 text-sm text-muted-foreground">
+              <span class="text-primary">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2a1 1 0 0 1 1 1v12a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1zm0 17a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+                </svg>
+              </span>
+              Khi làm mới gói sẽ không tính giá thiết bị nữa.
+            </div>
+            <div class="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              <span class="text-primary">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2a1 1 0 0 1 1 1v12a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1zm0 17a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+                </svg>
+              </span>
+              Bảo hành thiết bị 7 ngày sau khi mua gói
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thêm Bảng giá tính năng ngay đây -->
+      <div class="w-full">
+        <h3 class="mb-4 text-xl font-semibold text-foreground">Bảng giá tính năng</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full table-auto rounded-lg border border-border bg-card text-sm shadow-md">
+            <thead>
+              <tr class="bg-primary/10 text-left text-xs font-semibold text-foreground">
+                <th class="px-4 py-2">Loại</th>
+                <th class="px-4 py-2">Giá</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr *ngFor="let feature of featurePricings" class="hover:bg-primary/5">
+                <td class="px-4 py-2 text-foreground">{{ getFeatureTypeLabel(feature.featureType) }}</td>
+                <td class="px-4 py-2 font-medium text-primary">
+                  <ng-container *ngIf="feature.price === 0; else showPrice">
+                    Miễn phí {{ getPriceSuffix(feature.featureType) }}
+                  </ng-container>
+                  <ng-template #showPrice>
+                    {{ formatPrice(feature.price) }} {{ getPriceSuffix(feature.featureType) }}
+                  </ng-template>
+                </td>
+              </tr>
+              <tr *ngIf="featurePricings.length === 0">
+                <td colspan="2" class="px-4 py-2 text-center text-muted-foreground">
+                  Không có dữ liệu bảng giá tính năng.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -75,7 +139,7 @@
             [(ngModel)]="searchTerm"
             (input)="filterChildSubscriptions()"
             placeholder="Tìm kiếm gói dịch vụ..."
-            class="w-full rounded-lg border border-border bg-background pl-10 pr-4 py-2.5 text-sm transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+            class="w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-4 text-sm transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -93,7 +157,7 @@
 
       <div
         *ngIf="displayedChildSubscriptions.length === 0"
-        class="flex flex-col items-center justify-center rounded-lg border border-dashed border-muted p-10 text-center bg-background/50">
+        class="flex flex-col items-center justify-center rounded-lg border border-dashed border-muted bg-background/50 p-10 text-center">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class="h-12 w-12 text-muted-foreground opacity-50"
@@ -105,130 +169,147 @@
         <p class="mt-4 text-muted-foreground">Không tìm thấy gói dịch vụ phù hợp</p>
         <button
           (click)="clearFilters()"
-          class="mt-4 rounded-full bg-primary/10 border border-primary px-5 py-2 text-sm font-medium text-primary transition-all hover:bg-primary hover:text-white">
+          class="mt-4 rounded-full border border-primary bg-primary/10 px-5 py-2 text-sm font-medium text-primary transition-all hover:bg-primary hover:text-white">
           Xóa bộ lọc
         </button>
       </div>
 
       <div class="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
-        <div
-          *ngFor="let child of displayedChildSubscriptions"
-          class="group relative overflow-hidden rounded-xl border border-border bg-card transition-all hover:shadow-lg"
-          [class.border-primary]="selectedChildren.includes(child)"
-          [class.shadow-md]="selectedChildren.includes(child)"
-          (click)="toggleChildSubscription(child)"
-          (keyup.enter)="toggleChildSubscription(child)"
-          tabindex="0">
-          <!-- Selection indicator có animation khi được chọn -->
+        <!-- Thêm điều kiện kiểm tra dữ liệu hợp lệ để tránh hiển thị gói rỗng -->
+        <ng-container *ngFor="let child of displayedChildSubscriptions">
+          <!-- Chỉ hiển thị khi có id và subscriptionName -->
           <div
-            *ngIf="isSelectedChild(child)"
-            class="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white animate-fade-in-down">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-
-          <div class="p-5">
-            <span
-              class="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-              {{ child.packageType }}
-            </span>
-
-            <h3 class="mt-3 text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
-              {{ child.subscriptionName }}
-            </h3>
-
-            <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
-              {{ child.description || 'Gói dịch vụ bổ sung cho nhu cầu cụ thể của doanh nghiệp' }}
-            </p>
-
-            <div class="mt-4 flex flex-wrap gap-y-3">
-              <div class="flex w-1/2 items-center space-x-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4 text-muted-foreground"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <p class="text-sm text-muted-foreground">{{ child.deviceCount }} thiết bị</p>
-              </div>
-
-              <div class="flex w-1/2 items-center space-x-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4 text-muted-foreground"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                <p class="text-sm text-muted-foreground">{{ child.maxEmployees }} nhân viên</p>
-              </div>
+            *ngIf="child && child.id && child.subscriptionName"
+            class="group relative overflow-hidden rounded-xl border border-border bg-card transition-all hover:shadow-lg"
+            [class.border-primary]="selectedChildren.includes(child)"
+            [class.shadow-md]="selectedChildren.includes(child)"
+            (click)="toggleChildSubscription(child)"
+            (keyup.enter)="toggleChildSubscription(child)"
+            tabindex="0">
+            <!-- Selection indicator có animation khi được chọn -->
+            <div
+              *ngIf="isSelectedChild(child)"
+              class="absolute right-4 top-4 flex h-6 w-6 animate-fade-in-down items-center justify-center rounded-full bg-primary text-white">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
             </div>
 
-            <!-- Hiển thị features dạng card -->
-            <ng-container *ngIf="hasFeatures(child)">
-              <div class="mt-5 space-y-2 bg-background p-3 rounded-lg">
-                <h4 class="text-xs font-semibold text-foreground">Tính năng nổi bật:</h4>
-                <div *ngFor="let feature of getFeatures(child).slice(0, 3)" class="flex items-start">
-                  <svg
-                    class="mr-2 h-4 w-4 flex-shrink-0 text-primary mt-0.5"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                    xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      fill-rule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clip-rule="evenodd"></path>
-                  </svg>
-                  <span class="text-xs text-muted-foreground">{{ feature }}</span>
-                </div>
-                <p
-                  *ngIf="getFeatureCount(child) > 3"
-                  class="cursor-pointer text-xs text-primary hover:underline pt-1"
-                  tabindex="0">
-                  Xem thêm {{ getFeatureCount(child) - 3 }} tính năng
+            <div class="p-5">
+              <span
+                class="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                {{ child.packageType }}
+              </span>
+
+              <h3 class="mt-3 text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
+                {{ child.subscriptionName }}
+              </h3>
+
+              <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                {{ child.description || 'Gói dịch vụ bổ sung cho nhu cầu cụ thể của doanh nghiệp' }}
+              </p>
+
+              <!-- Hiển thị giá tiền cho gói phụ -->
+              <div *ngIf="child.basePrice" class="mt-3">
+                <p class="text-sm font-medium text-primary">
+                  {{ formatPrice(child.basePrice) }}
+                </p>
+                <p *ngIf="child.monthlyPrice" class="text-xs text-muted-foreground">
+                  Sau đó: <span class="font-medium">{{ formatPrice(child.monthlyPrice) }}</span
+                  >/{{ child.durationMonths || 1 }} tháng
                 </p>
               </div>
-            </ng-container>
-          </div>
 
-          <div class="flex items-center justify-between border-t p-4 border border-border bg-background/50">
-            <button
-              class="rounded-lg px-4 py-1.5 text-xs font-medium transition-all"
-              [class]="isSelectedChild(child) 
-                ? 'bg-primary text-white' 
-                : 'bg-primary/10 text-primary hover:bg-primary hover:text-white'"
-              (click)="toggleChildSubscription(child); $event.stopPropagation()"
-              (keydown.enter)="toggleChildSubscription(child); $event.stopPropagation()"
-              (keyup.space)="toggleChildSubscription(child); $event.stopPropagation()"
-              tabindex="0">
-              {{ isSelectedChild(child) ? 'Đã chọn' : 'Chọn gói' }}
-            </button>
+              <div class="mt-4 flex flex-wrap gap-y-3">
+                <div class="flex w-1/2 items-center space-x-2">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4 text-muted-foreground"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <p class="text-sm text-muted-foreground">{{ child.deviceCount }} thiết bị</p>
+                </div>
+
+                <div class="flex w-1/2 items-center space-x-2">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4 text-muted-foreground"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  <p class="text-sm text-muted-foreground">{{ child.maxEmployees }} nhân viên</p>
+                </div>
+              </div>
+
+              <!-- Hiển thị features dạng card -->
+              <ng-container *ngIf="hasFeatures(child)">
+                <div class="mt-5 space-y-2 rounded-lg bg-background p-3">
+                  <h4 class="text-xs font-semibold text-foreground">Tính năng nổi bật:</h4>
+                  <div *ngFor="let feature of getFeatures(child).slice(0, 3)" class="flex items-start">
+                    <svg
+                      class="mr-2 mt-0.5 h-4 w-4 flex-shrink-0 text-primary"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="text-xs text-muted-foreground">{{ feature }}</span>
+                  </div>
+                  <p
+                    *ngIf="getFeatureCount(child) > 3"
+                    class="cursor-pointer pt-1 text-xs text-primary hover:underline"
+                    tabindex="0">
+                    Xem thêm {{ getFeatureCount(child) - 3 }} tính năng
+                  </p>
+                </div>
+              </ng-container>
+            </div>
+
+            <div class="flex items-center justify-between border border-t border-border bg-background/50 p-4">
+              <button
+                class="rounded-lg px-4 py-1.5 text-xs font-medium transition-all"
+                [class]="
+                  isSelectedChild(child)
+                    ? 'bg-primary text-white'
+                    : 'bg-primary/10 text-primary hover:bg-primary hover:text-white'
+                "
+                (click)="toggleChildSubscription(child); $event.stopPropagation()"
+                (keydown.enter)="toggleChildSubscription(child); $event.stopPropagation()"
+                (keyup.space)="toggleChildSubscription(child); $event.stopPropagation()"
+                tabindex="0">
+                {{ isSelectedChild(child) ? 'Đã chọn' : 'Chọn gói' }}
+              </button>
+            </div>
           </div>
-        </div>
+        </ng-container>
       </div>
 
       <div *ngIf="totalPages > 1" class="mt-8 flex items-center justify-center space-x-2">
         <button
           [disabled]="currentPage === 1"
           (click)="changePage(currentPage - 1)"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-sm transition-colors hover:bg-primary/5 disabled:opacity-50">
+          class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-sm transition-colors disabled:opacity-50 hover:bg-primary/5">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
@@ -251,7 +332,7 @@
         <button
           [disabled]="currentPage === totalPages"
           (click)="changePage(currentPage + 1)"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-sm transition-colors hover:bg-primary/5 disabled:opacity-50">
+          class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-sm transition-colors disabled:opacity-50 hover:bg-primary/5">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>

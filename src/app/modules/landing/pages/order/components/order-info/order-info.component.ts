@@ -84,6 +84,19 @@ export class OrderInfoComponent implements OnInit {
     });
   }
 
+  // Định dạng giá tiền theo định dạng Việt Nam
+  formatPrice(price: number | undefined): string {
+    if (!price) return '0 đ';
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })
+      .format(price)
+      .replace('₫', ' đ'); // Thay thế ₫ thành "đ"
+  }
+
   loadOrganizations(): void {
     this.isLoading = true;
     this.organizationService.getOrganizations().subscribe({

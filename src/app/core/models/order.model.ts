@@ -16,6 +16,7 @@ export interface Order {
   totalMaxEmployees?: number;
   totalDevices?: number;
   totalPrice?: number;
+  monthlyPrice?: number;
   orderStatus?: string;
   code?: string;
   companyId: string;

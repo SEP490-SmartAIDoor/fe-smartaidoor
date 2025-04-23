@@ -272,7 +272,7 @@
                   [src]="
                     emp.employeeFaces && emp.employeeFaces.length > 0
                       ? emp.employeeFaces[0].faceImageURL
-                      : 'https://i.pinimg.com/474x/b2/23/86/b2238609d1dcef59d33d4fbcfd8c2cff.jpg'
+                      : 'assets/images/employee-avatar.png'
                   "
                   alt="{{ emp.employeeName }} Avatar"
                   class="h-10 w-10 rounded-full object-cover" />
@@ -304,38 +304,34 @@
           </tbody>
         </table>
       </div>
-
-      <!-- Pagination Section & Tổng số nhân viên -->
-      <div class="mt-4 flex justify-between rounded-lg bg-background px-6 py-3">
-        <!-- Phần bên trái: Hiển thị tổng số nhân viên -->
-        <div class="text-sm font-medium text-gray-700 dark:text-gray-200">Tổng số nhân viên: {{ totalCount }}</div>
-
-        <!-- Phần bên phải: Paging controls -->
-        <div class="flex items-center space-x-2">
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Hiển thị</span>
-          <select
-            [(ngModel)]="pageSize"
-            (change)="onPageSizeChange($event)"
-            title="pageSize"
-            class="h-9 w-20 appearance-none rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200">
-            <option [value]="10">10</option>
-            <option [value]="20">20</option>
-            <option [value]="50">50</option>
-          </select>
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">kết quả</span>
-          <span class="mx-4 text-gray-300">|</span>
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Trang</span>
-          <select
-            [(ngModel)]="pageIndex"
-            (change)="onPageChange($event)"
-            title="pageIndex"
-            class="h-9 w-20 appearance-none rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200">
-            <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
-              {{ i + 1 }}
-            </option>
-          </select>
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-200">trên {{ totalPages }}</span>
-        </div>
+    </div>
+    <!-- Pagination Section & Tổng số nhân viên -->
+    <div class="mt-4 flex justify-between rounded-lg bg-background px-6 py-3">
+      <div class="text-sm font-medium text-gray-700 dark:text-gray-200">Tổng số nhân viên: {{ totalCount }}/{{maxEmployee}}</div>
+      <div class="flex items-center space-x-2">
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Hiển thị</span>
+        <select
+          [(ngModel)]="pageSize"
+          (change)="onPageSizeChange($event)"
+          title="pageSize"
+          class="h-9 w-20 appearance-none rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+        </select>
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">kết quả</span>
+        <span class="mx-4 text-gray-300">|</span>
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Trang</span>
+        <select
+          [(ngModel)]="pageIndex"
+          (change)="onPageChange($event)"
+          title="pageIndex"
+          class="h-9 w-20 appearance-none rounded-lg border border-gray-200 bg-background px-3 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:text-gray-200">
+          <option *ngFor="let page of [].constructor(totalPages); let i = index" [value]="i + 1">
+            {{ i + 1 }}
+          </option>
+        </select>
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">trên {{ totalPages }}</span>
       </div>
     </div>
   </div>

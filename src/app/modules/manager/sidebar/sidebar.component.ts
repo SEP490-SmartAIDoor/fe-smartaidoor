@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { SubMenuItem } from 'src/app/core/models/menu.model';
 import { Router } from '@angular/router';
 import { WeatherService } from 'src/app/core/services/weather.service';
@@ -56,6 +56,7 @@ export class ManagerSidebarComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.checkViewport();
     // Get current user data
     this.getCurrentUser();
 
@@ -64,6 +65,18 @@ export class ManagerSidebarComponent implements OnInit, OnDestroy {
 
     // Start clock
     this.startClock();
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.checkViewport();
+  }
+
+  private checkViewport(): void {
+    // If mobile width, auto-close sidebar
+    if (window.innerWidth < 768 && this.menuService.showSideBar) {
+      this.menuService.toggleSidebar();
+    }
   }
 
   ngOnDestroy(): void {

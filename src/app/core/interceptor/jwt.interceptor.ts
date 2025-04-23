@@ -8,9 +8,10 @@ export function jwtInterceptor(request: HttpRequest<unknown>, next: HttpHandlerF
   const authService = inject(AuthenticationService);
 
   // add auth header with jwt if user is logged in and request is to the api url
-  const user = authService.currentUserValue;
   const isApiUrl = request.url.startsWith(environment.BACKEND_API_URL);
-  const token = user?.token;
+  const userToken = authService.currentUserValue?.token;
+  const tempToken = localStorage.getItem('tempToken');
+  const token = tempToken ?? userToken;
 
   if (isApiUrl) {
     request = request.clone({

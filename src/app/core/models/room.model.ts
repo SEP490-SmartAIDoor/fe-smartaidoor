@@ -11,8 +11,8 @@ export interface RoomResponse {
     roomNumber: string;
     description: string;
     roomType: RoomType;
-    capacity: number;
     floor: string;
+    permissionLevel: PermissionLevel;
 }
 
 export interface RoomRequest {
@@ -20,7 +20,7 @@ export interface RoomRequest {
     roomNumber: string;
     description: string;
     roomType: RoomType;
-    capacity: number;
+    permissionLevel: PermissionLevel;
     floor: string;
 }
 
@@ -36,4 +36,10 @@ export interface RoomPagedRequest {
 export enum RoomType {
     OFFICE = 'OFFICE',
     MEETING = 'MEETING'
+}
+
+export enum PermissionLevel {
+    LOW = 'LOW',
+    MEDIUM = 'MEDIUM',
+    HIGH = 'HIGH'
 }

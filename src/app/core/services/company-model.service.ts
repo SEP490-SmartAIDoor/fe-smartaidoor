@@ -17,7 +17,7 @@ export class CompanyAIService {
    * @param companyId The ID of the company
    */
   getCompanyModels(companyId: Guid): Observable<any> {
-    return this.http.get(`${this.baseUrl}/api/models/${companyId}/models`);
+    return this.http.get(`${this.baseUrl}/api/models/${companyId}/company`);
   }
 
   /**

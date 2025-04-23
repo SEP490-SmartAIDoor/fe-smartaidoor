@@ -10,7 +10,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TuiRepeatTimes } from '@taiga-ui/cdk';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { errorInterceptor } from 'src/app/core/interceptor/error.interceptor';
-import { jwtGoogleInterceptor } from 'src/app/core/interceptor/jwt-google.interceptor';
 import { jwtInterceptor } from 'src/app/core/interceptor/jwt.interceptor';
 import { CreateOrganizationDialogComponent } from './components/organization/create-organization-dialog.component';
 import { ConfirmationDialogComponent } from './components/organization/confirmation-dialog.component';
@@ -46,6 +45,7 @@ import { OrganizationMembersDialogComponent } from './components/organization/or
 import { OrderComponent } from './pages/order/order.component';
 import { InvoiceComponent } from './pages/invoice/invoice.component';
 import { InvoiceDetailsDialogComponent } from './components/company/invoice-details-dialog.component';
+import { OvertimeApprovalComponent } from './pages/overtime-approval/overtime-approval.component';
 
 @NgModule({
   declarations: [
@@ -74,6 +74,7 @@ import { InvoiceDetailsDialogComponent } from './components/company/invoice-deta
     OrderComponent,
     InvoiceComponent,
     InvoiceDetailsDialogComponent,
+    OvertimeApprovalComponent,
   ],
   imports: [
     CommonModule,
@@ -104,7 +105,7 @@ import { InvoiceDetailsDialogComponent } from './components/company/invoice-deta
     NzDatePickerModule
   ],
   providers: [
-    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor, jwtGoogleInterceptor])),
+    provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor])),
     { provide: NZ_I18N, useValue: vi_VN },
     DatePipe,
   ],

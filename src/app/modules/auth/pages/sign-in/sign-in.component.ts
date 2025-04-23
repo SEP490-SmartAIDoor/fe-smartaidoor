@@ -46,13 +46,6 @@ export class SignInComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    document.addEventListener('keypress', (event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        this.onSubmit();
-      }
-    });
-
     if (this._authService.isAuthenticated) {
       const userRole = this._authService.getRoleFromToken();
       void this.handleRedirection(userRole);
@@ -79,6 +72,7 @@ export class SignInComponent implements OnInit {
     );
     this.initGoogleLogin();
   }
+
   passwordMatchValidator(form: FormGroup): { [key: string]: boolean } | null {
     const newPassword = form.get('newPassword')?.value;
     const confirmPassword = form.get('confirmPassword')?.value;
@@ -269,6 +263,7 @@ export class SignInComponent implements OnInit {
       },
     });
   }
+
   openPasswordDialog(): void {
     this.open = true;
   }
