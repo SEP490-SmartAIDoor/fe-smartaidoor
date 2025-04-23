@@ -45,10 +45,10 @@ export class CompanyService {
     orderBy: string = '',
   ): Observable<BaseListResponse<Company>> {
     const params = new HttpParams()
-      .set('pageIndex', pageIndex.toString())
-      .set('pageSize', pageSize.toString())
-      .set('searchTerm', searchTerm)
-      .set('orderBy', orderBy);
+      .set('page-index', pageIndex.toString())
+      .set('page-size', pageSize.toString())
+      .set('search-term', searchTerm)
+      .set('order-by', orderBy);
 
     return this.http.get<BaseListResponse<Company>>(`${this.apiUrl}/paged`, { params });
   }
@@ -61,10 +61,10 @@ export class CompanyService {
     orderBy: string = '',
   ): Observable<BaseListResponse<Company>> {
     const params = new HttpParams()
-      .set('pageIndex', pageIndex.toString())
-      .set('pageSize', pageSize.toString())
-      .set('searchTerm', searchTerm)
-      .set('orderBy', orderBy);
+      .set('page-index', pageIndex.toString())
+      .set('page-size', pageSize.toString())
+      .set('search-term', searchTerm)
+      .set('order-by', orderBy);
 
     return this.http.get<BaseListResponse<Company>>(`${this.apiUrl}/organization/${organizationId}/paged`, { params });
   }
