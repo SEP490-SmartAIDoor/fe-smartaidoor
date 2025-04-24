@@ -12,7 +12,6 @@ export interface CreateOrUpdateDeviceRequest {
 
 export interface AssignDeviceBatchRequest {
   deviceID: string;
-  roomId: string;
   startDate: Date;
   createdBy?: string;
 }

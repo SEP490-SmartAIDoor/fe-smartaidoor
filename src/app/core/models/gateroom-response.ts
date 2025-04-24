@@ -3,7 +3,6 @@ import { RoomType } from './room.model';
 
 export interface GateRoomAssignmentResponse {
     assignmentId: string;
-    assignedQuantity: number;
     gateId: string;
     gateName: string;
     gateModel: string;
@@ -26,6 +25,4 @@ export interface GateRoomAssignmentResponse {
 export interface UnassignGateFromRoomResponse {
     gateId: string;
     roomId: string;
-    unassignedQuantity: number;
-    remainingAssignedQuantity: number;
 }

@@ -35,6 +35,9 @@ export class CompanyModelComponent implements OnInit {
   confirmDialogType: 'deploy' | 'train' = 'deploy';
   confirmDialogCallback: ConfirmDialogCallback | null = null;
 
+  showUpdateDialog: boolean = false;
+  updateForm!: FormGroup;
+
   // Forms
   searchForm: FormGroup;
   versionForm: FormGroup;
@@ -63,7 +66,7 @@ export class CompanyModelComponent implements OnInit {
     private companyService: CompanyService,
     private companyAIService: CompanyAIService,
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
   ) {
     this.searchForm = this.fb.group({
       searchTerm: [''],
@@ -234,6 +237,31 @@ export class CompanyModelComponent implements OnInit {
     this.selectedModel = null;
   }
 
+  confirmRetryTraining(model: CompanyModelResponse): void {
+    this.confirmDialogTitle = 'Thử lại huấn luyện Model AI';
+    this.confirmDialogMessage = `Bạn có chắc muốn thử lại huấn luyện cho model "${model.modelName} (${model.version})"?`;
+    this.confirmDialogType = 'train';
+    this.confirmDialogCallback = (): void => {
+      this.isLoading = true;
+      this.companyAIService.retryTraining(this.selectedCompany!.id!).subscribe({
+        next: (response) => {
+          if (response.success) {
+            toast.success('Đã gửi yêu cầu retry training thành công');
+            this.loadModels();
+          } else {
+            toast.error(response.message || 'Đã có lỗi khi gửi yêu cầu retry training');
+          }
+          this.isLoading = false;
+        },
+        error: (err) => {
+          toast.error(err.message || 'Lỗi hệ thống khi gửi retry');
+          this.isLoading = false;
+        },
+      });
+    };
+    this.showConfirmDialog = true;
+  }
+
   // Deploy a model
   deployModel(model: CompanyModelResponse): void {
     this.confirmDialogTitle = 'Triển khai Model AI';
@@ -365,7 +393,7 @@ export class CompanyModelComponent implements OnInit {
   }
 
   isTrainingAvailable(): boolean {
-    return !this.models.some(model => model.status === 'Training');
+    return !this.models.some((model) => model.status === 'Training');
   }
 
   // Parse and get metrics as array
@@ -402,5 +430,43 @@ export class CompanyModelComponent implements OnInit {
 
   goToContactPage(): void {
     this.router.navigate(['/landing/contact']);
+  }
+
+  openUpdateDialog(model: CompanyModelResponse): void {
+    this.selectedModel = model;
+    this.updateForm = this.fb.group({
+      modelName: [model.modelName, [Validators.required]],
+      modelVersion: [model.version, [Validators.required]],
+    });
+    this.showUpdateDialog = true;
+  }
+
+  updateModelInfo(): void {
+    if (this.updateForm.invalid || !this.selectedModel) return;
+
+    const { modelName, modelVersion } = this.updateForm.value;
+    this.isLoading = true;
+    this.companyAIService
+      .updateModelInfo(this.selectedModel.id, {
+        modelName,
+        modelVersion,
+      })
+      .subscribe({
+        next: (res) => {
+          if (res.success) {
+            toast.success('Cập nhật thông tin model thành công');
+            this.loadModels();
+          } else {
+            toast.error(res.message || 'Cập nhật thất bại');
+          }
+          this.isLoading = false;
+          this.showUpdateDialog = false;
+        },
+        error: (err) => {
+          toast.error(err.message || 'Có lỗi xảy ra khi cập nhật model');
+          this.isLoading = false;
+          this.showUpdateDialog = false;
+        },
+      });
   }
 }

@@ -83,29 +83,78 @@
 
     <!-- Nội dung tab -->
     <div>
-      <!-- Tab Khuôn mặt -->
       <div *ngIf="selectedTab === 'faces'">
-        <div
-          class="rounded-lg bg-gray-50 p-6 text-gray-700 shadow dark:border dark:border-gray-800 dark:bg-black dark:text-gray-200">
-          <h2 class="mb-4 text-xl font-semibold">Khuôn mặt</h2>
-          <div *ngIf="employee.employeeFaces && employee.employeeFaces.length > 0; else noFaces">
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div *ngFor="let face of employee.employeeFaces" class="rounded-lg border p-4">
-                <img [src]="face.faceImageURL" alt="Employee Face" class="mb-2 h-40 w-40 rounded-md object-cover" />
-                <p><span class="font-medium">Face Data:</span> {{ face.faceData }}</p>
-                <p>
-                  <span class="font-medium">Valid From:</span>
-                  {{ face.validFrom | date : 'dd/MM/yyyy' }}
-                </p>
-                <p>
-                  <span class="font-medium">Valid To:</span>
-                  {{ face.validTo | date : 'dd/MM/yyyy' }}
-                </p>
+        <div class="rounded-2xl bg-card p-6 shadow-lg">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-xl font-semibold text-foreground">Danh sách Khuôn mặt</h2>
+            <span class="text-sm text-muted-foreground"
+              >Tổng: {{ employee?.employeeFaces?.length || 0 }} khuôn mặt</span
+            >
+          </div>
+
+          <ng-container *ngIf="(employee?.employeeFaces?.length ?? 0) > 0; else noFaces">
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div
+                *ngFor="let face of employee.employeeFaces"
+                class="group relative rounded-xl border border-border bg-muted p-4 transition hover:shadow-md">
+                <!-- Ảnh khuôn mặt với blur + nút mắt -->
+                <div class="relative mb-4 h-48 w-full overflow-hidden rounded-lg bg-black">
+                  <img
+                    [src]="face.faceImageURL"
+                    [class.blur-md]="!face._show"
+                    class="h-full w-full object-cover transition duration-300"
+                    alt="Ảnh khuôn mặt" />
+
+                  <!-- Nút con mắt -->
+                  <button
+                    (click)="face._show = !face._show"
+                    class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-6 w-6 text-white"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Thông tin khuôn mặt -->
+                <div class="space-y-1 text-sm text-foreground">
+                  <div><span class="font-medium">Hiệu lực từ:</span> {{ face.validFrom | date : 'dd/MM/yyyy' }}</div>
+                  <div><span class="font-medium">Đến hết:</span> {{ face.validTo | date : 'dd/MM/yyyy' }}</div>
+                </div>
               </div>
             </div>
-          </div>
+          </ng-container>
+
+          <!-- Empty State -->
           <ng-template #noFaces>
-            <p>Không có khuôn mặt nào được đăng ký.</p>
+            <div class="flex flex-col items-center justify-center py-8 text-muted-foreground">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="mb-2 h-10 w-10"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.75 17L4.5 12m0 0l5.25-5M4.5 12h15" />
+              </svg>
+              <p class="text-sm">Không có khuôn mặt nào được đăng ký cho nhân viên này.</p>
+            </div>
           </ng-template>
         </div>
       </div>

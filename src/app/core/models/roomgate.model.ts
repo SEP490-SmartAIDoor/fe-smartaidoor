@@ -5,5 +5,4 @@ export interface RoomGate {
     locationName: string;
     companyName: string;
     organizationName: string;
-    assignedQuantity: number;
 }
