@@ -27,7 +27,7 @@
               <!-- Thêm hiển thị giá hàng tháng sau giai đoạn đầu -->
               <p *ngIf="subscription.monthlyPrice" class="mt-1 text-xs text-muted-foreground">
                 Sau đó: <span class="font-medium text-primary">{{ formatPrice(subscription.monthlyPrice) }}</span
-                >/1 tháng
+                >/{{ subscription.durationMonths }} tháng
               </p>
             </div>
             <div>

@@ -1164,10 +1164,11 @@
                                   class="font-mono flex-1 break-all rounded bg-muted/30 px-2 py-1 text-sm text-foreground">
                                   {{ selectedDevice.customerInfo.organizationId || 'N/A' }}
                                 </code>
+                                <!-- Nút copy đã được sửa đổi -->
                                 <button
                                   *ngIf="selectedDevice.customerInfo.organizationId"
                                   (click)="copyToClipboard(selectedDevice.customerInfo.organizationId)"
-                                  class="ml-2 rounded-full p-1 text-muted-foreground hover:bg-muted/50"
+                                  class="ml-2 rounded-md bg-primary/10 p-2 text-primary transition-colors hover:bg-primary/20"
                                   title="Copy to clipboard">
                                   <svg-icon
                                     src="assets/icons/heroicons/outline/clipboard.svg"
@@ -1187,7 +1188,7 @@
                                 <button
                                   *ngIf="selectedDevice.customerInfo.companyId"
                                   (click)="copyToClipboard(selectedDevice.customerInfo.companyId)"
-                                  class="ml-2 rounded-full p-1 text-muted-foreground hover:bg-muted/50"
+                                  class="ml-2 rounded-md bg-primary/10 p-2 text-primary transition-colors hover:bg-primary/20"
                                   title="Copy to clipboard">
                                   <svg-icon
                                     src="assets/icons/heroicons/outline/clipboard.svg"
@@ -1221,7 +1222,7 @@
                                 <button
                                   *ngIf="selectedDevice.installationDates[0].gateId"
                                   (click)="copyToClipboard(selectedDevice.installationDates[0].gateId)"
-                                  class="ml-2 rounded-full p-1 text-muted-foreground hover:bg-muted/50"
+                                  class="ml-2 rounded-md bg-primary/10 p-2 text-primary transition-colors hover:bg-primary/20"
                                   title="Copy to clipboard">
                                   <svg-icon
                                     src="assets/icons/heroicons/outline/clipboard.svg"
