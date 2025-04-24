@@ -11,12 +11,33 @@ import { ButtonComponent } from 'src/app/shared/components/button/button.compone
 import { SortConfig } from '../../models/requests/device-paged-requests.model';
 import { OrderResponse } from 'src/app/modules/uikit/pages/table/model/responses/order-response';
 import { SubscriptionResponse } from 'src/app/modules/uikit/pages/table/model/responses/subscription-response';
+import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn';
 
 @Component({
   selector: 'app-user',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
-  providers: [DatePipe, DecimalPipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    AngularSvgIconModule,
+    NgClass,
+    NgIf,
+    ButtonComponent,
+    FlatpickrDirective,
+  ],
+  providers: [
+    DatePipe,
+    DecimalPipe,
+    provideFlatpickrDefaults({
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      convertModelValue: true,
+      locale: Vietnamese,
+    }),
+  ],
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.scss'],
 })
@@ -59,7 +80,12 @@ export class UserComponent implements OnInit {
   selectedOrder: OrderResponse | null = null;
   showOrderDetailsModal = false;
 
-  constructor(private userService: UserService, private fb: FormBuilder, private datePipe: DatePipe, private decimalPipe: DecimalPipe) {
+  constructor(
+    private userService: UserService,
+    private fb: FormBuilder,
+    private datePipe: DatePipe,
+    private decimalPipe: DecimalPipe,
+  ) {
     this.userForm = this.fb.group({
       personName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -277,12 +303,18 @@ export class UserComponent implements OnInit {
   getPaymentStatusText(status: string): string {
     status = status?.toLowerCase() || '';
     switch (status) {
-      case 'pending': return 'Chờ thanh toán';
-      case 'paid': return 'Đã thanh toán';
-      case 'success': return 'Thành công';
-      case 'failed': return 'Thất bại';
-      case 'cancelled': return 'Đã hủy';
-      default: return status.charAt(0).toUpperCase() + status.slice(1);
+      case 'pending':
+        return 'Chờ thanh toán';
+      case 'paid':
+        return 'Đã thanh toán';
+      case 'success':
+        return 'Thành công';
+      case 'failed':
+        return 'Thất bại';
+      case 'cancelled':
+        return 'Đã hủy';
+      default:
+        return status.charAt(0).toUpperCase() + status.slice(1);
     }
   }
 
@@ -318,10 +350,14 @@ export class UserComponent implements OnInit {
   getOrderTypeText(type: string): string {
     type = type?.toLowerCase() || '';
     switch (type) {
-      case 'new': return 'Tạo mới';
-      case 'renew': return 'Gia hạn';
-      case 'upgrade': return 'Nâng cấp';
-      default: return type.charAt(0).toUpperCase() + type.slice(1);
+      case 'new':
+        return 'Tạo mới';
+      case 'renew':
+        return 'Gia hạn';
+      case 'upgrade':
+        return 'Nâng cấp';
+      default:
+        return type.charAt(0).toUpperCase() + type.slice(1);
     }
   }
 

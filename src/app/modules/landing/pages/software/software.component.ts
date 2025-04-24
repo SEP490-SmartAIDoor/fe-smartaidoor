@@ -157,20 +157,13 @@ export class SoftwareComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Hàm tải APK
   downloadApk(): void {
-    const apkUrl =
-      'https://expo.dev/accounts/zienminh/projects/smartdoorai/builds/cc70c96d-64d5-4f8a-8962-60c1fdcb3d11';
-    // Tạo một thẻ a tạm thời
+    const apkUrl = 'https://drive.google.com/uc?export=download&id=1KkFYL9m9s9HCz3mkRvEEOcmwciR0MGvP';
     const link = document.createElement('a');
     link.href = apkUrl;
-    link.download = 'ADSFO-App.apk';
-
-    // Gắn thẻ vào document, nhấp vào nó, và sau đó xóa nó
+    link.download = 'ADSFO-App.apk'; // Tên file khi tải xuống
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
-    // Có thể thêm analytics tracking nếu cần
-    // this.analyticsService.trackEvent('download_apk');
   }
 
   ngOnInit(): void {

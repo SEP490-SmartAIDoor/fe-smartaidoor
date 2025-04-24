@@ -71,7 +71,9 @@
               <label for="dateRangeStart" class="block text-xs text-gray-500 dark:text-gray-400">Từ ngày</label>
               <input
                 id="dateRangeStart"
-                type="date"
+                mwlFlatpickr
+                type="text"
+                placeholder="dd/MM/yyyy"
                 [min]="getMinDate()"
                 formControlName="dateRangeStart"
                 class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
@@ -80,7 +82,9 @@
               <label for="dateRangeEnd" class="block text-xs text-gray-500 dark:text-gray-400">Đến ngày</label>
               <input
                 id="dateRangeEnd"
-                type="date"
+                mwlFlatpickr
+                type="text"
+                placeholder="dd/MM/yyyy"
                 [min]="scheduleForm.get('dateRangeStart')?.value || getMinDate()"
                 formControlName="dateRangeEnd"
                 class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
@@ -151,7 +155,14 @@
             >
             <input
               id="startTime"
-              type="time"
+              mwlFlatpickr
+              type="text"
+              placeholder="HH:mm"
+              [dateFormat]="'H:i'"
+              [enableTime]="true"
+              [noCalendar]="true"
+              [altFormat]="'H:i'"
+              [time24hr]="true"
               formControlName="startTime"
               class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
           </div>
@@ -159,7 +170,14 @@
             <label for="endTime" class="block text-sm font-medium text-gray-700 dark:text-gray-200">Giờ kết thúc</label>
             <input
               id="endTime"
-              type="time"
+              mwlFlatpickr
+              type="text"
+              placeholder="HH:mm"
+              [dateFormat]="'H:i'"
+              [enableTime]="true"
+              [noCalendar]="true"
+              [altFormat]="'H:i'"
+              [time24hr]="true"
               formControlName="endTime"
               class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white" />
           </div>

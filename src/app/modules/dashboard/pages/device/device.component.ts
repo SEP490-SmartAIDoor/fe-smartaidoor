@@ -25,14 +25,25 @@ import { InstallationInfo } from 'src/app/core/models/userdevice-response';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn';
+import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
 
 @Component({
   selector: 'app-device',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, AngularSvgIconModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, AngularSvgIconModule, FlatpickrDirective],
   templateUrl: './device.component.html',
   styleUrl: './device.component.scss',
-  providers: [DatePipe],
+  providers: [
+    DatePipe,
+    provideFlatpickrDefaults({
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      convertModelValue: true,
+      locale: Vietnamese,
+    }),
+  ],
 })
 export class DeviceComponent implements OnInit, OnDestroy {
   // Device data

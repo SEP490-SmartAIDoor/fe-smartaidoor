@@ -10,7 +10,7 @@ import { HomeHeaderComponent } from './components/home-header/home-header.compon
 import { TypewriterDirective } from './directive/typewriter.directive';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
-import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { HomeSolutionsComponent } from './components/home-solutions/home-solutions.component';
 import {
   Activity,
@@ -38,6 +38,8 @@ import { ImageLoaderDirective } from 'src/app/modules/landing/pages/landing-devi
 import { ContactFormComponent } from './pages/contact/contact-form.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { ChatboxComponent } from './pages/chatbox/chatbox.component';
+import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn';
 @NgModule({
   declarations: [
     HomeComponent,
@@ -53,7 +55,7 @@ import { ChatboxComponent } from './pages/chatbox/chatbox.component';
     LandingDeviceComponent,
     ContactFormComponent,
     ProfileComponent,
-    ChatboxComponent
+    ChatboxComponent,
   ],
   imports: [
     CommonModule,
@@ -86,8 +88,19 @@ import { ChatboxComponent } from './pages/chatbox/chatbox.component';
       Building2,
       CreditCard,
     }),
+    FlatpickrDirective,
   ],
-  providers: [SubscriptionService, provideHttpClient()],
+  providers: [
+    SubscriptionService,
+    provideHttpClient(),
+    provideFlatpickrDefaults({
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      convertModelValue: true,
+      locale: Vietnamese,
+    }),
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   exports: [],
 })

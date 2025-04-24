@@ -9,6 +9,8 @@ import { CompanyModelComponent } from './pages/company-models/company-models.com
 import { FormsModule } from '@angular/forms';
 import { UserDeviceComponent } from './pages/user-device/user-device.component';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn';
 
 @NgModule({
   imports: [
@@ -21,7 +23,17 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     CompanyModelComponent,
     FormsModule,
     UserDeviceComponent,
-    DragDropModule
+    DragDropModule,
+    FlatpickrDirective,
+  ],
+  providers: [
+    provideFlatpickrDefaults({
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      convertModelValue: true,
+      locale: Vietnamese,
+    }),
   ],
 })
 export class DashboardModule {}

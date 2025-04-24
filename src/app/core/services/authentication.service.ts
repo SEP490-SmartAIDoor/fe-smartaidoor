@@ -319,7 +319,7 @@ export class AuthenticationService {
       }),
       catchError((error) => {
         console.error('Register error:', error);
-        return throwError(() => new Error(error.error?.message || 'Register failed'));
+        return throwError(() => new Error(error.message || 'Register failed'));
       }),
     );
   }

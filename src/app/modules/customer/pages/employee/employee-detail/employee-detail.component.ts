@@ -47,6 +47,9 @@ export class EmployeeDetailComponent implements OnInit {
         next: (response) => {
           if (response.success) {
             this.employee = response.data;
+            this.employee.employeeFaces?.forEach(face => {
+              face._show = false;
+            });
             console.log('Employee schedules:', this.employee.employeeSchedules);
           } else {
             toast.error(response.message);

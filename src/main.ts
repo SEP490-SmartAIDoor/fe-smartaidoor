@@ -5,6 +5,7 @@ import { environment } from './environments/environment';
 import { AppModule } from './app/app.module';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import {NG_EVENT_PLUGINS} from '@taiga-ui/event-plugins';
+import { provideFlatpickrDefaults } from 'angularx-flatpickr';
 
 if (environment.production) {
   enableProdMode();
@@ -19,6 +20,13 @@ platformBrowserDynamic()
     providers: [
       provideAnimations(),
       NG_EVENT_PLUGINS,
+      provideFlatpickrDefaults({
+        dateFormat: 'd/m/Y H:i',
+        altInput: true,
+        altFormat: 'd/m/Y H:i',
+        enableTime: true,
+        time24hr: true,
+      }),
     ]
   })
   .catch((err) => console.error(err));

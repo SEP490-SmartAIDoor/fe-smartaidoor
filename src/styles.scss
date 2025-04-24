@@ -3,7 +3,8 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
-@import "~swiper/swiper-bundle.min.css";
+@import '~swiper/swiper-bundle.min.css';
+@import 'flatpickr/dist/flatpickr.min.css';
 
 @layer base {
   :root {
@@ -270,4 +271,30 @@
   &:active {
     transform: translateY(0);
   }
+}
+
+.dark .flatpickr-calendar {
+  background-color: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--border)) !important;
+}
+
+.dark .flatpickr-calendar .flatpickr-day,
+.dark .flatpickr-calendar .flatpickr-weekday,
+.dark .flatpickr-calendar .flatpickr-month,
+.dark .flatpickr-calendar .flatpickr-time input {
+  color: hsl(var(--foreground)) !important;
+  background-color: transparent !important;
+}
+
+.dark .flatpickr-day:hover {
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.dark .flatpickr-day.today {
+  background-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+  border: none !important;
 }

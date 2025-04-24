@@ -18,7 +18,7 @@ export class Menu {
         },
         {
           icon: 'assets/icons/heroicons/solid/arrow-right-end-on-rectangle.svg',
-          label: 'Lịch sử ra vào',
+          label: 'Lịch sử vào cửa của tôi',
           route: '/my-organization/access-logs',
         },
         {
@@ -28,7 +28,7 @@ export class Menu {
         },
         {
           icon: 'assets/icons/heroicons/outline/shopping-bag.svg',
-          label: 'Hóa đơn',
+          label: 'Hóa đơn của tôi',
           route: '/my-organization/orders',
         },
       ],

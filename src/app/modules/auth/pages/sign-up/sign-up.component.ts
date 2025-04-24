@@ -10,6 +10,8 @@ import { NgClass, NgIf } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
+import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn.js';
 
 declare let google: any;
 
@@ -18,7 +20,25 @@ declare let google: any;
   templateUrl: './sign-up.component.html',
   styleUrls: ['./sign-up.component.scss'],
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    RouterLink,
+    AngularSvgIconModule,
+    NgClass,
+    NgIf,
+    ButtonComponent,
+    FlatpickrDirective,
+  ],
+  providers: [
+    provideFlatpickrDefaults({
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      convertModelValue: true,
+      locale: Vietnamese,
+    }),
+  ],
 })
 export class SignUpComponent implements OnInit {
   form!: FormGroup;
@@ -281,8 +301,8 @@ export class SignUpComponent implements OnInit {
         toast.success('Đăng ký thành công!');
         this.router.navigate(['/auth/two-steps'], { queryParams: { email: payload.email } });
       },
-      error: () => {
-        toast.error('Đã xảy ra lỗi, vui lòng thử lại!');
+      error: (error) => {
+        toast.error(error.message || 'Đã xảy ra lỗi, vui lòng thử lại!');
         this.loading = false;
       },
       complete: () => {

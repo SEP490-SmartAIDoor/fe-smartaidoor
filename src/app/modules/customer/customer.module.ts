@@ -46,6 +46,8 @@ import { OrderComponent } from './pages/order/order.component';
 import { InvoiceComponent } from './pages/invoice/invoice.component';
 import { InvoiceDetailsDialogComponent } from './components/company/invoice-details-dialog.component';
 import { OvertimeApprovalComponent } from './pages/overtime-approval/overtime-approval.component';
+import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn.js';
 
 @NgModule({
   declarations: [
@@ -102,12 +104,20 @@ import { OvertimeApprovalComponent } from './pages/overtime-approval/overtime-ap
     NzInputModule,
     NzSelectModule,
     NzTimePickerModule,
-    NzDatePickerModule
+    NzDatePickerModule,
+    FlatpickrDirective
   ],
   providers: [
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor])),
     { provide: NZ_I18N, useValue: vi_VN },
     DatePipe,
+    provideFlatpickrDefaults({
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      convertModelValue: true,
+      locale: Vietnamese,
+    }),
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
