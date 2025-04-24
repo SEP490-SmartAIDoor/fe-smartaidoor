@@ -331,7 +331,9 @@
             <div class="space-y-2">
               <label for="dateOfBirth" class="text-sm font-medium text-foreground">Ngày sinh</label>
               <input
-                type="date"
+                mwlFlatpickr
+                type="text"
+                placeholder="dd/MM/yyyy"
                 id="dateOfBirth"
                 formControlName="dateOfBirth"
                 min="1900-01-01"
@@ -507,7 +509,10 @@
                       <th class="px-4 py-3 text-right text-xs font-medium tracking-wider text-muted-foreground">
                         Tổng tiền
                       </th>
-                      <th class="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-muted-foreground">Thao tác</th>
+                      <th
+                        class="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Thao tác
+                      </th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-border bg-background">
@@ -615,7 +620,7 @@
                       <td class="whitespace-nowrap px-4 py-3 text-center text-sm">
                         <button
                           (click)="viewOrderDetails(order)"
-                          class="rounded-full p-1.5 text-primary transition-colors hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-1"
+                          class="rounded-full p-1.5 text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-1 hover:bg-primary/10"
                           title="Xem chi tiết đơn hàng">
                           <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                         </button>
@@ -753,12 +758,10 @@
     <div class="relative w-full max-w-4xl rounded-xl border border-border bg-card shadow-xl">
       <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-border p-4">
-        <h3 class="text-lg font-semibold text-foreground">
-          Chi tiết Đơn hàng: {{ selectedOrder.code }}
-        </h3>
+        <h3 class="text-lg font-semibold text-foreground">Chi tiết Đơn hàng: {{ selectedOrder.code }}</h3>
         <button
           (click)="closeOrderDetailsModal()"
-          class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          class="focus:ring-ring rounded-full p-2 text-muted-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 hover:bg-muted/50"
           title="Đóng">
           <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
         </button>
@@ -769,7 +772,8 @@
           <!-- Order Information Section -->
           <section>
             <h4 class="mb-3 text-base font-medium text-foreground">Thông tin Đơn hàng</h4>
-            <div class="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 md:grid-cols-3">
+            <div
+              class="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 md:grid-cols-3">
               <div>
                 <p class="text-xs font-medium text-muted-foreground">Mã đơn hàng</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.code }}</p>
@@ -793,7 +797,7 @@
               <div>
                 <p class="text-xs font-medium text-muted-foreground">Trạng thái đơn</p>
                 <p class="text-sm font-semibold">
-                 <span [class]="getOrderStatusClass(selectedOrder.orderStatus)">
+                  <span [class]="getOrderStatusClass(selectedOrder.orderStatus)">
                     {{ getOrderStatusText(selectedOrder.orderStatus) }}
                   </span>
                 </p>
@@ -801,32 +805,35 @@
               <div>
                 <p class="text-xs font-medium text-muted-foreground">Ngày bắt đầu</p>
                 <p class="text-sm font-semibold text-foreground">
-                  {{ selectedOrder.startDate ? (selectedOrder.startDate | date: 'dd/MM/yyyy HH:mm') : 'N/A' }}
+                  {{ selectedOrder.startDate ? (selectedOrder.startDate | date : 'dd/MM/yyyy HH:mm') : 'N/A' }}
                 </p>
               </div>
-               <div>
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Ngày kết thúc</p>
                 <p class="text-sm font-semibold text-foreground">
-                  {{ selectedOrder.endDate ? (selectedOrder.endDate | date: 'dd/MM/yyyy HH:mm') : 'N/A' }}
+                  {{ selectedOrder.endDate ? (selectedOrder.endDate | date : 'dd/MM/yyyy HH:mm') : 'N/A' }}
                 </p>
               </div>
-               <div>
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Số thiết bị</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.totalDevices ?? 'N/A' }}</p>
               </div>
-               <div>
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Số nhân viên</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.totalEmployees ?? 'N/A' }}</p>
               </div>
-               <div>
+<<<<<<< HEAD
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">SL Addon</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.addonQuantity ?? 'N/A' }}</p>
               </div>
+=======
+>>>>>>> 19590a8d32f54210b505425a67545a414293f894
               <div>
                 <p class="text-xs font-medium text-muted-foreground">Giá gốc</p>
                 <p class="text-sm font-semibold text-foreground">{{ formatCurrency(selectedOrder.basePrice) }}</p>
               </div>
-               <div class="md:col-span-1">
+              <div class="md:col-span-1">
                 <p class="text-xs font-medium text-muted-foreground">Tổng tiền</p>
                 <p class="text-sm font-bold text-primary">{{ formatCurrency(selectedOrder.totalPrice) }}</p>
               </div>
@@ -836,8 +843,9 @@
           <!-- Subscription Section (Conditional) -->
           <section *ngIf="selectedOrder.subscription">
             <h4 class="mb-3 text-base font-medium text-foreground">Thông tin Gói dịch vụ</h4>
-             <div class="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 md:grid-cols-3">
-               <div>
+            <div
+              class="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 md:grid-cols-3">
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Tên gói</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.subscription.subscriptionName }}</p>
               </div>
@@ -855,48 +863,48 @@
               </div>
             </div>
           </section>
-           <section *ngIf="!selectedOrder.subscription">
-             <div class="rounded-lg border border-dashed border-border bg-background p-4 text-center">
-               <p class="text-sm text-muted-foreground">Đơn hàng này không có thông tin gói dịch vụ.</p>
+          <section *ngIf="!selectedOrder.subscription">
+            <div class="rounded-lg border border-dashed border-border bg-background p-4 text-center">
+              <p class="text-sm text-muted-foreground">Đơn hàng này không có thông tin gói dịch vụ.</p>
             </div>
           </section>
 
           <!-- Payment Section (Conditional) -->
           <section *ngIf="selectedOrder.payment">
-             <h4 class="mb-3 text-base font-medium text-foreground">Thông tin Thanh toán</h4>
-             <div class="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 md:grid-cols-3">
-               <div>
+            <h4 class="mb-3 text-base font-medium text-foreground">Thông tin Thanh toán</h4>
+            <div
+              class="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 md:grid-cols-3">
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Mã thanh toán</p>
-                <p class="text-sm font-semibold text-foreground break-all">{{ selectedOrder.payment.id }}</p>
+                <p class="break-all text-sm font-semibold text-foreground">{{ selectedOrder.payment.id }}</p>
               </div>
-               <div>
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Phương thức</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.payment.method || 'N/A' }}</p>
               </div>
-               <div>
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Trạng thái</p>
-                 <p class="text-sm font-semibold">
-                    <span [class]="getPaymentStatusClass(selectedOrder.payment.status)">
-                      {{ getPaymentStatusText(selectedOrder.payment.status) }}
-                    </span>
-                 </p>
+                <p class="text-sm font-semibold">
+                  <span [class]="getPaymentStatusClass(selectedOrder.payment.status)">
+                    {{ getPaymentStatusText(selectedOrder.payment.status) }}
+                  </span>
+                </p>
               </div>
               <div>
                 <p class="text-xs font-medium text-muted-foreground">Số tiền</p>
                 <p class="text-sm font-semibold text-foreground">{{ formatCurrency(selectedOrder.payment.amount) }}</p>
               </div>
-               <div>
+              <div>
                 <p class="text-xs font-medium text-muted-foreground">Người thanh toán</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.payment.personName }}</p>
               </div>
             </div>
           </section>
-           <section *ngIf="!selectedOrder.payment">
-             <div class="rounded-lg border border-dashed border-border bg-background p-4 text-center">
-               <p class="text-sm text-muted-foreground">Đơn hàng này không có thông tin thanh toán.</p>
+          <section *ngIf="!selectedOrder.payment">
+            <div class="rounded-lg border border-dashed border-border bg-background p-4 text-center">
+              <p class="text-sm text-muted-foreground">Đơn hàng này không có thông tin thanh toán.</p>
             </div>
           </section>
-
         </div>
       </div>
 

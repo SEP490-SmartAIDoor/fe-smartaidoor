@@ -62,7 +62,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
   // UI State
   activeTab: 'packages' | 'features' = 'packages';
-  durationType: 'monthly' | 'yearly' = 'yearly';
+  durationType: 'monthly' | 'yearly' = 'monthly';
   isLoading: boolean = false;
 
   // Modal State
@@ -420,7 +420,22 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
   get filteredMainPackages(): MainPackage[] {
     const durationMonths = this.durationType === 'monthly' ? 1 : 12;
-    return this.mainPackages.filter((pkg) => pkg.durationMonths === durationMonths);
+
+    // Lọc các gói có durationMonths phù hợp
+    const filtered = this.mainPackages.filter((pkg) => pkg.durationMonths === durationMonths);
+
+    // Sắp xếp theo thứ tự ưu tiên: Cơ bản -> Tiêu chuẩn -> Cao cấp
+    return filtered.sort((a, b) => {
+      // Định nghĩa thứ tự ưu tiên cho từng loại gói
+      const packageOrder: Record<string, number> = {
+        BASIC: 1, // Gói cơ bản
+        STANDARD: 2, // Gói tiêu chuẩn
+        PREMIUM: 3, // Gói cao cấp
+      };
+
+      // So sánh theo thứ tự ưu tiên
+      return packageOrder[a.packageType] - packageOrder[b.packageType];
+    });
   }
 
   // Data Loading
@@ -590,7 +605,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
   saveChildPackage(): void {
     if (this.childPackageForm.invalid) return;
 
-    const formValues = this.childPackageForm.value;
+    const formValues = this.childPackageForm.getRawValue(); // Lấy cả giá trị từ trường bị vô hiệu hóa
     const isEditing = !!this.editingChildPackage;
 
     // Tạo mô tả
@@ -627,8 +642,15 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     let sub;
 
     if (isEditing) {
-      // Cập nhật gói con hiện tại
-      sub = this.subscriptionService.updateSubscription(this.editingChildPackage?.id, subscriptionData).subscribe({
+      // Cập nhật gói con hiện tại - giữ nguyên số lượng thiết bị và nhân viên
+      // Đảm bảo dữ liệu thiết bị và nhân viên không thay đổi khi cập nhật
+      const updateData = {
+        ...subscriptionData,
+        deviceCount: this.editingChildPackage?.deviceCount ?? 0,
+        maxEmployees: this.editingChildPackage?.employeeCount,
+      };
+
+      sub = this.subscriptionService.updateSubscription(this.editingChildPackage?.id, updateData).subscribe({
         next: () => {
           this.isLoading = false;
           toast.success(`Đã cập nhật ${formValues.childPackageName}`);
@@ -661,7 +683,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
     this.subscriptions.push(sub);
   }
-
   // Modal Functions
   openEditMainPackage(pkg: MainPackage): void {
     // Đóng các modal khác trước khi mở modal mới
@@ -729,6 +750,14 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       packageType: PackageType.Basic,
     });
 
+    // Kích hoạt các trường có thể nhập khi tạo mới
+    if (this.childPackageForm.get('addedDevices')) {
+      this.childPackageForm.get('addedDevices')?.enable();
+    }
+    if (this.childPackageForm.get('addedEmployees')) {
+      this.childPackageForm.get('addedEmployees')?.enable();
+    }
+
     // Cập nhật formattedPrice
     this.updateFormattedPrice();
 
@@ -760,6 +789,15 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
         },
         { emitEvent: false },
       );
+
+      // Vô hiệu hóa các trường không được phép chỉnh sửa khi update
+      // Ghi chú: HTML đã xử lý readonly, đây chỉ là biện pháp bảo đảm thêm
+      if (this.childPackageForm.get('addedDevices')) {
+        this.childPackageForm.get('addedDevices')?.disable();
+      }
+      if (this.childPackageForm.get('addedEmployees')) {
+        this.childPackageForm.get('addedEmployees')?.disable();
+      }
     } catch (error) {
       console.error('Error patching childPackageForm:', error);
       this.childPackageForm.reset({
@@ -779,7 +817,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     this.calculateEstimatedPrice();
     this.updateFormattedPrice();
 
-    // Mở modal ngay lập tức (không dùng setTimeout)
+    // Mở modal ngay lập tức
     this.showCreateChildPackageModal = true;
     this.cdr.detectChanges();
   }
@@ -953,18 +991,9 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       next: () => {
         this.isLoading = false;
 
-        // Cập nhật dữ liệu local để UI phản hồi ngay lập tức
-        const index = this.featurePrices.findIndex((f) => f.id === this.editingFeaturePrice?.id);
-        if (index > -1) {
-          this.featurePrices[index].price = formValues.price;
-          // Cũng cập nhật trong mảng filteredFeaturePrices
-          const filteredIndex = this.filteredFeaturePrices.findIndex((f) => f.id === this.editingFeaturePrice?.id);
-          if (filteredIndex > -1) {
-            this.filteredFeaturePrices[filteredIndex].price = formValues.price;
-          }
-        }
-
-        this.loadFeaturePricing(); // Tải lại dữ liệu nếu cần
+        // Làm mới toàn bộ dữ liệu
+        this.loadSubscriptions();
+        this.loadFeaturePricing(true);
         toast.success(`Đã cập nhật giá cho ${this.editingFeaturePrice?.featureName}`);
         this.closeModal();
       },
