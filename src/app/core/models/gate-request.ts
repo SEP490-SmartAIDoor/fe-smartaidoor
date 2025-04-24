@@ -4,10 +4,9 @@ export interface CreateOrUpdateGateRequest {
     gateName: string;
     model: string;
     gateStatus?: GateStatus;
-    quantity: number;
+    desription?: string;
 }
 
 export interface AssignGateBatchRequest {
     roomID: string;
-    quantity: number;
 }
