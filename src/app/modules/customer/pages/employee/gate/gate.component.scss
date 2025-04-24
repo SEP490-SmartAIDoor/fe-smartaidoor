@@ -29,6 +29,7 @@
   @apply text-foreground; /* thay vì text-white hoặc text-gray-300 */
 }
 
+/* Thanh cuộn tùy chỉnh cho drawer */
 .custom-scrollbar-y {
   scrollbar-width: thin;
   scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
@@ -47,21 +48,83 @@
   border-radius: 20px;
 }
 
-.custom-scrollbar-x {
-  overflow-x: auto;
+/* Thanh cuộn tùy chỉnh cho chi tiết thiết bị */
+.showDeviceDetailsDialog .max-h-\[70vh\],
+.showDeviceDetailsDialog .overflow-y-auto {
   scrollbar-width: thin;
   scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
 }
 
-.custom-scrollbar-x::-webkit-scrollbar {
-  height: 6px;
+.showDeviceDetailsDialog .max-h-\[70vh\]::-webkit-scrollbar,
+.showDeviceDetailsDialog .overflow-y-auto::-webkit-scrollbar {
+  width: 6px;
 }
 
-.custom-scrollbar-x::-webkit-scrollbar-track {
+.showDeviceDetailsDialog .max-h-\[70vh\]::-webkit-scrollbar-track,
+.showDeviceDetailsDialog .overflow-y-auto::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.custom-scrollbar-x::-webkit-scrollbar-thumb {
+.showDeviceDetailsDialog .max-h-\[70vh\]::-webkit-scrollbar-thumb,
+.showDeviceDetailsDialog .overflow-y-auto::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.5);
+  border-radius: 20px;
+}
+
+/* CSS cụ thể cho modal xem chi tiết thiết bị */
+.fixed.inset-0.z-50 .max-h-\[70vh\] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
+  overflow-y: auto;
+}
+
+.fixed.inset-0.z-50 .max-h-\[70vh\]::-webkit-scrollbar {
+  width: 6px;
+}
+
+.fixed.inset-0.z-50 .max-h-\[70vh\]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fixed.inset-0.z-50 .max-h-\[70vh\]::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.5);
+  border-radius: 20px;
+}
+
+/* Thanh cuộn ngang tùy chỉnh cho tab Gates */
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.5);
+  border-radius: 20px;
+}
+
+/* CSS cụ thể cho modal xem chi tiết thiết bị */
+.fixed.inset-0.z-50 .max-h-\[70vh\] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
+}
+
+.fixed.inset-0.z-50 .max-h-\[70vh\]::-webkit-scrollbar {
+  width: 6px;
+}
+
+.fixed.inset-0.z-50 .max-h-\[70vh\]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fixed.inset-0.z-50 .max-h-\[70vh\]::-webkit-scrollbar-thumb {
   background-color: rgba(155, 155, 155, 0.5);
   border-radius: 20px;
 }

@@ -7,9 +7,9 @@ export interface Gate {
     gateName: string;
     gateStatus: GateStatus;
     model: string;
-    totalQuantity: number;
-    totalAssigned: number;
     createdDate: Date;
+    description: string;
+    code: string;
     companyID?: string;
     companyName?: string;
     organizationID?: string;
