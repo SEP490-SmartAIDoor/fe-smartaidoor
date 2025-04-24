@@ -5,12 +5,12 @@ import { environment } from 'src/environments/environment';
 import { Guid } from 'guid-typescript';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CompanyAIService {
   private baseUrl = environment.BACKEND_API_URL;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   /**
    * Get all AI models for a company
@@ -44,5 +44,17 @@ export class CompanyAIService {
    */
   deployModel(companyId: Guid, modelId: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/api/models/${companyId}/models/${modelId}/deploy`, {});
+  }
+
+  /**
+   * Retry AI training for the company (reset status + start again)
+   * @param companyId The ID of the company
+   */
+  retryTraining(companyId: Guid): Observable<any> {
+    return this.http.post(`${this.baseUrl}/api/models/${companyId}/retry-training`, {});
+  }
+
+  updateModelInfo(modelId: string, data: { modelName: string; modelVersion: string }): Observable<any> {
+    return this.http.put(`${this.baseUrl}/api/models/${modelId}`, data);
   }
 }

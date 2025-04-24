@@ -467,4 +467,8 @@ export class EmployeeComponent implements OnInit {
       ? 'assets/icons/heroicons/outline/arrow-up.svg'
       : 'assets/icons/heroicons/outline/arrow-down.svg';
   }
+
+  goBackToCompanyList(): void {
+    this.router.navigate(['/my-organization/companies']);
+  }
 }

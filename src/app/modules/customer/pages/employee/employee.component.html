@@ -9,6 +9,15 @@
     </h1>
   </div>
 
+  <div class="mb-4 flex items-center justify-between">
+    <button
+      (click)="goBackToCompanyList()"
+      class="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+      <svg-icon src="assets/icons/heroicons/outline/arrow-left.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
+      Quay lại danh sách công ty
+    </button>
+  </div>
+
   <!-- Section Search & Refresh + Create Button -->
   <div class="mb-6 flex items-center justify-between">
     <!-- Bên trái: Search Input + Refresh Button -->

@@ -1,6 +1,7 @@
 import { Guid } from 'guid-typescript';
 
 export interface EmployeeFaceResponse {
+    _show: boolean;
     id: Guid;
     employeeID: Guid;
     faceImageURL: string;
