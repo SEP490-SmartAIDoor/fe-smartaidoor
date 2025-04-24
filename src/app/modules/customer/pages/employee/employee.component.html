@@ -74,46 +74,46 @@
   <!-- Filter Panel -->
   <div
     *ngIf="showFilters"
-    class="mb-4 rounded-lg border bg-background p-4 shadow-sm dark:border-gray-600 dark:text-gray-300">
+    class="mb-4 rounded-lg border bg-background p-4 shadow-sm">
     <div class="grid grid-cols-3 gap-4">
       <!-- Bộ lọc Employee Name -->
       <div class="space-y-2">
-        <label for="employeeNameFilter" class="text-sm font-medium dark:text-gray-400">Tên nhân viên</label>
+        <label for="employeeNameFilter" class="text-sm font-medium text-foreground">Tên nhân viên</label>
         <input
           id="employeeNameFilter"
           type="text"
           [(ngModel)]="filterConfig.employeeName"
           placeholder="Nhập tên employee"
-          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300" />
+          class="w-full rounded-lg border bg-background p-2 text-sm" />
       </div>
       <!-- Bộ lọc Employee Email -->
       <div class="space-y-2">
-        <label for="employeeEmail" class="text-sm font-medium dark:text-gray-400">Email</label>
+        <label for="employeeEmail" class="text-sm font-medium text-foreground">Email</label>
         <input
           type="text"
           [(ngModel)]="filterConfig.employeeEmail"
           placeholder="Nhập email"
-          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300" />
+          class="w-full rounded-lg border bg-background p-2 text-sm" />
       </div>
       <!-- Bộ lọc Phone Number -->
       <div class="space-y-2">
-        <label for="phoneNumber" class="text-sm font-medium dark:text-gray-400">SĐT</label>
+        <label for="phoneNumber" class="text-sm font-medium text-foreground">SĐT</label>
         <input
           id="phoneNumber"
           type="text"
           [(ngModel)]="filterConfig.phoneNumber"
           placeholder="Nhập số điện thoại"
-          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300" />
+          class="w-full rounded-lg border bg-background p-2 text-sm" />
       </div>
     </div>
 
     <div class="mt-4 grid grid-cols-2 gap-4">
       <!-- Bộ lọc Trạng thái -->
       <div class="space-y-2">
-        <label for="status" class="text-sm font-medium dark:text-gray-400">Trạng thái</label>
+        <label for="status" class="text-sm font-medium text-foreground">Trạng thái</label>
         <select
           [(ngModel)]="filterConfig.status"
-          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300"
+          class="w-full rounded-lg border bg-background p-2 text-sm"
           title="status">
           <option value="">Tất cả</option>
           <option value="Active">Active</option>
@@ -124,10 +124,10 @@
 
       <!-- Bộ lọc Chức vụ -->
       <div class="space-y-2">
-        <label for="position" class="text-sm font-medium dark:text-gray-400">Chức vụ</label>
+        <label for="position" class="text-sm font-medium text-foreground">Chức vụ</label>
         <select
           [(ngModel)]="filterConfig.position"
-          class="w-full rounded-lg border bg-background p-2 text-sm dark:border-gray-600 dark:bg-black/30 dark:text-gray-300"
+          class="w-full rounded-lg border bg-background p-2 text-sm"
           title="position">
           <option value="">Tất cả</option>
           <option value="MANAGER">Manager</option>

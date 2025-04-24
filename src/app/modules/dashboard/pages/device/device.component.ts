@@ -25,14 +25,25 @@ import { InstallationInfo } from 'src/app/core/models/userdevice-response';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
+import { Vietnamese } from 'flatpickr/dist/l10n/vn';
+import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
 
 @Component({
   selector: 'app-device',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, AngularSvgIconModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, AngularSvgIconModule, FlatpickrDirective],
   templateUrl: './device.component.html',
   styleUrl: './device.component.scss',
-  providers: [DatePipe]
+  providers: [
+    DatePipe,
+    provideFlatpickrDefaults({
+      dateFormat: 'Y-m-d',
+      altInput: true,
+      altFormat: 'd/m/Y',
+      convertModelValue: true,
+      locale: Vietnamese,
+    }),
+  ],
 })
 export class DeviceComponent implements OnInit, OnDestroy {
   // Device data
@@ -83,7 +94,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     serialNumber: '',
     city: '',
     district: '',
-    address: ''
+    address: '',
   };
   showFilters = false;
 
@@ -118,7 +129,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.devicesFormArray = this.fb.array([]);
 
     this.createDeviceForm = this.fb.group({
-      devices: this.devicesFormArray
+      devices: this.devicesFormArray,
     });
 
     this.initDeviceForm();
@@ -132,12 +143,10 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   initDeviceForm(): void {
-    this.devicesFormArray = this.fb.array([
-      this.createDeviceFormGroup()
-    ]);
+    this.devicesFormArray = this.fb.array([this.createDeviceFormGroup()]);
 
     this.createDeviceForm = this.fb.group({
-      devices: this.devicesFormArray
+      devices: this.devicesFormArray,
     });
   }
 
@@ -148,7 +157,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       manufacturer: ['', Validators.required],
       model: ['', Validators.required],
       manufactureDate: [null, [Validators.required, this.yearValidator()]],
-      status: ['AVAILABLE', Validators.required]
+      status: ['AVAILABLE', Validators.required],
     });
   }
 
@@ -217,7 +226,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
             this.allDevices = response.data.map((device) => ({
               ...device,
               deviceAssignments: device.deviceAssignments || [],
-              installationDates: device.installationDates || []
+              installationDates: device.installationDates || [],
             }));
             this.totalCount = response.totalCount;
             this.applyClientSideFiltering();
@@ -271,51 +280,41 @@ export class DeviceComponent implements OnInit, OnDestroy {
     // Location filters
     if (this.filterConfig.city) {
       const cityLower = this.filterConfig.city.toLowerCase();
-      filtered = filtered.filter(device => {
+      filtered = filtered.filter((device) => {
         // Check in installationDates
-        if (device.installationDates?.some(install =>
-          install.city?.toLowerCase().includes(cityLower)
-        )) {
+        if (device.installationDates?.some((install) => install.city?.toLowerCase().includes(cityLower))) {
           return true;
         }
 
         // Check in deviceAssignments
-        return device.deviceAssignments?.some(assign =>
-          assign.city?.toLowerCase().includes(cityLower)
-        );
+        return device.deviceAssignments?.some((assign) => assign.city?.toLowerCase().includes(cityLower));
       });
     }
 
     if (this.filterConfig.district) {
       const districtLower = this.filterConfig.district.toLowerCase();
-      filtered = filtered.filter(device => {
+      filtered = filtered.filter((device) => {
         // Check in installationDates
-        if (device.installationDates?.some(install =>
-          install.district?.toLowerCase().includes(districtLower)
-        )) {
+        if (device.installationDates?.some((install) => install.district?.toLowerCase().includes(districtLower))) {
           return true;
         }
 
         // Check in deviceAssignments
-        return device.deviceAssignments?.some(assign =>
-          assign.district?.toLowerCase().includes(districtLower)
-        );
+        return device.deviceAssignments?.some((assign) => assign.district?.toLowerCase().includes(districtLower));
       });
     }
 
     if (this.filterConfig.address) {
       const addressLower = this.filterConfig.address.toLowerCase();
-      filtered = filtered.filter(device => {
+      filtered = filtered.filter((device) => {
         // Check in installationDates
-        if (device.installationDates?.some(install =>
-          install.address?.toLowerCase().includes(addressLower)
-        )) {
+        if (device.installationDates?.some((install) => install.address?.toLowerCase().includes(addressLower))) {
           return true;
         }
 
         // Check in deviceAssignments
-        return device.deviceAssignments?.some(assign =>
-          'location' in assign && assign.location?.toLowerCase().includes(addressLower)
+        return device.deviceAssignments?.some(
+          (assign) => 'location' in assign && assign.location?.toLowerCase().includes(addressLower),
         );
       });
     }
@@ -420,7 +419,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       serialNumber: '',
       city: '',
       district: '',
-      address: ''
+      address: '',
     };
     this.pageIndex = 1;
     this.loadPagedDevices();
@@ -491,7 +490,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
         this.selectedDevice = {
           ...response.data,
           deviceAssignments: response.data.deviceAssignments || [],
-          installationDates: response.data.installationDates || []
+          installationDates: response.data.installationDates || [],
         };
 
         this.showDetailsModal = true;
@@ -548,7 +547,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.loading = true;
     const deviceControls = this.createDeviceForm.get('devices') as FormArray;
 
-    const deviceRequests: CreateOrUpdateDeviceRequest[] = deviceControls.controls.map(control => {
+    const deviceRequests: CreateOrUpdateDeviceRequest[] = deviceControls.controls.map((control) => {
       const device = control.value;
       return {
         deviceName: device.deviceName,
@@ -691,7 +690,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
     return new Date(location.startDate);
   }
-
 
   formatLocation(location: InstallationInfo | DeviceAssignment | null): string {
     if (!location) return 'N/A';
@@ -884,12 +882,10 @@ export class DeviceComponent implements OnInit, OnDestroy {
     }
 
     if (this.selectedDevice.deviceAssignments?.length) {
-      const installGateIds = new Set(
-        this.selectedDevice.installationDates?.map(install => install.gateId) || []
-      );
+      const installGateIds = new Set(this.selectedDevice.installationDates?.map((install) => install.gateId) || []);
 
       const uniqueAssignments = this.selectedDevice.deviceAssignments.filter(
-        assign => !installGateIds.has(assign.gateId)
+        (assign) => !installGateIds.has(assign.gateId),
       );
 
       history.push(...uniqueAssignments);
@@ -910,7 +906,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       (err) => {
         console.error('Không thể sao chép: ', err);
         toast.error('Không thể sao chép vào clipboard');
-      }
+      },
     );
   }
 
@@ -1037,7 +1033,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34],
-        shadowSize: [41, 41]
+        shadowSize: [41, 41],
       });
       L.Marker.prototype.options.icon = defaultIcon;
 
@@ -1045,7 +1041,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19
+        maxZoom: 19,
       }).addTo(this.map);
 
       const location = this.getCurrentLocation();
@@ -1058,35 +1054,35 @@ export class DeviceComponent implements OnInit, OnDestroy {
   showLocationOnMap(location: InstallationInfo | DeviceAssignment): void {
     if (!this.map) return;
 
-    const cityCoords: { [key: string]: { lat: number, lng: number } } = {
+    const cityCoords: { [key: string]: { lat: number; lng: number } } = {
       'hà nội': { lat: 21.0278, lng: 105.8342 },
       'hồ chí minh': { lat: 10.7758, lng: 106.7021 },
       'tp.hcm': { lat: 10.7758, lng: 106.7021 },
       'đà nẵng': { lat: 16.0544, lng: 108.2022 },
       'cần thơ': { lat: 10.0452, lng: 105.7469 },
       'hải phòng': { lat: 20.8449, lng: 106.6881 },
-      'huế': { lat: 16.4637, lng: 107.5909 },
+      huế: { lat: 16.4637, lng: 107.5909 },
       'nha trang': { lat: 12.2388, lng: 109.1969 },
       'quy nhơn': { lat: 13.7695, lng: 109.2235 },
       'an giang': { lat: 10.3736, lng: 105.4385 },
       'bà rịa - vũng tàu': { lat: 10.4111, lng: 107.1367 },
       'bắc giang': { lat: 21.2751, lng: 106.1957 },
       'bắc kạn': { lat: 22.1472, lng: 105.8348 },
-      'bạc liêu': { lat: 9.2940, lng: 105.7278 },
+      'bạc liêu': { lat: 9.294, lng: 105.7278 },
       'bắc ninh': { lat: 21.1861, lng: 106.0763 },
       'bến tre': { lat: 10.2415, lng: 106.3756 },
-      'bình định': { lat: 14.1667, lng: 109.0000 },
-      'bình dương': { lat: 11.3254, lng: 106.4770 },
-      'bình phước': { lat: 11.7500, lng: 106.7235 },
+      'bình định': { lat: 14.1667, lng: 109.0 },
+      'bình dương': { lat: 11.3254, lng: 106.477 },
+      'bình phước': { lat: 11.75, lng: 106.7235 },
       'bình thuận': { lat: 10.9333, lng: 108.1021 },
       'cà mau': { lat: 9.1797, lng: 105.1517 },
-      'cao bằng': { lat: 22.6660, lng: 106.2587 },
-      'đắk lắk': { lat: 12.6667, lng: 108.0380 },
-      'đắk nông': { lat: 12.0000, lng: 107.6950 },
+      'cao bằng': { lat: 22.666, lng: 106.2587 },
+      'đắk lắk': { lat: 12.6667, lng: 108.038 },
+      'đắk nông': { lat: 12.0, lng: 107.695 },
       'điện biên': { lat: 21.3833, lng: 103.0167 },
-      'đồng nai': { lat: 10.9570, lng: 106.8420 },
+      'đồng nai': { lat: 10.957, lng: 106.842 },
       'đồng tháp': { lat: 10.4938, lng: 105.6882 },
-      'gia lai': { lat: 13.9833, lng: 108.0000 },
+      'gia lai': { lat: 13.9833, lng: 108.0 },
       'hà giang': { lat: 22.8333, lng: 104.9833 },
       'hà nam': { lat: 20.5453, lng: 105.9122 },
       'hà tĩnh': { lat: 18.3428, lng: 105.9057 },
@@ -1096,10 +1092,10 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'hưng yên': { lat: 20.8526, lng: 106.0169 },
       'khánh hòa': { lat: 12.2581, lng: 109.1079 },
       'kiên giang': { lat: 10.0167, lng: 105.0833 },
-      'kon tum': { lat: 14.3500, lng: 108.0000 },
-      'lai châu': { lat: 22.4000, lng: 103.4500 },
+      'kon tum': { lat: 14.35, lng: 108.0 },
+      'lai châu': { lat: 22.4, lng: 103.45 },
       'lâm đồng': { lat: 11.9404, lng: 108.4583 },
-      'lạng sơn': { lat: 21.8527, lng: 106.7610 },
+      'lạng sơn': { lat: 21.8527, lng: 106.761 },
       'lào cai': { lat: 22.4856, lng: 103.9758 },
       'long an': { lat: 10.5333, lng: 106.4167 },
       'nam định': { lat: 20.4339, lng: 106.1773 },
@@ -1108,19 +1104,19 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'ninh thuận': { lat: 11.5667, lng: 108.9833 },
       'phú thọ': { lat: 21.3992, lng: 105.2218 },
       'phú yên': { lat: 13.0882, lng: 109.0929 },
-      'quảng bình': { lat: 17.4833, lng: 106.6000 },
-      'quảng nam': { lat: 15.5500, lng: 108.4833 },
+      'quảng bình': { lat: 17.4833, lng: 106.6 },
+      'quảng nam': { lat: 15.55, lng: 108.4833 },
       'quảng ngãi': { lat: 15.1205, lng: 108.7923 },
       'quảng ninh': { lat: 20.9517, lng: 107.0789 },
-      'quảng trị': { lat: 16.7500, lng: 107.2000 },
-      'sóc trăng': { lat: 9.6025, lng: 105.9750 },
+      'quảng trị': { lat: 16.75, lng: 107.2 },
+      'sóc trăng': { lat: 9.6025, lng: 105.975 },
       'sơn la': { lat: 21.3256, lng: 103.9141 },
       'tây ninh': { lat: 11.3135, lng: 106.0943 },
-      'thái bình': { lat: 20.4461, lng: 106.3400 },
+      'thái bình': { lat: 20.4461, lng: 106.34 },
       'thái nguyên': { lat: 21.5928, lng: 105.8442 },
       'thanh hóa': { lat: 19.8075, lng: 105.7764 },
       'tiền giang': { lat: 10.3609, lng: 106.3602 },
-      'trà vinh': { lat: 9.9472, lng: 106.3420 },
+      'trà vinh': { lat: 9.9472, lng: 106.342 },
       'tuyên quang': { lat: 21.8233, lng: 105.2142 },
       'vĩnh long': { lat: 10.2537, lng: 105.9722 },
       'vĩnh phúc': { lat: 21.3089, lng: 105.5967 },

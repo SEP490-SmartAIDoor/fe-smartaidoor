@@ -11,6 +11,7 @@ import { ButtonComponent } from 'src/app/shared/components/button/button.compone
 import { AuthRoutingModule } from './auth-routing.module';
 import { TwoStepsComponent } from './pages/two-steps/two-steps.component';
 import { RouterLink } from '@angular/router';
+import { FlatpickrDirective } from 'angularx-flatpickr';
 
 @NgModule({
   declarations: [TwoStepsComponent],
@@ -25,8 +26,8 @@ import { RouterLink } from '@angular/router';
     ForgotPasswordComponent,
     NewPasswordComponent,
     ButtonComponent,
-    RouterLink,
+    RouterLink
   ],
-  providers: [provideHttpClient(withInterceptorsFromDi())],
+  providers: [provideHttpClient(withInterceptorsFromDi()), FlatpickrDirective],
 })
 export class AuthModule {}
