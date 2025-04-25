@@ -1182,6 +1182,20 @@ export class DeviceComponent implements OnInit, OnDestroy {
     marker.bindPopup(popupContent).openPopup();
   }
 
+  getOrganizationId(): string {
+    if (this.selectedDevice?.customerInfo?.organizationId) {
+      return this.selectedDevice.customerInfo.organizationId;
+    }
+    return 'N/A';
+  }
+
+  getCompanyId(): string {
+    if (this.selectedDevice?.customerInfo?.companyId) {
+      return this.selectedDevice.customerInfo.companyId;
+    }
+    return 'N/A';
+  }
+
   formatFullAddress(): string {
     const location = this.getCurrentLocation();
     if (!location) return 'Không có thông tin địa chỉ';
