@@ -1,4 +1,12 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Company } from 'src/app/core/models/company.model';
@@ -17,10 +25,14 @@ type ConfirmDialogCallback = () => void;
   standalone: true,
   imports: [FormsModule, NgClass, NgIf, ReactiveFormsModule, DatePipe, NgFor],
 })
-export class CompanyModelComponent implements OnInit {
+export class CompanyModelComponent implements OnInit, AfterViewInit {
+  @ViewChild('companyTabsContainer') companyTabsContainer!: ElementRef;
   // Company data
   companies: Company[] = [];
   selectedCompany: Company | null = null;
+  showCompanyDropdown: boolean = false;
+  canScrollLeft: boolean = false;
+  canScrollRight: boolean = false;
 
   // Model data
   models: CompanyModelResponse[] = [];
@@ -81,6 +93,17 @@ export class CompanyModelComponent implements OnInit {
     this.loadCompanies();
   }
 
+  ngAfterViewInit(): void {
+    // Kiểm tra nếu có thể scroll sau khi view đã được khởi tạo
+    this.checkScrollability();
+  }
+
+  // Hàm lắng nghe sự kiện resize của cửa sổ
+  @HostListener('window:resize')
+  onResize(): void {
+    this.checkScrollability();
+  }
+
   setupSearch(): void {
     this.searchForm
       .get('searchTerm')
@@ -100,6 +123,11 @@ export class CompanyModelComponent implements OnInit {
           if (this.companies.length > 0) {
             this.selectCompany(this.companies[0]);
           }
+
+          // Kiểm tra scrollability sau khi có dữ liệu
+          setTimeout(() => {
+            this.checkScrollability();
+          }, 100);
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách công ty');
         }
@@ -112,11 +140,47 @@ export class CompanyModelComponent implements OnInit {
     });
   }
 
+  // Kiểm tra khả năng scroll của container tabs
+  checkScrollability(): void {
+    if (this.companyTabsContainer) {
+      const element = this.companyTabsContainer.nativeElement;
+      this.canScrollLeft = element.scrollLeft > 0;
+      this.canScrollRight = element.scrollLeft < element.scrollWidth - element.clientWidth;
+      this.cd.detectChanges();
+    }
+  }
+
+  // Scroll tabs sang trái hoặc phải
+  scrollCompanyTabs(direction: 'left' | 'right'): void {
+    if (this.companyTabsContainer) {
+      const element = this.companyTabsContainer.nativeElement;
+      const scrollAmount = 200; // Số lượng pixel để scroll mỗi lần
+
+      if (direction === 'left') {
+        element.scrollLeft -= scrollAmount;
+      } else {
+        element.scrollLeft += scrollAmount;
+      }
+
+      // Cập nhật trạng thái sau khi scroll
+      setTimeout(() => {
+        this.checkScrollability();
+      }, 100);
+    }
+  }
+
+  toggleCompanyDropdown(): void {
+    this.showCompanyDropdown = !this.showCompanyDropdown;
+  }
+
   selectCompany(company: Company): void {
     this.selectedCompany = company;
     this.currentPage = 1;
     this.currentStatusFilter = 'all';
     this.loadModels();
+
+    // Đóng dropdown nếu đang mở
+    this.showCompanyDropdown = false;
   }
 
   loadModels(): void {
