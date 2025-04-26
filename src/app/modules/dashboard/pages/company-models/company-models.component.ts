@@ -228,16 +228,25 @@ export class CompanyModelComponent implements OnInit {
 
   // View model details
   viewModelDetails(model: CompanyModelResponse): void {
-    this.selectedModel = { ...model };
-    this.showDetailsDialog = true;
-    this.cd.markForCheck();
+    try {
+      // Tạo bản sao của model để tránh mutate đối tượng gốc
+      this.selectedModel = JSON.parse(JSON.stringify(model));
+      this.showDetailsDialog = true;
+      this.cd.markForCheck();
+    } catch (error) {
+      console.error('Error opening model details:', error);
+      toast.error('Có lỗi khi mở chi tiết model');
+    }
   }
 
   // Close details dialog
   closeDetailsDialog(): void {
     this.showDetailsDialog = false;
-    this.selectedModel = null;
-    this.cd.detectChanges();
+    // Để tránh lỗi ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => {
+      this.selectedModel = null;
+      this.cd.markForCheck(); // Thay cho detectChanges
+    });
   }
 
   // Deploy a model
@@ -374,37 +383,62 @@ export class CompanyModelComponent implements OnInit {
     return !this.models.some((model) => model.status === 'Training');
   }
 
-  // Parse and get metrics as array
   getMetricsArray(): Array<{ key: string; value: string | number }> {
     if (!this.selectedModel || !this.selectedModel.trainingMetrics) {
       return [];
     }
+
     try {
-      if (!this.selectedModel.trainingMetrics.trim()) {
+      // Kiểm tra nếu trainingMetrics là chuỗi rỗng hoặc không hợp lệ
+      if (typeof this.selectedModel.trainingMetrics !== 'string' || !this.selectedModel.trainingMetrics.trim()) {
         return [];
       }
 
-      const metrics = JSON.parse(this.selectedModel.trainingMetrics);
-      return Object.entries(metrics).map(([key, value]) => {
-        // Format metrics to be more readable
-        const formattedKey = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
-
-        // Xử lý giá trị để đảm bảo là string hoặc number
-        let formattedValue: string | number;
-        if (typeof value === 'number') {
-          formattedValue = value > 1 ? value.toFixed(0) : (value * 100).toFixed(1) + '%';
-        } else {
-          // Đảm bảo giá trị là string nếu không phải number
-          formattedValue = String(value);
+      // Cố gắng parse JSON, nếu trainingMetrics đã là object thì không cần parse
+      let metrics: Record<string, any>;
+      if (typeof this.selectedModel.trainingMetrics === 'string') {
+        try {
+          metrics = JSON.parse(this.selectedModel.trainingMetrics);
+        } catch (parseError) {
+          console.error('Failed to parse metrics JSON:', parseError);
+          return [];
         }
+      } else {
+        metrics = this.selectedModel.trainingMetrics;
+      }
 
-        return {
-          key: formattedKey,
-          value: formattedValue,
-        };
-      });
+      // Kiểm tra nếu metrics không phải là object
+      if (!metrics || typeof metrics !== 'object' || Array.isArray(metrics)) {
+        return [];
+      }
+
+      // Giới hạn số lượng metrics để tránh xử lý quá nhiều
+      const maxMetrics = 10;
+      let count = 0;
+
+      return Object.entries(metrics)
+        .filter(() => count++ < maxMetrics)
+        .map(([key, value]) => {
+          // Format metrics để dễ đọc hơn
+          const formattedKey = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+
+          // Xử lý giá trị để đảm bảo là string hoặc number
+          let formattedValue: string | number;
+          if (typeof value === 'number') {
+            formattedValue =
+              Number.isInteger(value) || value > 1 ? Number(value).toFixed(0) : (value * 100).toFixed(1) + '%';
+          } else {
+            // Đảm bảo giá trị là string nếu không phải number
+            formattedValue = String(value || '');
+          }
+
+          return {
+            key: formattedKey,
+            value: formattedValue,
+          };
+        });
     } catch (e) {
-      console.error('Error parsing metrics', e);
+      console.error('Error processing metrics', e);
       return [];
     }
   }
