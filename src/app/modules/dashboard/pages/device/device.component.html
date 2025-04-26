@@ -52,8 +52,11 @@
             class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
             <option value="">Tất cả</option>
             <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
+            <option [value]="DeviceStatus.PENDING_REQUEST">Chờ yêu cầu</option>
+            <option [value]="DeviceStatus.PENDING_INSTALLATION">Chờ lắp đặt</option>
             <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
             <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+            <option [value]="DeviceStatus.INACTIVE">Không hoạt động</option>
           </select>
         </div>
 
@@ -214,7 +217,6 @@
               <td class="px-4 py-3">{{ device.model }}</td>
               <td class="px-4 py-3">
                 <span [class]="getStatusClass(device.status)">
-                  <!-- Status icons integrated into badge -->
                   <span class="mr-1 inline-flex">
                     <svg
                       *ngIf="device.status === DeviceStatus.AVAILABLE"
@@ -229,6 +231,37 @@
                         stroke-linecap="round"
                         stroke-linejoin="round" />
                     </svg>
+
+                    <!-- Pending Request Icon -->
+                    <svg
+                      *ngIf="device.status === DeviceStatus.PENDING_REQUEST"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M12 8V12L14 14M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    </svg>
+
+                    <!-- Pending Installation Icon -->
+                    <svg
+                      *ngIf="device.status === DeviceStatus.PENDING_INSTALLATION"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M10 11V17M14 11V17M8 7H16M7 7H17V8C17 8.55228 16.5523 9 16 9H8C7.44772 9 7 8.55228 7 8V7ZM7 7V18C7 19.1046 7.89543 20 9 20H15C16.1046 20 17 19.1046 17 18V7M9 7V5C9 4.44772 9.44772 4 10 4H14C14.5523 4 15 4.44772 15 5V7"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    </svg>
+
                     <svg
                       *ngIf="device.status === DeviceStatus.INSTALLED"
                       class="h-4 w-4"
@@ -241,6 +274,7 @@
                         stroke-width="2"
                         stroke-linecap="round" />
                     </svg>
+
                     <svg
                       *ngIf="device.status === DeviceStatus.MAINTENANCE"
                       class="h-4 w-4"
@@ -253,6 +287,21 @@
                         stroke-width="2" />
                       <path d="M12 12L12 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                       <circle cx="12" cy="17" r="1" fill="currentColor" />
+                    </svg>
+
+                    <!-- Inactive Icon -->
+                    <svg
+                      *ngIf="device.status === DeviceStatus.INACTIVE"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M18.364 18.364C21.8787 14.8492 21.8787 9.15076 18.364 5.63604C14.8492 2.12132 9.15074 2.12132 5.63604 5.63604M18.364 18.364C14.8492 21.8787 9.15074 21.8787 5.63604 18.364C2.12132 14.8492 2.12132 9.15076 5.63604 5.63604M18.364 18.364L5.63604 5.63604"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
                     </svg>
                   </span>
                   {{ getStatusText(device.status) }}
@@ -478,8 +527,11 @@
                           class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
                           <option [ngValue]="null">Chọn trạng thái</option>
                           <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
-                          <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
+                          <option *ngIf="false" [value]="DeviceStatus.PENDING_REQUEST">Chờ yêu cầu</option>
+                          <option *ngIf="false" [value]="DeviceStatus.PENDING_INSTALLATION">Chờ lắp đặt</option>
+                          <option *ngIf="false" [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
                           <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+                          <option [value]="DeviceStatus.INACTIVE">Không hoạt động</option>
                         </select>
                         <div
                           *ngIf="deviceGroup.get('status')?.invalid && deviceGroup.get('status')?.touched"
@@ -555,6 +607,18 @@
                 title="Đóng">
                 <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
               </button>
+            </div>
+
+            <div *ngIf="isAssignedToCustomer" class="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+              <div class="flex items-center gap-2">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                  [svgClass]="'h-5 w-5'"></svg-icon>
+                <p>
+                  Thiết bị đã được phân công cho khách hàng. Không thể chỉnh sửa thông tin cho đến khi thiết bị được gỡ
+                  bỏ khỏi khách hàng.
+                </p>
+              </div>
             </div>
 
             <form [formGroup]="deviceForm" (ngSubmit)="onSubmitEdit()" class="space-y-4">
@@ -655,26 +719,108 @@
                       formControlName="status"
                       class="w-full rounded-lg border border-border bg-card p-2 text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30">
                       <option [ngValue]="null">Chọn trạng thái</option>
-                      <option [value]="DeviceStatus.AVAILABLE">Có sẵn</option>
-                      <option [value]="DeviceStatus.INSTALLED">Đã lắp đặt</option>
-                      <option [value]="DeviceStatus.MAINTENANCE">Bảo trì</option>
+                      <option
+                        [value]="DeviceStatus.AVAILABLE"
+                        [disabled]="
+                          !getValidStatusTransitions(selectedDevice?.status || DeviceStatus.AVAILABLE).includes(
+                            DeviceStatus.AVAILABLE
+                          )
+                        ">
+                        Có sẵn
+                      </option>
+                      <option
+                        [value]="DeviceStatus.PENDING_REQUEST"
+                        [disabled]="selectedDevice?.status !== DeviceStatus.PENDING_REQUEST">
+                        Chờ yêu cầu
+                      </option>
+                      <option
+                        [value]="DeviceStatus.PENDING_INSTALLATION"
+                        [disabled]="selectedDevice?.status !== DeviceStatus.PENDING_INSTALLATION">
+                        Chờ lắp đặt
+                      </option>
+                      <option
+                        [value]="DeviceStatus.INSTALLED"
+                        [disabled]="
+                          selectedDevice?.status !== DeviceStatus.INSTALLED &&
+                          selectedDevice?.status !== DeviceStatus.PENDING_INSTALLATION
+                        ">
+                        Đã lắp đặt
+                      </option>
+                      <option
+                        [value]="DeviceStatus.MAINTENANCE"
+                        [disabled]="
+                          !getValidStatusTransitions(selectedDevice?.status || DeviceStatus.AVAILABLE).includes(
+                            DeviceStatus.MAINTENANCE
+                          )
+                        ">
+                        Bảo trì
+                      </option>
+                      <option
+                        [value]="DeviceStatus.INACTIVE"
+                        [disabled]="
+                          !getValidStatusTransitions(selectedDevice?.status || DeviceStatus.AVAILABLE).includes(
+                            DeviceStatus.INACTIVE
+                          )
+                        ">
+                        Không hoạt động
+                      </option>
                     </select>
+
                     <div
                       *ngIf="deviceForm.get('status')?.invalid && deviceForm.get('status')?.touched"
                       class="text-xs text-red-500">
                       Vui lòng chọn trạng thái
                     </div>
+
+                    <div *ngIf="deviceForm.get('status')?.disabled" class="text-xs text-amber-500">
+                      Trạng thái không thể thay đổi với thiết bị này
+                    </div>
+
+                    <div
+                      *ngIf="isEdittingInstalledDevice"
+                      class="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+                      <div class="flex items-center gap-2">
+                        <svg-icon
+                          src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                          [svgClass]="'h-5 w-5'"></svg-icon>
+                        <p>Thiết bị đang ở trạng thái "Đã lắp đặt". Chỉ có thể chuyển sang trạng thái "Bảo trì".</p>
+                      </div>
+                    </div>
+
+                    <div
+                      *ngIf="isEdittingPendingInstallationDevice"
+                      class="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+                      <div class="flex items-center gap-2">
+                        <svg-icon
+                          src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                          [svgClass]="'h-5 w-5'"></svg-icon>
+                        <p>Thiết bị đang ở trạng thái "Chờ lắp đặt". Không thể thay đổi trạng thái.</p>
+                      </div>
+                    </div>
+
+                    <div
+                      *ngIf="isEdittingPendingRequestDevice"
+                      class="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+                      <div class="flex items-center gap-2">
+                        <svg-icon
+                          src="assets/icons/heroicons/outline/exclamation-triangle.svg"
+                          [svgClass]="'h-5 w-5'"></svg-icon>
+                        <p>Thiết bị đang ở trạng thái "Chờ yêu cầu". Không thể thay đổi trạng thái.</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Warning for Installed status -->
-              <div *ngIf="isEdittingInstalledDevice" class="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+              <div *ngIf="isAssignedToCustomer" class="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
                 <div class="flex items-center gap-2">
                   <svg-icon
                     src="assets/icons/heroicons/outline/exclamation-triangle.svg"
                     [svgClass]="'h-5 w-5'"></svg-icon>
-                  <p>Thiết bị đang ở trạng thái "Đã lắp đặt". Không thể thay đổi trạng thái sang "Có sẵn".</p>
+                  <p>
+                    Thiết bị đã được phân công cho khách hàng. Không thể chỉnh sửa thông tin cho đến khi thiết bị được
+                    gỡ bỏ khỏi khách hàng.
+                  </p>
                 </div>
               </div>
 
@@ -1266,12 +1412,58 @@
             <!-- Footer - Fixed at bottom -->
             <div class="mt-6 flex justify-end space-x-3 border-t border-border pt-4">
               <button
-                *ngIf="selectedDevice.status !== DeviceStatus.INSTALLED"
+                *ngIf="!selectedDevice.customerInfo"
                 (click)="editFromDetails()"
                 class="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:scale-105 hover:bg-muted/50">
                 <svg-icon src="assets/icons/heroicons/outline/pencil-square.svg" [svgClass]="'h-5 w-5'"></svg-icon>
                 Chỉnh sửa
               </button>
+
+              <button
+                *ngIf="selectedDevice && selectedDevice.status === DeviceStatus.INSTALLED"
+                (click)="moveToMaintenance(selectedDevice.deviceID)"
+                class="inline-flex items-center gap-2 rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105 hover:bg-yellow-600">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/wrench.svg"
+                  [svgClass]="'h-5 w-5'"
+                  *ngIf="!loading"></svg-icon>
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-path.svg"
+                  [svgClass]="'h-5 w-5 animate-spin'"
+                  *ngIf="loading"></svg-icon>
+                {{ loading ? 'Đang xử lý...' : 'Chuyển sang bảo trì' }}
+              </button>
+
+              <button
+                *ngIf="selectedDevice && selectedDevice.status === DeviceStatus.MAINTENANCE"
+                (click)="restoreFromMaintenance(selectedDevice.deviceID)"
+                class="inline-flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105 hover:bg-blue-600">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/check-circle.svg"
+                  [svgClass]="'h-5 w-5'"
+                  *ngIf="!loading"></svg-icon>
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-path.svg"
+                  [svgClass]="'h-5 w-5 animate-spin'"
+                  *ngIf="loading"></svg-icon>
+                {{ loading ? 'Đang xử lý...' : 'Khôi phục từ bảo trì' }}
+              </button>
+
+              <button
+                *ngIf="selectedDevice && selectedDevice.status === DeviceStatus.PENDING_INSTALLATION"
+                (click)="updateDeviceToInstalled(selectedDevice.deviceID)"
+                class="inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white transition-all hover:scale-105 hover:bg-green-600">
+                <svg-icon
+                  src="assets/icons/heroicons/outline/check.svg"
+                  [svgClass]="'h-5 w-5'"
+                  *ngIf="!loading"></svg-icon>
+                <svg-icon
+                  src="assets/icons/heroicons/outline/arrow-path.svg"
+                  [svgClass]="'h-5 w-5 animate-spin'"
+                  *ngIf="loading"></svg-icon>
+                {{ loading ? 'Đang xử lý...' : 'Xác nhận đã lắp đặt' }}
+              </button>
+
               <button
                 (click)="closeModals()"
                 class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-all hover:scale-105 hover:bg-primary/90">

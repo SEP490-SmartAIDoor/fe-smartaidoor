@@ -415,7 +415,7 @@
         <!-- Header Modal -->
         <div class="mb-6 flex items-center justify-between">
           <div>
-            <h2 class="text-2xl font-bold">CHI TIẾT KHÁCH HÀNG</h2>
+            <h2 class="text-2xl font-bold">Chi tiết khách hàng</h2>
             <p class="text-sm text-muted-foreground">Thông tin chi tiết về {{ selectedUser.personName }}</p>
           </div>
           <button
@@ -510,7 +510,7 @@
                         Tổng tiền
                       </th>
                       <th
-                        class="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        class="px-4 py-3 text-center text-xs font-medium tracking-wider text-muted-foreground">
                         Thao tác
                       </th>
                     </tr>
@@ -629,7 +629,7 @@
 
                     <!-- Empty state for orders -->
                     <tr *ngIf="!selectedUser.orders || selectedUser.orders.length === 0">
-                      <td colspan="4" class="px-4 py-6 text-center text-muted-foreground">
+                      <td colspan="7" class="px-4 py-6 text-center text-muted-foreground">
                         <div class="flex flex-col items-center justify-center space-y-2">
                           <svg-icon
                             src="assets/icons/heroicons/outline/shopping-cart.svg"
