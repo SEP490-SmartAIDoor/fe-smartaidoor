@@ -1,3 +1,5 @@
+<!-- eslint-disable @angular-eslint/template/click-events-have-key-events -->
+<!-- eslint-disable @angular-eslint/template/interactive-supports-focus -->
 <div class="min-h-screen rounded-2xl bg-background">
   <div class="container mx-auto p-6">
     <!-- Header -->
@@ -6,19 +8,114 @@
       <p class="text-muted-foreground">Xem các model AI đã huấn luyện cho công ty của bạn</p>
     </div>
 
-    <!-- Company Tabs -->
-    <div class="mb-6 overflow-x-auto">
-      <div class="flex border-b border-border">
-        <button
-          *ngFor="let company of companies"
-          (click)="selectCompany(company)"
-          class="whitespace-nowrap border-b-2 px-6 py-3 font-medium transition-colors"
-          [class.border-primary]="selectedCompany?.id === company.id"
-          [class.text-primary]="selectedCompany?.id === company.id"
-          [class.border-transparent]="selectedCompany?.id !== company.id"
-          [class.text-muted-foreground]="selectedCompany?.id !== company.id">
-          {{ company.companyName }}
+    <!-- Company Selection UI with Multiple Options -->
+    <div class="mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <h2 class="text-lg font-medium mb-2 md:mb-0">Chọn công ty</h2>
+        
+        <!-- Dropdown for Mobile -->
+        <div class="relative mb-4 md:hidden">
+          <div 
+            class="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium cursor-pointer"
+            (click)="toggleCompanyDropdown()"
+            [attr.aria-expanded]="showCompanyDropdown">
+            <div class="flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span>{{ selectedCompany?.companyName || 'Chọn công ty' }}</span>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+          
+          <!-- Dropdown Menu -->
+          <div *ngIf="showCompanyDropdown" class="absolute left-0 right-0 z-10 mt-1 rounded-md border border-border bg-card shadow-lg">
+            <ul class="py-1 max-h-60 overflow-y-auto">
+              <li *ngFor="let company of companies" 
+                  (click)="selectCompany(company); hideCompanyDropdown()"
+                  class="px-4 py-2 hover:bg-muted/50 cursor-pointer"
+                  [class.text-primary]="selectedCompany?.id === company.id"
+                  [class.bg-primary]="selectedCompany?.id === company.id">
+                {{ company.companyName }}
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <!-- Search input for companies (only shows when many companies) -->
+        <div *ngIf="companies.length > 10" class="relative md:w-64 mb-4 md:mb-0">
+          <input
+            type="text"
+            [(ngModel)]="companySearchTerm"
+            (input)="filterCompanies()"
+            placeholder="Tìm kiếm công ty..."
+            class="w-full rounded-lg border border-border bg-card px-4 py-2 pl-10 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 transform text-muted-foreground"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+      
+      <!-- Scrollable Tabs with Arrow Controls (Hidden on Mobile) -->
+      <div class="hidden md:flex items-center mt-3">
+        <button 
+          (click)="scrollTabsLeft()"
+          class="flex-shrink-0 p-1 rounded-full hover:bg-muted/50 text-muted-foreground"
+          aria-label="Scroll left">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
         </button>
+        
+        <div 
+          #tabsContainer
+          class="flex overflow-x-auto border-b border-border flex-grow mx-2 scroll-smooth scrollbar-hide">
+          <button
+            *ngFor="let company of filteredCompanies"
+            (click)="selectCompany(company)"
+            [id]="'company-tab-' + company.id"
+            class="whitespace-nowrap border-b-2 px-6 py-3 font-medium transition-colors focus:outline-none"
+            [class.border-primary]="selectedCompany?.id === company.id"
+            [class.text-primary]="selectedCompany?.id === company.id"
+            [class.border-transparent]="selectedCompany?.id !== company.id"
+            [class.text-muted-foreground]="selectedCompany?.id !== company.id">
+            {{ company.companyName }}
+          </button>
+        </div>
+        
+        <button 
+          (click)="scrollTabsRight()"
+          class="flex-shrink-0 p-1 rounded-full hover:bg-muted/50 text-muted-foreground"
+          aria-label="Scroll right">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+      
+      <!-- Tab Pagination (only shows when many companies) -->
+      <div *ngIf="companies.length > 15" class="hidden md:flex justify-center mt-2">
+        <div class="flex items-center space-x-1">
+          <button 
+            *ngFor="let page of getTabPages(); let i = index"
+            (click)="goToTabPage(i)"
+            [class.bg-primary]="currentTabPage === i"
+            [class.text-primary-foreground]="currentTabPage === i"
+            class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted/50 text-sm">
+            {{ i + 1 }}
+          </button>
+        </div>
       </div>
     </div>
 
