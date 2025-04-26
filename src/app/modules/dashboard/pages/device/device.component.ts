@@ -102,6 +102,9 @@ export class DeviceComponent implements OnInit, OnDestroy {
   DeviceStatus = DeviceStatus;
   Math = Math;
   isEdittingInstalledDevice: boolean = false;
+  isEdittingPendingInstallationDevice: boolean = false;
+  isEdittingPendingRequestDevice: boolean = false;
+  isAssignedToCustomer: boolean = false;
   mapUrl$: Observable<SafeResourceUrl> | undefined;
   private map: L.Map | null = null;
 
@@ -123,7 +126,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
       manufacturer: ['', Validators.required],
       model: ['', Validators.required],
       manufactureDate: [null, [Validators.required, this.yearValidator()]],
-      status: ['AVAILABLE', Validators.required],
     });
 
     this.devicesFormArray = this.fb.array([]);
@@ -138,7 +140,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadAllDevices();
 
-    // Reset the active tab when a new device is selected
     this.activeDetailsTab = 'details';
   }
 
@@ -157,7 +158,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       manufacturer: ['', Validators.required],
       model: ['', Validators.required],
       manufactureDate: [null, [Validators.required, this.yearValidator()]],
-      status: ['AVAILABLE', Validators.required],
+      status: [DeviceStatus.AVAILABLE, Validators.required],
     });
   }
 
@@ -204,6 +205,24 @@ export class DeviceComponent implements OnInit, OnDestroy {
     return this.devices.filter((d) => d.status === DeviceStatus.MAINTENANCE).length;
   }
 
+  getValidStatusTransitions(currentStatus: DeviceStatus): DeviceStatus[] {
+    switch (currentStatus) {
+      case DeviceStatus.AVAILABLE:
+        return [DeviceStatus.AVAILABLE, DeviceStatus.MAINTENANCE, DeviceStatus.INACTIVE];
+      case DeviceStatus.PENDING_REQUEST:
+        return [DeviceStatus.PENDING_REQUEST];
+      case DeviceStatus.PENDING_INSTALLATION:
+        return [DeviceStatus.INSTALLED];
+      case DeviceStatus.INSTALLED:
+        return [DeviceStatus.INSTALLED, DeviceStatus.MAINTENANCE];
+      case DeviceStatus.MAINTENANCE:
+        return [DeviceStatus.MAINTENANCE, DeviceStatus.AVAILABLE, DeviceStatus.INACTIVE];
+      case DeviceStatus.INACTIVE:
+        return [DeviceStatus.INACTIVE, DeviceStatus.AVAILABLE];
+      default:
+        return [];
+    }
+  }
   loadAllDevices(): void {
     this.loading = true;
 
@@ -438,10 +457,16 @@ export class DeviceComponent implements OnInit, OnDestroy {
     switch (status) {
       case DeviceStatus.AVAILABLE:
         return 'Có sẵn';
+      case DeviceStatus.PENDING_REQUEST:
+        return 'Chờ yêu cầu';
+      case DeviceStatus.PENDING_INSTALLATION:
+        return 'Chờ lắp đặt';
       case DeviceStatus.INSTALLED:
         return 'Đã lắp đặt';
       case DeviceStatus.MAINTENANCE:
         return 'Đang bảo trì';
+      case DeviceStatus.INACTIVE:
+        return 'Không hoạt động';
       default:
         return 'Không xác định';
     }
@@ -451,10 +476,16 @@ export class DeviceComponent implements OnInit, OnDestroy {
     switch (status) {
       case DeviceStatus.AVAILABLE:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap';
+      case DeviceStatus.PENDING_REQUEST:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-indigo-50 text-indigo-600 whitespace-nowrap';
+      case DeviceStatus.PENDING_INSTALLATION:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-600 whitespace-nowrap';
       case DeviceStatus.INSTALLED:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600 whitespace-nowrap';
       case DeviceStatus.MAINTENANCE:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-yellow-50 text-yellow-600 whitespace-nowrap';
+      case DeviceStatus.INACTIVE:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
       default:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
     }
@@ -467,18 +498,153 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
   openEditModal(device: Device): void {
     this.selectedDevice = device;
-    this.deviceForm.patchValue({
-      deviceName: device.deviceName,
-      serialNumber: device.serialNumber,
-      manufacturer: device.manufacturer,
-      model: device.model,
-      status: device.status,
-      manufactureDate: this.formatDateForInput(device.manufactureDate),
-    });
+
+    const isAssignedToCustomer = device.customerInfo !== undefined && device.customerInfo !== null;
 
     this.isEdittingInstalledDevice = device.status === DeviceStatus.INSTALLED;
+    this.isEdittingPendingInstallationDevice = device.status === DeviceStatus.PENDING_INSTALLATION;
+    this.isEdittingPendingRequestDevice = device.status === DeviceStatus.PENDING_REQUEST;
+    this.isAssignedToCustomer = isAssignedToCustomer;
+
+    const isStatusReadOnly =
+      this.isEdittingPendingInstallationDevice || this.isEdittingPendingRequestDevice || isAssignedToCustomer;
+
+    const statusValidator = (control: AbstractControl): { [key: string]: any } | null => {
+      const newStatus = control.value;
+
+      if (newStatus === device.status) return null;
+
+      const validTransitions = this.getValidStatusTransitions(device.status);
+
+      if (validTransitions.includes(newStatus)) {
+        return null;
+      }
+
+      return { invalidStatusTransition: true };
+    };
+
+    this.deviceForm = this.fb.group({
+      deviceName: [
+        {
+          value: device.deviceName,
+          disabled: isAssignedToCustomer,
+        },
+        Validators.required,
+      ],
+      serialNumber: [
+        {
+          value: device.serialNumber,
+          disabled: isAssignedToCustomer,
+        },
+        Validators.required,
+      ],
+      manufacturer: [
+        {
+          value: device.manufacturer,
+          disabled: isAssignedToCustomer,
+        },
+        Validators.required,
+      ],
+      model: [
+        {
+          value: device.model,
+          disabled: isAssignedToCustomer,
+        },
+        Validators.required,
+      ],
+      status: [
+        {
+          value: device.status,
+          disabled: isStatusReadOnly,
+        },
+        [Validators.required, statusValidator],
+      ],
+      manufactureDate: [
+        {
+          value: this.formatDateForInput(device.manufactureDate),
+          disabled: isAssignedToCustomer,
+        },
+        [Validators.required, this.yearValidator()],
+      ],
+    });
+
+    if (this.deviceForm.get('status')) {
+      this.deviceForm.get('status')?.setErrors(null);
+    }
 
     this.showEditModal = true;
+  }
+
+  updateDeviceToInstalled(deviceId: string): void {
+    if (!deviceId) return;
+
+    this.loading = true;
+
+    this.deviceService.confirmDeviceInstallation(deviceId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Đã cập nhật thiết bị sang trạng thái Đã lắp đặt');
+          this.loadAllDevices();
+          this.closeModals();
+        } else {
+          toast.error(response.message || 'Lỗi khi cập nhật thiết bị');
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error confirming device installation:', error);
+        this.handleErrorMessages(error);
+        this.loading = false;
+      },
+    });
+  }
+
+  moveToMaintenance(deviceId: string): void {
+    if (!deviceId) return;
+
+    this.loading = true;
+
+    this.deviceService.moveDeviceToMaintenance(deviceId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Đã chuyển thiết bị sang chế độ bảo trì');
+          this.loadAllDevices();
+          this.closeModals();
+        } else {
+          toast.error(response.message || 'Lỗi khi chuyển thiết bị sang chế độ bảo trì');
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error moving device to maintenance:', error);
+        this.handleErrorMessages(error);
+        this.loading = false;
+      },
+    });
+  }
+
+  restoreFromMaintenance(deviceId: string): void {
+    if (!deviceId) return;
+
+    this.loading = true;
+
+    this.deviceService.restoreDeviceFromMaintenance(deviceId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          toast.success('Đã khôi phục thiết bị từ chế độ bảo trì');
+          this.loadAllDevices();
+          this.closeModals();
+        } else {
+          toast.error(response.message || 'Lỗi khi khôi phục thiết bị từ chế độ bảo trì');
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error restoring device from maintenance:', error);
+        this.handleErrorMessages(error);
+        this.loading = false;
+      },
+    });
   }
 
   async viewDetails(deviceId: string): Promise<void> {
@@ -515,11 +681,15 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.showDeleteModal = false;
     this.selectedDevice = null;
     this.deviceToDelete = null;
+    this.isEdittingInstalledDevice = false;
+    this.isEdittingPendingInstallationDevice = false;
+    this.isEdittingPendingRequestDevice = false;
 
     if (this.showCreateModal) {
       this.createDeviceForm.reset();
     } else if (this.showEditModal) {
       this.deviceForm.reset();
+      this.deviceForm.get('status')?.enable();
     }
   }
 
@@ -593,7 +763,19 @@ export class DeviceComponent implements OnInit, OnDestroy {
   }
 
   onSubmitEdit(): void {
-    if (this.deviceForm.invalid || !this.selectedDevice) return;
+    if (this.deviceForm.invalid) {
+      if (this.deviceForm.get('status')?.hasError('invalidStatusTransition')) {
+        toast.error('Không thể chuyển trạng thái thiết bị theo cách này');
+      }
+      return;
+    }
+
+    if (!this.selectedDevice) return;
+
+    if (this.isAssignedToCustomer) {
+      toast.error('Không thể cập nhật thiết bị đã được phân công cho khách hàng');
+      return;
+    }
 
     const request: CreateOrUpdateDeviceRequest = {
       deviceName: this.deviceForm.value.deviceName,
@@ -601,7 +783,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       manufacturer: this.deviceForm.value.manufacturer,
       model: this.deviceForm.value.model,
       manufactureDate: this.deviceForm.value.manufactureDate,
-      status: this.deviceForm.value.status,
+      status: this.deviceForm.get('status')?.enabled ? this.deviceForm.value.status : this.selectedDevice.status,
     };
 
     this.loading = true;
