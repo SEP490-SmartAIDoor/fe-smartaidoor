@@ -1,4 +1,12 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Company } from 'src/app/core/models/company.model';
@@ -17,10 +25,14 @@ type ConfirmDialogCallback = () => void;
   standalone: true,
   imports: [FormsModule, NgClass, NgIf, ReactiveFormsModule, DatePipe, NgFor],
 })
-export class CompanyModelComponent implements OnInit {
+export class CompanyModelComponent implements OnInit, AfterViewInit {
+  @ViewChild('companyTabsContainer') companyTabsContainer!: ElementRef;
   // Company data
   companies: Company[] = [];
   selectedCompany: Company | null = null;
+  showCompanyDropdown: boolean = false;
+  canScrollLeft: boolean = false;
+  canScrollRight: boolean = false;
 
   // Model data
   models: CompanyModelResponse[] = [];
@@ -81,6 +93,17 @@ export class CompanyModelComponent implements OnInit {
     this.loadCompanies();
   }
 
+  ngAfterViewInit(): void {
+    // Kiểm tra nếu có thể scroll sau khi view đã được khởi tạo
+    this.checkScrollability();
+  }
+
+  // Hàm lắng nghe sự kiện resize của cửa sổ
+  @HostListener('window:resize')
+  onResize(): void {
+    this.checkScrollability();
+  }
+
   setupSearch(): void {
     this.searchForm
       .get('searchTerm')
@@ -100,6 +123,11 @@ export class CompanyModelComponent implements OnInit {
           if (this.companies.length > 0) {
             this.selectCompany(this.companies[0]);
           }
+
+          // Kiểm tra scrollability sau khi có dữ liệu
+          setTimeout(() => {
+            this.checkScrollability();
+          }, 100);
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách công ty');
         }
@@ -112,11 +140,47 @@ export class CompanyModelComponent implements OnInit {
     });
   }
 
+  // Kiểm tra khả năng scroll của container tabs
+  checkScrollability(): void {
+    if (this.companyTabsContainer) {
+      const element = this.companyTabsContainer.nativeElement;
+      this.canScrollLeft = element.scrollLeft > 0;
+      this.canScrollRight = element.scrollLeft < element.scrollWidth - element.clientWidth;
+      this.cd.detectChanges();
+    }
+  }
+
+  // Scroll tabs sang trái hoặc phải
+  scrollCompanyTabs(direction: 'left' | 'right'): void {
+    if (this.companyTabsContainer) {
+      const element = this.companyTabsContainer.nativeElement;
+      const scrollAmount = 200; // Số lượng pixel để scroll mỗi lần
+
+      if (direction === 'left') {
+        element.scrollLeft -= scrollAmount;
+      } else {
+        element.scrollLeft += scrollAmount;
+      }
+
+      // Cập nhật trạng thái sau khi scroll
+      setTimeout(() => {
+        this.checkScrollability();
+      }, 100);
+    }
+  }
+
+  toggleCompanyDropdown(): void {
+    this.showCompanyDropdown = !this.showCompanyDropdown;
+  }
+
   selectCompany(company: Company): void {
     this.selectedCompany = company;
     this.currentPage = 1;
     this.currentStatusFilter = 'all';
     this.loadModels();
+
+    // Đóng dropdown nếu đang mở
+    this.showCompanyDropdown = false;
   }
 
   loadModels(): void {
@@ -228,16 +292,25 @@ export class CompanyModelComponent implements OnInit {
 
   // View model details
   viewModelDetails(model: CompanyModelResponse): void {
-    this.selectedModel = { ...model };
-    this.showDetailsDialog = true;
-    this.cd.markForCheck();
+    try {
+      // Tạo bản sao của model để tránh mutate đối tượng gốc
+      this.selectedModel = JSON.parse(JSON.stringify(model));
+      this.showDetailsDialog = true;
+      this.cd.markForCheck();
+    } catch (error) {
+      console.error('Error opening model details:', error);
+      toast.error('Có lỗi khi mở chi tiết model');
+    }
   }
 
   // Close details dialog
   closeDetailsDialog(): void {
     this.showDetailsDialog = false;
-    this.selectedModel = null;
-    this.cd.detectChanges();
+    // Để tránh lỗi ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => {
+      this.selectedModel = null;
+      this.cd.markForCheck(); // Thay cho detectChanges
+    });
   }
 
   // Deploy a model
@@ -374,37 +447,62 @@ export class CompanyModelComponent implements OnInit {
     return !this.models.some((model) => model.status === 'Training');
   }
 
-  // Parse and get metrics as array
   getMetricsArray(): Array<{ key: string; value: string | number }> {
     if (!this.selectedModel || !this.selectedModel.trainingMetrics) {
       return [];
     }
+
     try {
-      if (!this.selectedModel.trainingMetrics.trim()) {
+      // Kiểm tra nếu trainingMetrics là chuỗi rỗng hoặc không hợp lệ
+      if (typeof this.selectedModel.trainingMetrics !== 'string' || !this.selectedModel.trainingMetrics.trim()) {
         return [];
       }
 
-      const metrics = JSON.parse(this.selectedModel.trainingMetrics);
-      return Object.entries(metrics).map(([key, value]) => {
-        // Format metrics to be more readable
-        const formattedKey = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
-
-        // Xử lý giá trị để đảm bảo là string hoặc number
-        let formattedValue: string | number;
-        if (typeof value === 'number') {
-          formattedValue = value > 1 ? value.toFixed(0) : (value * 100).toFixed(1) + '%';
-        } else {
-          // Đảm bảo giá trị là string nếu không phải number
-          formattedValue = String(value);
+      // Cố gắng parse JSON, nếu trainingMetrics đã là object thì không cần parse
+      let metrics: Record<string, any>;
+      if (typeof this.selectedModel.trainingMetrics === 'string') {
+        try {
+          metrics = JSON.parse(this.selectedModel.trainingMetrics);
+        } catch (parseError) {
+          console.error('Failed to parse metrics JSON:', parseError);
+          return [];
         }
+      } else {
+        metrics = this.selectedModel.trainingMetrics;
+      }
 
-        return {
-          key: formattedKey,
-          value: formattedValue,
-        };
-      });
+      // Kiểm tra nếu metrics không phải là object
+      if (!metrics || typeof metrics !== 'object' || Array.isArray(metrics)) {
+        return [];
+      }
+
+      // Giới hạn số lượng metrics để tránh xử lý quá nhiều
+      const maxMetrics = 10;
+      let count = 0;
+
+      return Object.entries(metrics)
+        .filter(() => count++ < maxMetrics)
+        .map(([key, value]) => {
+          // Format metrics để dễ đọc hơn
+          const formattedKey = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+
+          // Xử lý giá trị để đảm bảo là string hoặc number
+          let formattedValue: string | number;
+          if (typeof value === 'number') {
+            formattedValue =
+              Number.isInteger(value) || value > 1 ? Number(value).toFixed(0) : (value * 100).toFixed(1) + '%';
+          } else {
+            // Đảm bảo giá trị là string nếu không phải number
+            formattedValue = String(value || '');
+          }
+
+          return {
+            key: formattedKey,
+            value: formattedValue,
+          };
+        });
     } catch (e) {
-      console.error('Error parsing metrics', e);
+      console.error('Error processing metrics', e);
       return [];
     }
   }
