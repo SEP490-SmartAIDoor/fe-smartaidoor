@@ -79,7 +79,7 @@ export class GateComponent implements OnInit {
   deviceRoomMap = new Map<string, string>();
   isDevicesLoading = false;
   deviceSearchTerm = '';
-  deviceStatusFilter: 'all' | 'assigned' | 'available' = 'all';
+  deviceStatusFilter: 'all' | 'assigned' | 'available' | 'maintenance' = 'all';
   filteredDevicesList: CustomerDeviceResponse[] = [];
 
   // Dialog states
@@ -282,9 +282,11 @@ export class GateComponent implements OnInit {
     }
 
     if (this.deviceStatusFilter === 'assigned') {
-      filtered = filtered.filter((device) => !this.isDeviceAvailable(device));
+      filtered = filtered.filter((device) => !this.isDeviceAvailable(device) && device.status !== 'MAINTENANCE');
     } else if (this.deviceStatusFilter === 'available') {
-      filtered = filtered.filter((device) => this.isDeviceAvailable(device));
+      filtered = filtered.filter((device) => this.isDeviceAvailable(device) && device.status !== 'MAINTENANCE');
+    } else if (this.deviceStatusFilter === 'maintenance') {
+      filtered = filtered.filter((device) => device.status === 'MAINTENANCE');
     }
 
     this.filteredDevicesList = filtered;
@@ -449,6 +451,10 @@ export class GateComponent implements OnInit {
   }
 
   isDeviceAvailable(device: CustomerDeviceResponse): boolean {
+    if (device.status === 'MAINTENANCE') {
+      return false;
+    }
+
     if (!device.gateAssignments || device.gateAssignments.length === 0) {
       return true;
     }
@@ -457,6 +463,30 @@ export class GateComponent implements OnInit {
       if (!assignment.endDate) return true;
       return new Date(assignment.endDate) > new Date();
     });
+  }
+
+  getDeviceStatusDisplay(device: CustomerDeviceResponse): string {
+    if (device.status === 'MAINTENANCE') {
+      return 'Đang bảo trì';
+    }
+
+    if (!this.isDeviceAvailable(device)) {
+      return 'Đã gắn';
+    }
+
+    return 'Khả dụng';
+  }
+
+  getDeviceStatusClass(device: CustomerDeviceResponse): string {
+    if (device.status === 'MAINTENANCE') {
+      return 'bg-yellow-50 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
+    }
+
+    if (!this.isDeviceAvailable(device)) {
+      return 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+    }
+
+    return 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400';
   }
 
   // Filter methods

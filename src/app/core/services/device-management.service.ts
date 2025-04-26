@@ -7,11 +7,17 @@ import { BasePagedResponse } from '../models/paged-response.model';
 import { Gate } from 'src/app/modules/dashboard/models/gate.model';
 import { DevicePagedRequest } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
 import { Device } from '../models/device.model';
-import { AssignDeviceBatchRequest, CreateOrUpdateDeviceRequest } from 'src/app/modules/dashboard/models/requests/device-requests.model';
+import {
+  AssignDeviceBatchRequest,
+  CreateOrUpdateDeviceRequest,
+} from 'src/app/modules/dashboard/models/requests/device-requests.model';
 import { DeviceAssignedByAdminResponse, UnassignDeviceFromCustomerResponse } from '../models/userdevice-response';
 import { AssignDeviceToCustomerRequest, UnassignDeviceFromCustomerRequest } from '../models/userdevice-request';
 import { CustomerSubscriptionInfo } from '../models/subscription-response';
-import { CustomerDeviceResponse, UnassignDeviceFromGateResponse } from 'src/app/modules/dashboard/models/device-response.model';
+import {
+  CustomerDeviceResponse,
+  UnassignDeviceFromGateResponse,
+} from 'src/app/modules/dashboard/models/device-response.model';
 import { UnassignDeviceFromGateRequest } from '../models/gatedevice-request';
 
 @Injectable({
@@ -20,7 +26,7 @@ import { UnassignDeviceFromGateRequest } from '../models/gatedevice-request';
 export class DeviceManagementService {
   private apiUrl = `${environment.BACKEND_API_URL}/api/devices`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   // Admin endpoints
   getAllDevices(): Observable<BaseResponse<Device[]>> {
@@ -68,12 +74,29 @@ export class DeviceManagementService {
     return this.http.post<BaseResponse<Device>>(`${this.apiUrl}/batch/customer`, requests);
   }
 
-  unassignDeviceFromCustomer(request: UnassignDeviceFromCustomerRequest): Observable<BaseResponse<UnassignDeviceFromCustomerResponse>> {
-    return this.http.post<BaseResponse<UnassignDeviceFromCustomerResponse>>(`${this.apiUrl}/assignment/customer`, request);
+  unassignDeviceFromCustomer(
+    request: UnassignDeviceFromCustomerRequest,
+  ): Observable<BaseResponse<UnassignDeviceFromCustomerResponse>> {
+    return this.http.post<BaseResponse<UnassignDeviceFromCustomerResponse>>(
+      `${this.apiUrl}/assignment/customer`,
+      request,
+    );
   }
 
   getCustomersWithActiveSubscription(): Observable<BaseResponse<CustomerSubscriptionInfo[]>> {
     return this.http.get<BaseResponse<CustomerSubscriptionInfo[]>>(`${this.apiUrl}/customers`);
+  }
+
+  confirmDeviceInstallation(id: string): Observable<BaseResponse<Device>> {
+    return this.http.put<BaseResponse<Device>>(`${this.apiUrl}/${id}/confirm-installation`, {});
+  }
+
+  moveDeviceToMaintenance(id: string): Observable<BaseResponse<Device>> {
+    return this.http.put<BaseResponse<Device>>(`${this.apiUrl}/${id}/maintenance`, {});
+  }
+
+  restoreDeviceFromMaintenance(id: string): Observable<BaseResponse<Device>> {
+    return this.http.put<BaseResponse<Device>>(`${this.apiUrl}/${id}/restore-maintenance`, {});
   }
 
   // Customer endpoints
@@ -89,7 +112,9 @@ export class DeviceManagementService {
     return this.http.post<BaseResponse<Device[]>>(`${this.apiUrl}/${gateId}/batch/gate`, requests);
   }
 
-  unassignDeviceFromGate(request: UnassignDeviceFromGateRequest): Observable<BaseResponse<UnassignDeviceFromGateResponse>> {
+  unassignDeviceFromGate(
+    request: UnassignDeviceFromGateRequest,
+  ): Observable<BaseResponse<UnassignDeviceFromGateResponse>> {
     return this.http.post<BaseResponse<UnassignDeviceFromGateResponse>>(`${this.apiUrl}/assignment/gate`, request);
   }
 }
