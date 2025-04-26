@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Company } from 'src/app/core/models/company.model';
@@ -7,6 +7,7 @@ import { toast } from 'ngx-sonner';
 import { CompanyModelResponse } from 'src/app/core/models/company-model-response';
 import { CompanyAIService } from 'src/app/core/services/company-model.service';
 import { Router } from '@angular/router';
+import { Guid } from 'guid-typescript';
 
 type ConfirmDialogCallback = () => void;
 
@@ -15,10 +16,18 @@ type ConfirmDialogCallback = () => void;
   templateUrl: './company-models.component.html',
   styleUrls: ['./company-models.component.scss'],
 })
-export class CompanyModelComponent implements OnInit {
+export class CompanyModelComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('tabsContainer') tabsContainer!: ElementRef;
   // Company data
   companies: Company[] = [];
+  filteredCompanies: Company[] = [];
   selectedCompany: Company | null = null;
+  showCompanyDropdown: boolean = false;
+  companySearchTerm: string = '';
+
+  // Tab pagination
+  tabsPerPage: number = 8; // Adjust based on your UI
+  currentTabPage: number = 0;
 
   // Model data
   models: CompanyModelResponse[] = [];
@@ -80,6 +89,81 @@ export class CompanyModelComponent implements OnInit {
   ngOnInit(): void {
     this.setupSearch();
     this.loadCompanies();
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', this.handleDocumentClick.bind(this));
+  }
+
+  ngAfterViewInit(): void {
+    if (this.selectedCompany && this.tabsContainer) {
+      setTimeout(() => this.scrollToTab(this.selectedCompany!.id!), 100);
+    }
+  }
+
+  ngOnDestroy(): void {
+    // Clean up event listeners
+    document.removeEventListener('click', this.handleDocumentClick.bind(this));
+  }
+
+  handleDocumentClick(event: MouseEvent): void {
+    if (this.showCompanyDropdown && !(event.target as Element).closest('.company-dropdown')) {
+      this.hideCompanyDropdown();
+    }
+  }
+
+  hideCompanyDropdown(): void {
+    this.showCompanyDropdown = false;
+  }
+  toggleCompanyDropdown(): void {
+    this.showCompanyDropdown = !this.showCompanyDropdown;
+  }
+
+  // Tab scrolling methods
+  scrollTabsLeft(): void {
+    if (this.tabsContainer) {
+      this.tabsContainer.nativeElement.scrollLeft -= 300;
+    }
+  }
+
+  scrollTabsRight(): void {
+    if (this.tabsContainer) {
+      this.tabsContainer.nativeElement.scrollLeft += 300;
+    }
+  }
+
+  // Scroll to specific tab
+  scrollToTab(companyId: Guid): void {
+    setTimeout(() => {
+      if (this.tabsContainer) {
+        const tabElement = document.getElementById(`company-tab-${companyId}`);
+        if (tabElement) {
+          const containerRect = this.tabsContainer.nativeElement.getBoundingClientRect();
+          const tabRect = tabElement.getBoundingClientRect();
+
+          // Calculate position to center the tab
+          const scrollPosition = tabElement.offsetLeft - containerRect.width / 2 + tabRect.width / 2;
+          this.tabsContainer.nativeElement.scrollLeft = scrollPosition;
+        }
+      }
+    }, 100); // Small delay to ensure DOM is updated
+  }
+
+  // Tab pagination methods
+  getTabPages(): number[] {
+    const pageCount = Math.ceil(this.filteredCompanies.length / this.tabsPerPage);
+    return Array(pageCount)
+      .fill(0)
+      .map((_, i) => i);
+  }
+
+  goToTabPage(pageIndex: number): void {
+    this.currentTabPage = pageIndex;
+    const startIdx = pageIndex * this.tabsPerPage;
+
+    if (this.filteredCompanies[startIdx]) {
+      // Scroll to the first tab of this page
+      this.scrollToTab(this.filteredCompanies[startIdx].id!);
+    }
   }
 
   setupSearch(): void {
@@ -92,12 +176,25 @@ export class CompanyModelComponent implements OnInit {
       });
   }
 
+  filterCompanies(): void {
+    if (!this.companySearchTerm.trim()) {
+      this.filteredCompanies = this.companies;
+    } else {
+      const searchTerm = this.companySearchTerm.toLowerCase();
+      this.filteredCompanies = this.companies.filter((company) =>
+        company.companyName.toLowerCase().includes(searchTerm),
+      );
+    }
+    this.currentTabPage = 0; // Reset to first page when filtering
+  }
+
   loadCompanies(): void {
     this.isLoading = true;
     this.companyService.getCompanies().subscribe({
       next: (response) => {
         if (response.success) {
           this.companies = response.data;
+          this.filteredCompanies = [...this.companies]; // Initialize filtered list
           if (this.companies.length > 0) {
             this.selectCompany(this.companies[0]);
           }
@@ -115,9 +212,12 @@ export class CompanyModelComponent implements OnInit {
 
   selectCompany(company: Company): void {
     this.selectedCompany = company;
-    this.currentPage = 1;
+    this.currentPage = 1; // Reset pagination for models
     this.currentStatusFilter = 'all';
     this.loadModels();
+
+    // Scroll to the selected tab
+    this.scrollToTab(company.id!);
   }
 
   loadModels(): void {
