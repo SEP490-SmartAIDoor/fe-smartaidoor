@@ -1,18 +1,23 @@
+<div class="mb-4">
+  <button
+    (click)="goBackToCompanyList()"
+    class="flex items-center gap-2 rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-200">
+    <svg-icon src="assets/icons/heroicons/outline/arrow-left.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
+    <span>Quay lại danh sách công ty</span>
+  </button>
+</div>
 <div class="min-h-screen rounded-2xl bg-background">
   <div class="container mx-auto p-6">
-    <!-- Header with search and create button -->
-    <div class="animate-fade-in mb-8 flex flex-col gap-6">
-      <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-semibold text-foreground">Danh sách phòng</h1>
-        <button
-          (click)="openCreateDialog()"
-          class="flex transform items-center gap-2 rounded-lg bg-primary px-6 py-3 text-primary-foreground transition-all duration-300 hover:-translate-y-1 hover:bg-primary/90 hover:shadow-md">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
-          <span class="font-medium">Tạo phòng mới</span>
-        </button>
-      </div>
+    <div class="animate-fade-in mb-6 flex items-center justify-between">
+      <h1 class="text-2xl font-semibold text-foreground">Danh sách phòng</h1>
+      <button
+        (click)="openCreateDialog()"
+        class="flex transform items-center gap-2 rounded-lg bg-primary px-6 py-3 text-primary-foreground transition-all duration-300 hover:-translate-y-1 hover:bg-primary/90 hover:shadow-md">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        <span class="font-medium">Tạo phòng mới</span>
+      </button>
     </div>
 
     <!-- Search, Refresh, and Filter Toggle -->
