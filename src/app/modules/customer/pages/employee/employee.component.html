@@ -1,21 +1,21 @@
+<div class="mb-4 flex items-center justify-between" [@fadeInDown]>
+  <button
+    (click)="goBackToCompanyList()"
+    [@buttonPulse]="'pulse'"
+    class="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+    <svg-icon src="assets/icons/heroicons/outline/arrow-left.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
+    Quay lại danh sách công ty
+  </button>
+</div>
 <div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
   <!-- Header Section -->
-  <div class="mb-6">
+  <div class="mb-6" [@fadeInDown]>
     <h1 class="flex items-center text-3xl font-bold">
       Quản lí danh sách nhân viên của
       <span *ngIf="companyName" class="ml-2 text-3xl font-bold text-gray-700 dark:text-gray-200">
         công ty {{ companyName }}
       </span>
     </h1>
-  </div>
-
-  <div class="mb-4 flex items-center justify-between">
-    <button
-      (click)="goBackToCompanyList()"
-      class="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
-      <svg-icon src="assets/icons/heroicons/outline/arrow-left.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
-      Quay lại danh sách công ty
-    </button>
   </div>
 
   <!-- Section Search & Refresh + Create Button -->
@@ -57,12 +57,14 @@
     <div class="flex gap-2">
       <button
         (click)="openImportModal()"
+        [@buttonPulse]="'pulse'"
         class="flex items-center gap-2 rounded-md bg-green-600 px-4 py-2 font-medium text-white transition-colors hover:bg-green-700">
         <svg-icon src="assets/icons/heroicons/outline/document-plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
         Import từ Excel
       </button>
       <button
         (click)="createEmployee()"
+        [@buttonPulse]="'pulse'"
         class="flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-white transition-colors hover:bg-primary/90">
         <svg-icon src="assets/icons/heroicons/outline/plus.svg" [svgClass]="'h-5 w-5'"></svg-icon>
         Thêm nhân viên mới
@@ -81,7 +83,7 @@
   </div>
 
   <!-- Filter Panel -->
-  <div *ngIf="showFilters" class="mb-4 rounded-lg border bg-background p-4 shadow-sm">
+  <div *ngIf="showFilters" [@expandCollapse] class="mb-4 rounded-lg border bg-background p-4 shadow-sm">
     <div class="grid grid-cols-3 gap-4">
       <!-- Bộ lọc Employee Name -->
       <div class="space-y-2">
@@ -160,10 +162,15 @@
   </div>
 
   <!-- Employee Table -->
-  <div class="relative">
+  <div class="relative" [@tableAnimation]>
     <div class="overflow-hidden rounded-lg bg-card shadow" [class.opacity-50]="isRefreshing">
       <div class="overflow-x-auto rounded-lg border border-border">
-        <table class="w-full text-left text-sm">
+        <div *ngIf="loading && employees.length === 0" class="space-y-4 py-4">
+          <div *ngFor="let i of [1, 2, 3, 4, 5]" class="flex animate-pulse space-x-4">
+            <div class="h-10 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+          </div>
+        </div>
+        <table *ngIf="!loading || employees.length > 0" class="w-full text-left text-sm">
           <thead class="bg-muted/50">
             <tr>
               <!-- STT Column -->
@@ -210,7 +217,10 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-border">
-            <tr *ngFor="let emp of employees; let i = index" class="bg-card text-foreground hover:bg-muted/50">
+            <tr
+              *ngFor="let emp of employees; let i = index"
+              [@rowAnimation]
+              class="bg-card text-foreground hover:bg-muted/50">
               <!-- STT Cell -->
               <td class="px-4 py-2 text-center">{{ i + 1 }}</td>
               <!-- Employee Name -->
@@ -289,6 +299,7 @@
                 <div class="flex items-center space-x-2">
                   <button
                     (click)="viewEmployee(emp)"
+                    [@buttonPulse]="'pulse'"
                     class="rounded-full p-2 text-primary hover:bg-primary/10"
                     title="Xem chi tiết">
                     <svg-icon src="assets/icons/heroicons/outline/eye.svg" [svgClass]="'h-5 w-5'"></svg-icon>
@@ -349,6 +360,7 @@
 <!-- Modal delete Employee -->
 <div *ngIf="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
   <div
+    [@modalAnimation]
     class="w-full max-w-md rounded-lg bg-background p-6 text-gray-800 shadow-md dark:border dark:border-white/20 dark:text-white">
     <h2 class="mb-4 text-xl font-bold">Xác nhận xóa</h2>
     <p>
@@ -374,6 +386,7 @@
   <div class="relative flex min-h-screen items-center justify-center p-4">
     <!-- Modal Container -->
     <div
+      [@modalAnimation]
       class="w-full max-w-2xl rounded-lg bg-background p-6 text-gray-800 dark:border dark:border-white/20 dark:text-gray-200">
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
@@ -494,6 +507,7 @@
   <div class="relative flex min-h-screen items-center justify-center p-4">
     <!-- Modal Container -->
     <div
+      [@modalAnimation]
       class="w-full max-w-2xl rounded-lg bg-background p-6 text-gray-800 dark:border dark:border-white/20 dark:text-gray-200">
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
@@ -573,7 +587,7 @@
             </button>
           </div>
 
-          <div class="mb-6 grid grid-cols-3 gap-4">
+          <div class="mb-6 grid grid-cols-3 gap-4" [@listAnimation]="importResults.data.totalRecords">
             <div class="rounded-lg bg-gray-100 p-4 text-center dark:bg-black/20">
               <div class="text-2xl font-bold">{{ importResults.data.totalRecords }}</div>
               <div class="text-sm text-gray-500 dark:text-gray-400">Tổng số bản ghi</div>

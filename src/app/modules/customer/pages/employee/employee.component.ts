@@ -22,11 +22,98 @@ import {
   EmployeeImportResult,
 } from 'src/app/modules/uikit/pages/table/model/responses/employee-import-response';
 import saveAs from 'file-saver';
+import { animate, keyframes, query, stagger, state, style, transition, trigger } from '@angular/animations';
 
 @Component({
   selector: 'app-employee',
   templateUrl: './employee.component.html',
   styleUrls: ['./employee.component.scss'],
+  animations: [
+    // Animation cho header
+    trigger('fadeInDown', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(-20px)' }),
+        animate('0.5s ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+      ]),
+    ]),
+
+    trigger('buttonPulse', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'scale(0.9)' }),
+        animate('0.3s ease-out', style({ opacity: 1, transform: 'scale(1)' })),
+      ]),
+      state('pulse', style({ transform: 'scale(1)' })),
+      transition('* => pulse', [
+        animate(
+          '0.3s',
+          keyframes([
+            style({ transform: 'scale(1)', offset: 0 }),
+            style({ transform: 'scale(1.05)', offset: 0.5 }),
+            style({ transform: 'scale(1)', offset: 1 }),
+          ]),
+        ),
+      ]),
+    ]),
+
+    trigger('tableAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(20px)' }),
+        animate('0.5s ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+      ]),
+    ]),
+
+    trigger('rowAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateX(-10px)' }),
+        animate('0.3s ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
+      ]),
+    ]),
+
+    trigger('expandCollapse', [
+      state('void', style({ height: '0', opacity: 0, overflow: 'hidden' })),
+      state('*', style({ height: '*', opacity: 1 })),
+      transition('void <=> *', animate('0.3s ease-in-out')),
+    ]),
+
+    trigger('modalAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'scale(0.95)' }),
+        animate('0.3s ease-out', style({ opacity: 1, transform: 'scale(1)' })),
+      ]),
+      transition(':leave', [animate('0.2s ease-in', style({ opacity: 0, transform: 'scale(0.95)' }))]),
+    ]),
+
+    trigger('listAnimation', [
+      transition('* => *', [
+        query(
+          ':enter',
+          [
+            style({ opacity: 0, transform: 'translateY(10px)' }),
+            stagger('50ms', [animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))]),
+          ],
+          { optional: true },
+        ),
+      ]),
+    ]),
+
+    trigger('hoverAnimation', [
+      state(
+        'normal',
+        style({
+          transform: 'translateY(0)',
+          boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
+        }),
+      ),
+      state(
+        'hovered',
+        style({
+          transform: 'translateY(-3px)',
+          boxShadow: '0 5px 15px rgba(0,0,0,0.2)',
+        }),
+      ),
+      transition('normal <=> hovered', animate('0.2s')),
+    ]),
+  ],
 })
 export class EmployeeComponent implements OnInit {
   employees: EmployeeResponse[] = [];
@@ -358,7 +445,7 @@ export class EmployeeComponent implements OnInit {
     }
     this.employeeForm.patchValue({
       status: EmployeeStatus.ACTIVE,
-      position: EmployeePosition.OFFICER
+      position: EmployeePosition.OFFICER,
     });
     this.showEditModal = true;
   }
