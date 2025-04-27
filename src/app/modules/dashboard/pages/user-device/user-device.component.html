@@ -204,7 +204,7 @@
           </thead>
           <tbody class="divide-y divide-border bg-background">
             <tr
-              *ngFor="let customer of customers; let i = index"
+              *ngFor="let customer of paginatedCustomers; let i = index"
               class="group cursor-pointer bg-card text-foreground transition-all hover:bg-muted/50"
               [class.bg-blue-50]="selectedCustomer?.userID === customer.userID"
               (click)="onSelectCustomer(customer)">
@@ -244,7 +244,7 @@
                 </span>
               </td>
             </tr>
-            <tr *ngIf="customers.length === 0 && !loading">
+            <tr *ngIf="paginatedCustomers.length === 0 && !loading">
               <td colspan="11" class="py-12 text-center">
                 <div class="flex flex-col items-center justify-center space-y-2">
                   <svg-icon
@@ -315,6 +315,21 @@
         </button>
       </div>
 
+      <!-- Search bar specifically for serial number -->
+      <div class="mb-4 flex items-center">
+        <div class="relative max-w-md flex-1">
+          <svg-icon
+            src="assets/icons/heroicons/outline/search.svg"
+            [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground'"></svg-icon>
+          <input
+            type="text"
+            [(ngModel)]="serialNumberSearchTerm"
+            (input)="onSerialNumberSearch()"
+            placeholder="Tìm kiếm theo số sê-ri..."
+            class="w-full rounded-lg border border-border bg-card px-4 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20" />
+        </div>
+      </div>
+
       <!-- Assigned Devices Table -->
       <div class="animate-fadeIn relative overflow-hidden rounded-lg border border-border bg-card shadow">
         <div class="overflow-x-auto">
@@ -352,9 +367,9 @@
             </thead>
             <tbody class="divide-y divide-border bg-background">
               <tr
-                *ngFor="let device of filteredAssignedDevices; let i = index"
+                *ngFor="let device of paginatedAssignedDevices; let i = index"
                 class="group bg-card text-foreground transition-all hover:bg-muted/50">
-                <td class="px-4 py-3">{{ (pageIndex - 1) * pageSize + i + 1 }}</td>
+                <td class="px-4 py-3">{{ (assignedDevicesPageIndex - 1) * assignedDevicesPageSize + i + 1 }}</td>
                 <td class="px-4 py-3 font-medium">{{ device.deviceName }}</td>
                 <td class="px-4 py-3">{{ device.serialNumber }}</td>
                 <td class="px-4 py-3">{{ device.model || 'N/A' }}</td>
@@ -389,6 +404,44 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Pagination for Assigned Devices -->
+      <div
+        *ngIf="filteredAssignedDevices.length > 0"
+        class="animate-fadeIn mt-4 flex flex-col items-center justify-between space-y-3 rounded-lg border border-border bg-card px-4 py-3 sm:flex-row sm:space-y-0">
+        <div class="text-sm font-medium text-foreground">Tổng số: {{ filteredAssignedDevices.length }} thiết bị</div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center">
+            <span class="mr-2 text-sm text-muted-foreground">Hiển thị:</span>
+            <select
+              [(ngModel)]="assignedDevicesPageSize"
+              (ngModelChange)="onAssignedDevicesPageSizeChange($event)"
+              class="h-8 w-16 rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground transition-all focus:border-primary focus:outline-none focus:ring-1">
+              <option [value]="5">5</option>
+              <option [value]="10">10</option>
+              <option [value]="20">20</option>
+            </select>
+          </div>
+          <div class="mx-2 h-4 w-px bg-border"></div>
+          <div class="flex items-center gap-2">
+            <button
+              class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-muted/50"
+              [disabled]="assignedDevicesPageIndex === 1"
+              (click)="onAssignedDevicesPageChange(assignedDevicesPageIndex - 1)">
+              Trước
+            </button>
+            <span class="text-sm text-muted-foreground">
+              Trang {{ assignedDevicesPageIndex }} / {{ assignedDevicesTotalPages || 1 }}
+            </span>
+            <button
+              class="rounded-md border border-border px-2 py-1 text-sm text-muted-foreground transition-all disabled:opacity-50 hover:scale-105 hover:bg-muted/50"
+              [disabled]="assignedDevicesPageIndex >= assignedDevicesTotalPages"
+              (click)="onAssignedDevicesPageChange(assignedDevicesPageIndex + 1)">
+              Sau
+            </button>
+          </div>
         </div>
       </div>
     </div>

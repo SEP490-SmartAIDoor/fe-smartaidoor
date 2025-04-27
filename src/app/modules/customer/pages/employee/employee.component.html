@@ -81,9 +81,7 @@
   </div>
 
   <!-- Filter Panel -->
-  <div
-    *ngIf="showFilters"
-    class="mb-4 rounded-lg border bg-background p-4 shadow-sm">
+  <div *ngIf="showFilters" class="mb-4 rounded-lg border bg-background p-4 shadow-sm">
     <div class="grid grid-cols-3 gap-4">
       <!-- Bộ lọc Employee Name -->
       <div class="space-y-2">
@@ -125,9 +123,9 @@
           class="w-full rounded-lg border bg-background p-2 text-sm"
           title="status">
           <option value="">Tất cả</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-          <option value="SUSPENDED">Suspended</option>
+          <option [value]="EmployeeStatus.ACTIVE">{{ EmployeeStatusMap[EmployeeStatus.ACTIVE] }}</option>
+          <option [value]="EmployeeStatus.INACTIVE">{{ EmployeeStatusMap[EmployeeStatus.INACTIVE] }}</option>
+          <option [value]="EmployeeStatus.SUSPENDED">{{ EmployeeStatusMap[EmployeeStatus.SUSPENDED] }}</option>
         </select>
       </div>
 
@@ -139,9 +137,9 @@
           class="w-full rounded-lg border bg-background p-2 text-sm"
           title="position">
           <option value="">Tất cả</option>
-          <option value="MANAGER">Manager</option>
-          <option value="OFFICER">Officer</option>
-          <option value="DIRECTOR">Director</option>
+          <option [value]="EmployeePosition.MANAGER">{{ EmployeePositionMap[EmployeePosition.MANAGER] }}</option>
+          <option [value]="EmployeePosition.OFFICER">{{ EmployeePositionMap[EmployeePosition.OFFICER] }}</option>
+          <option [value]="EmployeePosition.DIRECTOR">{{ EmployeePositionMap[EmployeePosition.DIRECTOR] }}</option>
         </select>
       </div>
     </div>
@@ -227,7 +225,7 @@
                   <span [class]="getStatusClass(emp.status)">
                     <!-- Icon cho trạng thái Active -->
                     <svg
-                      *ngIf="emp.status.toLowerCase() === 'active'"
+                      *ngIf="emp.status === EmployeeStatus.ACTIVE"
                       class="h-4 w-4 text-emerald-600"
                       viewBox="0 0 24 24"
                       fill="none"
@@ -247,7 +245,7 @@
                     </svg>
                     <!-- Icon cho trạng thái Inactive -->
                     <svg
-                      *ngIf="emp.status.toLowerCase() === 'inactive'"
+                      *ngIf="emp.status === EmployeeStatus.INACTIVE"
                       class="h-4 w-4 text-red-600"
                       viewBox="0 0 24 24"
                       fill="none"
@@ -274,7 +272,7 @@
                 </div>
               </td>
               <!-- Position -->
-              <td class="px-4 py-2">{{ emp.position }}</td>
+              <td class="px-4 py-2">{{ getPositionText(emp.position) }}</td>
               <!-- New Avatar Cell -->
               <td class="px-4 py-2 text-center">
                 <img
@@ -316,7 +314,9 @@
     </div>
     <!-- Pagination Section & Tổng số nhân viên -->
     <div class="mt-4 flex justify-between rounded-lg bg-background px-6 py-3">
-      <div class="text-sm font-medium text-gray-700 dark:text-gray-200">Tổng số nhân viên: {{ totalCount }}/{{maxEmployee}}</div>
+      <div class="text-sm font-medium text-gray-700 dark:text-gray-200">
+        Tổng số nhân viên: {{ totalCount }}/{{ maxEmployee }}
+      </div>
       <div class="flex items-center space-x-2">
         <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Hiển thị</span>
         <select
@@ -355,7 +355,11 @@
       Bạn có chắc muốn xóa nhân viên <strong>{{ employeeToDelete?.employeeName }}</strong> không?
     </p>
     <div class="mt-6 flex justify-end space-x-4">
-      <button (click)="closeDeleteModal()" class="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">Hủy</button>
+      <button
+        (click)="closeDeleteModal()"
+        class="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+        Hủy
+      </button>
       <button (click)="confirmDeleteEmployee()" class="rounded bg-primary px-4 py-2 text-white hover:bg-primary/80">
         Xóa
       </button>
@@ -440,9 +444,9 @@
               required
               class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-background dark:text-gray-200">
               <option value="">Chọn trạng thái</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-              <option value="SUSPENDED">Suspended</option>
+              <option [value]="EmployeeStatus.ACTIVE">{{ EmployeeStatusMap[EmployeeStatus.ACTIVE] }}</option>
+              <option [value]="EmployeeStatus.INACTIVE">{{ EmployeeStatusMap[EmployeeStatus.INACTIVE] }}</option>
+              <option [value]="EmployeeStatus.SUSPENDED">{{ EmployeeStatusMap[EmployeeStatus.SUSPENDED] }}</option>
             </select>
           </div>
 
@@ -457,9 +461,9 @@
               required
               class="w-full rounded-lg border p-2 text-sm dark:border-gray-600 dark:bg-background dark:text-gray-200">
               <option value="">Chọn chức vụ</option>
-              <option value="MANAGER">Manager</option>
-              <option value="OFFICER">Officer</option>
-              <option value="DIRECTOR">Director</option>
+              <option [value]="EmployeePosition.MANAGER">{{ EmployeePositionMap[EmployeePosition.MANAGER] }}</option>
+              <option [value]="EmployeePosition.OFFICER">{{ EmployeePositionMap[EmployeePosition.OFFICER] }}</option>
+              <option [value]="EmployeePosition.DIRECTOR">{{ EmployeePositionMap[EmployeePosition.DIRECTOR] }}</option>
             </select>
           </div>
         </div>

@@ -2,7 +2,10 @@ import { Component, ElementRef, OnInit, ViewChild, ViewEncapsulation } from '@an
 import { DeviceManagementService } from 'src/app/core/services/device-management.service';
 import { CustomerSubscriptionInfo } from 'src/app/core/models/subscription-response';
 import { DeviceAssignedByAdminResponse } from 'src/app/core/models/userdevice-response';
-import { AssignDeviceToCustomerRequest, UnassignDeviceFromCustomerRequest } from 'src/app/core/models/userdevice-request';
+import {
+  AssignDeviceToCustomerRequest,
+  UnassignDeviceFromCustomerRequest,
+} from 'src/app/core/models/userdevice-request';
 import { Device, DeviceStatus } from 'src/app/core/models/device.model';
 import { finalize } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
@@ -17,35 +20,21 @@ import { DevicePagedRequest } from '../../models/requests/device-paged-requests.
 @Component({
   selector: 'app-user-device',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    ReactiveFormsModule,
-    FormsModule,
-    AngularSvgIconModule,
-    DragDropModule
-  ],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, AngularSvgIconModule, DragDropModule],
   templateUrl: './user-device.component.html',
   styleUrls: ['./user-device.component.scss'],
   encapsulation: ViewEncapsulation.None,
   animations: [
     trigger('fadeAnimation', [
-      transition(':enter', [
-        style({ opacity: 0 }),
-        animate('300ms', style({ opacity: 1 })),
-      ]),
-      transition(':leave', [
-        animate('300ms', style({ opacity: 0 })),
-      ]),
+      transition(':enter', [style({ opacity: 0 }), animate('300ms', style({ opacity: 1 }))]),
+      transition(':leave', [animate('300ms', style({ opacity: 0 }))]),
     ]),
     trigger('slideAnimation', [
       transition(':enter', [
         style({ transform: 'translateY(-20px)', opacity: 0 }),
         animate('300ms ease-out', style({ transform: 'translateY(0)', opacity: 1 })),
       ]),
-      transition(':leave', [
-        animate('300ms ease-in', style({ transform: 'translateY(-20px)', opacity: 0 })),
-      ]),
+      transition(':leave', [animate('300ms ease-in', style({ transform: 'translateY(-20px)', opacity: 0 }))]),
     ]),
   ],
 })
@@ -79,8 +68,14 @@ export class UserDeviceComponent implements OnInit {
   selectedDevices: Device[] = [];
   globalSearchTerm: string = '';
   deviceSearchTerm: string = '';
+  serialNumberSearchTerm: string = '';
+  assignedDevicesPageIndex: number = 1;
+  assignedDevicesPageSize: number = 10;
+  assignedDevicesTotalPages: number = 0;
+  paginatedAssignedDevices: DeviceAssignedByAdminResponse[] = [];
+  paginatedCustomers: CustomerSubscriptionInfo[] = [];
 
-  constructor(private deviceService: DeviceManagementService) { }
+  constructor(private deviceService: DeviceManagementService) {}
 
   ngOnInit(): void {
     this.loadCustomersWithActiveSubscription();
@@ -113,7 +108,7 @@ export class UserDeviceComponent implements OnInit {
         finalize(() => {
           this.loading = false;
           this.isRefreshing = false;
-        })
+        }),
       )
       .subscribe({
         next: (response) => {
@@ -124,7 +119,7 @@ export class UserDeviceComponent implements OnInit {
             this.filterConfig = { personName: '', email: '', companyName: '' };
 
             this.applyClientSideFiltering();
-
+            this.updateCustomerPagination();
           } else {
             toast.error(response.message || 'Lỗi khi tải danh sách khách hàng');
           }
@@ -150,14 +145,12 @@ export class UserDeviceComponent implements OnInit {
         finalize(() => {
           this.loading = false;
           this.isRefreshing = false;
-        })
+        }),
       )
       .subscribe({
         next: (response) => {
           if (response.success) {
-            this.availableDevices = response.data.filter(
-              (device) => device.status === DeviceStatus.AVAILABLE
-            );
+            this.availableDevices = response.data.filter((device) => device.status === DeviceStatus.AVAILABLE);
             this.applyClientSideFiltering();
           } else {
             toast.error(response.message || 'Lỗi khi tải danh sách thiết bị có sẵn');
@@ -175,14 +168,18 @@ export class UserDeviceComponent implements OnInit {
     this.pageIndex = 1;
     this.searchTerm = '';
     this.selectedDevices = [];
+
+    this.serialNumberSearchTerm = '';
+    this.assignedDevicesPageIndex = 1;
+    this.assignedDevicesPageSize = 10;
+
     this.loadAssignedDevices();
-    toast.info(`Đã chọn khách hàng: ${customer.personName}`);
 
     setTimeout(() => {
       if (this.assignedDevicesSection) {
         this.assignedDevicesSection.nativeElement.scrollIntoView({
           behavior: 'smooth',
-          block: 'start'
+          block: 'start',
         });
       }
     }, 300);
@@ -200,7 +197,7 @@ export class UserDeviceComponent implements OnInit {
         finalize(() => {
           this.loading = false;
           this.isRefreshing = false;
-        })
+        }),
       )
       .subscribe({
         next: (response) => {
@@ -208,9 +205,13 @@ export class UserDeviceComponent implements OnInit {
             this.assignedDevices = response.data.filter(
               (device) =>
                 device.customerInfo.userId === this.selectedCustomer!.userID &&
-                device.companyId === this.selectedCustomer!.companyID
+                device.companyId === this.selectedCustomer!.companyID,
             );
             this.applyClientSideFiltering();
+            this.serialNumberSearchTerm = '';
+            this.assignedDevicesPageIndex = 1;
+            this.applySerialNumberFilter();
+            this.updateAssignedDevicesPagination();
           } else {
             toast.error(response.message || 'Lỗi khi tải danh sách thiết bị');
           }
@@ -234,26 +235,22 @@ export class UserDeviceComponent implements OnInit {
           customer.organizationName?.toLowerCase().includes(searchLower) ||
           customer.companyName?.toLowerCase().includes(searchLower) ||
           customer.phoneNumber?.toLowerCase().includes(searchLower) ||
-          customer.orderCode?.toLowerCase().includes(searchLower)
+          customer.orderCode?.toLowerCase().includes(searchLower),
       );
     }
 
     if (this.filterConfig.personName) {
       const nameLower = this.filterConfig.personName.toLowerCase().trim();
-      filteredCustomers = filteredCustomers.filter(customer =>
-        customer.personName.toLowerCase().includes(nameLower)
-      );
+      filteredCustomers = filteredCustomers.filter((customer) => customer.personName.toLowerCase().includes(nameLower));
     }
     if (this.filterConfig.email) {
       const emailLower = this.filterConfig.email.toLowerCase().trim();
-      filteredCustomers = filteredCustomers.filter(customer =>
-        customer.email.toLowerCase().includes(emailLower)
-      );
+      filteredCustomers = filteredCustomers.filter((customer) => customer.email.toLowerCase().includes(emailLower));
     }
     if (this.filterConfig.companyName) {
       const companyLower = this.filterConfig.companyName.toLowerCase().trim();
-      filteredCustomers = filteredCustomers.filter(customer =>
-        customer.companyName.toLowerCase().includes(companyLower)
+      filteredCustomers = filteredCustomers.filter((customer) =>
+        customer.companyName.toLowerCase().includes(companyLower),
       );
     }
 
@@ -269,7 +266,7 @@ export class UserDeviceComponent implements OnInit {
           device.deviceName?.toLowerCase().includes(searchLower) ||
           device.serialNumber?.toLowerCase().includes(searchLower) ||
           device.model?.toLowerCase().includes(searchLower) ||
-          device.code?.toLowerCase().includes(searchLower)
+          device.code?.toLowerCase().includes(searchLower),
       );
     }
 
@@ -286,15 +283,16 @@ export class UserDeviceComponent implements OnInit {
           device.deviceName?.toLowerCase().includes(searchLower) ||
           device.serialNumber?.toLowerCase().includes(searchLower) ||
           device.model?.toLowerCase().includes(searchLower) ||
-          device.code?.toLowerCase().includes(searchLower)
+          device.code?.toLowerCase().includes(searchLower),
       );
     }
 
     filteredAvailable = filteredAvailable.filter(
-      device => !this.selectedDevices.some(d => d.deviceID === device.deviceID)
+      (device) => !this.selectedDevices.some((d) => d.deviceID === device.deviceID),
     );
 
     this.filteredAvailableDevices = filteredAvailable;
+    this.updateCustomerPagination();
   }
 
   onGlobalSearch(): void {
@@ -315,7 +313,7 @@ export class UserDeviceComponent implements OnInit {
   onPageSizeChange(newSize: number): void {
     this.pageSize = Number(newSize);
     this.pageIndex = 1;
-    this.applyClientSideFiltering();
+    this.updateCustomerPagination();
   }
 
   onSort(column: string): void {
@@ -326,8 +324,21 @@ export class UserDeviceComponent implements OnInit {
       this.sortConfig.direction = 'asc';
     }
 
-    this.sortData(this.sortConfig.column, this.sortConfig.direction);
-    this.applyClientSideFiltering();
+    if (['deviceName', 'serialNumber', 'model', 'code'].includes(column)) {
+      this.sortAssignedDevices(column, this.sortConfig.direction);
+      this.updateAssignedDevicesPagination();
+    } else {
+      this.sortData(this.sortConfig.column, this.sortConfig.direction);
+      this.applyClientSideFiltering();
+    }
+  }
+
+  updateCustomerPagination(): void {
+    const startIndex = (this.pageIndex - 1) * this.pageSize;
+    const endIndex = Math.min(startIndex + this.pageSize, this.customers.length);
+
+    this.paginatedCustomers = this.customers.slice(startIndex, endIndex);
+    this.totalPages = Math.ceil(this.customers.length / this.pageSize);
   }
 
   sortData(column: string, direction: string): void {
@@ -393,6 +404,7 @@ export class UserDeviceComponent implements OnInit {
   sortAssignedDevices(column: string, direction: string): void {
     const multiplier = direction === 'asc' ? 1 : -1;
 
+    // Sort the original array
     this.assignedDevices.sort((a, b) => {
       let valueA, valueB;
 
@@ -424,12 +436,18 @@ export class UserDeviceComponent implements OnInit {
 
       return (valueA < valueB ? -1 : valueA > valueB ? 1 : 0) * multiplier;
     });
+
+    if (this.serialNumberSearchTerm) {
+      this.applySerialNumberFilter();
+    } else {
+      this.filteredAssignedDevices = [...this.assignedDevices];
+    }
   }
 
   onPageChange(newPage: number): void {
     if (newPage < 1 || newPage > this.totalPages) return;
     this.pageIndex = newPage;
-    this.applyClientSideFiltering();
+    this.updateCustomerPagination();
   }
 
   toggleAvailableDevices(): void {
@@ -443,13 +461,13 @@ export class UserDeviceComponent implements OnInit {
   }
 
   selectDeviceToAssign(device: Device): void {
-    if (this.selectedDevices.some(d => d.deviceID === device.deviceID)) {
-      this.selectedDevices = this.selectedDevices.filter(d => d.deviceID !== device.deviceID);
+    if (this.selectedDevices.some((d) => d.deviceID === device.deviceID)) {
+      this.selectedDevices = this.selectedDevices.filter((d) => d.deviceID !== device.deviceID);
       this.filteredAvailableDevices.push(device);
       toast.info(`Đã xóa thiết bị ${device.deviceName} khỏi danh sách chọn`);
     } else {
       this.selectedDevices.push(device);
-      this.filteredAvailableDevices = this.filteredAvailableDevices.filter(d => d.deviceID !== device.deviceID);
+      this.filteredAvailableDevices = this.filteredAvailableDevices.filter((d) => d.deviceID !== device.deviceID);
       toast.info(`Đã thêm thiết bị ${device.deviceName} vào danh sách chọn`);
     }
   }
@@ -465,12 +483,58 @@ export class UserDeviceComponent implements OnInit {
     this.showConfirmDialog = false;
   }
 
+  onSerialNumberSearch(): void {
+    this.assignedDevicesPageIndex = 1;
+    this.applySerialNumberFilter();
+    this.updateAssignedDevicesPagination();
+  }
+
+  applySerialNumberFilter(): void {
+    if (this.serialNumberSearchTerm) {
+      const searchLower = this.serialNumberSearchTerm.toLowerCase().trim();
+      this.filteredAssignedDevices = this.assignedDevices.filter((device) =>
+        device.serialNumber?.toLowerCase().includes(searchLower),
+      );
+    } else {
+      this.filteredAssignedDevices = [...this.assignedDevices];
+    }
+
+    this.updateAssignedDevicesPagination();
+  }
+
+  updateAssignedDevicesPagination(): void {
+    const totalAssignedCount = this.filteredAssignedDevices.length;
+    this.assignedDevicesTotalPages = Math.ceil(totalAssignedCount / this.assignedDevicesPageSize);
+
+    if (this.assignedDevicesPageIndex > this.assignedDevicesTotalPages && this.assignedDevicesTotalPages > 0) {
+      this.assignedDevicesPageIndex = 1;
+    }
+
+    const startIndex = (this.assignedDevicesPageIndex - 1) * this.assignedDevicesPageSize;
+    this.paginatedAssignedDevices = this.filteredAssignedDevices.slice(
+      startIndex,
+      startIndex + this.assignedDevicesPageSize,
+    );
+  }
+
+  onAssignedDevicesPageSizeChange(newSize: number): void {
+    this.assignedDevicesPageSize = Number(newSize);
+    this.assignedDevicesPageIndex = 1;
+    this.updateAssignedDevicesPagination();
+  }
+
+  onAssignedDevicesPageChange(newPage: number): void {
+    if (newPage < 1 || newPage > this.assignedDevicesTotalPages) return;
+    this.assignedDevicesPageIndex = newPage;
+    this.updateAssignedDevicesPagination();
+  }
+
   proceedWithUnassign(): void {
     if (!this.deviceToUnassign || !this.selectedCustomer) return;
 
     const request: UnassignDeviceFromCustomerRequest = {
       userID: this.selectedCustomer.userID,
-      deviceId: this.deviceToUnassign.deviceId
+      deviceId: this.deviceToUnassign.deviceId,
     };
 
     const deviceBackup = { ...this.deviceToUnassign };
@@ -478,8 +542,10 @@ export class UserDeviceComponent implements OnInit {
     const prevFilteredAssignedDevices = [...this.filteredAssignedDevices];
     const prevCurrentAssignedDevices = this.selectedCustomer.currentAssignedDevices;
 
-    this.assignedDevices = this.assignedDevices.filter(d => d.deviceId !== this.deviceToUnassign!.deviceId);
-    this.filteredAssignedDevices = this.filteredAssignedDevices.filter(d => d.deviceId !== this.deviceToUnassign!.deviceId);
+    this.assignedDevices = this.assignedDevices.filter((d) => d.deviceId !== this.deviceToUnassign!.deviceId);
+    this.filteredAssignedDevices = this.filteredAssignedDevices.filter(
+      (d) => d.deviceId !== this.deviceToUnassign!.deviceId,
+    );
     this.selectedCustomer.currentAssignedDevices = Math.max(0, this.selectedCustomer.currentAssignedDevices - 1);
 
     const totalAssignedCount = this.assignedDevices.length;
@@ -488,9 +554,11 @@ export class UserDeviceComponent implements OnInit {
     this.loading = true;
     this.deviceService
       .unassignDeviceFromCustomer(request)
-      .pipe(finalize(() => {
-        this.loading = false;
-      }))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
       .subscribe({
         next: (response) => {
           if (response.success) {
@@ -558,12 +626,7 @@ export class UserDeviceComponent implements OnInit {
     if (event.previousContainer === event.container) {
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
     } else {
-      transferArrayItem(
-        event.previousContainer.data,
-        event.container.data,
-        event.previousIndex,
-        event.currentIndex
-      );
+      transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
 
       this.applyClientSideFiltering();
 
@@ -574,7 +637,7 @@ export class UserDeviceComponent implements OnInit {
         toast.info(
           event.container.data === this.selectedDevices
             ? `Đã thêm thiết bị ${movedDevice.deviceName} vào danh sách chọn`
-            : `Đã xóa thiết bị ${movedDevice.deviceName} khỏi danh sách chọn`
+            : `Đã xóa thiết bị ${movedDevice.deviceName} khỏi danh sách chọn`,
         );
       }
     }
@@ -624,7 +687,7 @@ export class UserDeviceComponent implements OnInit {
       return;
     }
 
-    const requests: AssignDeviceToCustomerRequest[] = this.selectedDevices.map(device => ({
+    const requests: AssignDeviceToCustomerRequest[] = this.selectedDevices.map((device) => ({
       deviceId: device.deviceID,
       customerId: this.selectedCustomer!.userID,
       companyId: this.selectedCustomer!.companyID,
@@ -633,28 +696,31 @@ export class UserDeviceComponent implements OnInit {
     this.loading = true;
     this.deviceService
       .assignDevicesToCustomer(requests)
-      .pipe(finalize(() => {
-        this.loading = false;
-      }))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
       .subscribe({
         next: (response) => {
           if (response.success) {
             toast.success(`Đã phân công ${this.selectedDevices.length} thiết bị thành công`);
 
             this.availableDevices = this.availableDevices.filter(
-              device => !this.selectedDevices.some(d => d.deviceID === device.deviceID)
+              (device) => !this.selectedDevices.some((d) => d.deviceID === device.deviceID),
             );
             this.filteredAvailableDevices = [...this.availableDevices];
 
             if (this.selectedCustomer) {
               this.selectedCustomer.currentAssignedDevices += requests.length;
 
-              this.customers = this.customers.map(c =>
+              this.customers = this.customers.map((c) =>
                 c.userID === this.selectedCustomer!.userID
                   ? {
-                    ...c, currentAssignedDevices: this.selectedCustomer!.currentAssignedDevices
-                  }
-                  : c
+                      ...c,
+                      currentAssignedDevices: this.selectedCustomer!.currentAssignedDevices,
+                    }
+                  : c,
               );
             }
 
@@ -686,7 +752,9 @@ export class UserDeviceComponent implements OnInit {
 
     try {
       const d = new Date(date);
-      return `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()}`;
+      return `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1)
+        .toString()
+        .padStart(2, '0')}/${d.getFullYear()}`;
     } catch (error) {
       return 'N/A';
     }

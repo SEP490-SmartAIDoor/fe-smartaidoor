@@ -13,31 +13,30 @@ import { animate, state, style, transition, trigger } from '@angular/animations'
   templateUrl: './room.component.html',
   animations: [
     trigger('expandCollapse', [
-      state('void', style({
-        height: '0',
-        opacity: 0,
-        overflow: 'hidden'
-      })),
-      transition('void <=> *', [
-        animate('300ms ease-out')
-      ])
+      state(
+        'void',
+        style({
+          height: '0',
+          opacity: 0,
+          overflow: 'hidden',
+        }),
+      ),
+      transition('void <=> *', [animate('300ms ease-out')]),
     ]),
     trigger('modalAnimation', [
       transition(':enter', [
         style({ opacity: 0, transform: 'translateY(-20px)' }),
-        animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
+        animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
       ]),
-      transition(':leave', [
-        animate('200ms ease-in', style({ opacity: 0, transform: 'translateY(-20px)' }))
-      ])
+      transition(':leave', [animate('200ms ease-in', style({ opacity: 0, transform: 'translateY(-20px)' }))]),
     ]),
     trigger('rowAnimation', [
       transition(':enter', [
         style({ opacity: 0, transform: 'translateX(-10px)' }),
-        animate('200ms ease-out', style({ opacity: 1, transform: 'translateX(0)' }))
-      ])
-    ])
-  ]
+        animate('200ms ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
+      ]),
+    ]),
+  ],
 })
 export class RoomComponent implements OnInit {
   // Lists and core data
@@ -241,7 +240,6 @@ export class RoomComponent implements OnInit {
 
             this.rooms = filteredData;
             this.totalItems = response.totalCount;
-
           } else {
             toast.error(response.message || 'Đã có lỗi xảy ra khi tải danh sách phòng');
           }
@@ -487,5 +485,9 @@ export class RoomComponent implements OnInit {
 
   getPages(totalPages: number): number[] {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  goBackToCompanyList(): void {
+    this.router.navigate(['/my-organization/companies']);
   }
 }
