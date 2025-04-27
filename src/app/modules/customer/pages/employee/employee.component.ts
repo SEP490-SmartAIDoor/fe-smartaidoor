@@ -5,19 +5,28 @@ import { finalize } from 'rxjs/operators';
 import { toast } from 'ngx-sonner';
 import { EmployeeService } from 'src/app/core/services/employee.service';
 import { EmployeeResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-response';
-import { EmployeeDetailResponse } from 'src/app/modules/uikit/pages/table/model/responses/employee-detail-response';
+import {
+  EmployeeDetailResponse,
+  EmployeePosition,
+  EmployeePositionMap,
+  EmployeeStatus,
+  EmployeeStatusMap,
+} from 'src/app/modules/uikit/pages/table/model/responses/employee-detail-response';
 import { BaseListResponse, BaseResponse } from 'src/app/core/models/base-response.model';
 import { EmployeeCreateOrUpdateRequest } from 'src/app/modules/uikit/pages/table/model/requests/employee-create-or-update-request';
 import { CompanyService } from 'src/app/core/services/company.service';
 import { Guid } from 'guid-typescript';
 import { SortConfig } from 'src/app/modules/dashboard/models/requests/device-paged-requests.model';
-import { EmployeeImportResponse, EmployeeImportResult } from 'src/app/modules/uikit/pages/table/model/responses/employee-import-response';
+import {
+  EmployeeImportResponse,
+  EmployeeImportResult,
+} from 'src/app/modules/uikit/pages/table/model/responses/employee-import-response';
 import saveAs from 'file-saver';
 
 @Component({
   selector: 'app-employee',
   templateUrl: './employee.component.html',
-  styleUrls: ['./employee.component.scss']
+  styleUrls: ['./employee.component.scss'],
 })
 export class EmployeeComponent implements OnInit {
   employees: EmployeeResponse[] = [];
@@ -41,7 +50,7 @@ export class EmployeeComponent implements OnInit {
     employeeEmail: '',
     phoneNumber: '',
     status: '',
-    position: ''
+    position: '',
   };
   companyName: string | null = null;
   showDeleteModal: boolean = false;
@@ -54,6 +63,10 @@ export class EmployeeComponent implements OnInit {
   importError: string = '';
   importTab: 'all' | 'success' | 'failure' = 'all';
   maxEmployee: number = 0;
+  EmployeeStatus = EmployeeStatus;
+  EmployeePosition = EmployeePosition;
+  EmployeeStatusMap = EmployeeStatusMap;
+  EmployeePositionMap = EmployeePositionMap;
 
   constructor(
     private employeeService: EmployeeService,
@@ -68,12 +81,12 @@ export class EmployeeComponent implements OnInit {
       employeeEmail: ['', [Validators.required, Validators.email]],
       phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?\d{7,15}$/)]],
       status: ['ACTIVE', Validators.required],
-      position: ['OFFICER', Validators.required]
+      position: ['OFFICER', Validators.required],
     });
   }
 
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.subscribe((params) => {
       const compId = params.get('companyId');
       if (compId && compId.trim() !== '') {
         this.companyId = compId;
@@ -92,10 +105,10 @@ export class EmployeeComponent implements OnInit {
 
     switch (this.importTab) {
       case 'success':
-        results = this.importResults.data.results.filter(r => r.success);
+        results = this.importResults.data.results.filter((r) => r.success);
         break;
       case 'failure':
-        results = this.importResults.data.results.filter(r => !r.success);
+        results = this.importResults.data.results.filter((r) => !r.success);
         break;
       default:
         results = [...this.importResults.data.results];
@@ -133,10 +146,10 @@ export class EmployeeComponent implements OnInit {
       (blob: Blob) => {
         saveAs(blob, 'Employee_Import_Template.xlsx');
       },
-      error => {
+      (error) => {
         console.error('Error downloading template:', error);
         toast.error('Không thể tải xuống template');
-      }
+      },
     );
   }
 
@@ -154,33 +167,33 @@ export class EmployeeComponent implements OnInit {
     this.isImporting = true;
     this.importError = '';
 
-    this.employeeService.importEmployeesFromExcel(
-      this.companyId,
-      this.selectedFile,
-    ).pipe(
-      finalize(() => {
-        this.isImporting = false;
-      })
-    ).subscribe({
-      next: (response) => {
-        this.importResults = response;
-        if (response.success) {
-          toast.success(`Đã nhập ${response.data.successCount} nhân viên thành công`);
-          if (response.data.failureCount > 0) {
-            toast.warning(`${response.data.failureCount} nhân viên không thể nhập do lỗi`);
-          }
+    this.employeeService
+      .importEmployeesFromExcel(this.companyId, this.selectedFile)
+      .pipe(
+        finalize(() => {
+          this.isImporting = false;
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          this.importResults = response;
+          if (response.success) {
+            toast.success(`Đã nhập ${response.data.successCount} nhân viên thành công`);
+            if (response.data.failureCount > 0) {
+              toast.warning(`${response.data.failureCount} nhân viên không thể nhập do lỗi`);
+            }
 
-          this.loadEmployees();
-        } else {
-          toast.error(response.message);
-        }
-      },
-      error: (error) => {
-        console.error('Error importing employees:', error);
-        this.importError = error.error?.message || error.message || 'Lỗi khi import nhân viên';
-        toast.error(this.importError);
-      }
-    });
+            this.loadEmployees();
+          } else {
+            toast.error(response.message);
+          }
+        },
+        error: (error) => {
+          console.error('Error importing employees:', error);
+          this.importError = error.error?.message || error.message || 'Lỗi khi import nhân viên';
+          toast.error(this.importError);
+        },
+      });
   }
 
   loadCompanyInfo(companyId: string): void {
@@ -195,30 +208,35 @@ export class EmployeeComponent implements OnInit {
       error: (error) => {
         console.error('Error loading company info:', error);
         toast.error('Đã xảy ra lỗi khi tải thông tin công ty');
-      }
+      },
     });
   }
 
   getStatusClass(status: string): string {
-    switch (status.toLowerCase()) {
-      case 'active':
+    switch (status) {
+      case EmployeeStatus.ACTIVE:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap';
-      case 'inactive':
+      case EmployeeStatus.INACTIVE:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-50 text-red-600 whitespace-nowrap';
+      case EmployeeStatus.SUSPENDED:
+        return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-yellow-50 text-yellow-600 whitespace-nowrap';
       default:
         return 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-50 text-gray-600 whitespace-nowrap';
     }
   }
 
   getStatusText(status: string): string {
-    switch (status.toLowerCase()) {
-      case 'active':
-        return 'Active';
-      case 'inactive':
-        return 'Inactive';
-      default:
-        return status;
+    if (status in EmployeeStatusMap) {
+      return EmployeeStatusMap[status as EmployeeStatus];
     }
+    return status;
+  }
+
+  getPositionText(position: string): string {
+    if (position in EmployeePositionMap) {
+      return EmployeePositionMap[position as EmployeePosition];
+    }
+    return position;
   }
 
   toggleFilters(): void {
@@ -235,49 +253,47 @@ export class EmployeeComponent implements OnInit {
       employeeEmail: '',
       phoneNumber: '',
       status: '',
-      position: ''
+      position: '',
     };
     this.loadEmployees();
   }
 
   loadEmployees(): void {
     this.loading = true;
-    this.employeeService.getEmployees(
-      this.companyId,
-      this.pageNumber,
-      this.pageSize,
-      this.sortBy,
-      this.sortDirection,
-      this.searchTerm,
-    )
-      .pipe(finalize(() => { this.loading = false; }))
+    this.employeeService
+      .getEmployees(this.companyId, this.pageNumber, this.pageSize, this.sortBy, this.sortDirection, this.searchTerm)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
       .subscribe({
         next: (response: BaseListResponse<EmployeeResponse>) => {
           if (response.success) {
             let processedData = [...response.data];
             if (this.filterConfig.employeeName) {
-              processedData = processedData.filter(e =>
-                e.employeeName.toLowerCase().includes(this.filterConfig.employeeName.toLowerCase())
+              processedData = processedData.filter((e) =>
+                e.employeeName.toLowerCase().includes(this.filterConfig.employeeName.toLowerCase()),
               );
             }
             if (this.filterConfig.employeeEmail) {
-              processedData = processedData.filter(e =>
-                e.employeeEmail.toLowerCase().includes(this.filterConfig.employeeEmail.toLowerCase())
+              processedData = processedData.filter((e) =>
+                e.employeeEmail.toLowerCase().includes(this.filterConfig.employeeEmail.toLowerCase()),
               );
             }
             if (this.filterConfig.phoneNumber) {
-              processedData = processedData.filter(e =>
-                e.phoneNumber?.toLowerCase().includes(this.filterConfig.phoneNumber.toLowerCase())
+              processedData = processedData.filter((e) =>
+                e.phoneNumber?.toLowerCase().includes(this.filterConfig.phoneNumber.toLowerCase()),
               );
             }
             if (this.filterConfig.status) {
-              processedData = processedData.filter(e =>
-                e.status?.toLowerCase() === this.filterConfig.status.toLowerCase()
+              processedData = processedData.filter(
+                (e) => e.status?.toLowerCase() === this.filterConfig.status.toLowerCase(),
               );
             }
             if (this.filterConfig.position) {
-              processedData = processedData.filter(e =>
-                e.position?.toLowerCase() === this.filterConfig.position.toLowerCase()
+              processedData = processedData.filter(
+                (e) => e.position?.toLowerCase() === this.filterConfig.position.toLowerCase(),
               );
             }
             this.employees = processedData;
@@ -292,7 +308,7 @@ export class EmployeeComponent implements OnInit {
         error: (err) => {
           console.error('Error fetching employees:', err);
           toast.error(err.message);
-        }
+        },
       });
   }
 
@@ -341,8 +357,8 @@ export class EmployeeComponent implements OnInit {
       this.employeeForm.patchValue({ companyId: this.companyId });
     }
     this.employeeForm.patchValue({
-      status: 'ACTIVE',
-      position: 'OFFICER'
+      status: EmployeeStatus.ACTIVE,
+      position: EmployeePosition.OFFICER
     });
     this.showEditModal = true;
   }
@@ -358,7 +374,7 @@ export class EmployeeComponent implements OnInit {
             employeeEmail: response.data.employeeEmail,
             phoneNumber: response.data.phoneNumber,
             status: response.data.status,
-            position: response.data.position
+            position: response.data.position,
           });
           this.showEditModal = true;
         } else {
@@ -368,7 +384,7 @@ export class EmployeeComponent implements OnInit {
       error: (error) => {
         console.error('Error fetching employee details:', error);
         toast.error(error.message || 'Lỗi tải chi tiết employee');
-      }
+      },
     });
   }
 
@@ -388,7 +404,8 @@ export class EmployeeComponent implements OnInit {
     this.loading = true;
     const request: EmployeeCreateOrUpdateRequest = this.employeeForm.value;
     if (this.selectedEmployee) {
-      this.employeeService.updateEmployee(this.selectedEmployee.id, request)
+      this.employeeService
+        .updateEmployee(this.selectedEmployee.id, request)
         .pipe(finalize(() => (this.loading = false)))
         .subscribe({
           next: (response) => {
@@ -406,7 +423,8 @@ export class EmployeeComponent implements OnInit {
           },
         });
     } else {
-      this.employeeService.createEmployee(request)
+      this.employeeService
+        .createEmployee(request)
         .pipe(finalize(() => (this.loading = false)))
         .subscribe({
           next: (response) => {
@@ -445,7 +463,7 @@ export class EmployeeComponent implements OnInit {
       error: (err) => {
         console.error('Error deleting employee:', err);
         toast.error(err.message);
-      }
+      },
     });
     this.closeDeleteModal();
   }

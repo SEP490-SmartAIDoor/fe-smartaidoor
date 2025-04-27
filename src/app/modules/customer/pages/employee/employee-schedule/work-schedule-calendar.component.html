@@ -141,9 +141,9 @@
             id="scheduleType"
             formControlName="scheduleType"
             class="mt-1 block w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-[#25262b] dark:text-white">
-            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.REGULAR">Regular</option>
-            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.OVERTIME">Overtime</option>
-            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.TEMPORARY">Temporary</option>
+            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.REGULAR">Ca thường</option>
+            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.OVERTIME">Tăng ca</option>
+            <option class="bg-white dark:bg-[#25262b]" [value]="ScheduleType.TEMPORARY">Tạm thời</option>
           </select>
         </div>
 
@@ -185,7 +185,7 @@
 
         <!-- Working Hours Warning -->
         <div *ngIf="showOvertimeWarning" class="text-sm text-yellow-600 dark:text-yellow-400">
-          Số giờ làm việc vượt quá 8 giờ, loại lịch phải là OVERTIME
+          Số giờ làm việc vượt quá 8 giờ, loại lịch phải là tăng ca
         </div>
 
         <!-- Form Actions -->
