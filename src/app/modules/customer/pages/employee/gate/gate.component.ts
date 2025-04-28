@@ -963,7 +963,14 @@ export class GateComponent implements OnInit {
           this.sortDirection = 'desc';
           this.loadData();
           this.showCreateDialog = false;
+
           this.gateForm.reset();
+          this.createGateForm.reset({
+            gateName: '',
+            gateStatus: 'ACTIVE',
+            model: '',
+            description: '',
+          });
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tạo cửa');
         }
