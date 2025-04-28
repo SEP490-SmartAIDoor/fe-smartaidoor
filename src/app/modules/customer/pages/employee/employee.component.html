@@ -1,10 +1,9 @@
 <div class="mb-4 flex items-center justify-between" [@fadeInDown]>
   <button
     (click)="goBackToCompanyList()"
-    [@buttonPulse]="'pulse'"
-    class="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+    class="flex items-center gap-2 rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-200">
     <svg-icon src="assets/icons/heroicons/outline/arrow-left.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
-    Quay lại danh sách công ty
+    <span>Quay lại danh sách công ty</span>
   </button>
 </div>
 <div class="min-h-screen rounded-lg bg-background p-6 text-gray-800 dark:text-gray-100">
@@ -29,7 +28,7 @@
           [svgClass]="'h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400'"></svg-icon>
         <input
           type="text"
-          placeholder="Tìm kiếm employee..."
+          placeholder="Tìm kiếm nhân viên..."
           [(ngModel)]="searchTerm"
           (keyup.enter)="onSearch($event)"
           class="w-full rounded-lg border-gray-200 py-2.5 pl-10 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-gray-600 dark:bg-my-dark-gray dark:text-gray-200" />
@@ -92,7 +91,7 @@
           id="employeeNameFilter"
           type="text"
           [(ngModel)]="filterConfig.employeeName"
-          placeholder="Nhập tên employee"
+          placeholder="Nhập tên nhân viên"
           class="w-full rounded-lg border bg-background p-2 text-sm" />
       </div>
       <!-- Bộ lọc Employee Email -->
