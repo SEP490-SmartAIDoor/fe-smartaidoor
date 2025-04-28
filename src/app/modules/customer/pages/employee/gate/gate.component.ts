@@ -99,7 +99,7 @@ export class GateComponent implements OnInit {
   quickAssignForm!: FormGroup;
   availableGates: Gate[] = [];
   deviceCurrentPage: number = 1;
-  devicePageSize: number = 8;
+  devicePageSize = 10;
   paginatedDevices: CustomerDeviceResponse[] = [];
 
   constructor(
