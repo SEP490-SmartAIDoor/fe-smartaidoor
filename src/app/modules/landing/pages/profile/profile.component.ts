@@ -108,7 +108,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.profileForm = this.fb.group({
       personName: [this.user?.personName, Validators.required],
       email: [{ value: this.user?.email, disabled: true }, [Validators.required, Validators.email]],
-      phoneNumber: [this.user?.phoneNumber],
+      phoneNumber: [this.user?.phoneNumber, [Validators.required, Validators.pattern(/^(0[3|4|5|7|8|9])[0-9]{8}$/)]],
       dob: [this.user?.dob ? new Date(this.user.dob).toISOString().split('T')[0] : null],
       gender: [this.user?.gender],
       role: [{ value: this.user?.role, disabled: true }],
