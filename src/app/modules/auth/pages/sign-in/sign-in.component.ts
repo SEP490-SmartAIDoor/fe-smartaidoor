@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgClass, NgIf } from '@angular/common';
@@ -45,7 +45,20 @@ export class SignInComponent implements OnInit {
     private readonly _cdr: ChangeDetectorRef,
   ) {}
 
+  // In the SignInComponent class, add this method:
+  @HostListener('document:keydown.enter', ['$event'])
+  handleEnterKey(event: KeyboardEvent): void {
+    // Check if we're in the sign-in form context and not in password dialog
+    if (!this.open && this.form && !this.loading) {
+      // Prevent the default action to avoid form submission on other pages
+      event.preventDefault();
+      // Call the submission method directly
+      this.onSubmit();
+    }
+  }
+
   ngOnInit(): void {
+    // Check if user is already authenticated
     if (this._authService.isAuthenticated) {
       const userRole = this._authService.getRoleFromToken();
       void this.handleRedirection(userRole);
@@ -251,13 +264,15 @@ export class SignInComponent implements OnInit {
       next: () => {
         toast.success('Đặt mật khẩu thành công!');
         this.closePasswordDialog();
+        // User is now authenticated with the new password
         setTimeout(() => {
           this.loading = false;
           const role = this._authService.getRoleFromToken();
           this.handleRedirection(role);
-        }, 3000);
+        }, 1500);
       },
       error: (error): void => {
+        this.loading = false;
         toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
         console.error('Failed to set password:', error);
       },
