@@ -50,6 +50,7 @@ export class GateComponent implements OnInit {
   searchForm!: FormGroup;
   gateForm!: FormGroup;
   assignForm!: FormGroup;
+  createGateForm!: FormGroup;
   assignDeviceForm!: FormGroup;
   unassignGateForm!: FormGroup;
   unassignDeviceForm!: FormGroup;
@@ -138,6 +139,13 @@ export class GateComponent implements OnInit {
     this.quickAssignForm = this.fb.group({
       gateId: ['', Validators.required],
       startDate: [new Date().toISOString().split('T')[0], Validators.required],
+    });
+
+    this.createGateForm = this.fb.group({
+      gateName: ['', Validators.required],
+      gateStatus: ['ACTIVE', Validators.required],
+      model: ['', Validators.required],
+      description: ['', Validators.required],
     });
 
     this.unassignDeviceForm = this.fb.group({});
@@ -657,12 +665,12 @@ export class GateComponent implements OnInit {
   }
 
   openCreateDialog(): void {
-    this.gateForm.reset();
-
-    this.gateForm.patchValue({
+    this.createGateForm.reset({
+      gateName: '',
       gateStatus: 'ACTIVE',
+      model: '',
+      description: '',
     });
-
     this.showCreateDialog = true;
   }
 
@@ -757,18 +765,18 @@ export class GateComponent implements OnInit {
   }
 
   onSubmitCreate(): void {
-    if (this.gateForm.valid) {
+    if (this.createGateForm.valid) {
       const gateData = {
-        gateName: this.gateForm.value.gateName,
-        gateStatus: this.gateForm.value.gateStatus,
-        model: this.gateForm.value.model,
-        description: this.gateForm.value.description,
+        gateName: this.createGateForm.value.gateName,
+        gateStatus: this.createGateForm.value.gateStatus,
+        model: this.createGateForm.value.model,
+        description: this.createGateForm.value.description,
       };
 
       this.createGate(gateData);
     } else {
-      Object.keys(this.gateForm.controls).forEach((key) => {
-        const control = this.gateForm.get(key);
+      Object.keys(this.createGateForm.controls).forEach((key) => {
+        const control = this.createGateForm.get(key);
         control?.markAsTouched();
       });
     }
@@ -955,7 +963,14 @@ export class GateComponent implements OnInit {
           this.sortDirection = 'desc';
           this.loadData();
           this.showCreateDialog = false;
+
           this.gateForm.reset();
+          this.createGateForm.reset({
+            gateName: '',
+            gateStatus: 'ACTIVE',
+            model: '',
+            description: '',
+          });
         } else {
           toast.error(response.message || 'Đã có lỗi xảy ra khi tạo cửa');
         }

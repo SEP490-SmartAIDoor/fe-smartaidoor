@@ -872,18 +872,18 @@
             <div class="p-6">
               <h2 class="mb-4 text-xl font-semibold text-foreground">Tạo cửa mới</h2>
 
-              <form [formGroup]="gateForm" (ngSubmit)="onSubmitCreate()" class="space-y-4">
+              <form [formGroup]="createGateForm" (ngSubmit)="onSubmitCreate()" class="space-y-4">
                 <!-- Gate Name -->
                 <div>
-                  <label for="gateName" class="mb-1 block text-sm font-medium text-foreground">Tên cửa *</label>
+                  <label for="createGateName" class="mb-1 block text-sm font-medium text-foreground">Tên cửa *</label>
                   <input
                     type="text"
-                    id="gateName"
+                    id="createGateName"
                     formControlName="gateName"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     placeholder="Nhập tên cửa" />
                   <div
-                    *ngIf="gateForm.get('gateName')?.touched && gateForm.get('gateName')?.invalid"
+                    *ngIf="createGateForm.get('gateName')?.touched && createGateForm.get('gateName')?.invalid"
                     class="mt-1 text-sm text-destructive">
                     Tên cửa là bắt buộc
                   </div>
@@ -891,9 +891,11 @@
 
                 <!-- Gate Status -->
                 <div>
-                  <label for="gateStatus" class="mb-1 block text-sm font-medium text-foreground">Trạng thái *</label>
+                  <label for="createGateStatus" class="mb-1 block text-sm font-medium text-foreground"
+                    >Trạng thái *</label
+                  >
                   <select
-                    id="gateStatus"
+                    id="createGateStatus"
                     formControlName="gateStatus"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
                     <option value="">Chọn trạng thái</option>
@@ -902,7 +904,7 @@
                     <option value="MAINTENANCE">Bảo trì</option>
                   </select>
                   <div
-                    *ngIf="gateForm.get('gateStatus')?.touched && gateForm.get('gateStatus')?.invalid"
+                    *ngIf="createGateForm.get('gateStatus')?.touched && createGateForm.get('gateStatus')?.invalid"
                     class="mt-1 text-sm text-destructive">
                     Trạng thái là bắt buộc
                   </div>
@@ -910,30 +912,30 @@
 
                 <!-- Gate Model -->
                 <div>
-                  <label for="model" class="mb-1 block text-sm font-medium text-foreground">Model *</label>
+                  <label for="createModel" class="mb-1 block text-sm font-medium text-foreground">Model *</label>
                   <input
                     type="text"
-                    id="model"
+                    id="createModel"
                     formControlName="model"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     placeholder="Nhập model" />
                   <div
-                    *ngIf="gateForm.get('model')?.touched && gateForm.get('model')?.invalid"
+                    *ngIf="createGateForm.get('model')?.touched && createGateForm.get('model')?.invalid"
                     class="mt-1 text-sm text-destructive">
                     Model là bắt buộc
                   </div>
                 </div>
 
                 <div>
-                  <label for="description" class="mb-1 block text-sm font-medium text-foreground">Mô tả *</label>
+                  <label for="createDescription" class="mb-1 block text-sm font-medium text-foreground">Mô tả *</label>
                   <textarea
-                    id="description"
+                    id="createDescription"
                     formControlName="description"
                     rows="3"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     placeholder="Nhập mô tả"></textarea>
                   <div
-                    *ngIf="gateForm.get('description')?.touched && gateForm.get('description')?.invalid"
+                    *ngIf="createGateForm.get('description')?.touched && createGateForm.get('description')?.invalid"
                     class="mt-1 text-sm text-destructive">
                     Mô tả là bắt buộc
                   </div>
