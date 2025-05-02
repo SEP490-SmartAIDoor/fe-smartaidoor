@@ -4,22 +4,31 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
-export function errorInterceptor(request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> {
+export function errorInterceptor(
+  request: HttpRequest<unknown>,
+  next: HttpHandlerFn,
+): Observable<HttpEvent<unknown>> {
   const router = inject(Router);
 
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 0) {
-        return throwError(() => new Error('Unable to connect to the server. Please check your internet connection.'));
+        return throwError(() => new Error('Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng.'));
       }
 
       if ([401, 403].includes(error.status)) {
         localStorage.removeItem('user');
         void router.navigate(['/']);
+
+        const defaultMessage =
+          error.status === 401
+            ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+            : 'Bạn không có quyền truy cập chức năng này.';
+
+        return throwError(() => new Error(defaultMessage));
       }
 
       if (error.status === 400 && error.error?.errors) {
-        // Convert validation errors to a more usable format
         const errorMessages = Object.values(error.error.errors)
           .flat()
           .filter((message) => typeof message === 'string');
@@ -32,7 +41,7 @@ export function errorInterceptor(request: HttpRequest<unknown>, next: HttpHandle
         }
       }
 
-      const errorMessage = error.error?.message || error.statusText;
+      const errorMessage = error.error?.message || 'Đã xảy ra lỗi. Vui lòng thử lại sau.';
       return throwError(() => new Error(errorMessage));
     }),
   );
