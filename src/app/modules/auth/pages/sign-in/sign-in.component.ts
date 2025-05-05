@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgClass, NgIf } from '@angular/common';
@@ -12,6 +12,7 @@ import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/re
 import { environment } from 'src/environments/environment';
 import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
 import { forkJoin, timer } from 'rxjs';
+import { animate, state, style, transition, trigger } from '@angular/animations';
 
 declare let google: any;
 
@@ -21,8 +22,56 @@ declare let google: any;
   styleUrls: ['./sign-in.component.scss'],
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, RouterLink, AngularSvgIconModule, NgClass, NgIf, ButtonComponent],
+  animations: [
+    trigger('fadeIn', [
+      state('void', style({ opacity: 0 })),
+      transition(':enter', [animate('500ms ease-out', style({ opacity: 1 }))]),
+    ]),
+    trigger('fadeInUp', [
+      state(
+        'void',
+        style({
+          opacity: 0,
+          transform: 'translateY(20px)',
+        }),
+      ),
+      transition(':enter', [
+        animate(
+          '500ms ease-out',
+          style({
+            opacity: 1,
+            transform: 'translateY(0)',
+          }),
+        ),
+      ]),
+    ]),
+    trigger('formTransition', [
+      state(
+        'visible',
+        style({
+          opacity: 1,
+          transform: 'translateX(0)',
+          position: 'relative',
+          zIndex: 1,
+        }),
+      ),
+      state(
+        'hidden',
+        style({
+          opacity: 0,
+          transform: 'translateX(-30px)',
+          position: 'absolute',
+          zIndex: 0,
+        }),
+      ),
+      transition('visible => hidden', [animate('400ms cubic-bezier(0.4, 0.0, 0.2, 1)')]),
+      transition('hidden => visible', [animate('400ms cubic-bezier(0.4, 0.0, 0.2, 1)')]),
+    ]),
+  ],
 })
 export class SignInComponent implements OnInit {
+  @ViewChild('loginForm') loginFormElement!: ElementRef;
+
   form!: FormGroup;
   setPasswordForm!: FormGroup;
   submitted = false;
@@ -31,11 +80,24 @@ export class SignInComponent implements OnInit {
   userEmail: string = '';
   loading = false;
   googleLoading = false;
-  showPasswordDialog: boolean = false;
-  open: boolean = false;
+  forgotPasswordLoading = false;
   errorMessage: string = '';
   returnUrl: string = '/';
-  forgotPasswordLoading = false;
+  isInitialized: boolean = false;
+  formState: 'login' | 'setPassword' = 'login';
+  showPasswordSetup = false;
+  passwordSetupTextType = false;
+  animationStates: { [key: string]: boolean } = {
+    header: false,
+    googleButton: false,
+    divider: false,
+    emailField: false,
+    passwordField: false,
+    options: false,
+    loginButton: false,
+    signupLink: false,
+  };
+  hasInitialized: boolean = false;
 
   constructor(
     private readonly _formBuilder: FormBuilder,
@@ -43,9 +105,19 @@ export class SignInComponent implements OnInit {
     private readonly _route: ActivatedRoute,
     private readonly _authService: AuthenticationService,
     private readonly _cdr: ChangeDetectorRef,
+    private readonly _renderer: Renderer2,
   ) {}
 
+  @HostListener('document:keydown.enter', ['$event'])
+  handleEnterKey(event: KeyboardEvent): void {
+    if (this.formState === 'login' && this.form && !this.loading) {
+      event.preventDefault();
+      this.onSubmit();
+    }
+  }
+
   ngOnInit(): void {
+    document.body.classList.add('loading');
     if (this._authService.isAuthenticated) {
       const userRole = this._authService.getRoleFromToken();
       void this.handleRedirection(userRole);
@@ -60,6 +132,7 @@ export class SignInComponent implements OnInit {
       ],
       password: ['', [Validators.required, Validators.minLength(8)]],
     });
+
     this.setPasswordForm = this._formBuilder.group(
       {
         newPassword: ['', [Validators.required, Validators.minLength(6)]],
@@ -70,7 +143,91 @@ export class SignInComponent implements OnInit {
         validators: this.passwordMatchValidator,
       },
     );
+
     this.initGoogleLogin();
+    const authContainer = document.querySelector('.auth-container');
+    if (authContainer) {
+      this._renderer.addClass(authContainer, 'initializing');
+    }
+    setTimeout(() => {
+      this.startAnimationSequence();
+
+      setTimeout(() => {
+        document.body.classList.remove('loading');
+        if (authContainer) {
+          this._renderer.removeClass(authContainer, 'initializing');
+          this._renderer.addClass(authContainer, 'initialized');
+        }
+        this.isInitialized = true;
+        this._cdr.detectChanges();
+      }, 300);
+    }, 100);
+  }
+
+  startAnimationSequence(): void {
+    if (this.hasInitialized) return;
+
+    this.hasInitialized = true;
+    const sequence = [
+      'header',
+      'googleButton',
+      'divider',
+      'emailField',
+      'passwordField',
+      'options',
+      'loginButton',
+      'signupLink',
+    ];
+
+    let delay = 0;
+    const stepDelay = 150;
+
+    sequence.forEach((item) => {
+      setTimeout(() => {
+        this.animationStates[item] = true;
+        this._cdr.detectChanges();
+      }, delay);
+      delay += stepDelay;
+    });
+  }
+
+  getAnimationState(element: string): string {
+    return this.animationStates[element] ? 'visible' : 'hidden';
+  }
+
+  currentActiveForm(): FormGroup {
+    return this.showPasswordSetup ? this.setPasswordForm : this.form;
+  }
+
+  togglePasswordSetupTextType(): void {
+    this.passwordSetupTextType = !this.passwordSetupTextType;
+  }
+
+  addRippleEffect(event: MouseEvent): void {
+    const button = event.currentTarget as HTMLElement;
+    const ripple = this._renderer.createElement('span');
+
+    const diameter = Math.max(button.clientWidth, button.clientHeight);
+    const radius = diameter / 2;
+
+    this._renderer.setStyle(ripple, 'width', `${diameter}px`);
+    this._renderer.setStyle(ripple, 'height', `${diameter}px`);
+    this._renderer.setStyle(ripple, 'left', `${event.clientX - (button.getBoundingClientRect().left + radius)}px`);
+    this._renderer.setStyle(ripple, 'top', `${event.clientY - (button.getBoundingClientRect().top + radius)}px`);
+    this._renderer.addClass(ripple, 'ripple');
+
+    const existingRipples = button.getElementsByClassName('ripple');
+    if (existingRipples.length > 0) {
+      button.removeChild(existingRipples[0]);
+    }
+
+    this._renderer.appendChild(button, ripple);
+
+    setTimeout(() => {
+      if (ripple && ripple.parentNode) {
+        ripple.parentNode.removeChild(ripple);
+      }
+    }, 800);
   }
 
   passwordMatchValidator(form: FormGroup): { [key: string]: boolean } | null {
@@ -95,9 +252,23 @@ export class SignInComponent implements OnInit {
     this.submitted = true;
     this.errorMessage = '';
 
+    if (this.showPasswordSetup) {
+      this.handlePasswordSetup();
+      return;
+    }
+
     if (this.form.invalid || this.loading) {
       this.errorMessage = 'Đăng nhập không hợp lệ';
-      toast.success(this.errorMessage);
+      toast.error(this.errorMessage);
+
+      const formElement = document.querySelector('form');
+      if (formElement) {
+        this._renderer.addClass(formElement, 'animate-shake');
+        setTimeout(() => {
+          this._renderer.removeClass(formElement, 'animate-shake');
+        }, 500);
+      }
+
       return;
     }
 
@@ -136,6 +307,14 @@ export class SignInComponent implements OnInit {
 
             toast.error(errorMessage);
             this.errorMessage = errorMessage;
+
+            const formElement = document.querySelector('form');
+            if (formElement) {
+              this._renderer.addClass(formElement, 'animate-shake');
+              setTimeout(() => {
+                this._renderer.removeClass(formElement, 'animate-shake');
+              }, 500);
+            }
           }
         },
         error: (error: Error) => {
@@ -146,30 +325,101 @@ export class SignInComponent implements OnInit {
       });
   }
 
+  handlePasswordSetup(): void {
+    if (this.setPasswordForm.invalid || this.loading) {
+      this.errorMessage = 'Thông tin không hợp lệ! Vui lòng thử lại.';
+      toast.error(this.errorMessage);
+
+      const invalidInputs = document.querySelectorAll('.is__invalid-input, .ng-invalid.ng-touched');
+      invalidInputs.forEach((input) => {
+        this._renderer.addClass(input, 'animate-shake');
+        setTimeout(() => {
+          this._renderer.removeClass(input, 'animate-shake');
+        }, 500);
+      });
+
+      return;
+    }
+
+    const newPassword = this.setPasswordForm.value.newPassword;
+    const email = this.userEmail;
+    const phoneNumber = this.setPasswordForm.value.phoneNumber;
+
+    const authRequest: SetPasswordRequest = {
+      newPassword: newPassword,
+      email: email,
+      phoneNumber: phoneNumber,
+    };
+
+    this.loading = true;
+    this._authService.setPassword(authRequest).subscribe({
+      next: () => {
+        toast.success('Đặt mật khẩu thành công! Vui lòng đăng nhập để tiếp tục.');
+
+        const formElement = document.querySelector('form');
+        if (formElement) {
+          this._renderer.addClass(formElement, 'animate-success');
+        }
+
+        setTimeout(() => {
+          this.loading = false;
+          this.showPasswordSetup = false;
+
+          this.form.patchValue({
+            email: this.userEmail,
+            password: '',
+          });
+
+          if (localStorage.getItem('tempToken')) {
+            localStorage.removeItem('tempToken');
+          }
+
+          this._cdr.detectChanges();
+
+          setTimeout(() => {
+            const passwordInput = document.getElementById('password');
+            if (passwordInput) {
+              passwordInput.focus();
+            }
+          }, 100);
+        }, 1000);
+      },
+      error: (error): void => {
+        this.loading = false;
+        toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
+        console.error('Failed to set password:', error);
+      },
+    });
+  }
+
   private handleRedirection(userRole: string | null | undefined): void {
     const role = userRole?.toUpperCase();
-    switch (role) {
-      case 'ADMIN':
-        console.log('Navigating to dashboard');
-        void this._router.navigate(['/dashboard']);
-        break;
-      case 'TECHNICALSTAFF':
-        console.log('Navigating to technical');
-        void this._router.navigate(['/technical']);
-        break;
-      case 'MANAGER':
-        console.log('Navigating to manager');
-        void this._router.navigate(['/manager']);
-        break;
-      default:
-        console.log('Navigating to home');
-        void this._router.navigate(['/']);
-        break;
-    }
+
+    setTimeout(() => {
+      switch (role) {
+        case 'ADMIN':
+          console.log('Navigating to dashboard');
+          void this._router.navigate(['/dashboard']);
+          break;
+        case 'TECHNICALSTAFF':
+          console.log('Navigating to technical');
+          void this._router.navigate(['/technical']);
+          break;
+        case 'MANAGER':
+          console.log('Navigating to manager');
+          void this._router.navigate(['/manager']);
+          break;
+        default:
+          console.log('Navigating to home');
+          void this._router.navigate(['/']);
+          break;
+      }
+    }, 300);
   }
 
   googleLogin(event: Event): void {
     event.preventDefault();
+    this.addRippleEffect(event as MouseEvent);
     this.initGoogleLogin();
   }
 
@@ -203,19 +453,33 @@ export class SignInComponent implements OnInit {
         next: ([response]: [ExternalAuthResponse, number]) => {
           if (response.isSucceed) {
             if (response.requiresPasswordSetup === true) {
-              toast.success('Đăng nhập Google thành công, vui lòng đặt mật khẩu cho tài khoản của bạn');
+              toast.success('Đăng nhập Google thành công, vui lòng thiết lập mật khẩu để tiếp tục');
               this.newPassword = '';
               this.userEmail = response.email || '';
               if (response.token) {
                 localStorage.setItem('tempToken', response.token);
               }
-              this.openPasswordDialog();
+
+              this.showPasswordSetup = true;
               this._cdr.detectChanges();
+
+              const formElement = document.querySelector('form');
+              if (formElement) {
+                this._renderer.addClass(formElement, 'animate-pulse-slow');
+                setTimeout(() => {
+                  this._renderer.removeClass(formElement, 'animate-pulse-slow');
+                }, 800);
+              }
             } else {
               toast.success('Đăng nhập Google thành công, chào mừng bạn quay trở lại');
+
+              if (response.token) {
+                localStorage.setItem('token', response.token || '');
+                localStorage.setItem('role', response.role || '');
+              }
+
               const role = this._authService.getRoleFromToken();
               this.handleRedirection(role);
-              this._cdr.detectChanges();
             }
           } else {
             toast.error(response.errorMessage || 'Đăng nhập Google thất bại');
@@ -229,14 +493,52 @@ export class SignInComponent implements OnInit {
       });
   }
 
+  openPasswordForm(): void {
+    this.formState = 'setPassword';
+    this._cdr.detectChanges();
+  }
+
+  cancelPasswordSetup(): void {
+    this.setPasswordForm.reset();
+    this.showPasswordSetup = false;
+    this.submitted = false;
+
+    if (localStorage.getItem('tempToken')) {
+      localStorage.removeItem('tempToken');
+    }
+
+    this._cdr.detectChanges();
+    toast.info('Thiết lập mật khẩu đã bị hủy. Vui lòng đăng nhập lại.');
+  }
+
+  cancelSetPassword(): void {
+    this.formState = 'login';
+    this.setPasswordForm.reset();
+    this.submitted = false;
+    this._cdr.detectChanges();
+
+    toast.info('Thiết lập mật khẩu đã bị hủy. Vui lòng đăng nhập lại.');
+  }
+
   setPassword(): void {
     this.submitted = true;
     this.errorMessage = '';
+
     if (this.setPasswordForm.invalid || this.loading) {
       this.errorMessage = 'Đặt mật khẩu không hợp lệ! Vui lòng thử lại.';
       toast.error(this.errorMessage);
+
+      const formElement = document.querySelector('.form-container:not([style*="display: none"]) form');
+      if (formElement) {
+        this._renderer.addClass(formElement, 'animate-shake');
+        setTimeout(() => {
+          this._renderer.removeClass(formElement, 'animate-shake');
+        }, 500);
+      }
+
       return;
     }
+
     const newPassword = this.setPasswordForm.value.newPassword;
     const email = this.userEmail;
     const phoneNumber = this.setPasswordForm.value.phoneNumber;
@@ -246,32 +548,30 @@ export class SignInComponent implements OnInit {
       email: email,
       phoneNumber: phoneNumber,
     };
+
     this.loading = true;
     this._authService.setPassword(authRequest).subscribe({
       next: () => {
         toast.success('Đặt mật khẩu thành công!');
-        this.closePasswordDialog();
+        const formElement = document.querySelector('.form-container:not([style*="display: none"]) form');
+        if (formElement) {
+          this._renderer.addClass(formElement, 'animate-success');
+        }
+
         setTimeout(() => {
+          this.formState = 'login';
           this.loading = false;
+          this._cdr.detectChanges();
           const role = this._authService.getRoleFromToken();
           this.handleRedirection(role);
-        }, 3000);
+        }, 1000);
       },
       error: (error): void => {
+        this.loading = false;
         toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
         console.error('Failed to set password:', error);
       },
     });
-  }
-
-  openPasswordDialog(): void {
-    this.open = true;
-  }
-
-  closePasswordDialog(): void {
-    this.open = false;
-    this.setPasswordForm.reset();
-    this.submitted = false;
   }
 
   forgotPassword(event: Event): void {

@@ -27,6 +27,7 @@ export class ButtonComponent implements OnInit {
     transform: (value: boolean | string) => (typeof value === 'string' ? value === '' : value),
   });
   disabled = input<boolean>(false);
+  buttonType = input<'button' | 'submit'>('button');
 
   @Output() buttonClick = new EventEmitter<void>();
 
@@ -101,7 +102,7 @@ export class ButtonComponent implements OnInit {
     );
   }
 
-  onButtonClick() {
+  onButtonClick(): void {
     if (!this.disabled()) {
       this.buttonClick.emit();
     }
