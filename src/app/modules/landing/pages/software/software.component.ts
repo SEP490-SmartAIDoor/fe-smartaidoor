@@ -157,7 +157,7 @@ export class SoftwareComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Hàm tải APK
   downloadApk(): void {
-    const apkUrl = 'https://drive.google.com/uc?export=download&id=1KkFYL9m9s9HCz3mkRvEEOcmwciR0MGvP';
+    const apkUrl = 'https://drive.google.com/file/d/1BNHDATVjfS5G1te2A_ZymiPFQAp1bJs2/view?usp=sharing';
     const link = document.createElement('a');
     link.href = apkUrl;
     link.download = 'ADSFO-App.apk'; // Tên file khi tải xuống

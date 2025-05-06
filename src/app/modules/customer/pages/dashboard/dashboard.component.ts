@@ -116,23 +116,45 @@ export class DashboardComponent implements OnInit {
   }
 
   handleCreateDialogClosed(result: Organization | null): void {
-    if (result) {
-      this.organizationService.createOrganization(result).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Tổ chức đã được tạo thành công');
-            this.loadOrganizations();
-          } else {
-            toast.error(response.message || 'Đã có lỗi xảy ra khi tạo tổ chức');
-          }
-        },
-        error: (error) => {
-          toast.error(error.message || 'Đã có lỗi xảy ra khi tạo tổ chức');
-          console.error('Create organization error:', error);
-        },
-      });
+    if (!result) {
+      this.showCreateDialog = false;
+      return;
     }
+
+    this.organizationService.createOrganization(result).subscribe({
+      next: () => {
+        toast.success('Tổ chức đã được tạo thành công');
+        this.loadOrganizations();
+      },
+      error: (err) => {
+        toast.error(err.message);
+        console.error('Create organization error:', err);
+      },
+    });
+
     this.showCreateDialog = false;
+  }
+
+  handleUpdateDialogClosed(result: Organization | null): void {
+    if (!result || !this.selectedOrganization?.id) {
+      this.showUpdateDialog = false;
+      this.selectedOrganization = null;
+      return;
+    }
+
+    this.organizationService.updateOrganization(this.selectedOrganization.id.toString(), result).subscribe({
+      next: () => {
+        toast.success('Tổ chức đã được cập nhật thành công');
+        this.loadOrganizations();
+      },
+      error: (err) => {
+        toast.error(err.message);
+        console.error('Update organization error:', err);
+      },
+    });
+
+    this.showUpdateDialog = false;
+    this.selectedOrganization = null;
   }
 
   confirmDelete(id: Guid): void {
@@ -159,26 +181,6 @@ export class DashboardComponent implements OnInit {
     }
     this.showDeleteDialog = false;
     this.selectedOrgId = null;
-  }
-
-  handleUpdateDialogClosed(result: Organization | null): void {
-    if (result && this.selectedOrganization?.id) {
-      this.organizationService.updateOrganization(this.selectedOrganization.id, result).subscribe({
-        next: (response) => {
-          if (response.success) {
-            toast.success('Tổ chức đã được cập nhật thành công');
-            this.loadOrganizations();
-          } else {
-            toast.error(response.message || 'Đã có lỗi xảy ra khi sửa đổi tổ chức');
-          }
-        },
-        error: (err) => {
-          toast.error(err.message || 'Đã có lỗi xảy ra khi sửa đổi tổ chức');
-        },
-      });
-    }
-    this.showUpdateDialog = false;
-    this.selectedOrganization = null;
   }
 
   manageMember(organization: Organization): void {

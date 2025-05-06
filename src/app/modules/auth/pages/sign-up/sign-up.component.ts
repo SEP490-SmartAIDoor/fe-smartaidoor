@@ -261,19 +261,6 @@ export class SignUpComponent implements OnInit {
         break;
     }
   }
-  // ngOnInit(): void {
-  //   this.form = this.fb.group({
-  //     email: ['', [Validators.required, Validators.email]],
-  //     password: ['', [Validators.required]],
-  //     confirmPassword: ['', [Validators.required]],
-  //     acceptTerm: [false, Validators.requiredTrue],
-  //     personName: ['', [Validators.required]],
-  //     phoneNumber: ['', [Validators.required, Validators.pattern(/^0[0-9]{9}$/)]],
-  //     address: ['', [Validators.required]],
-  //     gender: ['', [Validators.required]],
-  //     dateOfBirth: ['', [Validators.required]],
-  //   });
-  // }
 
   get f(): { [key: string]: any } {
     return this.form.controls;
@@ -307,36 +294,67 @@ export class SignUpComponent implements OnInit {
 
   onSubmit(): void {
     this.submitted = true;
-
     if (this.form.invalid) {
-      if (this.f['phoneNumber'].errors?.['pattern']) {
-        toast.error('Số điện thoại phải bắt đầu bằng 0 và dài 10 ký tự');
-      } else {
-        toast.error('Thông tin không hợp lệ!');
-      }
+      this.getFormValidationErrors().forEach((e) => toast.error(e));
       return;
     }
 
     this.loading = true;
-    const payload = this.form.value;
-
-    this.authService.register(payload).subscribe({
+    this.authService.register(this.form.value).subscribe({
       next: () => {
         toast.success('Đăng ký thành công!');
-        this.router.navigate(['/auth/two-steps'], { queryParams: { email: payload.email } });
+        this.router.navigate(['/auth/two-steps'], {
+          queryParams: { email: this.form.value.email },
+        });
       },
-      error: (error) => {
-        toast.error(error.message || 'Đã xảy ra lỗi, vui lòng thử lại!');
+      error: (err: Error) => {
         this.loading = false;
-      },
-      complete: () => {
-        this.loading = false;
+        toast.error(err.message);
       },
     });
   }
+
+  private getFormValidationErrors(): string[] {
+    const errors: string[] = [];
+
+    Object.keys(this.form.controls).forEach((key) => {
+      const controlErrors = this.form.get(key)?.errors;
+      if (controlErrors) {
+        if (key === 'email' && controlErrors['required']) {
+          errors.push('Email là bắt buộc.');
+        } else if (key === 'email' && controlErrors['email']) {
+          errors.push('Email không hợp lệ.');
+        } else if (key === 'password' && controlErrors['required']) {
+          errors.push('Mật khẩu là bắt buộc.');
+        } else if (key === 'confirmPassword' && controlErrors['required']) {
+          errors.push('Xác nhận mật khẩu là bắt buộc.');
+        } else if (key === 'confirmPassword' && controlErrors['notMatch']) {
+          errors.push('Mật khẩu không khớp.');
+        } else if (key === 'acceptTerm' && controlErrors['required']) {
+          errors.push('Bạn phải đồng ý với điều khoản.');
+        } else if (key === 'phoneNumber' && controlErrors['required']) {
+          errors.push('Số điện thoại là bắt buộc.');
+        } else if (key === 'phoneNumber' && controlErrors['pattern']) {
+          errors.push('Số điện thoại phải bắt đầu bằng 0 và dài 10 ký tự.');
+        } else if (key === 'personName' && controlErrors['required']) {
+          errors.push('Họ và tên là bắt buộc.');
+        } else if (key === 'address' && controlErrors['required']) {
+          errors.push('Địa chỉ là bắt buộc.');
+        } else if (key === 'gender' && controlErrors['required']) {
+          errors.push('Giới tính là bắt buộc.');
+        } else if (key === 'dateOfBirth' && controlErrors['required']) {
+          errors.push('Ngày sinh là bắt buộc.');
+        }
+      }
+    });
+
+    return errors;
+  }
+
   toggleShowPassword(): void {
     this.showPassword = !this.showPassword;
   }
+
   toggleConfirmPasswordTextType(): void {
     this.confirmPasswordTextType = !this.confirmPasswordTextType;
   }

@@ -13,7 +13,6 @@ export interface SupportRequestDto {
   hasOccurredBefore: string | null;
   attachmentFileId: string | null;
   additionalFeedback: string | null;
-
-  // Thêm field mới:
   attachmentBase64?: string;
+  status?: string;
 }

@@ -927,7 +927,9 @@
                 </div>
 
                 <div>
-                  <label for="createDescription" class="mb-1 block text-sm font-medium text-foreground">Mô tả *</label>
+                  <label for="createDescription" class="mb-1 block text-sm font-medium text-foreground"
+                    >Mô tả vị trí *</label
+                  >
                   <textarea
                     id="createDescription"
                     formControlName="description"
@@ -937,7 +939,7 @@
                   <div
                     *ngIf="createGateForm.get('description')?.touched && createGateForm.get('description')?.invalid"
                     class="mt-1 text-sm text-destructive">
-                    Mô tả là bắt buộc
+                    Mô tả vị trí là bắt buộc
                   </div>
                 </div>
 
