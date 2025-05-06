@@ -102,6 +102,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
   estimatedPrice: number = 0; // Giá ước tính cho gói con
   formattedPrice: string = '';
   private rawPrice: number = 0;
+  formattedPriceDisplay: string = '';
 
   constructor(
     private fb: FormBuilder,
@@ -141,6 +142,7 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       featureName: [{ value: '', disabled: true }],
       price: [0, [Validators.required, Validators.min(0)]],
       subscriptionType: [SubscriptionType.Device],
+      featureSearchTerm: [''],
     });
     this.loadFeaturePricing();
   }
@@ -381,11 +383,20 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
         console.error('Error fetching company types:', err);
       },
     });
+
+    // Debounce search input
+    const featureSearchTermControl = this.featurePriceForm.get('featureSearchTerm');
+    if (featureSearchTermControl) {
+      const subscription = featureSearchTermControl.valueChanges.pipe(debounceTime(300)).subscribe((term) => {
+        this.featureSearchTerm = term || ''; // Ensure term is a string
+        this.filterFeatures();
+      });
+      this.subscriptions.push(subscription);
+    }
+
     this.mainPackageForm
       .get('deviceCount')
-      ?.valueChanges.pipe(
-        debounceTime(300), // Đợi 300ms để tránh chạy liên tục
-      )
+      ?.valueChanges.pipe(debounceTime(300))
       .subscribe(() => this.updateEstimatedPrice());
 
     this.mainPackageForm
@@ -463,15 +474,18 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     const featurePrices: FeaturePrice[] = [];
 
     subscriptions.forEach((sub) => {
-      if (!sub.subscriptionType && sub.durationMonths > 0) {
-        // Main package (no subscriptionType and durationMonths > 0)
-        mainPackages.push(this.mapToMainPackage(sub));
-      } else if (sub.subscriptionType && sub.durationMonths === 0) {
-        // Child package (has subscriptionType and durationMonths = 0)
-        childPackages.push(this.mapToChildPackage(sub));
-      } else if (sub.subscriptionType) {
-        // Feature price (has subscriptionType)
-        featurePrices.push(this.mapToFeaturePrice(sub));
+      if (sub) {
+        // Ensure sub is defined
+        if (!sub.subscriptionType && sub.durationMonths > 0) {
+          // Main package (no subscriptionType and durationMonths > 0)
+          mainPackages.push(this.mapToMainPackage(sub));
+        } else if (sub.subscriptionType && sub.durationMonths === 0) {
+          // Child package (has subscriptionType and durationMonths = 0)
+          childPackages.push(this.mapToChildPackage(sub));
+        } else if (sub.subscriptionType) {
+          // Feature price (has subscriptionType)
+          featurePrices.push(this.mapToFeaturePrice(sub));
+        }
       }
     });
 
@@ -824,6 +838,9 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
   openEditFeaturePrice(feature: FeaturePricing): void {
     this.editingFeaturePrice = feature;
+    this.rawPrice = feature.price || 0; // Initialize rawPrice with the feature's price
+    this.formattedPriceDisplay = this.formatPrice(this.rawPrice); // Initialize formatted display
+
     this.featurePriceForm.patchValue({
       featureId: feature.id,
       featureName: feature.featureName,
@@ -831,6 +848,49 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       subscriptionType: feature.featureType,
     });
     this.showEditFeaturePriceModal = true;
+  }
+
+  onPriceInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    let input = target.value;
+
+    // Remove all non-numeric characters
+    input = input.replace(/[^\d]/g, '');
+
+    // Convert to number
+    this.rawPrice = input ? parseInt(input, 10) : 0;
+
+    // Update the form with the numeric value (for calculations)
+    this.featurePriceForm.get('price')?.setValue(this.rawPrice, { emitEvent: false });
+
+    // Format and display
+    this.formattedPriceDisplay = this.formatPrice(this.rawPrice);
+    target.value = this.formattedPriceDisplay;
+  }
+
+  onPriceFocus(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    // On focus, show the current formatted value, not the raw number
+    target.value = this.formattedPriceDisplay;
+    target.select(); // Select all text for easy replacement
+  }
+
+  onPriceBlur(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    // On blur, ensure the formatted price is displayed
+    this.formattedPriceDisplay = this.formatPrice(this.rawPrice);
+    target.value = this.formattedPriceDisplay;
+  }
+
+  formatPrice(price: number): string {
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })
+      .format(price)
+      .replace('₫', ' đ'); // Thay thế ₫ thành "đ"
   }
 
   closeModal(): void {
@@ -862,48 +922,6 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
   updateFormattedPrice(): void {
     this.formattedPrice = this.formatPrice(this.estimatedPrice);
-  }
-
-  formatPrice(price: number): string {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })
-      .format(price)
-      .replace('₫', ' đ'); // Thay thế ₫ thành "đ"
-  }
-
-  // Add these methods to your class
-  onPriceInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    let input = target.value;
-
-    // Remove all non-numeric characters
-    input = input.replace(/[^\d]/g, '');
-
-    // Convert to number
-    this.rawPrice = input ? parseInt(input, 10) : 0;
-
-    // Update the form with the numeric value (for calculations)
-    this.featurePriceForm.get('price')?.setValue(this.rawPrice, { emitEvent: false });
-
-    // Format and display
-    target.value = this.formatPrice(this.rawPrice);
-  }
-
-  // When focusing the input, show the raw value for easier editing
-  onPriceFocus(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    target.value = this.rawPrice.toString();
-    target.select(); // Select all text for easy replacement
-  }
-
-  // When losing focus, reformat the number
-  onPriceBlur(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    target.value = this.formatPrice(this.rawPrice);
   }
 
   onSubmit(): void {
@@ -952,31 +970,42 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
   filterFeatures(): void {
     console.log('filterFeatures called with term:', this.featureSearchTerm);
+    this.isLoading = true; // Set loading state before filtering
+
     const term = this.featureSearchTerm?.toLowerCase().trim() || '';
 
-    // Lọc trực tiếp trên danh sách featurePricingList
-    const filtered = this.featurePricingList.filter((feature) => {
-      const matchesSearchTerm = !term || feature.featureName.toLowerCase().includes(term);
+    // Simulate a delay to mimic API call (remove this in production if using real API)
+    setTimeout(() => {
+      // Lọc trực tiếp trên danh sách featurePricingList
+      const filtered = this.originalFeaturePricingList.filter((feature) => {
+        const matchesSearchTerm = !term || feature.featureName.toLowerCase().includes(term);
+        const matchesFeatureType = !this.selectedFeatureType || feature.featureType === this.selectedFeatureType;
+        return matchesSearchTerm && matchesFeatureType;
+      });
 
-      const matchesFeatureType = !this.selectedFeatureType || feature.featureType === this.selectedFeatureType;
-
-      return matchesSearchTerm && matchesFeatureType;
-    });
-
-    console.log('Filtered features count:', filtered.length);
-    this.featurePricingList = [...filtered];
+      console.log('Filtered features count:', filtered.length);
+      this.featurePricingList = [...filtered];
+      this.isLoading = false; // Reset loading state after filtering
+      this.cdr.detectChanges(); // Ensure UI updates
+    }, 300); // Simulated delay, adjust as needed
   }
 
   refreshFeatures(): void {
+    this.isLoading = true; // Set loading state before refreshing
     this.featureSearchTerm = '';
     this.selectedFeatureType = undefined;
 
-    // Phục hồi danh sách gốc
-    if (this.originalFeaturePricingList) {
-      this.featurePricingList = [...this.originalFeaturePricingList];
-    } else {
-      this.loadFeaturePricing(true);
-    }
+    // Simulate a delay to mimic API call (remove this in production if using real API)
+    setTimeout(() => {
+      // Phục hồi danh sách gốc
+      if (this.originalFeaturePricingList) {
+        this.featurePricingList = [...this.originalFeaturePricingList];
+      } else {
+        this.loadFeaturePricing(true);
+      }
+      this.isLoading = false; // Reset loading state after refreshing
+      this.cdr.detectChanges(); // Ensure UI updates
+    }, 300); // Simulated delay, adjust as needed
   }
 
   // Cập nhật phương thức saveFeaturePrice()
