@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="mb-6 flex items-center justify-between">
       <div>
-        <h2 class="text-2xl font-semibold text-foreground">Quản lý người dùng</h2>
+        <h2 class="text-2xl font-semibold text-foreground">Quản lý thành viên tổ chức</h2>
         <p class="text-muted-foreground">Tổ chức: {{ organization?.organizationName }}</p>
       </div>
 
@@ -25,7 +25,7 @@
           [class.text-primary]="activeTab === 'members'"
           [class.text-muted-foreground]="activeTab !== 'members'"
           class="border-b-2 border-transparent px-4 pb-2 font-medium transition-colors">
-          Danh sách người dùng
+          Danh sách thành viên
         </button>
         <button
           (click)="activeTab = 'add'"
@@ -33,7 +33,7 @@
           [class.text-primary]="activeTab === 'add'"
           [class.text-muted-foreground]="activeTab !== 'add'"
           class="border-b-2 border-transparent px-4 pb-2 font-medium transition-colors">
-          Thêm người dùng
+          Thêm thành viên
         </button>
       </div>
     </div>
@@ -100,7 +100,7 @@
         <table class="w-full">
           <thead class="bg-muted/50">
             <tr>
-              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Tên người dùng</th>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Tên thành viên</th>
               <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Email</th>
               <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Phòng ban</th>
               <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Chức vụ</th>
@@ -337,7 +337,7 @@
             [class.opacity-50]="addMemberForm.invalid || isSubmitting"
             [class.cursor-not-allowed]="addMemberForm.invalid || isSubmitting"
             class="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-            <span *ngIf="!isSubmitting">Thêm người dùng</span>
+            <span *ngIf="!isSubmitting">Thêm thành viên</span>
             <span *ngIf="isSubmitting">Đang xử lý...</span>
           </button>
         </div>
@@ -350,7 +350,7 @@
         <h3 class="mb-4 text-lg font-medium text-foreground">Chỉnh sửa thông tin thành viên</h3>
         <form [formGroup]="editMemberForm" (ngSubmit)="updateMember()">
           <div class="mb-4">
-            <label for="organization-members" class="mb-2 block text-sm font-medium text-foreground">Người dùng</label>
+            <label for="organization-members" class="mb-2 block text-sm font-medium text-foreground">Thành viên</label>
             <div class="rounded-lg border border-border bg-muted/30 p-2 text-foreground">
               <div>{{ selectedMember?.userName }}</div>
               <div class="text-sm text-muted-foreground">{{ selectedMember?.userEmail }}</div>
