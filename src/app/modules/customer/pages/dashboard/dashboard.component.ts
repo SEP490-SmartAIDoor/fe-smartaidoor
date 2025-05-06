@@ -136,25 +136,36 @@ export class DashboardComponent implements OnInit {
   }
 
   handleUpdateDialogClosed(result: Organization | null): void {
-    if (!result || !this.selectedOrganization?.id) {
-      this.showUpdateDialog = false;
+    // luôn đóng dialog ngay khi nhận callback
+    this.showUpdateDialog = false;
+
+    // nếu không có result hoặc chưa có org được chọn thì thôi
+    if (!result || !this.selectedOrganization) {
       this.selectedOrganization = null;
       return;
     }
 
-    this.organizationService.updateOrganization(this.selectedOrganization.id.toString(), result).subscribe({
+    const id = this.selectedOrganization.id;
+    if (!id) {
+      toast.error('ID của tổ chức không hợp lệ');
+      return;
+    }
+    result.id = id;
+
+    this.organizationService.updateOrganization(id.toString(), result).subscribe({
       next: () => {
         toast.success('Tổ chức đã được cập nhật thành công');
         this.loadOrganizations();
       },
       error: (err) => {
-        toast.error(err.message);
+        toast.error(err.message || 'Cập nhật tổ chức thất bại');
         console.error('Update organization error:', err);
       },
+      complete: () => {
+        // sau khi xử lý xong, reset selection
+        this.selectedOrganization = null;
+      },
     });
-
-    this.showUpdateDialog = false;
-    this.selectedOrganization = null;
   }
 
   confirmDelete(id: Guid): void {
