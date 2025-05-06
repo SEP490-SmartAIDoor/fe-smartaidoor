@@ -391,7 +391,7 @@
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <h2 class="text-xl font-semibold">
-          {{ selectedEmployee ? 'Chỉnh sửa Employee' : 'Tạo Employee mới' }}
+          {{ selectedEmployee ? 'Chỉnh sửa nhân viên' : 'Tạo nhân viên mới' }}
         </h2>
         <button (click)="closeModals()" class="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-gray-700" title="Đóng">
           <svg-icon src="assets/icons/heroicons/outline/x-mark.svg" [svgClass]="'h-5 w-5'"></svg-icon>
@@ -407,7 +407,7 @@
           <!-- Employee Name -->
           <div class="space-y-2">
             <label for="employeeName" class="text-sm font-medium dark:text-gray-200">
-              Tên Employee <span class="text-red-500">*</span>
+              Tên nhân viên <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -435,7 +435,7 @@
           <!-- Phone Number -->
           <div class="space-y-2">
             <label for="phoneNumber" class="text-sm font-medium dark:text-gray-200">
-              SĐT <span class="text-red-500">*</span>
+              Số điện thoại <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
