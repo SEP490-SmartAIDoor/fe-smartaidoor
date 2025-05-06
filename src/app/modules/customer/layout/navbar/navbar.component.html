@@ -112,7 +112,7 @@
             </div>
 
             <!-- Danh sách thông báo -->
-            <div class="max-h-64 overflow-y-auto">
+            <div class="notifications-scroll max-h-64 overflow-y-auto">
               <div *ngIf="filteredNotifications.length > 0; else noNotification">
                 <div
                   *ngFor="let notification of filteredNotifications"

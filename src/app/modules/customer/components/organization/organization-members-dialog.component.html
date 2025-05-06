@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="mb-6 flex items-center justify-between">
       <div>
-        <h2 class="text-2xl font-semibold text-foreground">Quản lý người dùng</h2>
+        <h2 class="text-2xl font-semibold text-foreground">Quản lý thành viên</h2>
         <p class="text-muted-foreground">Tổ chức: {{ organization?.organizationName }}</p>
       </div>
 
@@ -25,7 +25,7 @@
           [class.text-primary]="activeTab === 'members'"
           [class.text-muted-foreground]="activeTab !== 'members'"
           class="border-b-2 border-transparent px-4 pb-2 font-medium transition-colors">
-          Danh sách người dùng
+          Danh sách thành viên
         </button>
         <button
           (click)="activeTab = 'add'"
@@ -33,7 +33,7 @@
           [class.text-primary]="activeTab === 'add'"
           [class.text-muted-foreground]="activeTab !== 'add'"
           class="border-b-2 border-transparent px-4 pb-2 font-medium transition-colors">
-          Thêm người dùng
+          Thêm thành viên
         </button>
       </div>
     </div>
@@ -100,7 +100,7 @@
         <table class="w-full">
           <thead class="bg-muted/50">
             <tr>
-              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Tên người dùng</th>
+              <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Tên thành viên</th>
               <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Email</th>
               <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Phòng ban</th>
               <th class="whitespace-nowrap p-3 text-left text-sm font-medium text-muted-foreground">Chức vụ</th>
@@ -218,14 +218,14 @@
       <form [formGroup]="addMemberForm" (ngSubmit)="addMember()">
         <div class="mb-4">
           <label for="email" class="mb-2 block text-sm font-medium text-foreground"
-            >Email người dùng
+            >Email thành viên
             <label for="" class="text-red-500"> *</label>
           </label>
           <input
             type="email"
             id="email"
             formControlName="email"
-            placeholder="Nhập email người dùng"
+            placeholder="Nhập email thành viên"
             class="w-full rounded-lg border border-border bg-card p-2 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
           <p
             *ngIf="addMemberForm.get('email')?.invalid && addMemberForm.get('email')?.touched"
@@ -255,46 +255,38 @@
         </div>
 
         <div class="mb-4">
-          <label for="memberRole" class="mb-2 block text-sm font-medium text-foreground flex items-center">
+          <label for="memberRole" class="mb-2 block flex items-center text-sm font-medium text-foreground">
             Vai trò
-            <label for="" class="text-red-500 ml-1"> *</label>
-            <div 
-              class="ml-2 cursor-help group relative"
+            <label for="" class="ml-1 text-red-500"> *</label>
+            <div
+              class="group relative ml-2 cursor-help"
               title="Chọn vai trò phù hợp với chức năng quản lý của thành viên">
-              <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                class="h-4 w-4 text-muted-foreground hover:text-foreground" 
-                fill="none" 
-                viewBox="0 0 24 24" 
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 text-muted-foreground hover:text-foreground"
+                fill="none"
+                viewBox="0 0 24 24"
                 stroke="currentColor">
-                <path 
-                  stroke-linecap="round" 
-                  stroke-linejoin="round" 
-                  stroke-width="2" 
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
                   d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <div 
-                class="absolute z-10 w-64 p-2 bg-background border border-border rounded-lg shadow-lg text-sm text-foreground 
-                       opacity-0 group-hover:opacity-100 transition-opacity duration-300 
-                       -left-full top-full mt-2 pointer-events-none">
+              <div
+                class="pointer-events-none absolute -left-full top-full z-10 mt-2 w-64 rounded-lg border border-border bg-background p-2 text-sm text-foreground opacity-0 shadow-lg transition-opacity duration-300 group-hover:opacity-100">
                 <div class="mb-2">
                   <strong>Location Manager:</strong>
                   <p class="text-xs text-muted-foreground">
-                    Quản lý tại 1 cơ sở công ty. Có thể:
-                    - Tạo và quản lý phòng
-                    - Gán thiết bị
-                    - Tạo và quản lý cửa
-                    - Xem lịch sử ra vào
-                    - Quản lý quyền truy cập
+                    Quản lý tại 1 cơ sở công ty. Có thể: - Tạo và quản lý phòng - Gán thiết bị - Tạo và quản lý cửa -
+                    Xem lịch sử ra vào - Quản lý quyền truy cập
                   </p>
                 </div>
                 <div>
                   <strong>Company Manager:</strong>
                   <p class="text-xs text-muted-foreground">
-                    Quản lý toàn bộ công ty. Có thể:
-                    - Quản lý nhân viên
-                    - Xem thông tin công ty
-                    - Không có quyền quản lý cửa hoặc phòng
+                    Quản lý toàn bộ công ty. Có thể: - Quản lý nhân viên - Xem thông tin công ty - Không có quyền quản
+                    lý cửa hoặc phòng
                   </p>
                 </div>
               </div>
@@ -337,7 +329,7 @@
             [class.opacity-50]="addMemberForm.invalid || isSubmitting"
             [class.cursor-not-allowed]="addMemberForm.invalid || isSubmitting"
             class="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-            <span *ngIf="!isSubmitting">Thêm người dùng</span>
+            <span *ngIf="!isSubmitting">Thêm thành viên</span>
             <span *ngIf="isSubmitting">Đang xử lý...</span>
           </button>
         </div>
@@ -350,7 +342,7 @@
         <h3 class="mb-4 text-lg font-medium text-foreground">Chỉnh sửa thông tin thành viên</h3>
         <form [formGroup]="editMemberForm" (ngSubmit)="updateMember()">
           <div class="mb-4">
-            <label for="organization-members" class="mb-2 block text-sm font-medium text-foreground">Người dùng</label>
+            <label for="organization-members" class="mb-2 block text-sm font-medium text-foreground">Thành viên</label>
             <div class="rounded-lg border border-border bg-muted/30 p-2 text-foreground">
               <div>{{ selectedMember?.userName }}</div>
               <div class="text-sm text-muted-foreground">{{ selectedMember?.userEmail }}</div>
@@ -378,46 +370,38 @@
           </div>
 
           <div class="mb-4">
-            <label for="edit-memberRole" class="mb-2 block text-sm font-medium text-foreground flex items-center">
+            <label for="edit-memberRole" class="mb-2 block flex items-center text-sm font-medium text-foreground">
               Vai trò
-              <label for="" class="text-red-500 ml-1"> *</label>
-              <div 
-                class="ml-2 cursor-help group relative"
+              <label for="" class="ml-1 text-red-500"> *</label>
+              <div
+                class="group relative ml-2 cursor-help"
                 title="Chọn vai trò phù hợp với chức năng quản lý của thành viên">
-                <svg 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  class="h-4 w-4 text-muted-foreground hover:text-foreground" 
-                  fill="none" 
-                  viewBox="0 0 24 24" 
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 text-muted-foreground hover:text-foreground"
+                  fill="none"
+                  viewBox="0 0 24 24"
                   stroke="currentColor">
-                  <path 
-                    stroke-linecap="round" 
-                    stroke-linejoin="round" 
-                    stroke-width="2" 
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <div 
-                  class="absolute z-10 w-64 p-2 bg-background border border-border rounded-lg shadow-lg text-sm text-foreground 
-                         opacity-0 group-hover:opacity-100 transition-opacity duration-300 
-                         -left-full top-full mt-2 pointer-events-none">
+                <div
+                  class="pointer-events-none absolute -left-full top-full z-10 mt-2 w-64 rounded-lg border border-border bg-background p-2 text-sm text-foreground opacity-0 shadow-lg transition-opacity duration-300 group-hover:opacity-100">
                   <div class="mb-2">
                     <strong>Location Manager:</strong>
                     <p class="text-xs text-muted-foreground">
-                      Quản lý tại 1 cơ sở công ty. Có thể:
-                      - Tạo và quản lý phòng
-                      - Gán thiết bị
-                      - Tạo và quản lý cửa
-                      - Xem lịch sử ra vào
-                      - Quản lý quyền truy cập
+                      Quản lý tại 1 cơ sở công ty. Có thể: - Tạo và quản lý phòng - Gán thiết bị - Tạo và quản lý cửa -
+                      Xem lịch sử ra vào - Quản lý quyền truy cập
                     </p>
                   </div>
                   <div>
                     <strong>Company Manager:</strong>
                     <p class="text-xs text-muted-foreground">
-                      Quản lý toàn bộ công ty. Có thể:
-                      - Quản lý nhân viên
-                      - Xem thông tin công ty
-                      - Không có quyền quản lý cửa hoặc phòng
+                      Quản lý toàn bộ công ty. Có thể: - Quản lý nhân viên - Xem thông tin công ty - Không có quyền quản
+                      lý cửa hoặc phòng
                     </p>
                   </div>
                 </div>

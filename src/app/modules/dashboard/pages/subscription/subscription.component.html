@@ -267,25 +267,29 @@
       <div class="mb-6 flex flex-col items-center justify-between space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
         <h2 class="text-2xl font-semibold">Đơn giá chức năng</h2>
         <div class="flex w-full space-x-3 sm:w-auto">
-          <div class="relative flex-grow">
-            <input
-              type="text"
-              [(ngModel)]="featureSearchTerm"
-              (input)="filterFeatures()"
-              placeholder="Tìm kiếm..."
-              class="block w-full rounded-md border border-border bg-background py-2 pl-10 pr-3 leading-5 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-primary sm:text-sm" />
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5 text-muted-foreground"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+          <form [formGroup]="featurePriceForm">
+            <div class="relative flex-grow">
+              <input
+                type="text"
+                formControlName="featureSearchTerm"
+                placeholder="Tìm kiếm..."
+                class="block w-full rounded-md border border-border bg-background py-2 pl-10 pr-3 leading-5 text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none focus:ring-primary sm:text-sm" />
+              <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5 text-muted-foreground"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
             </div>
-          </div>
+          </form>
 
           <!-- Filter By Feature Type Dropdown -->
           <div class="relative">
@@ -296,8 +300,8 @@
               <option [ngValue]="undefined">Tất cả loại</option>
               <option value="Device">Thiết bị</option>
               <option value="Employee">Nhân viên</option>
-              <option value="Cloud">Cloud Storage</option>
-              <option value="MobileMaintenance">Mobile Maintenance</option>
+              <option value="Cloud">Cloud</option>
+              <option value="MobileMaintenance">Mobile</option>
             </select>
           </div>
 
@@ -355,10 +359,15 @@
           </thead>
           <tbody class="divide-y divide-border bg-card">
             <tr *ngIf="isLoading" class="text-center">
-              <td colspan="4" class="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">Đang tải...</td>
+              <td colspan="5" class="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
+                <div class="flex items-center justify-center">
+                  <div class="h-6 w-6 animate-spin rounded-full border-b-2 border-primary"></div>
+                  <span class="ml-2">Đang tải...</span>
+                </div>
+              </td>
             </tr>
             <tr *ngIf="!isLoading && featurePricingList.length === 0" class="text-center">
-              <td colspan="4" class="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
+              <td colspan="5" class="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
                 Không tìm thấy chức năng nào.
               </td>
             </tr>
@@ -798,14 +807,11 @@
                   <input
                     type="text"
                     id="featurePrice"
-                    [value]="formatPrice(featurePriceForm.get('price')?.value || 0)"
+                    [value]="formattedPriceDisplay"
                     (input)="onPriceInput($event)"
                     (focus)="onPriceFocus($event)"
                     (blur)="onPriceBlur($event)"
                     class="block w-full rounded-md border border-border bg-background pr-12 focus:border-primary focus:ring-primary sm:text-sm" />
-                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                    <span class="text-muted-foreground sm:text-sm"> đ </span>
-                  </div>
                 </div>
               </div>
               <div class="mt-5 gap-3 sm:mt-6 sm:flex sm:flex-row-reverse">
