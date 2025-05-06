@@ -182,11 +182,7 @@
               <li *ngFor="let log of employee.accessLogs" class="py-2">
                 <p class="text-sm">
                   <span class="font-medium">{{ log.timestamp | date : 'dd/MM/yyyy HH:mm:ss' }}</span>
-                  - Gate ID: {{ log.gateID }} - Access Type: {{ log.accessType }}
-                  - Access:
-                  <span [ngClass]="{ 'text-green-500': log.accessGranted, 'text-red-500': !log.accessGranted }">
-                    {{ log.accessGranted ? 'Granted' : 'Denied' }}
-                  </span>
+                  - Gate Name: {{ log.gateName }} - Access Type: {{ log.accessType }}
                 </p>
               </li>
             </ul>
