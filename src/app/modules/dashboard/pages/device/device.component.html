@@ -918,7 +918,7 @@
               </div>
 
               <!-- Location Tab in Device Details -->
-              <div *ngIf="selectedDevice && selectedDevice.status === DeviceStatus.INSTALLED" class="mt-6">
+              <div *ngIf="selectedDevice && (selectedDevice.status === DeviceStatus.INSTALLED || selectedDevice.status === DeviceStatus.PENDING_INSTALLATION)" class="mt-6">
                 <!-- Tab Navigation -->
                 <div class="mb-4 flex border-b border-border text-foreground">
                   <button

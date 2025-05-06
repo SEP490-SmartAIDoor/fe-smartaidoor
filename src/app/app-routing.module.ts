@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './core/guards/auth.guard';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { NonAuthGuard } from './core/guards/non-auth.guard';
 
 const routes: Routes = [
   {
@@ -40,6 +41,7 @@ const routes: Routes = [
   {
     path: 'auth',
     loadChildren: () => import('./modules/auth/auth.module').then((m) => m.AuthModule),
+    canActivate: [NonAuthGuard],
   },
   {
     path: 'errors',

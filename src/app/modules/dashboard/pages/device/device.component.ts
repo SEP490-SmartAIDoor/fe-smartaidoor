@@ -1240,6 +1240,8 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'hà nội': { lat: 21.0278, lng: 105.8342 },
       'hồ chí minh': { lat: 10.7758, lng: 106.7021 },
       'tp.hcm': { lat: 10.7758, lng: 106.7021 },
+      'tp hcm': { lat: 10.7758, lng: 106.7021 },
+      tphcm: { lat: 10.7758, lng: 106.7021 },
       'đà nẵng': { lat: 16.0544, lng: 108.2022 },
       'cần thơ': { lat: 10.0452, lng: 105.7469 },
       'hải phòng': { lat: 20.8449, lng: 106.6881 },
@@ -1248,6 +1250,8 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'quy nhơn': { lat: 13.7695, lng: 109.2235 },
       'an giang': { lat: 10.3736, lng: 105.4385 },
       'bà rịa - vũng tàu': { lat: 10.4111, lng: 107.1367 },
+      'bà rịa vũng tàu': { lat: 10.4111, lng: 107.1367 },
+      'vũng tàu': { lat: 10.4111, lng: 107.1367 },
       'bắc giang': { lat: 21.2751, lng: 106.1957 },
       'bắc kạn': { lat: 22.1472, lng: 105.8348 },
       'bạc liêu': { lat: 9.294, lng: 105.7278 },
@@ -1260,7 +1264,9 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'cà mau': { lat: 9.1797, lng: 105.1517 },
       'cao bằng': { lat: 22.666, lng: 106.2587 },
       'đắk lắk': { lat: 12.6667, lng: 108.038 },
+      'đăk lăk': { lat: 12.6667, lng: 108.038 },
       'đắk nông': { lat: 12.0, lng: 107.695 },
+      'đăk nông': { lat: 12.0, lng: 107.695 },
       'điện biên': { lat: 21.3833, lng: 103.0167 },
       'đồng nai': { lat: 10.957, lng: 106.842 },
       'đồng tháp': { lat: 10.4938, lng: 105.6882 },
@@ -1273,6 +1279,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       'hòa bình': { lat: 20.8171, lng: 105.3376 },
       'hưng yên': { lat: 20.8526, lng: 106.0169 },
       'khánh hòa': { lat: 12.2581, lng: 109.1079 },
+      'khánh hoà': { lat: 12.2581, lng: 109.1079 },
       'kiên giang': { lat: 10.0167, lng: 105.0833 },
       'kon tum': { lat: 14.35, lng: 108.0 },
       'lai châu': { lat: 22.4, lng: 103.45 },
@@ -1310,18 +1317,25 @@ export class DeviceComponent implements OnInit, OnDestroy {
     let zoom = 5;
 
     if (location.city) {
-      const cityLower = location.city.toLowerCase();
-      for (const [key, coords] of Object.entries(cityCoords)) {
-        if (cityLower.includes(key)) {
-          lat = coords.lat;
-          lng = coords.lng;
-          zoom = 12;
-          break;
+      const cityLower = location.city.toLowerCase().trim();
+
+      if (cityCoords[cityLower]) {
+        lat = cityCoords[cityLower].lat;
+        lng = cityCoords[cityLower].lng;
+        zoom = 12;
+      } else {
+        for (const [key, coords] of Object.entries(cityCoords)) {
+          if (cityLower.includes(key) || key.includes(cityLower)) {
+            lat = coords.lat;
+            lng = coords.lng;
+            zoom = 12;
+            break;
+          }
         }
       }
     }
 
-    if (location.district) {
+    if (location.district && location.district.trim()) {
       zoom = 14;
     }
 
@@ -1348,11 +1362,13 @@ export class DeviceComponent implements OnInit, OnDestroy {
     }
 
     let locationDetails = '';
+
     if (location.district) {
-      locationDetails += location.district;
+      locationDetails += location.district.trim();
     }
+
     if (location.city) {
-      locationDetails += locationDetails ? `, ${location.city}` : location.city;
+      locationDetails += locationDetails ? `, ${location.city.trim()}` : location.city.trim();
     }
 
     if (locationDetails) {
@@ -1393,17 +1409,17 @@ export class DeviceComponent implements OnInit, OnDestroy {
     }
 
     if ('address' in location && location.address) {
-      parts.push(location.address);
+      parts.push(location.address.trim());
     } else if ('location' in location && location.location) {
-      parts.push(location.location);
+      parts.push(location.location.trim());
     }
 
     if ('district' in location && location.district) {
-      parts.push(location.district);
+      parts.push(location.district.trim());
     }
 
     if ('city' in location && location.city) {
-      parts.push(location.city);
+      parts.push(location.city.trim());
     }
 
     return parts.join(', ') || 'Không có thông tin địa chỉ';

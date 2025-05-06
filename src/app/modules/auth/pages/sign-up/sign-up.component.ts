@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/authentication.service';
@@ -63,6 +63,10 @@ export class SignUpComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    if (this.authService.currentUserValue) {
+      void this.router.navigate(['/']);
+      return;
+    }
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]],
@@ -111,6 +115,21 @@ export class SignUpComponent implements OnInit {
     const newPassword = form.get('newPassword')?.value;
     const confirmPassword = form.get('confirmPassword')?.value;
     return newPassword === confirmPassword ? null : { passwordMismatch: true };
+  }
+
+  @HostListener('document:keydown.enter', ['$event'])
+  handleEnterKey(event: KeyboardEvent): void {
+    // Only handle Enter if we're on the sign-up form and not in password dialog
+    if (!this.open && !this.loading) {
+      // If we're on step 1, go to step 2
+      if (this.step === 1) {
+        event.preventDefault();
+        this.goToStep2();
+      } else if (this.step === 2) {
+        event.preventDefault();
+        this.onSubmit();
+      }
+    }
   }
 
   get sf(): { [key: string]: AbstractControl } {
@@ -180,6 +199,9 @@ export class SignUpComponent implements OnInit {
     this.open = false;
     this.setPasswordForm.reset();
     this.submitted = false;
+    if (localStorage.getItem('tempToken')) {
+      localStorage.removeItem('tempToken');
+    }
   }
 
   setPassword(): void {
@@ -203,13 +225,15 @@ export class SignUpComponent implements OnInit {
       next: () => {
         toast.success('Đặt mật khẩu thành công!');
         this.closePasswordDialog();
+        // Now redirect after successful password setup
         setTimeout(() => {
           this.loading = false;
           const role = this.authService.getRoleFromToken();
           this.handleRedirection(role);
-        }, 3000);
+        }, 1500);
       },
       error: (error): void => {
+        this.loading = false;
         toast.error('Đặt mật khẩu thất bại. Vui lòng thử lại.');
         console.error('Failed to set password:', error);
       },

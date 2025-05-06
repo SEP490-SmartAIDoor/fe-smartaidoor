@@ -356,7 +356,8 @@ export class AuthenticationService {
   googleLogin(authRequest: ExternalAuthRequest): Observable<ExternalAuthResponse> {
     return this.http.post<ExternalAuthResponse>(`${environment.BACKEND_API_URL}/api/auth/google`, authRequest).pipe(
       map((response) => {
-        if (response.isSucceed) {
+        if (response.isSucceed && !response.requiresPasswordSetup) {
+          // Only store user data if password setup is not required
           const user: Users = {
             email: response.email || '',
             userId: response.userId,
@@ -368,6 +369,12 @@ export class AuthenticationService {
 
           this.storeUserData(user);
           this.startRefreshTokenTimer();
+        } else if (response.isSucceed && response.requiresPasswordSetup) {
+          // Store only the temporary token for password setup
+          if (response.token) {
+            localStorage.setItem('tempToken', response.token);
+          }
+          // Do not store user data or start refresh timer yet
         }
         return response;
       }),
@@ -379,7 +386,34 @@ export class AuthenticationService {
   }
 
   setPassword(authRequest: SetPasswordRequest): Observable<any> {
-    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/password`, authRequest);
+    return this.http.post<any>(`${environment.BACKEND_API_URL}/api/auth/password`, authRequest).pipe(
+      map((response) => {
+        if (response && response.token) {
+          // After successfully setting password, create a full user object
+          const user: Users = {
+            email: authRequest.email || '',
+            userId: response.userId || '',
+            token: response.token || '',
+            refreshToken: response.refreshToken || '',
+            role: response.role || '',
+            expiration: response.expiration || new Date(),
+            isActived: true,
+          };
+
+          // Clear the temp token
+          localStorage.removeItem('tempToken');
+
+          // Store the actual user data
+          this.storeUserData(user);
+          this.startRefreshTokenTimer();
+        }
+        return response;
+      }),
+      catchError((error) => {
+        console.error('Set password error:', error);
+        return throwError(() => new Error(error.error?.message || 'Set password failed'));
+      }),
+    );
   }
 
   forgotPassword(email: string): Observable<any> {
