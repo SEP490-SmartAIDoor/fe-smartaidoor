@@ -178,7 +178,7 @@ export class OrganizationMembersDialogComponent implements OnInit {
       next: (response) => {
         this.isSubmitting = false;
         if (response.success) {
-          this.successMessage = 'Thêm người dùng thành công';
+          this.successMessage = 'Thêm thành viên thành công';
           this.addMemberForm.reset({
             email: '',
             department: '',
@@ -189,7 +189,7 @@ export class OrganizationMembersDialogComponent implements OnInit {
           this.activeTab = 'members';
           this.loadMembers();
         } else {
-          this.error = response.message || 'Lỗi khi thêm người dùng';
+          this.error = response.message || 'Lỗi khi thêm thành viên';
         }
       },
       error: (err) => {

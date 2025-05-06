@@ -1,8 +1,7 @@
 import { RegisterRequest } from 'src/app/modules/uikit/pages/table/model/request/register-request';
-import { RegisterResponse } from 'src/app/modules/uikit/pages/table/model/responses/register-response';
 import { VerifyOtpRequest } from 'src/app/modules/uikit/pages/table/model/request/verify-otp-request';
 import { VerifyOtpResponse } from 'src/app/modules/uikit/pages/table/model/responses/verify-otp-response';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
@@ -311,19 +310,34 @@ export class AuthenticationService {
     }
   }
 
-  register(model: RegisterRequest): Observable<RegisterResponse> {
-    return this.http.post<RegisterResponse>(`${environment.BACKEND_API_URL}/api/auth/register`, model).pipe(
-      map((response) => {
-        console.log('Register response:', response);
-        return response;
-      }),
-      catchError((error) => {
-        console.error('Register error:', error);
-        return throwError(() => new Error(error.message || 'Register failed'));
-      }),
-    );
+  register(model: RegisterRequest): Observable<void> {
+    return this.http
+      .post<{
+        success: boolean;
+        message: string;
+        errors: string[];
+      }>(`${environment.BACKEND_API_URL}/api/auth/register`, model)
+      .pipe(
+        map((resp) => {
+          if (!resp.success) {
+            // ném luôn business-error, bypass mọi catchError bên dưới
+            const msg = resp.errors?.length ? resp.errors.join(', ') : resp.message || 'Đăng ký thất bại';
+            throw new Error(msg);
+          }
+          // success thì chỉ hoàn thành (= void)
+        }),
+        catchError((err) => {
+          // nếu là HttpErrorResponse (network / 500…), wrap thành generic
+          if (err instanceof HttpErrorResponse) {
+            return throwError(() => new Error('Lỗi kết nối, vui lòng thử lại sau.'));
+          }
+          // còn nếu là Error mình throw ra ở trên (resp.success=false),
+          // thì re-throw nguyên gốc để component nhận đúng message
+          return throwError(() => err);
+        }),
+      );
   }
-  // Hàm verify OTP mới
+
   verifyOtp(model: VerifyOtpRequest): Observable<VerifyOtpResponse> {
     return this.http.post<VerifyOtpResponse>(`${environment.BACKEND_API_URL}/api/auth/otp`, model).pipe(
       map((response) => {

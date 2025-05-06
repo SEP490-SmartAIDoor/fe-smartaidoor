@@ -18,6 +18,10 @@ export class SheetsService {
     return this.http.post<BaseResponse<string>>(`${this.apiUrl}/approve/${requestId}`, {});
   }
 
+  approveSupportRequest(requestId: number): Observable<BaseResponse<boolean>> {
+    return this.http.post<BaseResponse<boolean>>(`${this.apiUrl}/support/approve/${requestId}`, {});
+  }
+
   rejectRequest(requestId: number, reason: string): Observable<BaseResponse<string>> {
     const url = `${this.apiUrl}/reject/${requestId}`;
     const headers = new HttpHeaders({
