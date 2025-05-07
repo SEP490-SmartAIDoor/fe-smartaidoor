@@ -107,7 +107,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     NzTimePickerModule,
     NzDatePickerModule,
     FlatpickrDirective,
-    ScrollingModule
+    ScrollingModule,
   ],
   providers: [
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor])),

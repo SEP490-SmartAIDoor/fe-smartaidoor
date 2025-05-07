@@ -93,7 +93,7 @@
                     class="h-full w-full object-cover transition duration-300" alt="Ảnh khuôn mặt" />
 
                   <!-- Nút con mắt -->
-                  <button (click)="face._show = !face._show"
+                  <button (click)="face._show = !face._show" title="Toggle face visibility"
                     class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24"
                       stroke="currentColor">
@@ -141,15 +141,35 @@
 
       <!-- Tab Nhật ký truy cập -->
       <div *ngIf="selectedTab === 'logs'">
-        <div class="rounded-lg bg-background p-6 shadow-md  dark:border dark:border-gray-700">
-          <h2 class="mb-6 text-xl font-semibold text-gray-800 dark:text-gray-200">Nhật ký truy cập</h2>
+        <div class="rounded-lg bg-background p-6 shadow-md dark:border dark:border-gray-700">
+          <h2 class="mb-4 text-xl font-semibold text-gray-800 dark:text-gray-200">Nhật ký truy cập</h2>
+
+          <div class="mb-4 flex items-center gap-2">
+            <div class="flex overflow-hidden rounded-lg border">
+              <button (click)="changeRange('TUAN')" 
+              class="px-4 py-2 text-sm font-medium transition-colors text-gray-700 dark:text-gray-200"
+              [ngClass]="{
+            'bg-amber-100 text-amber-900': currentRange === 'TUAN',
+            'bg-transparent hover:bg-gray-50 dark:hover:bg-gray-700': currentRange !== 'TUAN'
+          }">
+                TUẦN
+              </button>
+              <button (click)="changeRange('THANG')" 
+              class="px-4 py-2 text-sm font-medium transition-colors text-gray-700 dark:text-gray-200"
+              [ngClass]="{
+            'bg-amber-100 text-amber-900': currentRange === 'THANG',
+            'bg-transparent hover:bg-gray-50 dark:hover:bg-gray-700': currentRange !== 'THANG'
+          }">
+                THÁNG
+              </button>
+            </div>
+          </div>
 
           <ng-container *ngIf="groupedLogs.length; else noLogs">
             <div *ngFor="let group of groupedLogs" class="mb-4">
               <details [open]="group.isRecent" class="border rounded-lg">
-                <summary
-                  class="px-4 py-2 bg-background cursor-pointer flex justify-between items-center">
-                  <span class="font-medium text-foreground">{{ group.date | date:'dd/MM/yyyy' }}</span>
+                <summary class="px-4 py-2 bg-background cursor-pointer flex justify-between items-center">
+                  <span class="font-medium text-foreground">{{ group.date | date:'EEEE, dd/MM' }}</span>
                   <span class="text-sm text-foreground dark:text-gray-400">
                     ({{ group.logs.length }} bản ghi)
                   </span>
@@ -161,7 +181,7 @@
 
                     <div class="flex-1">
                       <time class="text-sm text-gray-700 dark:text-gray-200">
-                        Thời gian: {{ log.timestamp | date:'HH:mm:ss' }}
+                        {{ log.timestamp | date:'HH:mm:ss' }}
                       </time>
                       <p class="text-xs text-gray-500 dark:text-gray-400">
                         Cửa: {{ log.gateName }}
@@ -169,10 +189,10 @@
                     </div>
 
                     <span class="px-2 py-1 text-xs font-semibold rounded-full" [ngClass]="{
-                  'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100': log.accessType === 'Vào',
-                  'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100': log.accessType === 'Ra',
-                  'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100': log.accessType !== 'Vào' && log.accessType !== 'Ra'
-                }">
+                'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100': log.accessType === 'Vào',
+                'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100': log.accessType === 'Ra',
+                'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100': log.accessType !== 'Vào' && log.accessType !== 'Ra'
+              }">
                       {{ log.accessType }}
                     </span>
                   </div>
@@ -188,12 +208,11 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M9.75 17L4.5 12m0 0l5.25-5M4.5 12h15" />
               </svg>
-              <p class="text-sm">Chưa có nhật ký truy cập nào.</p>
+              <p class="text-sm">Chưa có nhật ký truy cập trong tuần này.</p>
             </div>
           </ng-template>
         </div>
       </div>
-
     </div>
   </div>
   <!-- Kết thúc tab -->
