@@ -39,16 +39,16 @@ export class CompanyService {
   }
 
   getPagedCompanies(
-    pageIndex: number = 1,
-    pageSize: number = 10,
-    searchTerm: string = '',
-    orderBy: string = '',
+    pageIndex = 1,
+    pageSize = 10,
+    searchTerm = '',
+    orderBy = '',
   ): Observable<BaseListResponse<Company>> {
     const params = new HttpParams()
-      .set('page-index', pageIndex.toString())
-      .set('page-size', pageSize.toString())
-      .set('search-term', searchTerm)
-      .set('order-by', orderBy);
+      .set('pageIndex', pageIndex.toString())
+      .set('pageSize', pageSize.toString())
+      .set('searchTerm', searchTerm)
+      .set('orderBy', orderBy);
 
     return this.http.get<BaseListResponse<Company>>(`${this.apiUrl}/paged`, { params });
   }

@@ -1,11 +1,10 @@
 import { RegisterRequest } from 'src/app/modules/uikit/pages/table/model/request/register-request';
-import { RegisterResponse } from 'src/app/modules/uikit/pages/table/model/responses/register-response';
 import { VerifyOtpRequest } from 'src/app/modules/uikit/pages/table/model/request/verify-otp-request';
 import { VerifyOtpResponse } from 'src/app/modules/uikit/pages/table/model/responses/verify-otp-response';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, Subject, from, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import { catchError, delay, map, retryWhen, switchMap, take } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { jwtDecode } from 'jwt-decode';
@@ -15,7 +14,6 @@ import { ExternalAuthRequest } from 'src/app/modules/uikit/pages/table/model/req
 import { ExternalAuthResponse } from 'src/app/modules/uikit/pages/table/model/responses/external-auth-response';
 import { SetPasswordRequest } from 'src/app/modules/uikit/pages/table/model/requests/set-password-request';
 import { SetForgotPasswordRequest } from '../models/set-forgot-password-request';
-import { BaseResponse } from '../models/base-response.model';
 
 @Injectable({
   providedIn: 'root',

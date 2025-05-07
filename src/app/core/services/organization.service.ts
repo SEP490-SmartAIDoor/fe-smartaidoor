@@ -44,7 +44,7 @@ export class OrganizationService {
   }
 
   updateOrganization(id: string, model: Organization): Observable<void> {
-    return this.http.put<BaseResponse<Organization>>(`${this.apiUrl}/${id}`, model).pipe(
+    return this.http.put<BaseResponse<Organization>>(`${this.apiUrl}`, model).pipe(
       map((resp) => {
         if (!resp.success) {
           const msg = resp.errors?.length ? resp.errors.join(', ') : resp.message || 'Cập nhật tổ chức thất bại';
@@ -59,6 +59,7 @@ export class OrganizationService {
       }),
     );
   }
+
   deleteOrganization(id: Guid): Observable<BaseResponse<Organization>> {
     return this.http.delete<BaseResponse<Organization>>(`${this.apiUrl}/${id}`);
   }
