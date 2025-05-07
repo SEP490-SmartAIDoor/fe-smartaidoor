@@ -15,6 +15,7 @@ interface AccessLog {
   timestamp: Date;
   gateName: string;
   accessType: string;
+  roomName?: string;
 }
 
 interface LogGroup {
@@ -145,7 +146,8 @@ export class EmployeeDetailComponent implements OnInit {
       .map(l => ({
         timestamp: new Date(l.timestamp),
         gateName: l.gateName!,
-        accessType: l.accessType
+        accessType: l.accessType,
+        roomName: l.roomName!,
       }))
       .filter(l => l.timestamp >= startDate && l.timestamp <= endDate)
       .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
