@@ -7,6 +7,8 @@ export interface AccessLog {
     companyId: string,
     employeeFaceId: Guid,
     employeeId: Guid,
+    gateName: string,
+    roomName: string,
     accessGranted: boolean,
     accessType: string,
     timestamp: Date,
