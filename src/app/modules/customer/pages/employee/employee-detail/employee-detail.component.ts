@@ -10,6 +10,18 @@ import {
 } from 'src/app/modules/uikit/pages/table/model/responses/employee-detail-response';
 import { Location } from '@angular/common';
 
+interface AccessLog {
+  timestamp: Date;
+  gateName: string;
+  accessType: string;
+}
+
+interface LogGroup {
+  date: Date;
+  logs: AccessLog[];
+  isRecent: boolean;
+}
+
 @Component({
   selector: 'app-employee-detail',
   templateUrl: './employee-detail.component.html',
@@ -21,6 +33,7 @@ export class EmployeeDetailComponent implements OnInit {
   selectedTab: 'faces' | 'schedules' | 'logs' = 'faces';
   employeeStatusDisplay: string = '';
   employeePositionDisplay: string = '';
+  groupedLogs: LogGroup[] = [];
 
   constructor(private route: ActivatedRoute, private employeeService: EmployeeService, private location: Location) {}
 
@@ -60,6 +73,7 @@ export class EmployeeDetailComponent implements OnInit {
             if (this.employee) {
               this.employeeStatusDisplay = this.getEmployeeStatusDisplay(this.employee.status);
               this.employeePositionDisplay = this.getEmployeePositionDisplay(this.employee.position);
+              this.groupLogs();
             }
             console.log('Employee schedules:', this.employee.employeeSchedules);
           } else {
@@ -71,6 +85,33 @@ export class EmployeeDetailComponent implements OnInit {
           toast.error(err.message);
         },
       });
+  }
+
+  private groupLogs(): void {
+    if (!this.employee) {
+      this.groupedLogs = [];
+      return;
+    }
+
+    const raw: AccessLog[] = this.employee.accessLogs
+      .map(l => ({ timestamp: new Date(l.timestamp), gateName: l.gateName ?? 'Unknown Gate', accessType: l.accessType }))
+      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+
+    const map = new Map<string, LogGroup>();
+    raw.forEach(log => {
+      const key = log.timestamp.toDateString();
+      if (!map.has(key)) {
+        map.set(key, { date: new Date(log.timestamp.getFullYear(), log.timestamp.getMonth(), log.timestamp.getDate()), logs: [], isRecent: false });
+      }
+      map.get(key)!.logs.push(log);
+    });
+
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+
+    this.groupedLogs = Array.from(map.values())
+      .map(g => ({ ...g, isRecent: g.date >= new Date(threeDaysAgo.getFullYear(), threeDaysAgo.getMonth(), threeDaysAgo.getDate()) }))
+      .sort((a, b) => b.date.getTime() - a.date.getTime());
   }
 
   getEmployeeStatusDisplay(status: EmployeeStatus): string {

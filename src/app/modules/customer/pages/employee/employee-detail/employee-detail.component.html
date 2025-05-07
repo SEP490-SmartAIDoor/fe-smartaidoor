@@ -1,7 +1,6 @@
 <div class="mb-6 flex items-center justify-between">
   <h1 class="text-3xl font-bold text-gray-700 dark:text-gray-200">Chi tiết nhân viên</h1>
-  <button
-    (click)="goBack()"
+  <button (click)="goBack()"
     class="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
     <svg-icon src="assets/icons/heroicons/outline/arrow-left.svg" [svgClass]="'h-5 w-5 text-gray-500'"></svg-icon>
     Quay lại
@@ -10,8 +9,7 @@
 
 <!-- Hiển thị loading nếu đang tải -->
 <div *ngIf="loading" class="mb-4 text-center">
-  <svg-icon
-    src="assets/icons/heroicons/outline/arrow-path.svg"
+  <svg-icon src="assets/icons/heroicons/outline/arrow-path.svg"
     [svgClass]="'h-8 w-8 text-gray-500 animate-spin'"></svg-icon>
   <p>Đang tải chi tiết...</p>
 </div>
@@ -51,27 +49,21 @@
     <!-- Thanh điều hướng tab -->
     <div class="mb-4 border-b border-gray-200 dark:border-gray-800">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-        <button
-          (click)="selectedTab = 'faces'"
-          [ngClass]="
+        <button (click)="selectedTab = 'faces'" [ngClass]="
             selectedTab === 'faces'
               ? 'whitespace-nowrap border-b-2 border-blue-500 px-1 py-4 text-sm font-medium text-blue-600'
               : 'whitespace-nowrap border-b-2 border-transparent px-1 py-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700'
           ">
           Khuôn mặt
         </button>
-        <button
-          (click)="selectedTab = 'schedules'"
-          [ngClass]="
+        <button (click)="selectedTab = 'schedules'" [ngClass]="
             selectedTab === 'schedules'
               ? 'whitespace-nowrap border-b-2 border-blue-500 px-1 py-4 text-sm font-medium text-blue-600'
               : 'whitespace-nowrap border-b-2 border-transparent px-1 py-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700'
           ">
           Lịch làm việc
         </button>
-        <button
-          (click)="selectedTab = 'logs'"
-          [ngClass]="
+        <button (click)="selectedTab = 'logs'" [ngClass]="
             selectedTab === 'logs'
               ? 'whitespace-nowrap border-b-2 border-blue-500 px-1 py-4 text-sm font-medium text-blue-600'
               : 'whitespace-nowrap border-b-2 border-transparent px-1 py-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700'
@@ -87,43 +79,27 @@
         <div class="rounded-2xl bg-card p-6 shadow-lg">
           <div class="mb-4 flex items-center justify-between">
             <h2 class="text-xl font-semibold text-foreground">Danh sách Khuôn mặt</h2>
-            <span class="text-sm text-muted-foreground"
-              >Tổng: {{ employee?.employeeFaces?.length || 0 }} khuôn mặt</span
-            >
+            <span class="text-sm text-muted-foreground">Tổng: {{ employee?.employeeFaces?.length || 0 }} khuôn
+              mặt</span>
           </div>
 
           <ng-container *ngIf="(employee?.employeeFaces?.length ?? 0) > 0; else noFaces">
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              <div
-                *ngFor="let face of employee.employeeFaces"
+              <div *ngFor="let face of employee.employeeFaces"
                 class="group relative rounded-xl border border-border bg-muted p-4 transition hover:shadow-md">
                 <!-- Ảnh khuôn mặt với blur + nút mắt -->
                 <div class="relative mb-4 h-48 w-full overflow-hidden rounded-lg bg-black">
-                  <img
-                    [src]="face.faceImageURL"
-                    [class.blur-md]="!face._show"
-                    class="h-full w-full object-cover transition duration-300"
-                    alt="Ảnh khuôn mặt" />
+                  <img [src]="face.faceImageURL" [class.blur-md]="!face._show"
+                    class="h-full w-full object-cover transition duration-300" alt="Ảnh khuôn mặt" />
 
                   <!-- Nút con mắt -->
-                  <button
-                    (click)="face._show = !face._show"
+                  <button (click)="face._show = !face._show"
                     class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="h-6 w-6 text-white"
-                      fill="none"
-                      viewBox="0 0 24 24"
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24"
                       stroke="currentColor">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                     </svg>
                   </button>
@@ -141,16 +117,9 @@
           <!-- Empty State -->
           <ng-template #noFaces>
             <div class="flex flex-col items-center justify-center py-8 text-muted-foreground">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="mb-2 h-10 w-10"
-                fill="none"
-                viewBox="0 0 24 24"
+              <svg xmlns="http://www.w3.org/2000/svg" class="mb-2 h-10 w-10" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M9.75 17L4.5 12m0 0l5.25-5M4.5 12h15" />
               </svg>
               <p class="text-sm">Không có khuôn mặt nào được đăng ký cho nhân viên này.</p>
@@ -164,34 +133,67 @@
         <div
           class="rounded-lg bg-gray-50 p-6 text-gray-700 shadow dark:border dark:border-gray-800 dark:bg-black dark:text-gray-200">
           <h2 class="mb-4 text-xl font-semibold">Lịch làm việc</h2>
-          <app-work-schedule-calendar
-            [employeeId]="employee ? employee.id : ''"
-            [schedules]="employee ? employee.employeeSchedules : []"
-            (schedulesChanged)="onSchedulesChanged()">
+          <app-work-schedule-calendar [employeeId]="employee ? employee.id : ''"
+            [schedules]="employee ? employee.employeeSchedules : []" (schedulesChanged)="onSchedulesChanged()">
           </app-work-schedule-calendar>
         </div>
       </div>
 
       <!-- Tab Nhật ký truy cập -->
       <div *ngIf="selectedTab === 'logs'">
-        <div
-          class="rounded-lg bg-gray-50 p-6 text-gray-700 shadow dark:border dark:border-gray-800 dark:bg-black dark:text-gray-200">
-          <h2 class="mb-4 text-xl font-semibold">Nhật ký truy cập</h2>
-          <div *ngIf="employee.accessLogs && employee.accessLogs.length > 0; else noLogs">
-            <ul class="divide-y divide-gray-200 dark:divide-gray-700">
-              <li *ngFor="let log of employee.accessLogs" class="py-2">
-                <p class="text-sm">
-                  <span class="font-medium">{{ log.timestamp | date : 'dd/MM/yyyy HH:mm:ss' }}</span>
-                  - Tên Cửa: {{ log.gateName }} - Loại truy cập: {{ log.accessType }}
-                </p>
-              </li>
-            </ul>
-          </div>
+        <div class="rounded-lg bg-background p-6 shadow-md  dark:border dark:border-gray-700">
+          <h2 class="mb-6 text-xl font-semibold text-gray-800 dark:text-gray-200">Nhật ký truy cập</h2>
+
+          <ng-container *ngIf="groupedLogs.length; else noLogs">
+            <div *ngFor="let group of groupedLogs" class="mb-4">
+              <details [open]="group.isRecent" class="border rounded-lg">
+                <summary
+                  class="px-4 py-2 bg-background cursor-pointer flex justify-between items-center">
+                  <span class="font-medium text-foreground">{{ group.date | date:'dd/MM/yyyy' }}</span>
+                  <span class="text-sm text-foreground dark:text-gray-400">
+                    ({{ group.logs.length }} bản ghi)
+                  </span>
+                </summary>
+
+                <cdk-virtual-scroll-viewport itemSize="64" class="h-48 overflow-auto w-full">
+                  <div *cdkVirtualFor="let log of group.logs"
+                    class="flex justify-between items-center px-4 py-2 border-b last:border-b-0 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+
+                    <div class="flex-1">
+                      <time class="text-sm text-gray-700 dark:text-gray-200">
+                        Thời gian: {{ log.timestamp | date:'HH:mm:ss' }}
+                      </time>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Cửa: {{ log.gateName }}
+                      </p>
+                    </div>
+
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full" [ngClass]="{
+                  'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100': log.accessType === 'Vào',
+                  'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100': log.accessType === 'Ra',
+                  'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100': log.accessType !== 'Vào' && log.accessType !== 'Ra'
+                }">
+                      {{ log.accessType }}
+                    </span>
+                  </div>
+                </cdk-virtual-scroll-viewport>
+              </details>
+            </div>
+          </ng-container>
+
           <ng-template #noLogs>
-            <p>Không có nhật ký truy cập nào.</p>
+            <div class="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9.75 17L4.5 12m0 0l5.25-5M4.5 12h15" />
+              </svg>
+              <p class="text-sm">Chưa có nhật ký truy cập nào.</p>
+            </div>
           </ng-template>
         </div>
       </div>
+
     </div>
   </div>
   <!-- Kết thúc tab -->

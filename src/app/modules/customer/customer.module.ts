@@ -48,6 +48,7 @@ import { InvoiceDetailsDialogComponent } from './components/company/invoice-deta
 import { OvertimeApprovalComponent } from './pages/overtime-approval/overtime-approval.component';
 import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
 import { Vietnamese } from 'flatpickr/dist/l10n/vn.js';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 
 @NgModule({
   declarations: [
@@ -105,7 +106,8 @@ import { Vietnamese } from 'flatpickr/dist/l10n/vn.js';
     NzSelectModule,
     NzTimePickerModule,
     NzDatePickerModule,
-    FlatpickrDirective
+    FlatpickrDirective,
+    ScrollingModule
   ],
   providers: [
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor])),
