@@ -17,6 +17,7 @@ import {
 import * as _ from 'lodash';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Observable, finalize, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { DevicePagedRequest, FilterConfig, SortConfig } from '../../models/requests/device-paged-requests.model';
 import { CreateOrUpdateDeviceRequest } from '../../models/requests/device-requests.model';
 import { Device, DeviceStatus } from 'src/app/core/models/device.model';
@@ -27,6 +28,19 @@ import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
 import { Vietnamese } from 'flatpickr/dist/l10n/vn';
 import { FlatpickrDirective, provideFlatpickrDefaults } from 'angularx-flatpickr';
+
+interface NominatimResponse {
+  lat: string;
+  lon: string;
+  display_name: string;
+  address: {
+    city?: string;
+    district?: string;
+    state?: string;
+    country?: string;
+    [key: string]: string | undefined;
+  };
+}
 
 @Component({
   selector: 'app-device',
@@ -106,7 +120,8 @@ export class DeviceComponent implements OnInit, OnDestroy {
   isEdittingPendingRequestDevice: boolean = false;
   isAssignedToCustomer: boolean = false;
   mapUrl$: Observable<SafeResourceUrl> | undefined;
-  private map: L.Map | null = null;
+  map: L.Map | null = null;
+  private geocodeCache = new Map<string, { lat: number; lng: number }>();
 
   constructor(
     private deviceService: DeviceManagementService,
@@ -139,13 +154,11 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadAllDevices();
-
     this.activeDetailsTab = 'details';
   }
 
   initDeviceForm(): void {
     this.devicesFormArray = this.fb.array([this.createDeviceFormGroup()]);
-
     this.createDeviceForm = this.fb.group({
       devices: this.devicesFormArray,
     });
@@ -223,9 +236,9 @@ export class DeviceComponent implements OnInit, OnDestroy {
         return [];
     }
   }
+
   loadAllDevices(): void {
     this.loading = true;
-
     const params: DevicePagedRequest = {
       pageIndex: 1,
       pageSize: 1000,
@@ -296,16 +309,12 @@ export class DeviceComponent implements OnInit, OnDestroy {
       filtered = filtered.filter((device) => device.serialNumber?.toLowerCase().includes(serialLower));
     }
 
-    // Location filters
     if (this.filterConfig.city) {
       const cityLower = this.filterConfig.city.toLowerCase();
       filtered = filtered.filter((device) => {
-        // Check in installationDates
         if (device.installationDates?.some((install) => install.city?.toLowerCase().includes(cityLower))) {
           return true;
         }
-
-        // Check in deviceAssignments
         return device.deviceAssignments?.some((assign) => assign.city?.toLowerCase().includes(cityLower));
       });
     }
@@ -313,12 +322,9 @@ export class DeviceComponent implements OnInit, OnDestroy {
     if (this.filterConfig.district) {
       const districtLower = this.filterConfig.district.toLowerCase();
       filtered = filtered.filter((device) => {
-        // Check in installationDates
         if (device.installationDates?.some((install) => install.district?.toLowerCase().includes(districtLower))) {
           return true;
         }
-
-        // Check in deviceAssignments
         return device.deviceAssignments?.some((assign) => assign.district?.toLowerCase().includes(districtLower));
       });
     }
@@ -326,12 +332,9 @@ export class DeviceComponent implements OnInit, OnDestroy {
     if (this.filterConfig.address) {
       const addressLower = this.filterConfig.address.toLowerCase();
       filtered = filtered.filter((device) => {
-        // Check in installationDates
         if (device.installationDates?.some((install) => install.address?.toLowerCase().includes(addressLower))) {
           return true;
         }
-
-        // Check in deviceAssignments
         return device.deviceAssignments?.some(
           (assign) => 'location' in assign && assign.location?.toLowerCase().includes(addressLower),
         );
@@ -710,7 +713,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
     this.loadPagedDevices();
   }
 
-  // Form Submissions
   onSubmitCreate(): void {
     if (this.createDeviceForm.invalid) return;
 
@@ -969,7 +971,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
     let result = '';
 
-    // Room information
     if (location.roomNumber) {
       result += `Phòng ${location.roomNumber}`;
     }
@@ -978,7 +979,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
       result += result ? `, Tầng ${location.floor}` : `Tầng ${location.floor}`;
     }
 
-    // Location information
     let addressInfo = '';
 
     if ('address' in location && location.address) {
@@ -1112,7 +1112,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
     return addressParts.length > 0 ? addressParts.join(', ') : 'Không có thông tin địa chỉ';
   }
 
-  // Helper methods
   private formatDateForInput(dateValue: string | Date | null | undefined): string {
     if (!dateValue) return '';
     let date: Date;
@@ -1222,7 +1221,7 @@ export class DeviceComponent implements OnInit, OnDestroy {
       this.map = L.map('map').setView([16.0544, 108.2022], 5);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       }).addTo(this.map);
 
@@ -1236,115 +1235,66 @@ export class DeviceComponent implements OnInit, OnDestroy {
   showLocationOnMap(location: InstallationInfo | DeviceAssignment): void {
     if (!this.map) return;
 
-    const cityCoords: { [key: string]: { lat: number; lng: number } } = {
-      'hà nội': { lat: 21.0278, lng: 105.8342 },
-      'hồ chí minh': { lat: 10.7758, lng: 106.7021 },
-      'tp.hcm': { lat: 10.7758, lng: 106.7021 },
-      'tp hcm': { lat: 10.7758, lng: 106.7021 },
-      tphcm: { lat: 10.7758, lng: 106.7021 },
-      'đà nẵng': { lat: 16.0544, lng: 108.2022 },
-      'cần thơ': { lat: 10.0452, lng: 105.7469 },
-      'hải phòng': { lat: 20.8449, lng: 106.6881 },
-      huế: { lat: 16.4637, lng: 107.5909 },
-      'nha trang': { lat: 12.2388, lng: 109.1969 },
-      'quy nhơn': { lat: 13.7695, lng: 109.2235 },
-      'an giang': { lat: 10.3736, lng: 105.4385 },
-      'bà rịa - vũng tàu': { lat: 10.4111, lng: 107.1367 },
-      'bà rịa vũng tàu': { lat: 10.4111, lng: 107.1367 },
-      'vũng tàu': { lat: 10.4111, lng: 107.1367 },
-      'bắc giang': { lat: 21.2751, lng: 106.1957 },
-      'bắc kạn': { lat: 22.1472, lng: 105.8348 },
-      'bạc liêu': { lat: 9.294, lng: 105.7278 },
-      'bắc ninh': { lat: 21.1861, lng: 106.0763 },
-      'bến tre': { lat: 10.2415, lng: 106.3756 },
-      'bình định': { lat: 14.1667, lng: 109.0 },
-      'bình dương': { lat: 11.3254, lng: 106.477 },
-      'bình phước': { lat: 11.75, lng: 106.7235 },
-      'bình thuận': { lat: 10.9333, lng: 108.1021 },
-      'cà mau': { lat: 9.1797, lng: 105.1517 },
-      'cao bằng': { lat: 22.666, lng: 106.2587 },
-      'đắk lắk': { lat: 12.6667, lng: 108.038 },
-      'đăk lăk': { lat: 12.6667, lng: 108.038 },
-      'đắk nông': { lat: 12.0, lng: 107.695 },
-      'đăk nông': { lat: 12.0, lng: 107.695 },
-      'điện biên': { lat: 21.3833, lng: 103.0167 },
-      'đồng nai': { lat: 10.957, lng: 106.842 },
-      'đồng tháp': { lat: 10.4938, lng: 105.6882 },
-      'gia lai': { lat: 13.9833, lng: 108.0 },
-      'hà giang': { lat: 22.8333, lng: 104.9833 },
-      'hà nam': { lat: 20.5453, lng: 105.9122 },
-      'hà tĩnh': { lat: 18.3428, lng: 105.9057 },
-      'hải dương': { lat: 20.9373, lng: 106.3146 },
-      'hậu giang': { lat: 9.7846, lng: 105.4701 },
-      'hòa bình': { lat: 20.8171, lng: 105.3376 },
-      'hưng yên': { lat: 20.8526, lng: 106.0169 },
-      'khánh hòa': { lat: 12.2581, lng: 109.1079 },
-      'khánh hoà': { lat: 12.2581, lng: 109.1079 },
-      'kiên giang': { lat: 10.0167, lng: 105.0833 },
-      'kon tum': { lat: 14.35, lng: 108.0 },
-      'lai châu': { lat: 22.4, lng: 103.45 },
-      'lâm đồng': { lat: 11.9404, lng: 108.4583 },
-      'lạng sơn': { lat: 21.8527, lng: 106.761 },
-      'lào cai': { lat: 22.4856, lng: 103.9758 },
-      'long an': { lat: 10.5333, lng: 106.4167 },
-      'nam định': { lat: 20.4339, lng: 106.1773 },
-      'nghệ an': { lat: 19.2342, lng: 104.9204 },
-      'ninh bình': { lat: 20.2514, lng: 105.9748 },
-      'ninh thuận': { lat: 11.5667, lng: 108.9833 },
-      'phú thọ': { lat: 21.3992, lng: 105.2218 },
-      'phú yên': { lat: 13.0882, lng: 109.0929 },
-      'quảng bình': { lat: 17.4833, lng: 106.6 },
-      'quảng nam': { lat: 15.55, lng: 108.4833 },
-      'quảng ngãi': { lat: 15.1205, lng: 108.7923 },
-      'quảng ninh': { lat: 20.9517, lng: 107.0789 },
-      'quảng trị': { lat: 16.75, lng: 107.2 },
-      'sóc trăng': { lat: 9.6025, lng: 105.975 },
-      'sơn la': { lat: 21.3256, lng: 103.9141 },
-      'tây ninh': { lat: 11.3135, lng: 106.0943 },
-      'thái bình': { lat: 20.4461, lng: 106.34 },
-      'thái nguyên': { lat: 21.5928, lng: 105.8442 },
-      'thanh hóa': { lat: 19.8075, lng: 105.7764 },
-      'tiền giang': { lat: 10.3609, lng: 106.3602 },
-      'trà vinh': { lat: 9.9472, lng: 106.342 },
-      'tuyên quang': { lat: 21.8233, lng: 105.2142 },
-      'vĩnh long': { lat: 10.2537, lng: 105.9722 },
-      'vĩnh phúc': { lat: 21.3089, lng: 105.5967 },
-      'yên bái': { lat: 21.7229, lng: 104.9113 },
-    };
+    this.loading = true;
 
-    let lat = 16.0544;
-    let lng = 108.2022;
-    let zoom = 5;
+    const addressParts = [];
+    if (location.address) addressParts.push(location.address.trim());
+    if (location.district) addressParts.push(location.district.trim());
+    if (location.city) addressParts.push(location.city?.trim());
+    addressParts.push('Việt Nam');
+    const query = addressParts.join(', ');
 
-    if (location.city) {
-      const cityLower = location.city.toLowerCase().trim();
+    if (this.geocodeCache.has(query)) {
+      const coords = this.geocodeCache.get(query)!;
+      this.setMapLocation(location, coords.lat, coords.lng);
+      this.loading = false;
+      return;
+    }
 
-      if (cityCoords[cityLower]) {
-        lat = cityCoords[cityLower].lat;
-        lng = cityCoords[cityLower].lng;
-        zoom = 12;
-      } else {
-        for (const [key, coords] of Object.entries(cityCoords)) {
-          if (cityLower.includes(key) || key.includes(cityLower)) {
-            lat = coords.lat;
-            lng = coords.lng;
-            zoom = 12;
-            break;
+    const nominatimUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+      query,
+    )}&addressdetails=1&limit=1&countrycodes=VN`;
+
+    this.http
+      .get<NominatimResponse[]>(nominatimUrl, {
+        headers: { 'User-Agent': 'SmartAiDoor/1.0 (contact@example.com)' },
+      })
+      .pipe(
+        map((response: NominatimResponse[]) => {
+          if (response && response.length > 0) {
+            const result = response[0];
+            const coords = {
+              lat: parseFloat(result.lat),
+              lng: parseFloat(result.lon),
+            };
+            this.geocodeCache.set(query, coords);
+            return coords;
           }
-        }
-      }
-    }
+          throw new Error('No results found');
+        }),
+        catchError((error: Error) => {
+          console.error('Geocoding error:', error);
+          toast.error('Không thể xác định vị trí. Hiển thị vị trí mặc định.');
+          return of({ lat: 16.0544, lng: 108.2022 });
+        }),
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
+      .subscribe({
+        next: (coords) => {
+          this.setMapLocation(location, coords.lat, coords.lng);
+        },
+      });
+  }
 
-    if (location.district && location.district.trim()) {
-      zoom = 14;
-    }
+  private setMapLocation(location: InstallationInfo | DeviceAssignment, lat: number, lng: number): void {
+    const zoom = location.address ? 16 : location.district ? 14 : 12;
+    this.map!.setView([lat, lng], zoom);
 
-    this.map.setView([lat, lng], zoom);
-
-    const marker = L.marker([lat, lng]).addTo(this.map);
+    const marker = L.marker([lat, lng]).addTo(this.map!);
 
     let popupContent = '<div style="max-width: 250px;">';
-
     if (location.roomNumber) {
       popupContent += `<strong>Phòng ${location.roomNumber}</strong>`;
       if (location.floor) {
@@ -1357,20 +1307,15 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
     if ('address' in location && location.address) {
       popupContent += `${location.address}<br>`;
-    } else if ('location' in location && location.location) {
-      popupContent += `${location.location}<br>`;
     }
 
     let locationDetails = '';
-
     if (location.district) {
       locationDetails += location.district.trim();
     }
-
     if (location.city) {
       locationDetails += locationDetails ? `, ${location.city.trim()}` : location.city.trim();
     }
-
     if (locationDetails) {
       popupContent += locationDetails;
     }
@@ -1410,8 +1355,6 @@ export class DeviceComponent implements OnInit, OnDestroy {
 
     if ('address' in location && location.address) {
       parts.push(location.address.trim());
-    } else if ('location' in location && location.location) {
-      parts.push(location.location.trim());
     }
 
     if ('district' in location && location.district) {
