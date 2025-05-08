@@ -25,7 +25,7 @@ import { Organization } from 'src/app/core/models/organization.model';
                   type="text"
                   formControlName="organizationName"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Enter organization name" />
+                  placeholder="Nhập tên tổ chức..." />
                 <div
                   *ngIf="
                     organizationForm.get('organizationName')?.touched &&
@@ -47,7 +47,7 @@ import { Organization } from 'src/app/core/models/organization.model';
                   type="text"
                   formControlName="address"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Enter address" />
+                  placeholder="Nhập địa chỉ tổ chức..." />
                 <div
                   *ngIf="organizationForm.get('address')?.touched && organizationForm.get('address')?.invalid"
                   class="mt-1 text-sm text-destructive">
@@ -66,7 +66,7 @@ import { Organization } from 'src/app/core/models/organization.model';
                   type="email"
                   formControlName="email"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Enter email" />
+                  placeholder="Nhập email tổ chức..." />
                 <div
                   *ngIf="organizationForm.get('email')?.touched && organizationForm.get('email')?.invalid"
                   class="mt-1 text-sm text-destructive">
@@ -85,7 +85,7 @@ import { Organization } from 'src/app/core/models/organization.model';
                   type="tel"
                   formControlName="phoneNumber"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Enter phone number" />
+                  placeholder="Nhập số điện thoại liên hệ tổ chức..." />
                 <div
                   *ngIf="organizationForm.get('phoneNumber')?.touched && organizationForm.get('phoneNumber')?.errors"
                   class="mt-1 text-sm text-destructive">
@@ -106,7 +106,7 @@ import { Organization } from 'src/app/core/models/organization.model';
                   type="text"
                   formControlName="taxCode"
                   class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Enter tax code" />
+                  placeholder="Nhập mã thuế..." />
               </div>
             </div>
 

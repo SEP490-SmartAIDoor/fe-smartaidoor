@@ -28,7 +28,7 @@ import { OrganizationService } from 'src/app/core/services/organization.service'
                 id="companyName"
                 formControlName="companyName"
                 class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Enter company name" />
+                placeholder="Nhập tên công ty của bạn..." />
               <div
                 *ngIf="companyForm.get('companyName')?.touched && companyForm.get('companyName')?.invalid"
                 class="mt-1 text-sm text-destructive">
