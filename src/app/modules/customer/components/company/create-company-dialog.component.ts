@@ -27,7 +27,7 @@ import { toast } from 'ngx-sonner';
                 id="companyName"
                 formControlName="companyName"
                 class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Enter company name" />
+                placeholder="Nhập tên công ty của bạn..." />
               <div
                 *ngIf="companyForm.get('companyName')?.touched && companyForm.get('companyName')?.invalid"
                 class="mt-1 text-sm text-destructive">
@@ -95,7 +95,7 @@ import { toast } from 'ngx-sonner';
                       id="address"
                       formControlName="address"
                       class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                      placeholder="Enter address" />
+                      placeholder="Nhập địa chỉ của công ty bạn..." />
                     <div
                       *ngIf="locationForm.get('address')?.touched && locationForm.get('address')?.invalid"
                       class="mt-1 text-sm text-destructive">
@@ -113,7 +113,7 @@ import { toast } from 'ngx-sonner';
                       id="city"
                       formControlName="city"
                       class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                      placeholder="Enter city" />
+                      placeholder="Nhập thành phố..." />
                     <div
                       *ngIf="locationForm.get('city')?.touched && locationForm.get('city')?.invalid"
                       class="mt-1 text-sm text-destructive">
@@ -131,7 +131,7 @@ import { toast } from 'ngx-sonner';
                       type="text"
                       formControlName="district"
                       class="w-full rounded-lg border border-border bg-background px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                      placeholder="Enter district" />
+                      placeholder="Nhập tỉnh..." />
                     <div
                       *ngIf="locationForm.get('district')?.touched && locationForm.get('district')?.invalid"
                       class="mt-1 text-sm text-destructive">

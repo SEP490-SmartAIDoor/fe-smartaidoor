@@ -625,7 +625,7 @@
 </div>
 
 <!-- Order Details Modal -->
-<div *ngIf="showOrderDetailsModal && selectedOrder" class="fixed inset-0 z-50 overflow-y-auto">
+<div *ngIf="showOrderDetailsModal && selectedOrder" class="fixed inset-0 z-50">
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" aria-hidden="true"></div>
   <div class="relative flex min-h-screen items-center justify-center p-4">
     <div class="relative w-full max-w-4xl rounded-xl border border-border bg-card shadow-xl">
@@ -640,7 +640,7 @@
         </button>
       </div>
 
-      <div class="max-h-[75vh] overflow-y-auto p-6">
+      <div class="max-h-[75vh] overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-rounded scrollbar-track-rounded scrollbar-track-transparent scrollbar-thumb-muted">
         <div class="space-y-6">
           <!-- Order Information Section -->
           <section>
@@ -740,10 +740,6 @@
             <h4 class="mb-3 text-base font-medium text-foreground">Thông tin Thanh toán</h4>
             <div
               class="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 md:grid-cols-3">
-              <div>
-                <p class="text-xs font-medium text-muted-foreground">Mã thanh toán</p>
-                <p class="break-all text-sm font-semibold text-foreground">{{ selectedOrder.payment.id }}</p>
-              </div>
               <div>
                 <p class="text-xs font-medium text-muted-foreground">Phương thức</p>
                 <p class="text-sm font-semibold text-foreground">{{ selectedOrder.payment.method || 'N/A' }}</p>

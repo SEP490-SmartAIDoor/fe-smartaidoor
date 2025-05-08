@@ -290,13 +290,18 @@ export class CompanyModelComponent implements OnInit, AfterViewInit {
     this.filterModels();
   }
 
-  // View model details
   viewModelDetails(model: CompanyModelResponse): void {
     try {
-      // Tạo bản sao của model để tránh mutate đối tượng gốc
-      this.selectedModel = JSON.parse(JSON.stringify(model));
+      const cloned: CompanyModelResponse = {
+        ...model,
+        // Đảm bảo trainingMetrics là chuỗi JSON
+        trainingMetrics:
+          typeof model.trainingMetrics === 'object' ? JSON.stringify(model.trainingMetrics) : model.trainingMetrics,
+      };
+
+      this.selectedModel = cloned;
       this.showDetailsDialog = true;
-      this.cd.markForCheck();
+      this.cd.detectChanges(); // bắt buộc cập nhật
     } catch (error) {
       console.error('Error opening model details:', error);
       toast.error('Có lỗi khi mở chi tiết model');
@@ -448,61 +453,29 @@ export class CompanyModelComponent implements OnInit, AfterViewInit {
   }
 
   getMetricsArray(): Array<{ key: string; value: string | number }> {
-    if (!this.selectedModel || !this.selectedModel.trainingMetrics) {
-      return [];
-    }
-
     try {
-      // Kiểm tra nếu trainingMetrics là chuỗi rỗng hoặc không hợp lệ
-      if (typeof this.selectedModel.trainingMetrics !== 'string' || !this.selectedModel.trainingMetrics.trim()) {
-        return [];
-      }
+      const raw = this.selectedModel?.trainingMetrics;
 
-      // Cố gắng parse JSON, nếu trainingMetrics đã là object thì không cần parse
-      let metrics: Record<string, any>;
-      if (typeof this.selectedModel.trainingMetrics === 'string') {
-        try {
-          metrics = JSON.parse(this.selectedModel.trainingMetrics);
-        } catch (parseError) {
-          console.error('Failed to parse metrics JSON:', parseError);
-          return [];
-        }
-      } else {
-        metrics = this.selectedModel.trainingMetrics;
-      }
+      if (!raw || typeof raw !== 'string') return [];
 
-      // Kiểm tra nếu metrics không phải là object
-      if (!metrics || typeof metrics !== 'object' || Array.isArray(metrics)) {
-        return [];
-      }
+      const metrics = JSON.parse(raw);
 
-      // Giới hạn số lượng metrics để tránh xử lý quá nhiều
-      const maxMetrics = 10;
-      let count = 0;
+      if (!metrics || typeof metrics !== 'object' || Array.isArray(metrics)) return [];
 
-      return Object.entries(metrics)
-        .filter(() => count++ < maxMetrics)
-        .map(([key, value]) => {
-          // Format metrics để dễ đọc hơn
-          const formattedKey = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+      return Object.entries(metrics).map(([key, value]) => {
+        const formattedKey = key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-          // Xử lý giá trị để đảm bảo là string hoặc number
-          let formattedValue: string | number;
-          if (typeof value === 'number') {
-            formattedValue =
-              Number.isInteger(value) || value > 1 ? Number(value).toFixed(0) : (value * 100).toFixed(1) + '%';
-          } else {
-            // Đảm bảo giá trị là string nếu không phải number
-            formattedValue = String(value || '');
-          }
+        const formattedValue =
+          typeof value === 'number'
+            ? value > 1 || Number.isInteger(value)
+              ? value.toFixed(0)
+              : (value * 100).toFixed(1) + '%'
+            : String(value ?? '');
 
-          return {
-            key: formattedKey,
-            value: formattedValue,
-          };
-        });
+        return { key: formattedKey, value: formattedValue };
+      });
     } catch (e) {
-      console.error('Error processing metrics', e);
+      console.error('Failed to parse trainingMetrics:', e);
       return [];
     }
   }

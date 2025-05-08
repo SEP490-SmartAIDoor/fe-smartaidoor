@@ -496,24 +496,24 @@ export class CompanyModelComponent implements OnInit, AfterViewInit, OnDestroy {
     return !this.models.some((model) => model.status === 'Training');
   }
 
-  // Parse and get metrics as array
   getMetricsArray(): Array<{ key: string; value: string | number }> {
     if (!this.selectedModel || !this.selectedModel.trainingMetrics) {
       return [];
     }
 
     try {
-      const metrics = JSON.parse(this.selectedModel.trainingMetrics);
-      return Object.entries(metrics).map(([key, value]) => {
-        // Format metrics to be more readable
-        const formattedKey = key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+      const rawMetrics = this.selectedModel.trainingMetrics;
 
-        // Xử lý giá trị để đảm bảo là string hoặc number
+      // Nếu đã là object, không cần parse nữa
+      const metrics = typeof rawMetrics === 'string' ? JSON.parse(rawMetrics) : rawMetrics;
+
+      return Object.entries(metrics).map(([key, value]) => {
+        const formattedKey = key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
         let formattedValue: string | number;
         if (typeof value === 'number') {
           formattedValue = value > 1 ? value.toFixed(0) : (value * 100).toFixed(1) + '%';
         } else {
-          // Đảm bảo giá trị là string nếu không phải number
           formattedValue = String(value);
         }
 
@@ -523,8 +523,13 @@ export class CompanyModelComponent implements OnInit, AfterViewInit, OnDestroy {
         };
       });
     } catch (e) {
-      console.error('Error parsing metrics', e);
-      return [];
+      console.error('Error parsing trainingMetrics:', e);
+      return [
+        {
+          key: 'Metrics Error',
+          value: 'Không thể phân tích dữ liệu',
+        },
+      ];
     }
   }
 
